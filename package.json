@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "tipos": "tsc",
     "test": "vitest run",
+    "longo": "vitest run --config vitest.longo.config.ts",
     "calibrar": "vitest run --config vitest.calibragem.config.ts",
     "e2e": "playwright test --trace off",
     "capturas": "npm run build && playwright test --config playwright.loja.config.ts"

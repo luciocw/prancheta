@@ -25,6 +25,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "vitest.calibragem.config.ts",
+    "vitest.longo.config.ts",
     "eslint.config.js",
     "playwright.config.ts",
     "playwright.loja.config.ts"

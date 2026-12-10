@@ -171,7 +171,12 @@ export const TabelaGridiron = () => {
   const [liga, setLiga] = useState<LigaGridiron>(time.liga);
   const divisoes = save.divisoes
     .filter((d) => d.liga === liga)
-    .sort((a, b) => a.divisao - b.divisao);
+    // A minha divisão vem primeiro; as outras da liga, em ordem, embaixo.
+    .sort(
+      (a, b) =>
+        Number(b.divisao === time.divisao && b.liga === time.liga) -
+          Number(a.divisao === time.divisao && a.liga === time.liga) || a.divisao - b.divisao,
+    );
   return (
     <div>
       <Escolha

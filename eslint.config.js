@@ -68,6 +68,7 @@ export default tseslint.config(
       'playwright.loja.config.ts',
       'vitest.config.ts',
       'vitest.calibragem.config.ts',
+      'vitest.longo.config.ts',
       'eslint.config.js',
     ],
     rules: { 'no-restricted-syntax': 'off' },
