@@ -21,7 +21,18 @@
       "3": "Série C",
       "4": "Série D"
     },
-    "generica": "Divisão {{n}}"
+    "generica": "Divisão {{n}}",
+    "ordinal": {
+      "1": "Primeira Divisão",
+      "2": "Segunda Divisão",
+      "3": "Terceira Divisão",
+      "4": "Quarta Divisão",
+      "5": "Quinta Divisão",
+      "6": "Sexta Divisão",
+      "7": "Sétima Divisão",
+      "8": "Oitava Divisão"
+    },
+    "comPais": "{{divisao}} · {{pais}}"
   },
   "tabela": {
     "posicao": "Pos.",
@@ -40,10 +51,12 @@
     "aba": {
       "liga": "Liga",
       "artilharia": "Artilharia",
-      "outras": "Outras divisões"
+      "outras": "Outras divisões",
+      "copas": "Copas"
     },
     "divisoes": "Divisões",
-    "semGols": "Ninguém marcou ainda."
+    "semGols": "Ninguém marcou ainda.",
+    "pais": "País"
   },
   "laboratorio": {
     "titulo": "Laboratório do motor",
@@ -66,7 +79,16 @@
     "segundoTempo": "Segundo tempo"
   },
   "pais": {
-    "BR": "Brasil"
+    "BR": "Brasil",
+    "EN": "Inglaterra",
+    "ES": "Espanha",
+    "IT": "Itália",
+    "DE": "Alemanha",
+    "PT": "Portugal",
+    "AR": "Argentina",
+    "UY": "Uruguai",
+    "CL": "Chile",
+    "CO": "Colômbia"
   },
   "posicao": {
     "G": "G",
@@ -121,21 +143,26 @@
     "inicio": "Como começar",
     "sorteio": "Sorteio",
     "livre": "Escolha livre",
-    "explicaSorteio": "A sorte escolhe um clube da Série D. O caminho para cima é com você.",
+    "explicaSorteio": "A sorte escolhe um clube da última divisão. O caminho para cima é com você.",
     "explicaLivre": "Você escolhe qualquer clube. A diretoria cobra de acordo com o tamanho dele.",
     "escolhaOClube": "Escolha o clube",
     "duracao": "Temporada",
     "completa": "Completa",
     "curta": "Curta",
-    "explicaCompleta": "Turno e returno: 30 rodadas.",
-    "explicaCurta": "Turno único: 15 rodadas.",
+    "explicaCompleta": "Turno e returno, com as copas no meio de semana.",
+    "explicaCurta": "Turno único, só com as copas do país.",
     "comecar": "Começar",
     "avisoAutomatico": "O jogo novo ocupa o salvamento automático. Para guardar o atual, salve num espaço na aba Clube antes.",
     "adicionarTecnico": "+ Outro técnico no mesmo aparelho",
     "explicaVarios": "Os técnicos se revezam no aparelho a cada rodada. A rodada ao vivo é uma só.",
     "nomeDoTecnicoN": "Nome do técnico {{n}}",
     "removerTecnico": "Remover este técnico",
-    "tecnicoN": "Técnico {{n}}"
+    "tecnicoN": "Técnico {{n}}",
+    "explicaMundo": "Cada país com a sua liga e a sua copa; os melhores vão às copas continentais.",
+    "explicaClassico": "Uma pirâmide só, com clubes de todos os países, e a Grande Copa para todos.",
+    "divisoes": "Divisões",
+    "quatro": "4 divisões",
+    "oito": "8 divisões"
   },
   "sorteio": {
     "chamada": "Sorteando o seu clube…",
@@ -158,7 +185,8 @@
     "tabela": "Tabela ›",
     "tecnico": "Técnico: {{nome}}",
     "saldo": "Caixa {{valor}}",
-    "confianca": "Confiança {{n}}"
+    "confianca": "Confiança {{n}}",
+    "neutro": "Campo neutro"
   },
   "elenco": {
     "formacao": "Formação",
@@ -187,7 +215,7 @@
     "fim": "Fim",
     "fimDeJogo": "Fim de jogo",
     "seuJogo": "Seu jogo",
-    "outrosJogos": "Outros jogos da divisão",
+    "outrosJogos": "Outros jogos",
     "classificacaoAoVivo": "Classificação ao vivo",
     "anuncioGol": "Gol de {{nome}} aos {{minuto}}. {{casa}} a {{fora}}.",
     "penalti": "pênalti",
@@ -381,5 +409,41 @@
     "demitidoPorResultado": "Demitido do {{clube}} pelos resultados.",
     "demitidoPorCaixa": "Demitido do {{clube}}: o caixa ficou 12 semanas no vermelho.",
     "contratado": ""
+  },
+  "copa": {
+    "nome": {
+      "nacional": "Copa Nacional",
+      "supercopa": "Supercopa",
+      "grande": "Grande Copa",
+      "americas": "Taça das Américas",
+      "campeoes": "Copa dos Campeões da Europa",
+      "sulamericana": "Copa Sul-Americana de Clubes",
+      "europa": "Taça Europa",
+      "intercontinental": "Taça Intercontinental"
+    },
+    "comPais": "{{copa}} · {{pais}}",
+    "fase": {
+      "final": "Final",
+      "semifinal": "Semifinal",
+      "quartas": "Quartas de final",
+      "oitavas": "Oitavas de final",
+      "preliminar": "Fase preliminar",
+      "enesima": "{{n}}ª fase",
+      "grupos": "Fase de grupos"
+    },
+    "grupo": "Grupo {{letra}}",
+    "ida": "ida",
+    "volta": "volta",
+    "jogoDe": "{{fase}} · {{jogo}}",
+    "agregado": "Agregado {{casa}} × {{fora}}",
+    "penaltis": "Pênaltis {{casa}} × {{fora}}",
+    "penaltisCurto": "pên. {{casa}}×{{fora}}",
+    "campeao": "Campeão: {{clube}}",
+    "aSortear": "A definir",
+    "semCopas": "Nenhuma copa nesta temporada.",
+    "eliminado": "Eliminado",
+    "vivo": "Na disputa",
+    "ondeEstou": "{{copa}}: {{fase}}",
+    "meioDeSemana": "Meio de semana"
   }
 }

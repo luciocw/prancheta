@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { piramideDoClube } from '../../../engine/futebol/mundo/piramide';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { humanosEmOrdem } from '../../../engine/futebol/carreira/carreira';
@@ -73,13 +74,13 @@ export const FimDeTemporada = () => {
             ? frase('fim_de_temporada.meio', semente)
             : frase(`manchete.${MANCHETE[desfecho]}`, semente, {
                 time: clube.nome,
-                divisao: nomeDaDivisao(clube.pais, divisaoNova),
+                divisao: nomeDaDivisao(piramideDoClube(save.modo, clube), divisaoNova),
               })}
         </h1>
         <p className={comum.numero}>
           {t('fim.posicao', {
             posicao,
-            divisao: nomeDaDivisao(clube.pais, clube.divisao),
+            divisao: nomeDaDivisao(piramideDoClube(save.modo, clube), clube.divisao),
             pontos: minhaLiga?.tabela[posicao - 1]?.pontos ?? 0,
           })}
         </p>
@@ -137,7 +138,7 @@ export const FimDeTemporada = () => {
           const campeao = save.clubes[f.tabela[0]?.clubeId ?? ''];
           return (
             <li key={f.liga.id}>
-              <strong>{nomeDaDivisao(f.liga.pais, f.liga.divisao)}</strong>
+              <strong>{nomeDaDivisao(f.liga.piramide, f.liga.divisao)}</strong>
               <span>{t('fim.campeao', { nome: campeao?.nome ?? '' })}</span>
               {f.sobem.length > 0 && (
                 <span>

@@ -45,7 +45,7 @@ test('técnico demitido aceita um convite e segue o jogo', async ({ page }) => {
   let s = novoJogo({
     semente: 4,
     tecnicos: [{ nome: 'Lucio', inicio: { tipo: 'sorteio' } }],
-    pais: 'BR',
+    modo: { tipo: 'mundo', pais: 'BR' },
     duracao: 'completa',
   });
   for (let k = 0; k < 10; k++) s = simularDataInteira(s);

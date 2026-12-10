@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { piramideDoClube } from '../../../engine/futebol/mundo/piramide';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { humanosEmOrdem, ordemDaData } from '../../../engine/futebol/carreira/carreira';
@@ -80,7 +81,11 @@ const SorteioDoTecnico = () => {
             <>
               <h1 className={estilos.nome}>{clube.nome}</h1>
               <p>
-                {clube.cidade} · <NomeDaDivisao pais={clube.pais} divisao={clube.divisao} />
+                {clube.cidade} ·{' '}
+                <NomeDaDivisao
+                  piramide={piramideDoClube(save.modo, clube)}
+                  divisao={clube.divisao}
+                />
               </p>
               <p className={comum.numero}>
                 {t('sorteio.forca', { forca: Math.round(forcaDoClube(save, clube)) })}

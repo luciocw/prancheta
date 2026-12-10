@@ -1,16 +1,14 @@
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
-import { TIMES_FUTEBOL } from '../../../data/gerado/futebol-times';
-import { MAX_HUMANOS, novoJogo } from '../../../engine/futebol/jogo/novo';
+import { PAISES_FUTEBOL, type PaisFutebol } from '../../../data/tipos';
+import { clubesDoModo, MAX_HUMANOS, novoJogo } from '../../../engine/futebol/jogo/novo';
+import type { ModoFutebol } from '../../../engine/futebol/jogo/tipos';
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
 import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import estilos from './NovoJogo.module.css';
-
-const PAIS = 'BR';
-const DIVISOES = [1, 2, 3, 4] as const;
 
 const novaSemente = (): number => {
   const v = new Uint32Array(1);
@@ -66,19 +64,32 @@ const novoCadastro = (): Cadastro => ({ nome: '', inicio: 'sorteio', clubeId: nu
 const CadastroDeTecnico = ({
   indice,
   cadastro,
+  modo,
   ocupados,
   aoMudar,
   aoRemover,
 }: {
   indice: number;
   cadastro: Cadastro;
+  modo: ModoFutebol;
   ocupados: ReadonlySet<string>;
   aoMudar: (c: Cadastro) => void;
   aoRemover: (() => void) | null;
 }) => {
   const { t } = useTranslation();
-  const [divisaoVista, setDivisaoVista] = useState<number>(4);
-  const clubes = TIMES_FUTEBOL.filter((c) => c.pais === PAIS && c.divisao === divisaoVista);
+  const piramide = modo.tipo === 'classico' ? 'CLASSICO' : modo.pais;
+  const todos = clubesDoModo(modo).filter(
+    (c) => modo.tipo === 'classico' || c.dados.pais === modo.pais,
+  );
+  const divisoes = [...new Set(todos.map((c) => c.divisao))].sort((a, b) => a - b);
+  const [divisaoEscolhida, setDivisaoVista] = useState<number | null>(null);
+  const ultima = divisoes[divisoes.length - 1] ?? 1;
+  const divisaoVista =
+    divisaoEscolhida !== null && divisoes.includes(divisaoEscolhida) ? divisaoEscolhida : ultima;
+  const clubes = todos
+    .filter((c) => c.divisao === divisaoVista)
+    .sort((a, b) => a.ordem - b.ordem)
+    .map((c) => c.dados);
   return (
     <fieldset className={estilos.grupo}>
       {indice > 0 && (
@@ -117,7 +128,7 @@ const CadastroDeTecnico = ({
         <fieldset className={estilos.grupo}>
           <legend className={comum.rotulo}>{t('novo.escolhaOClube')}</legend>
           <div className={comum.abas} role="tablist">
-            {DIVISOES.map((d) => (
+            {divisoes.map((d) => (
               <button
                 key={d}
                 type="button"
@@ -128,7 +139,7 @@ const CadastroDeTecnico = ({
                   setDivisaoVista(d);
                 }}
               >
-                <NomeDaDivisao pais={PAIS} divisao={d} />
+                <NomeDaDivisao piramide={piramide} divisao={d} />
               </button>
             ))}
           </div>
@@ -169,6 +180,15 @@ export const NovoJogo = () => {
   const definir = useJogo((s) => s.definir);
   const [cadastros, setCadastros] = useState<Cadastro[]>([novoCadastro()]);
   const [duracao, setDuracao] = useState<'completa' | 'curta'>('completa');
+  const [tipo, setTipo] = useState<ModoFutebol['tipo']>('mundo');
+  const [pais, setPais] = useState<PaisFutebol>('BR');
+  const [divisoes, setDivisoes] = useState<4 | 8>(4);
+  const modo: ModoFutebol =
+    tipo === 'classico' ? { tipo: 'classico', divisoes } : { tipo: 'mundo', pais };
+  // Trocar de modo ou de país desfaz as escolhas livres de clube.
+  const semClubes = (): void => {
+    setCadastros(cadastros.map((c) => ({ ...c, clubeId: null })));
+  };
 
   const podeComecar = cadastros.every(
     (c) => c.nome.trim().length > 0 && (c.inicio === 'sorteio' || c.clubeId !== null),
@@ -186,7 +206,7 @@ export const NovoJogo = () => {
             ? { tipo: 'livre', clubeId: c.clubeId }
             : { tipo: 'sorteio' },
       })),
-      pais: PAIS,
+      modo,
       duracao,
     });
     definir(save);
@@ -213,27 +233,49 @@ export const NovoJogo = () => {
         />
         <Escolha
           legenda={t('novo.modo')}
-          valor="mundo"
-          aoMudar={() => undefined}
+          valor={tipo}
+          aoMudar={(v) => {
+            setTipo(v);
+            semClubes();
+          }}
           opcoes={[
             { valor: 'mundo', rotulo: t('novo.mundo') },
-            { valor: 'classico', rotulo: t('novo.classico'), emBreve: true },
+            { valor: 'classico', rotulo: t('novo.classico') },
           ]}
         />
-        <Escolha
-          legenda={t('novo.pais')}
-          valor={PAIS}
-          aoMudar={() => undefined}
-          opcoes={[
-            { valor: PAIS, rotulo: t('pais.BR') },
-            { valor: 'outros', rotulo: t('novo.outrosPaises'), emBreve: true },
-          ]}
-        />
+        <p className={comum.suave}>
+          {tipo === 'mundo' ? t('novo.explicaMundo') : t('novo.explicaClassico')}
+        </p>
+        {tipo === 'mundo' ? (
+          <Escolha
+            legenda={t('novo.pais')}
+            valor={pais}
+            aoMudar={(v) => {
+              setPais(v);
+              semClubes();
+            }}
+            opcoes={PAISES_FUTEBOL.map((p) => ({ valor: p, rotulo: t(`pais.${p}`) }))}
+          />
+        ) : (
+          <Escolha
+            legenda={t('novo.divisoes')}
+            valor={divisoes === 8 ? 'oito' : 'quatro'}
+            aoMudar={(v) => {
+              setDivisoes(v === 'oito' ? 8 : 4);
+              semClubes();
+            }}
+            opcoes={[
+              { valor: 'quatro', rotulo: t('novo.quatro') },
+              { valor: 'oito', rotulo: t('novo.oito') },
+            ]}
+          />
+        )}
         {cadastros.map((c, i) => (
           <CadastroDeTecnico
             key={i}
             indice={i}
             cadastro={c}
+            modo={modo}
             ocupados={
               new Set(
                 cadastros.flatMap((x, k) => (k !== i && x.clubeId !== null ? [x.clubeId] : [])),

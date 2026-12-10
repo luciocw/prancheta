@@ -1,4 +1,4 @@
-import { PAISES_FUTEBOL } from '../../../data/tipos';
+import { PAISES_FUTEBOL, type PaisFutebol } from '../../../data/tipos';
 import {
   CORES_UNIFORME,
   FORMATOS_ESCUDO,
@@ -24,6 +24,7 @@ import {
 } from '../../core/validacao';
 import { diretoriaInicial } from '../carreira/carreira';
 import { financasIniciais } from '../economia/financas';
+import { nivelDaDivisao } from '../mundo/piramide';
 import type { Situacao } from '../../core/tipos';
 import {
   FORMACOES,
@@ -33,8 +34,15 @@ import {
   type JogadorFutebol,
   type Titular,
 } from '../tipos';
-import { CATEGORIAS_DO_CAIXA } from './tipos';
+import { CATEGORIAS_DO_CAIXA, TIPOS_DE_COPA } from './tipos';
 import type {
+  CompeticaoCopa,
+  Confronto,
+  EtapaDaCopa,
+  FaseDeCopa,
+  GrupoDeCopa,
+  ModoFutebol,
+  PremiosDaCopa,
   Convite,
   Diretoria,
   EventoDeCarreira,
@@ -55,7 +63,7 @@ import type {
   TecnicoFutebol,
 } from './tipos';
 
-export const VERSAO_ATUAL = 2;
+export const VERSAO_ATUAL = 4;
 
 const CORES = Object.keys(CORES_UNIFORME).filter((c): c is CorUniforme => c in CORES_UNIFORME);
 const posicao = umDe(['G', 'D', 'M', 'A']);
@@ -254,10 +262,11 @@ const jogoMarcado = objeto((ler) => ({
   visitante: ler('visitante', texto),
 }));
 
-const liga: Validador<CompeticaoLiga> = objeto((ler) => ({
+type LigaV3 = Omit<CompeticaoLiga, 'piramide'> & { pais: PaisFutebol };
+
+const camposLiga = (ler: Leitor): Omit<CompeticaoLiga, 'piramide'> => ({
   id: ler('id', texto),
   tipo: ler('tipo', literal('liga')),
-  pais: ler('pais', umDe(PAISES_FUTEBOL)),
   divisao: ler('divisao', numero),
   clubes: ler('clubes', lista(texto)),
   rodadas: ler('rodadas', lista(lista(jogoMarcado))),
@@ -265,17 +274,105 @@ const liga: Validador<CompeticaoLiga> = objeto((ler) => ({
   artilharia: ler('artilharia', registro(numero)),
   sobem: ler('sobem', numero),
   caem: ler('caem', numero),
+});
+
+const ligaV3: Validador<LigaV3> = objeto((ler) => ({
+  ...camposLiga(ler),
+  pais: ler('pais', umDe(PAISES_FUTEBOL)),
 }));
 
-const data: Validador<DataDoCalendario> = objeto((ler) => ({
+const liga: Validador<CompeticaoLiga> = objeto((ler) => ({
+  ...camposLiga(ler),
+  piramide: ler('piramide', umDe([...PAISES_FUTEBOL, 'CLASSICO'])),
+}));
+
+type DataV3 = Omit<DataDoCalendario, 'meio'>;
+
+const camposData = (ler: Leitor): DataV3 => ({
   semana: ler('semana', numero),
   compromissos: ler(
     'compromissos',
     lista(objeto((l) => ({ competicaoId: l('competicaoId', texto), rodada: l('rodada', numero) }))),
   ),
+});
+
+const dataV3: Validador<DataV3> = objeto(camposData);
+
+const data: Validador<DataDoCalendario> = objeto((ler) => ({
+  ...camposData(ler),
+  meio: ler('meio', booleano),
 }));
 
-const resumo: Validador<ResumoDoJogo> = objeto((ler) => ({
+const placar = par(numero, numero);
+
+const confronto: Validador<Confronto> = objeto((ler) => ({
+  mandante: ler('mandante', texto),
+  visitante: ler('visitante', texto),
+  placares: ler('placares', lista(placar)),
+  penaltis: ler('penaltis', ouNulo(placar)),
+  vencedor: ler('vencedor', ouNulo(texto)),
+}));
+
+const faseDeCopa: Validador<FaseDeCopa> = objeto((ler) => ({
+  clubes: ler('clubes', numero),
+  preliminar: ler('preliminar', booleano),
+  idaEVolta: ler('idaEVolta', booleano),
+  neutro: ler('neutro', booleano),
+  entram: ler('entram', lista(texto)),
+  confrontos: ler('confrontos', lista(confronto)),
+}));
+
+const grupoDeCopa: Validador<GrupoDeCopa> = objeto((ler) => ({
+  clubes: ler('clubes', lista(texto)),
+  rodadas: ler('rodadas', lista(lista(jogoMarcado))),
+  jogos: ler('jogos', lista(jogoDisputado)),
+}));
+
+const etapaDaCopa: Validador<EtapaDaCopa> = uniao<EtapaDaCopa>([
+  objeto((ler) => ({
+    tipo: ler('tipo', literal('grupo')),
+    rodada: ler('rodada', numero),
+    semana: ler('semana', numero),
+    meio: ler('meio', booleano),
+  })),
+  objeto((ler) => ({
+    tipo: ler('tipo', literal('fase')),
+    fase: ler('fase', numero),
+    jogo: ler('jogo', umDe([0, 1])),
+    semana: ler('semana', numero),
+    meio: ler('meio', booleano),
+  })),
+]);
+
+const premiosDaCopa: Validador<PremiosDaCopa> = objeto((ler) => ({
+  entrada: ler('entrada', numero),
+  grupos: ler('grupos', numero),
+  vencerFase: ler('vencerFase', lista(numero)),
+  final: ler('final', numero),
+  campeao: ler('campeao', numero),
+}));
+
+const copa: Validador<CompeticaoCopa> = objeto((ler) => ({
+  id: ler('id', texto),
+  tipo: ler('tipo', literal('copa')),
+  copa: ler('copa', umDe(TIPOS_DE_COPA)),
+  pais: ler('pais', ouNulo(umDe(PAISES_FUTEBOL))),
+  grupos: ler('grupos', lista(grupoDeCopa)),
+  fases: ler('fases', lista(faseDeCopa)),
+  etapas: ler('etapas', lista(etapaDaCopa)),
+  premios: ler('premios', premiosDaCopa),
+  artilharia: ler('artilharia', registro(numero)),
+  campeao: ler('campeao', ouNulo(texto)),
+}));
+
+const modo: Validador<ModoFutebol> = uniao<ModoFutebol>([
+  objeto((l) => ({ tipo: l('tipo', literal('mundo')), pais: l('pais', umDe(PAISES_FUTEBOL)) })),
+  objeto((l) => ({ tipo: l('tipo', literal('classico')), divisoes: l('divisoes', umDe([4, 8])) })),
+]);
+
+type ResumoV3 = Omit<ResumoDoJogo, 'penaltis'>;
+
+const camposResumo = (ler: Leitor): ResumoV3 => ({
   competicaoId: ler('competicaoId', texto),
   rodada: ler('rodada', numero),
   mandante: ler('mandante', texto),
@@ -292,9 +389,16 @@ const resumo: Validador<ResumoDoJogo> = objeto((ler) => ({
       })),
     ),
   ),
+});
+
+const resumoV3: Validador<ResumoV3> = objeto(camposResumo);
+
+const resumo: Validador<ResumoDoJogo> = objeto((ler) => ({
+  ...camposResumo(ler),
+  penaltis: ler('penaltis', ouNulo(placar)),
 }));
 
-type RegistroV2 = Omit<RegistroTemporada, 'desfecho' | 'reputacao' | 'artilheiro'>;
+type RegistroV2 = Omit<RegistroTemporada, 'desfecho' | 'reputacao' | 'artilheiro' | 'copas'>;
 
 const camposRegistroV2 = (ler: Leitor): RegistroV2 => ({
   temporada: ler('temporada', numero),
@@ -308,7 +412,9 @@ const camposRegistroV2 = (ler: Leitor): RegistroV2 => ({
 
 const registroV2: Validador<RegistroV2> = objeto(camposRegistroV2);
 
-const registroTemporada: Validador<RegistroTemporada> = objeto((ler) => ({
+type RegistroV3 = Omit<RegistroTemporada, 'copas'>;
+
+const camposRegistroV3 = (ler: Leitor): RegistroV3 => ({
   ...camposRegistroV2(ler),
   desfecho: ler('desfecho', umDe(['campeao', 'acesso', 'meio', 'rebaixado'])),
   reputacao: ler('reputacao', numero),
@@ -316,10 +422,30 @@ const registroTemporada: Validador<RegistroTemporada> = objeto((ler) => ({
     'artilheiro',
     ouNulo(objeto((l) => ({ nome: l('nome', texto), gols: l('gols', numero) }))),
   ),
+});
+
+const registroV3: Validador<RegistroV3> = objeto(camposRegistroV3);
+
+const registroTemporada: Validador<RegistroTemporada> = objeto((ler) => ({
+  ...camposRegistroV3(ler),
+  copas: ler('copas', lista(umDe(TIPOS_DE_COPA))),
 }));
 
-type SaveV2 = Omit<
+/** Formato da versão 3 (Fase 4): um país só, sem copas. */
+type SaveV3 = Omit<
   SaveFutebol,
+  'versao' | 'modo' | 'competicoes' | 'copas' | 'calendario' | 'ultimosJogos' | 'historico'
+> & {
+  versao: 3;
+  modo: { tipo: 'mundo'; pais: PaisFutebol };
+  competicoes: Record<string, LigaV3>;
+  calendario: DataV3[];
+  ultimosJogos: Record<string, ResumoV3>;
+  historico: RegistroV3[];
+};
+
+type SaveV2 = Omit<
+  SaveV3,
   'versao' | 'tecnicos' | 'clubes' | 'historico' | 'noticias' | 'convites' | 'vez' | 'carreira'
 > & {
   versao: 2;
@@ -340,27 +466,34 @@ type SaveV1 = Omit<
 
 type Comum = Omit<SaveV1, 'versao' | 'clubes' | 'jogadores'>;
 
-const camposComuns = (ler: Leitor): Comum => ({
-  esporte: ler('esporte', literal('futebol')),
+type Antigos = 'modo' | 'competicoes' | 'calendario' | 'ultimosJogos';
+
+/** Campos que mudaram de formato na versão 4: lidos à parte. */
+const camposAntigos = (ler: Leitor): Pick<Comum, Antigos> => ({
   modo: ler(
     'modo',
     objeto((l) => ({ tipo: l('tipo', literal('mundo')), pais: l('pais', umDe(PAISES_FUTEBOL)) })),
   ),
+  calendario: ler('calendario', lista(dataV3)),
+  competicoes: ler('competicoes', registro(ligaV3)),
+  ultimosJogos: ler('ultimosJogos', registro(resumoV3)),
+});
+
+const camposComuns = (ler: Leitor): Omit<Comum, Antigos> => ({
+  esporte: ler('esporte', literal('futebol')),
   duracao: ler('duracao', umDe(['completa', 'curta'])),
   rng: ler('rng', quadra(numero)),
   contador: ler('contador', numero),
   temporada: ler('temporada', numero),
   dataAtual: ler('dataAtual', numero),
   situacao: ler('situacao', umDe(['emAndamento', 'fimDeTemporada'])),
-  calendario: ler('calendario', lista(data)),
   tecnicos: ler('tecnicos', registro(tecnicoV2)),
-  competicoes: ler('competicoes', registro(liga)),
-  ultimosJogos: ler('ultimosJogos', registro(resumo)),
   historico: ler('historico', lista(registroV2)),
 });
 
 const saveV1: Validador<SaveV1> = objeto((ler) => ({
   ...camposComuns(ler),
+  ...camposAntigos(ler),
   versao: ler('versao', literal(1)),
   clubes: ler('clubes', registro(clubeV1)),
   jogadores: ler('jogadores', registro(jogadorV1)),
@@ -395,7 +528,7 @@ const noticia: Validador<Noticia> = objeto((ler) => ({
   para: ler('para', texto),
 }));
 
-const camposV2 = (ler: Leitor): Omit<SaveV2, 'versao'> => ({
+const camposV2 = (ler: Leitor): Omit<SaveV2, 'versao' | Antigos> => ({
   ...camposComuns(ler),
   clubes: ler('clubes', registro(clubeV2)),
   jogadores: ler('jogadores', registro(jogador)),
@@ -407,6 +540,7 @@ const camposV2 = (ler: Leitor): Omit<SaveV2, 'versao'> => ({
 
 const saveV2: Validador<SaveV2> = objeto((ler) => ({
   ...camposV2(ler),
+  ...camposAntigos(ler),
   versao: ler('versao', literal(2)),
 }));
 
@@ -424,16 +558,32 @@ const eventoDeCarreira: Validador<EventoDeCarreira> = objeto((ler) => ({
   tipo: ler('tipo', umDe(['demitidoPorResultado', 'demitidoPorCaixa', 'contratado'])),
 }));
 
-const saveV3: Validador<SaveFutebol> = objeto((ler) => ({
+const camposV3 = (ler: Leitor): Omit<SaveV3, 'versao' | 'historico' | Antigos> => ({
   ...camposV2(ler),
-  versao: ler('versao', literal(3)),
   tecnicos: ler('tecnicos', registro(tecnico)),
   clubes: ler('clubes', registro(clube)),
-  historico: ler('historico', lista(registroTemporada)),
   noticias: ler('noticias', lista(noticia)),
   convites: ler('convites', lista(convite)),
   vez: ler('vez', texto),
   carreira: ler('carreira', lista(eventoDeCarreira)),
+});
+
+const saveV3: Validador<SaveV3> = objeto((ler) => ({
+  ...camposV3(ler),
+  ...camposAntigos(ler),
+  versao: ler('versao', literal(3)),
+  historico: ler('historico', lista(registroV3)),
+}));
+
+const saveV4: Validador<SaveFutebol> = objeto((ler) => ({
+  ...camposV3(ler),
+  versao: ler('versao', literal(4)),
+  modo: ler('modo', modo),
+  competicoes: ler('competicoes', registro(liga)),
+  copas: ler('copas', registro(copa)),
+  calendario: ler('calendario', lista(data)),
+  ultimosJogos: ler('ultimosJogos', registro(resumo)),
+  historico: ler('historico', lista(registroTemporada)),
 }));
 
 /** v1 → v2 (Fase 3): finanças dos clubes, mercado e números da temporada dos jogadores. */
@@ -443,7 +593,10 @@ export const migrarV1 = (v1: SaveV1): SaveV2 => ({
   clubes: Object.fromEntries(
     Object.entries(v1.clubes).map(([id, c]) => [
       id,
-      { ...c, financas: financasIniciais(c.prestigio, c.divisao) },
+      {
+        ...c,
+        financas: financasIniciais(c.prestigio, nivelDaDivisao(v1.modo, c.pais, c.divisao)),
+      },
     ]),
   ),
   jogadores: Object.fromEntries(
@@ -459,7 +612,7 @@ export const migrarV1 = (v1: SaveV1): SaveV2 => ({
  * v2 → v3 (Fase 4): confiança da diretoria, demissões, convites, vez de cada técnico humano e
  * histórico com desfecho, reputação e artilheiro (desconhecidos nas temporadas antigas).
  */
-export const migrarV2 = (v2: SaveV2): SaveFutebol => {
+export const migrarV2 = (v2: SaveV2): SaveV3 => {
   const humano = Object.values(v2.tecnicos).find((t) => t.controle.tipo === 'humano');
   return {
     ...v2,
@@ -483,6 +636,24 @@ export const migrarV2 = (v2: SaveV2): SaveFutebol => {
   };
 };
 
+/**
+ * v3 → v4 (Fase 5): ligas com pirâmide, datas de meio de semana, copas e títulos de copa no
+ * histórico. O save antigo tem um país só; as copas aparecem a partir da próxima temporada.
+ */
+export const migrarV3 = (v3: SaveV3): SaveFutebol => ({
+  ...v3,
+  versao: 4,
+  competicoes: Object.fromEntries(
+    Object.entries(v3.competicoes).map(([id, { pais, ...l }]) => [id, { ...l, piramide: pais }]),
+  ),
+  copas: {},
+  calendario: v3.calendario.map((d) => ({ ...d, meio: false })),
+  ultimosJogos: Object.fromEntries(
+    Object.entries(v3.ultimosJogos).map(([id, r]) => [id, { ...r, penaltis: null }]),
+  ),
+  historico: v3.historico.map((h) => ({ ...h, copas: [] })),
+});
+
 const versaoDe = (dados: unknown): unknown =>
   typeof dados === 'object' && dados !== null && 'versao' in dados ? dados.versao : undefined;
 
@@ -494,11 +665,15 @@ export const lerSave = (dados: unknown): Resultado<SaveFutebol> => {
   const versao = versaoDe(dados);
   if (versao === 1) {
     const v1 = saveV1(dados, 'save');
-    return v1.ok ? { ok: true, valor: migrarV2(migrarV1(v1.valor)) } : v1;
+    return v1.ok ? { ok: true, valor: migrarV3(migrarV2(migrarV1(v1.valor))) } : v1;
   }
   if (versao === 2) {
     const v2 = saveV2(dados, 'save');
-    return v2.ok ? { ok: true, valor: migrarV2(v2.valor) } : v2;
+    return v2.ok ? { ok: true, valor: migrarV3(migrarV2(v2.valor)) } : v2;
   }
-  return saveV3(dados, 'save');
+  if (versao === 3) {
+    const v3 = saveV3(dados, 'save');
+    return v3.ok ? { ok: true, valor: migrarV3(v3.valor) } : v3;
+  }
+  return saveV4(dados, 'save');
 };

@@ -1,10 +1,13 @@
 import { useTranslation } from 'react-i18next';
+import type { ClubeFutebol } from '../../../engine/futebol/jogo/tipos';
+import { useNomeDaCompeticao } from '../../jogo/NomeDaCompeticao';
 import { Link } from 'react-router';
 import {
   elencoDe,
   forcaDoClube,
   objetivoDoClube,
   posicaoNaTabela,
+  ligaDoClube,
   proximoJogo,
   tabelaDaLiga,
   ultimosResultados,
@@ -31,10 +34,16 @@ export const Escritorio = () => {
   const tabela = tabelaDaLiga(save, liga);
   const minhaPosicao = posicaoNaTabela(tabela, clube.id);
   const proximo = proximoJogo(save, clube.id);
+  const nomeDaCompeticao = useNomeDaCompeticao();
   const adversario =
     proximo === null
       ? undefined
       : save.clubes[proximo.mandante === clube.id ? proximo.visitante : proximo.mandante];
+  // O adversário de copa pode ser de outra divisão ou de outro país: posição na liga dele.
+  const posicaoNaLiga = (c: ClubeFutebol): number => {
+    const l = ligaDoClube(save, c);
+    return l === undefined ? 0 : posicaoNaTabela(tabelaDaLiga(save, l), c.id);
+  };
   const tecnicoAdversario =
     adversario === undefined ? undefined : save.tecnicos[adversario.tecnicoId];
 
@@ -102,7 +111,14 @@ export const Escritorio = () => {
         <section className={comum.cartao}>
           <p className={comum.rotulo}>
             {t('escritorio.proximoJogo')} ·{' '}
-            {proximo.mandante === clube.id ? t('escritorio.emCasa') : t('escritorio.fora')}
+            {proximo.copa?.neutro === true
+              ? t('escritorio.neutro')
+              : proximo.mandante === clube.id
+                ? t('escritorio.emCasa')
+                : t('escritorio.fora')}
+          </p>
+          <p className={estilos.estilo}>
+            {nomeDaCompeticao(save, proximo.competicaoId, proximo.rodada)}
           </p>
           <div className={estilos.confronto}>
             {[clube, adversario].map((c) => (
@@ -110,7 +126,7 @@ export const Escritorio = () => {
                 <Escudo sigla={c.sigla} cores={c.cores} tamanho={40} />
                 <strong>{c.nome}</strong>
                 <span className={comum.numero}>
-                  {t('escritorio.posicao', { n: posicaoNaTabela(tabela, c.id) })} ·{' '}
+                  {t('escritorio.posicao', { n: posicaoNaLiga(c) })} ·{' '}
                   {t('escritorio.forca', { n: Math.round(forcaDoClube(save, c)) })}
                 </span>
                 <Bolinhas resultados={ultimosResultados(save, c.id)} />

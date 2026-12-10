@@ -18,7 +18,7 @@ import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { dinheiro, pessoas } from '../../jogo/dinheiro';
-import { useNomeDaDivisao } from '../../jogo/NomeDaDivisao';
+import { useNomeDaCompeticao } from '../../jogo/NomeDaCompeticao';
 import { PainelDeMudancas } from './PainelDeMudancas';
 import { comMudanca, prepararAoVivo, useRelogio, VELOCIDADES, type Rodada } from './useRodada';
 import estilos from './RodadaAoVivo.module.css';
@@ -36,7 +36,7 @@ export const RodadaAoVivo = () => {
 const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => void }) => {
   const { t } = useTranslation();
   const navegar = useNavigate();
-  const nomeDaDivisao = useNomeDaDivisao();
+  const nomeDaCompeticao = useNomeDaCompeticao();
   const meu = useMeuJogo();
   const { save } = meu;
   const definir = useJogo((s) => s.definir);
@@ -45,7 +45,8 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   // No intervalo e na pausa, cada técnico humano mexe no próprio time, um de cada vez.
   const [passo, setPasso] = useState(0);
   const { minha } = rodada;
-  const liga = save.competicoes[minha.partida.competicaoId] ?? meu.liga;
+  const competicaoId = minha.partida.competicaoId;
+  const liga = save.competicoes[competicaoId];
   const daVez = rodada.vezes[passo];
   const humanas = new Set(rodada.vezes.map((v) => v.jogada));
   const clubesHumanos = new Set(rodada.vezes.map((v) => save.tecnicos[v.tecnicoId]?.clubeId ?? ''));
@@ -78,11 +79,15 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const outros = [
     ...rodada.jogadas.filter((j, i) => j !== minha && humanas.has(i)),
     ...rodada.jogadas.filter(
-      (j, i) => j !== minha && !humanas.has(i) && j.partida.competicaoId === liga.id,
+      (j, i) => j !== minha && !humanas.has(i) && j.partida.competicaoId === competicaoId,
     ),
   ];
-  const antes = tabelaDaLiga(save, liga);
-  const agora = tabelaDaLiga(save, liga, parciaisDaRodada(rodada.jogadas, relogio.chave, liga.id));
+  const antes = liga === undefined ? [] : tabelaDaLiga(save, liga);
+  const agora =
+    liga === undefined
+      ? []
+      : tabelaDaLiga(save, liga, parciaisDaRodada(rodada.jogadas, relogio.chave, liga.id));
+  const agregado = minha.partida.copa?.agregado ?? null;
 
   return (
     <main className={estilos.tela}>
@@ -91,8 +96,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           {textoDoRelogio}
         </div>
         <div className={estilos.competicao}>
-          {nomeDaDivisao(liga.pais, liga.divisao)} ·{' '}
-          {t('rodada.rodada', { n: minha.partida.rodada + 1 })}
+          {nomeDaCompeticao(save, competicaoId, minha.partida.rodada)}
         </div>
         <div className={estilos.velocidades} role="group" aria-label={t('rodada.velocidade')}>
           {VELOCIDADES.map((v) => (
@@ -139,6 +143,19 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
             </span>
           )}
         </div>
+        {agregado !== null && (
+          <p className={estilos.posse}>
+            {t('copa.agregado', { casa: agregado[0] + placar[0], fora: agregado[1] + placar[1] })}
+          </p>
+        )}
+        {relogio.parada === 'fim' && minha.resultado.penaltis !== null && (
+          <p className={estilos.posse}>
+            {t('copa.penaltis', {
+              casa: minha.resultado.penaltis[0],
+              fora: minha.resultado.penaltis[1],
+            })}
+          </p>
+        )}
         <ul className={estilos.lances}>
           {eventos
             .filter(
@@ -180,45 +197,47 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         </ul>
       </section>
 
-      <section
-        className={tabelaAberta ? `${estilos.gaveta} ${estilos.gavetaAberta}` : estilos.gaveta}
-      >
-        <button
-          type="button"
-          className={estilos.puxador}
-          aria-expanded={tabelaAberta}
-          onClick={() => {
-            setTabelaAberta(!tabelaAberta);
-          }}
+      {liga !== undefined && (
+        <section
+          className={tabelaAberta ? `${estilos.gaveta} ${estilos.gavetaAberta}` : estilos.gaveta}
         >
-          {tabelaAberta ? '▼' : '▲'} {t('rodada.classificacaoAoVivo')}
-        </button>
-        {tabelaAberta && (
-          <ol className={estilos.tabelaAoVivo}>
-            {agora.map((l, i) => {
-              const c = save.clubes[l.clubeId];
-              const variacao = posicaoNaTabela(antes, l.clubeId) - (i + 1);
-              return (
-                <li
-                  key={l.clubeId}
-                  className={clubesHumanos.has(l.clubeId) ? estilos.eu : undefined}
-                >
-                  <span className={comum.numero}>{i + 1}º</span>
-                  <span>{c?.nome}</span>
-                  <span className={comum.numero}>{l.pontos}</span>
-                  <span
-                    className={
-                      variacao > 0 ? estilos.subiu : variacao < 0 ? estilos.desceu : undefined
-                    }
+          <button
+            type="button"
+            className={estilos.puxador}
+            aria-expanded={tabelaAberta}
+            onClick={() => {
+              setTabelaAberta(!tabelaAberta);
+            }}
+          >
+            {tabelaAberta ? '▼' : '▲'} {t('rodada.classificacaoAoVivo')}
+          </button>
+          {tabelaAberta && (
+            <ol className={estilos.tabelaAoVivo}>
+              {agora.map((l, i) => {
+                const c = save.clubes[l.clubeId];
+                const variacao = posicaoNaTabela(antes, l.clubeId) - (i + 1);
+                return (
+                  <li
+                    key={l.clubeId}
+                    className={clubesHumanos.has(l.clubeId) ? estilos.eu : undefined}
                   >
-                    {variacao > 0 ? `▲${variacao}` : variacao < 0 ? `▼${-variacao}` : ''}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
+                    <span className={comum.numero}>{i + 1}º</span>
+                    <span>{c?.nome}</span>
+                    <span className={comum.numero}>{l.pontos}</span>
+                    <span
+                      className={
+                        variacao > 0 ? estilos.subiu : variacao < 0 ? estilos.desceu : undefined
+                      }
+                    >
+                      {variacao > 0 ? `▲${variacao}` : variacao < 0 ? `▼${-variacao}` : ''}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+      )}
 
       {(relogio.parada === 'intervalo' || relogio.parada === 'pausa') &&
         daVez !== undefined &&

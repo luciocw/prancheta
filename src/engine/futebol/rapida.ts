@@ -76,8 +76,20 @@ export const simularRapida = (
   }
   eventos.sort((x, y) => x.t - y.t);
   let penaltis: [number, number] | null = null;
-  let vencedor: Lado | null = gols[0] > gols[1] ? 0 : gols[1] > gols[0] ? 1 : null;
-  if (vencedor === null && opcoes.mataMata) {
+  const ida = opcoes.agregado ?? [0, 0];
+  const soma = (): [number, number] => [gols[0] + ida[0], gols[1] + ida[1]];
+  const quem = (): Lado | null => {
+    const [a, b] = opcoes.mataMata ? soma() : gols;
+    return a > b ? 0 : b > a ? 1 : null;
+  };
+  let vencedor: Lado | null = quem();
+  let prorrogacao = false;
+  if (vencedor === null && opcoes.mataMata && opcoes.agregado !== undefined) {
+    const a = rng.inteiro(2, 5);
+    penaltis = rng.chance(0.5) ? [a + 1, a] : [a, a + 1];
+    vencedor = penaltis[0] > penaltis[1] ? 0 : 1;
+  } else if (vencedor === null && opcoes.mataMata) {
+    prorrogacao = true;
     const extra = [rng.poisson(medias[0] / 3), rng.poisson(medias[1] / 3)];
     gols[0] += extra[0] ?? 0;
     gols[1] += extra[1] ?? 0;
@@ -94,7 +106,7 @@ export const simularRapida = (
     penaltis,
     vencedor,
     eventos,
-    duracao: { primeiro: 47, segundo: 49, prorrogacao: opcoes.mataMata && penaltis !== null },
+    duracao: { primeiro: 47, segundo: 49, prorrogacao },
     participantes: [
       times[0].escalacao.titulares.map((t) => t.jogadorId),
       times[1].escalacao.titulares.map((t) => t.jogadorId),

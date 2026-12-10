@@ -23,6 +23,9 @@ import {
 } from '../../src/engine/futebol/jogo/temporada';
 import type { SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
 
+const datasDaLiga = (save: SaveFutebol, id: string): number =>
+  save.calendario.filter((d) => d.compromissos.some((c) => c.competicaoId === id)).length;
+
 const jogarTemporada = (save: SaveFutebol): SaveFutebol => {
   let s = save;
   while (s.situacao === 'emAndamento') s = simularDataInteira(s);
@@ -33,16 +36,18 @@ describe('jogo do futebol: uma temporada da Série D', () => {
   const inicial = novoJogo({
     semente: 7,
     tecnicos: [{ nome: 'Lucio', inicio: { tipo: 'sorteio' } }],
-    pais: 'BR',
+    modo: { tipo: 'mundo', pais: 'BR' },
     duracao: 'completa',
   });
 
-  it('sorteia um clube da Série D para o humano e cria 4 ligas com 30 rodadas', () => {
+  it('sorteia um clube da Série D para o humano e cria as 19 ligas do mundo', () => {
     const clube = clubeDoTecnico(inicial, ID_HUMANO);
     expect(clube?.divisao).toBe(4);
     expect(clube?.escalacao?.titulares).toHaveLength(11);
-    expect(Object.keys(inicial.competicoes)).toHaveLength(4);
-    expect(inicial.calendario).toHaveLength(30);
+    expect(Object.keys(inicial.competicoes)).toHaveLength(19);
+    expect(Object.keys(inicial.clubes)).toHaveLength(292);
+    expect(datasDaLiga(inicial, 'liga-br-4')).toBe(30);
+    expect(datasDaLiga(inicial, 'liga-uy-1')).toBe(22);
     for (const c of Object.values(inicial.clubes))
       expect(c.elenco.length).toBeGreaterThanOrEqual(20);
   });
@@ -51,11 +56,11 @@ describe('jogo do futebol: uma temporada da Série D', () => {
     const s = novoJogo({
       semente: 1,
       tecnicos: [{ nome: 'X', inicio: { tipo: 'livre', clubeId: 'br-corcovado-fc' } }],
-      pais: 'BR',
+      modo: { tipo: 'mundo', pais: 'BR' },
       duracao: 'curta',
     });
     expect(clubeDoTecnico(s, ID_HUMANO)?.id).toBe('br-corcovado-fc');
-    expect(s.calendario).toHaveLength(15);
+    expect(datasDaLiga(s, 'liga-br-1')).toBe(15);
   });
 
   it('o próximo jogo e os últimos resultados acompanham a rodada', () => {
@@ -102,7 +107,8 @@ describe('jogo do futebol: uma temporada da Série D', () => {
     const fim = jogarTemporada(inicial);
     expect(fim.situacao).toBe('fimDeTemporada');
     const ligas = fimDasLigas(fim);
-    for (const f of ligas) for (const l of f.tabela) expect(l.jogos).toBe(30);
+    for (const f of ligas)
+      for (const l of f.tabela) expect(l.jogos).toBe(2 * (f.liga.clubes.length - 1));
     const clube = clubeDoTecnico(fim, ID_HUMANO);
     if (clube === undefined) throw new Error('sem clube');
     const desfecho = desfechoDoClube(ligas, clube.id);
@@ -115,7 +121,7 @@ describe('jogo do futebol: uma temporada da Série D', () => {
     const divisaoNova = nova.clubes[clube.id]?.divisao;
     expect(divisaoNova).toBe(desfecho === 'meio' ? 4 : 3);
     for (const liga of Object.values(nova.competicoes)) {
-      expect(liga.clubes).toHaveLength(16);
+      expect(liga.clubes).toHaveLength(fim.competicoes[liga.id]?.clubes.length ?? 0);
       expect(tabelaDaLiga(nova, liga).every((l) => l.jogos === 0)).toBe(true);
     }
   });
@@ -139,7 +145,7 @@ describe('jogadores entre as rodadas', () => {
   const inicial = novoJogo({
     semente: 11,
     tecnicos: [{ nome: 'Y', inicio: { tipo: 'sorteio' } }],
-    pais: 'BR',
+    modo: { tipo: 'mundo', pais: 'BR' },
     duracao: 'completa',
   });
 
@@ -172,9 +178,10 @@ describe('jogadores entre as rodadas', () => {
     expect(suspensos).toBeGreaterThan(0);
     expect(Object.values(s.jogadores).some((j) => j.amarelos >= 3)).toBe(true);
     const nova = iniciarNovaTemporada(s);
-    expect(Object.values(nova.jogadores).every((j) => j.amarelos === 0 && j.condicao === 100)).toBe(
-      true,
-    );
+    // A Supercopa pode já ter sido jogada sozinha; quem não jogou começa zerado.
+    const parados = Object.values(nova.jogadores).filter((j) => j.jogos === 0);
+    expect(parados.length).toBeGreaterThan(5000);
+    expect(parados.every((j) => j.amarelos === 0 && j.condicao === 100)).toBe(true);
   });
 
   it('a foto do intervalo mostra 11 em campo, o banco e nenhuma troca do humano', () => {
@@ -203,7 +210,7 @@ describe('rodada ao vivo', () => {
   const inicial = novoJogo({
     semente: 5,
     tecnicos: [{ nome: 'Z', inicio: { tipo: 'sorteio' } }],
-    pais: 'BR',
+    modo: { tipo: 'mundo', pais: 'BR' },
     duracao: 'completa',
   });
   const rodada = prepararRodada(inicial);

@@ -14,7 +14,7 @@ export const ECONOMIA = {
   capacidadeCrescimento: 1.08,
   capacidadeMaxima: 75_000,
   /** Comissão técnica, base, viagens e impostos: fração da receita semanal estimada. */
-  operacional: 0.35,
+  operacional: 0.38,
   /** Fração do valor obtida numa venda de emergência para o exterior. */
   vendaExterior: 0.6,
   /** $ por lugar por semana. */
@@ -54,15 +54,15 @@ export const ECONOMIA = {
   listaMaxima: 60,
 } as const;
 
-/** Semanas da temporada e semana de cada rodada (doc 03, seção 4). */
-export const SEMANAS_DA_TEMPORADA = { completa: 34, curta: 17 } as const;
-export const semanaDaRodada = (duracao: 'completa' | 'curta', rodada: number): number =>
-  duracao === 'completa' ? rodada + 3 : rodada + 2;
+/** Valores de uma divisão: os da divisão brasileira de referência vezes a riqueza (doc 03, seção 1). */
+const daBase = (tabela: readonly number[], base: number): number =>
+  tabela[Math.min(tabela.length - 1, Math.max(0, base))] ?? 0;
 
-const daDivisao = (tabela: readonly number[], divisao: number): number =>
-  tabela[Math.min(tabela.length, Math.max(1, divisao)) - 1] ?? 0;
+export type ReferenciaEconomica = { base: number; riqueza: number };
 
-export const ingressoSugerido = (divisao: number): number => daDivisao(ECONOMIA.ingresso, divisao);
-export const tvPorJogo = (divisao: number): number => daDivisao(ECONOMIA.tvPorJogo, divisao);
-export const premioDoCampeao = (divisao: number): number =>
-  daDivisao(ECONOMIA.premioCampeao, divisao);
+export const ingressoSugerido = (n: ReferenciaEconomica): number =>
+  Math.round(daBase(ECONOMIA.ingresso, n.base) * Math.sqrt(n.riqueza));
+export const tvPorJogo = (n: ReferenciaEconomica): number =>
+  daBase(ECONOMIA.tvPorJogo, n.base) * n.riqueza;
+export const premioDoCampeao = (n: ReferenciaEconomica): number =>
+  daBase(ECONOMIA.premioCampeao, n.base) * n.riqueza;

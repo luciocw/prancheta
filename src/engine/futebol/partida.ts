@@ -32,6 +32,11 @@ export type OpcoesPartida = {
   mando: boolean;
   /** Mata-mata em jogo único: prorrogação e pênaltis se empatar. */
   mataMata: boolean;
+  /**
+   * Jogo de volta: gols da ida, do ponto de vista deste jogo. Com o agregado empatado,
+   * vai direto aos pênaltis, sem prorrogação (doc 03, seção 3).
+   */
+  agregado?: readonly [number, number];
 };
 
 /** Mudança pedida pelo técnico (intervalo ou pausa), aplicada no início do instante `t`. */
@@ -602,17 +607,22 @@ const executar = (
   eventos.push({ tipo: 'fimDoTempoNormal', t });
 
   let penaltis: [number, number] | null = null;
-  if (opcoes.mataMata && gols[0] === gols[1]) {
+  const ida = opcoes.agregado ?? [0, 0];
+  const total = (): [number, number] => [gols[0] + ida[0], gols[1] + ida[1]];
+  if (opcoes.mataMata && opcoes.agregado !== undefined) {
+    if (total()[0] === total()[1]) penaltis = disputaDePenaltis(lados, rng, t, eventos);
+  } else if (opcoes.mataMata && gols[0] === gols[1]) {
     duracao.prorrogacao = true;
     for (let i = 0; i < 30; i++, t++) jogarInstante(t, 91 + i);
     eventos.push({ tipo: 'fimDaProrrogacao', t });
     if (gols[0] === gols[1]) penaltis = disputaDePenaltis(lados, rng, t, eventos);
   }
 
+  const [soma0, soma1] = opcoes.mataMata ? total() : [gols[0], gols[1]];
   const vencedor: Lado | null =
-    gols[0] > gols[1]
+    soma0 > soma1
       ? 0
-      : gols[1] > gols[0]
+      : soma1 > soma0
         ? 1
         : penaltis === null
           ? null

@@ -17,9 +17,11 @@ const jogarRodada = async (page: Page, mexerNoIntervalo = false): Promise<void> 
   await expect(painel).toBeVisible();
   if (mexerNoIntervalo) {
     await painel.getByRole('button', { name: 'Ofensiva' }).click();
+    const restam = painel.getByText(/restam \d de 5/);
+    const antes = Number((await restam.textContent())?.match(/restam (\d)/)?.[1]);
     await painel.getByRole('list', { name: 'Em campo' }).getByRole('button').nth(10).click();
     await painel.getByRole('list', { name: 'Reservas' }).getByRole('button').first().click();
-    await expect(painel.getByText('restam 4 de 5')).toBeVisible();
+    await expect(restam).toContainText(`restam ${String(antes - 1)} de 5`);
   }
   await painel.getByRole('button', { name: 'Segundo tempo' }).click();
   await page.getByRole('button', { name: 'Pular' }).click();
@@ -41,16 +43,23 @@ test('joga uma temporada curta da Série D do sorteio ao fim, salva e continua',
     'true',
   );
 
+  // A semana pode se repetir (jogo de copa no meio da semana): a manchete muda a cada data.
+  const manchete = page.getByRole('heading', { level: 2 }).first();
+  const antes = await manchete.textContent();
   await jogarRodada(page, true);
-  await expect(page.getByText('Sem 3')).toBeVisible();
+  await expect(manchete).not.toHaveText(antes ?? '');
+  const depois = await manchete.textContent();
 
   // Recarregar a página e continuar do salvamento automático.
   await page.goto('./');
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.getByText('Sem 3')).toBeVisible();
+  await expect(manchete).toHaveText(depois ?? '');
 
-  for (let r = 1; r < 15; r++) {
-    await expect(page.getByText(`Sem ${String(r + 2)}`, { exact: true })).toBeVisible();
+  // Liga e copa até o fim: a quantidade de datas depende de até onde o time vai na copa.
+  const fim = page.getByRole('link', { name: 'Fim de temporada' });
+  for (let r = 0; r < 40 && !(await fim.isVisible()); r++) {
+    await expect(page.getByText('Manchete')).toBeVisible();
+    if (await fim.isVisible()) break;
     // Jogador lesionado ou suspenso bloqueia o JOGAR: o técnico acerta o time.
     if (await page.getByRole('button', { name: 'JOGAR' }).isVisible()) {
       await page.getByRole('link', { name: 'Elenco', exact: true }).click();

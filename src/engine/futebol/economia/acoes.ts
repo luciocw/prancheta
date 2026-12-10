@@ -1,4 +1,4 @@
-import { FAIXAS_FORCA } from '../liga';
+import { faixasDaPiramide, nivelDoClube, piramideDoClube } from '../mundo/piramide';
 import type { ClubeFutebol, SaveFutebol } from '../jogo/tipos';
 import type { JogadorFutebol } from '../tipos';
 import { salarioPedido } from '../valores';
@@ -39,8 +39,8 @@ const donoDe = (save: SaveFutebol, jogadorId: string): ClubeFutebol | undefined 
   Object.values(save.clubes).find((c) => c.elenco.includes(jogadorId));
 
 /** Divisão "natural" do jogador: a mais alta cuja faixa de Força ele alcança. */
-const nivelDoJogador = (save: SaveFutebol, j: JogadorFutebol): number => {
-  const faixas = FAIXAS_FORCA[save.modo.pais];
+const nivelDoJogador = (save: SaveFutebol, j: JogadorFutebol, clube: ClubeFutebol): number => {
+  const faixas = faixasDaPiramide(piramideDoClube(save.modo, clube));
   const i = faixas.findIndex(([min]) => j.forca >= min);
   return i < 0 ? faixas.length : i + 1;
 };
@@ -49,9 +49,9 @@ const nivelDoJogador = (save: SaveFutebol, j: JogadorFutebol): number => {
 export const salarioParaAssinar = (
   save: SaveFutebol,
   j: JogadorFutebol,
-  divisaoDoComprador: number,
+  comprador: ClubeFutebol,
 ): number => {
-  const desce = Math.max(0, divisaoDoComprador - nivelDoJogador(save, j));
+  const desce = Math.max(0, comprador.divisao - nivelDoJogador(save, j, comprador));
   return Math.round(salarioPedido(j.forca) * (1 + 0.15 * desce));
 };
 
@@ -85,7 +85,7 @@ export const fazerOferta = (
       ? { tipo: 'contraproposta', valor: item.preco }
       : { tipo: 'recusada', motivo: 'ofertaBaixa' };
   }
-  if (salario < salarioParaAssinar(save, j, comprador.divisao))
+  if (salario < salarioParaAssinar(save, j, comprador))
     return { tipo: 'recusada', motivo: 'salarioBaixo' };
   return {
     tipo: 'aceita',
@@ -210,11 +210,11 @@ export const renovarContrato = (save: SaveFutebol, jogadorId: string, temporadas
 };
 
 /** Banco: empréstimo de até 50% da receita anual estimada. */
-export const limiteDeEmprestimo = (clube: ClubeFutebol): number =>
+export const limiteDeEmprestimo = (save: SaveFutebol, clube: ClubeFutebol): number =>
   Math.max(
     0,
     Math.round(
-      receitaAnualEstimada(clube.prestigio, clube.financas.capacidade, clube.divisao) *
+      receitaAnualEstimada(clube.prestigio, clube.financas.capacidade, nivelDoClube(save, clube)) *
         ECONOMIA.limiteEmprestimo -
         clube.financas.divida,
     ),
@@ -224,7 +224,7 @@ export const pegarEmprestimo = (save: SaveFutebol, clubeId: string, valor: numbe
   const clube = save.clubes[clubeId];
   if (clube === undefined) return recusa('naoEncontrado');
   const v = Math.round(valor);
-  if (v <= 0 || v > limiteDeEmprestimo(clube)) return recusa('foraDoLimite');
+  if (v <= 0 || v > limiteDeEmprestimo(save, clube)) return recusa('foraDoLimite');
   const f = clube.financas;
   return {
     ok: true,
@@ -269,7 +269,7 @@ export const INGRESSO_MAXIMO_FATOR = 4;
 export const definirIngresso = (save: SaveFutebol, clubeId: string, preco: number): Acao => {
   const clube = save.clubes[clubeId];
   if (clube === undefined) return recusa('naoEncontrado');
-  const sugerido = ingressoSugerido(clube.divisao);
+  const sugerido = ingressoSugerido(nivelDoClube(save, clube));
   const p = Math.round(
     Math.max(sugerido * INGRESSO_MINIMO_FATOR, Math.min(sugerido * INGRESSO_MAXIMO_FATOR, preco)),
   );
@@ -285,7 +285,7 @@ export const investirEstrutura = (save: SaveFutebol, clubeId: string, valor: num
   if (v <= 0) return recusa('foraDoLimite');
   if (v > f.saldo) return recusa('semCaixa');
   if (f.estrutura >= ECONOMIA.estruturaMaxima) return recusa('foraDoLimite');
-  const receita = receitaAnualEstimada(clube.prestigio, f.capacidade, clube.divisao);
+  const receita = receitaAnualEstimada(clube.prestigio, f.capacidade, nivelDoClube(save, clube));
   return {
     ok: true,
     save: comFinancas(save, clube, {

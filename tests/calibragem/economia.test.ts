@@ -25,7 +25,7 @@ const porDivisao = (s: SaveFutebol, f: (id: string) => number): number[] =>
   DIVISOES.map((d) =>
     media(
       Object.values(s.clubes)
-        .filter((c) => c.divisao === d)
+        .filter((c) => c.pais === 'BR' && c.divisao === d)
         .map((c) => f(c.id)),
     ),
   );
@@ -46,7 +46,7 @@ describe('economia em 10 temporadas (Pronto quando da Fase 3)', () => {
       novoJogo({
         semente: 2026,
         tecnicos: [{ nome: 'IA', inicio: { tipo: 'sorteio' } }],
-        pais: 'BR',
+        modo: { tipo: 'mundo', pais: 'BR' },
         duracao: 'completa',
       }),
     );
@@ -54,6 +54,7 @@ describe('economia em 10 temporadas (Pronto quando da Fase 3)', () => {
     const linhas: string[] = [];
     let maxNoVermelho = 0;
     let maiorCaixa = 0;
+    let quemTemCaixa = '';
     const receitas: number[][] = [];
     const resultados: number[][] = [];
     const folhas: number[][] = [];
@@ -71,7 +72,7 @@ describe('economia em 10 temporadas (Pronto quando da Fase 3)', () => {
         DIVISOES.map((d) =>
           agregador(
             Object.keys(fimDoAno.clubes)
-              .filter((id) => divisaoAntiga(id) === d)
+              .filter((id) => fimDoAno.clubes[id]?.pais === 'BR' && divisaoAntiga(id) === d)
               .map(f),
           ),
         );
@@ -94,6 +95,9 @@ describe('economia em 10 temporadas (Pronto quando da Fase 3)', () => {
         ),
       );
       for (const id of Object.keys(s.clubes)) {
+        const razao =
+          (s.clubes[id]?.financas.saldo ?? 0) / Math.max(1, receitaFinal(fimDoAno, s, id));
+        if (razao > maiorCaixa) quemTemCaixa = `${id} T${String(t)}`;
         maiorCaixa = Math.max(
           maiorCaixa,
           (s.clubes[id]?.financas.saldo ?? 0) / Math.max(1, receitaFinal(fimDoAno, s, id)),
@@ -121,12 +125,12 @@ describe('economia em 10 temporadas (Pronto quando da Fase 3)', () => {
         ...linhas,
         `Força dos titulares: início ${inicio.map((x) => x.toFixed(1)).join(' / ')} · fim ${fim.map((x) => x.toFixed(1)).join(' / ')}`,
         `Receita média por temporada ${receitaMedia.map(mi).join(' / ')} · folha sobre a receita ${folhaSobreReceita.map((x) => `${Math.round(x * 100)}%`).join(' / ')}`,
-        `Clubes com 12+ semanas no vermelho (pior temporada): ${maxNoVermelho} · maior caixa depois dos investimentos: ${maiorCaixa.toFixed(2)}× a receita`,
+        `Clubes com 12+ semanas no vermelho (pior temporada): ${maxNoVermelho} · maior caixa depois dos investimentos: ${maiorCaixa.toFixed(2)}× a receita (${quemTemCaixa})`,
         `Elenco médio ${media(elencos).toFixed(1)} (${Math.min(...elencos)} a ${Math.max(...elencos)}) · idade média ${media(idades).toFixed(1)}`,
       ].join('\n'),
     );
 
-    expect(maxNoVermelho).toBeLessThanOrEqual(3); // menos de 5% dos 64 clubes
+    expect(maxNoVermelho).toBeLessThanOrEqual(14); // menos de 5% dos 292 clubes
     fim.forEach((f, i) => {
       expect(Math.abs(f - (inicio[i] ?? f))).toBeLessThanOrEqual(2.5);
     });
@@ -139,9 +143,60 @@ describe('economia em 10 temporadas (Pronto quando da Fase 3)', () => {
   });
 });
 
+describe('economia do Modo Clássico (8 divisões, 6 temporadas)', () => {
+  it('as divisões de baixo sobrevivem e a Força de cada divisão fica estável', () => {
+    let s = soIA(
+      novoJogo({
+        semente: 77,
+        tecnicos: [{ nome: 'IA', inicio: { tipo: 'sorteio' } }],
+        modo: { tipo: 'classico', divisoes: 8 },
+        duracao: 'completa',
+      }),
+    );
+    const forcas = (x: SaveFutebol): number[] =>
+      [1, 2, 3, 4, 5, 6, 7, 8].map((d) =>
+        media(
+          Object.values(x.clubes)
+            .filter((c) => c.divisao === d)
+            .map((c) => forcaDoTime(elencoDe(x, c))),
+        ),
+      );
+    const inicio = forcas(s);
+    let maxNoVermelho = 0;
+    for (let t = 1; t <= 6; t++) {
+      while (s.situacao === 'emAndamento') s = simularDataInteira(s);
+      maxNoVermelho = Math.max(
+        maxNoVermelho,
+        Object.values(s.clubes).filter((c) => c.financas.semanasNoVermelho >= 12).length,
+      );
+      s = iniciarNovaTemporada(s);
+    }
+    const fim = forcas(s);
+    const elencos = Object.values(s.clubes).map((c) => c.elenco.length);
+    console.log(
+      [
+        '',
+        'Modo Clássico, 8 divisões, 6 temporadas:',
+        `Força: início ${inicio.map((x) => x.toFixed(1)).join(' / ')}`,
+        `       fim    ${fim.map((x) => x.toFixed(1)).join(' / ')}`,
+        `Clubes com 12+ semanas no vermelho (pior temporada): ${maxNoVermelho} de 160 · elencos ${Math.min(...elencos)} a ${Math.max(...elencos)}`,
+      ].join('\n'),
+    );
+    expect(maxNoVermelho).toBeLessThanOrEqual(8); // 5% dos 160 clubes
+    fim.forEach((f, i) => {
+      expect(Math.abs(f - (inicio[i] ?? f))).toBeLessThanOrEqual(3);
+    });
+    expect(Math.min(...elencos)).toBeGreaterThanOrEqual(18);
+  }, 120_000);
+});
+
 /** Receita da temporada que acabou: o acumulado mais o que entrou no fechamento (últimas semanas e prêmios). */
+/** Linha do extrato do fechamento da temporada (depois dela, a Supercopa pode já ter sido jogada). */
+const fechamento = (fim: SaveFutebol, novo: SaveFutebol, id: string) =>
+  novo.clubes[id]?.financas.extrato.filter((l) => l.temporada === fim.temporada).at(-1);
+
 const receitaFinal = (fim: SaveFutebol, novo: SaveFutebol, id: string): number => {
-  const ultima = novo.clubes[id]?.financas.extrato.at(-1);
+  const ultima = fechamento(fim, novo, id);
   const entradas = Object.values(ultima?.lancamentos ?? {})
     .filter((v) => v > 0)
     .reduce((a, b) => a + b, 0);
@@ -149,5 +204,5 @@ const receitaFinal = (fim: SaveFutebol, novo: SaveFutebol, id: string): number =
 };
 
 /** Saldo no fechamento (contas finais e prêmios), antes de obra, estrutura e do mercado novo. */
-const saldoAntesDeInvestir = (_fim: SaveFutebol, novo: SaveFutebol, id: string): number =>
-  novo.clubes[id]?.financas.extrato.at(-1)?.saldo ?? 0;
+const saldoAntesDeInvestir = (fim: SaveFutebol, novo: SaveFutebol, id: string): number =>
+  fechamento(fim, novo, id)?.saldo ?? 0;

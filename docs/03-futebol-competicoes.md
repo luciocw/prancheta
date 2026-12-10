@@ -114,6 +114,16 @@ Regras do gerador de calendário:
 - Ligas com 12 times (22 rodadas) começam na semana 11 para terminar junto, na semana 32.
 - O calendário é o mesmo para todos os países, o que simplifica a simulação em paralelo.
 
+**Como ficou no motor (Fase 5):**
+
+- Cada semana tem até duas datas: o fim de semana (liga, Supercopa, Intercontinental) vem antes do meio de semana (copas). O caixa anda uma vez por semana, na última data dela.
+- **Temporada curta**: as ligas jogam só o turno (17 semanas). As copas nacionais e a Supercopa usam a metade da semana da completa (arredondada, mínimo 2) e pagam metade dos prêmios. **As copas continentais e a Intercontinental só existem na temporada completa**: com 8 a 9 datas livres, não cabem grupos, ida e volta e final sem empilhar jogos.
+- As copas continentais só são disputadas no Modo Mundo, quando os países do continente estão todos no jogo (sempre, hoje, porque o Modo Mundo simula os dez países).
+- Jogos sem técnico humano e de competições sem clube humano vão pela simulação rápida (doc 02, seção 4.5); os demais, pelo motor completo. Datas sem jogo de humano passam sozinhas.
+- Na Copa Nacional e na Grande Copa, nas duas primeiras fases o time da divisão mais baixa joga em casa. Número de clubes fora de potência de 2: os mais fracos jogam uma fase preliminar.
+- Ida e volta: decide o agregado; empatado, a volta vai direto aos pênaltis, sem prorrogação. Jogo único empatado: prorrogação e pênaltis. Final continental e Supercopa em campo neutro, com a bilheteria dividida. Copas não pagam TV.
+- Uma temporada inteira do Modo Mundo (292 clubes, 19 ligas, 15 copas, 55 datas) roda em cerca de 3 segundos (teste em `tests/engine/mundo.test.ts`).
+
 ## 5. Premiação (ordem de grandeza)
 
 | Competição | Campeão | Observação |

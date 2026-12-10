@@ -205,7 +205,7 @@ Jogos de outros países (que o jogador não está vendo) usam um modelo resumido
 
 ## 5. Mercado
 
-- **Lista de transferências**: sempre com 30 a 60 jogadores, de todos os clubes do país e alguns estrangeiros. Atualiza a cada semana.
+- **Lista de transferências**: sempre com 30 a 60 jogadores a cada 64 clubes do mundo, de todos os clubes e alguns de fora. Atualiza a cada semana. No Modo Mundo completo (292 clubes) isso dá de 137 a 274 nomes; no Clássico de 4 divisões, de 38 a 75. A escala acompanha o número de compradores: sem ela, a lista esvaziava e os elencos da IA encolhiam (Fase 5).
 - **Comprar**: fazer uma oferta. O clube aceita se a oferta for igual ou maior que o valor pedido (valor de mercado × 0,9 a 1,3). O jogador aceita se o salário for igual ou maior que o que ele pede, que depende da Força e da divisão do comprador.
 - **Vender**: colocar à venda com preço. A cada semana há chance de proposta, maior quanto mais perto do valor de mercado.
 - **Dispensar**: paga 4 semanas de salário como multa.
@@ -335,10 +335,13 @@ O que a simulação corrigiu: os juros (de 1,5% para 0,4% por semana), a evoluç
 O que mudou em relação ao plano:
 
 - **Custos operacionais de 30% para 35%** da receita semanal estimada. Com 30%, os clubes da Série A fechavam o ano com +22% de resultado, acima da meta. A folha do motor fica uns 5 pontos abaixo da do protótipo (elencos um pouco menores, compras só nas sessões de início e meio de temporada), e o custo operacional compensa a diferença.
+- **Fase 5: custos operacionais de 35% para 38%**, com o mundo inteiro e as copas no motor. Copas nacionais e continentais trouxeram bilheteria e prêmios que o teste da Fase 3 não tinha. Resultado médio em 10 temporadas (A / B / C / D): +24% / +18% / +9% / +11%. A Série A fica acima da meta porque os 4 a 6 clubes nas copas continentais recebem até 20M por temporada; a mediana dos demais fica dentro da faixa. Com 45%, a Série D ia a zero e os elencos encolhiam para 17. Maior caixa 1,24× a receita, no máximo 1 clube com 12+ semanas no vermelho, elencos de 18 a 27.
+- **Fase 5: limite de 28 no elenco da IA.** Na virada de temporada, a IA com mais de 28 jogadores libera os veteranos (29+ anos) mais fracos. Sem isso, os clubes ricos das copas chegavam a 33.
+- **Fase 5: Modo Clássico (8 divisões, 6 temporadas, `tests/calibragem/economia.test.ts`)**: Força por divisão estável (76,6 → 75,6 na 1ª; 26,5 → 26,2 na 8ª), no máximo 3 de 160 clubes com 12+ semanas no vermelho, elencos de 18 a 26. As divisões 5 a 8 usam a economia da Série D multiplicada por 0,6 / 0,4 / 0,25 / 0,15.
 - **Renovação** (ponto aberto 2): o jogador do técnico humano pede o salário da Força atual, com pelo menos 10% de aumento sobre o que ganha. Contrato vencido sem renovação: ele sai de graça no fim da temporada. Os clubes da IA renovam sozinhos, pelo salário da Força.
 - **Moral do time** (usada no motor de partida): baixa com 2 ou mais semanas de caixa no vermelho; alta com 2 vitórias nos 3 últimos jogos; baixa com 2 derrotas nos 3 últimos; normal no resto.
-- **Lista de transferências**: depois de a IA comprar nas sessões de mercado, a lista é completada com jogadores de fora até ter 30 nomes, para o técnico humano sempre ter opções.
-- **Calendário**: o caixa anda por semana de calendário (34 semanas na temporada completa, 17 na curta). Semanas sem jogo pagam salários e contas do mesmo jeito; o fim da temporada fecha as semanas que faltam e paga os prêmios (metade na temporada curta).
+- **Lista de transferências**: depois de a IA comprar nas sessões de mercado, a lista é completada com jogadores de fora até ter 30 nomes a cada 64 clubes do mundo, para o técnico humano sempre ter opções.
+- **Calendário**: o caixa anda por semana de calendário (34 semanas na temporada completa, 17 na curta; no Modo Clássico, 42 e 21). Semanas sem jogo pagam salários e contas do mesmo jeito; o fim da temporada fecha as semanas que faltam e paga os prêmios (metade na temporada curta).
 
 ### Técnico humano contra a economia
 

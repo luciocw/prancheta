@@ -10,6 +10,7 @@ import {
   registrarNoExtrato,
   somarLancamentos,
 } from './financas';
+import { nivelDoClube } from '../mundo/piramide';
 import { ECONOMIA, ingressoSugerido, tvPorJogo } from './parametros';
 
 type Lancamentos = Partial<Record<CategoriaDoCaixa, number>>;
@@ -45,10 +46,14 @@ export const bilheteriaDoJogo = (
     fracaoDaPosicao(save, visitanteId),
     rng.proximo() * 0.15 - 0.05,
     f.ingresso,
-    ingressoSugerido(mandante.divisao),
+    ingressoSugerido(nivelDoClube(save, mandante)),
   );
   const publico = Math.round(f.capacidade * interesse);
-  return { publico, renda: Math.round(publico * f.ingresso), tv: tvPorJogo(mandante.divisao) };
+  return {
+    publico,
+    renda: Math.round(publico * f.ingresso),
+    tv: tvPorJogo(nivelDoClube(save, mandante)),
+  };
 };
 
 /** Contas de uma semana: patrocínio, salários, manutenção, custos operacionais e juros. */
@@ -61,7 +66,8 @@ export const contasDaSemana = (
   salarios: -Math.round(folhaDoClube(save, clube)),
   manutencao: -Math.round(f.capacidade * ECONOMIA.manutencao),
   operacional: -Math.round(
-    ECONOMIA.operacional * receitaSemanalEstimada(clube.prestigio, f.capacidade, clube.divisao),
+    ECONOMIA.operacional *
+      receitaSemanalEstimada(clube.prestigio, f.capacidade, nivelDoClube(save, clube)),
   ),
   juros: -Math.round(ECONOMIA.juros * (f.divida + Math.max(0, -f.saldo))),
 });

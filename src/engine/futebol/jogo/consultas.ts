@@ -2,10 +2,11 @@ import { hashTexto } from '../../../data/escudo';
 import { classificar, type LinhaTabela } from '../../core/tabela';
 import { forcaDoTime } from '../geracao';
 import type { JogadorFutebol } from '../tipos';
+import { jogosDaEtapa, type JogoDaCopa } from '../copas/copas';
 import type {
   ClubeFutebol,
+  DataDoCalendario,
   CompeticaoLiga,
-  CompromissoDaData,
   JogoDisputado,
   SaveFutebol,
   TecnicoFutebol,
@@ -47,23 +48,48 @@ export const tabelaDaLiga = (
 export const ligaDoClube = (save: SaveFutebol, clube: ClubeFutebol): CompeticaoLiga | undefined =>
   Object.values(save.competicoes).find((c) => c.clubes.includes(clube.id));
 
-export type JogoMarcado = CompromissoDaData & {
+export type JogoDaData = {
+  competicaoId: string;
+  rodada: number;
   mandante: string;
   visitante: string;
-  semana: number;
+  copa: JogoDaCopa | null;
 };
 
-/** Próximo jogo de um clube a partir da data atual. */
+/** Os jogos marcados para uma data, de liga e de copa. */
+export const jogosDaData = (save: SaveFutebol, data: DataDoCalendario): JogoDaData[] =>
+  data.compromissos.flatMap((c): JogoDaData[] => {
+    const liga = save.competicoes[c.competicaoId];
+    if (liga !== undefined)
+      return (liga.rodadas[c.rodada] ?? []).map((j) => ({
+        competicaoId: c.competicaoId,
+        rodada: c.rodada,
+        mandante: j.mandante,
+        visitante: j.visitante,
+        copa: null,
+      }));
+    const copa = save.copas[c.competicaoId];
+    if (copa === undefined) return [];
+    return jogosDaEtapa(copa, c.rodada).map((j) => ({
+      competicaoId: c.competicaoId,
+      rodada: c.rodada,
+      mandante: j.mandante,
+      visitante: j.visitante,
+      copa: j,
+    }));
+  });
+
+export type JogoMarcado = JogoDaData & { semana: number };
+
+/** Próximo jogo de um clube a partir da data atual (liga ou copa). */
 export const proximoJogo = (save: SaveFutebol, clubeId: string): JogoMarcado | null => {
   for (let d = save.dataAtual; d < save.calendario.length; d++) {
     const data = save.calendario[d];
     if (data === undefined) continue;
-    for (const c of data.compromissos) {
-      const jogo = save.competicoes[c.competicaoId]?.rodadas[c.rodada]?.find(
-        (j) => j.mandante === clubeId || j.visitante === clubeId,
-      );
-      if (jogo !== undefined) return { ...c, ...jogo, semana: data.semana };
-    }
+    const jogo = jogosDaData(save, data).find(
+      (j) => j.mandante === clubeId || j.visitante === clubeId,
+    );
+    if (jogo !== undefined) return { ...jogo, semana: data.semana };
   }
   return null;
 };

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { piramideDoClube } from '../../../engine/futebol/mundo/piramide';
 import { Link, Navigate, useNavigate } from 'react-router';
 import {
   aceitarConvite,
@@ -7,7 +8,7 @@ import {
   recusarConvite,
 } from '../../../engine/futebol/carreira/carreira';
 import { forcaDoClube } from '../../../engine/futebol/jogo/consultas';
-import { simularDataInteira } from '../../../engine/futebol/jogo/rodada';
+import { pularDatasSemHumanos, simularDataInteira } from '../../../engine/futebol/jogo/rodada';
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
@@ -71,8 +72,11 @@ export const SemClube = () => {
                   <div className={estilos.dados}>
                     <strong>{clube.nome}</strong>
                     <span className={comum.suave}>
-                      <NomeDaDivisao pais={clube.pais} divisao={clube.divisao} /> ·{' '}
-                      {t('escritorio.forca', { n: Math.round(forcaDoClube(save, clube)) })}
+                      <NomeDaDivisao
+                        piramide={piramideDoClube(save.modo, clube)}
+                        divisao={clube.divisao}
+                      />{' '}
+                      · {t('escritorio.forca', { n: Math.round(forcaDoClube(save, clube)) })}
                     </span>
                   </div>
                   <div className={comum.acoes}>
@@ -80,7 +84,7 @@ export const SemClube = () => {
                       type="button"
                       className={comum.secundario}
                       onClick={() => {
-                        definir(aceitarConvite(save, tecnico.id, c.clubeId));
+                        definir(pularDatasSemHumanos(aceitarConvite(save, tecnico.id, c.clubeId)));
                         void navegar('/jogo');
                       }}
                     >

@@ -9,11 +9,18 @@ import type { JogadorFutebol } from '../tipos';
 import { zerarParaTemporada } from './jogadores';
 import { Rng } from '../../core/rng';
 import type { LinhaTabela } from '../../core/tabela';
-import { criarCompeticaoLiga, montarCalendario } from './calendario';
+import {
+  criarCopas,
+  criarLigas,
+  montarCalendario,
+  type HerancaDaTemporada,
+} from '../mundo/competicoes';
+import type { PaisFutebol } from '../../../data/tipos';
 import { tabelaDaLiga } from './consultas';
+import { pularDatasSemHumanos } from './rodada';
 import { mercadoDoInicio } from '../economia/mercado';
 import { viradaEconomica } from '../economia/virada';
-import type { CompeticaoLiga, RegistroTemporada, SaveFutebol } from './tipos';
+import type { CompeticaoLiga, RegistroTemporada, SaveFutebol, TipoDeCopa } from './tipos';
 
 export type DesfechoDaTemporada = 'campeao' | 'acesso' | 'meio' | 'rebaixado';
 
@@ -27,7 +34,7 @@ export type FimDaLiga = {
 /** Tabelas finais de todas as ligas, com quem sobe e quem cai. */
 export const fimDasLigas = (save: SaveFutebol): FimDaLiga[] =>
   Object.values(save.competicoes)
-    .sort((a, b) => a.divisao - b.divisao)
+    .sort((a, b) => a.piramide.localeCompare(b.piramide) || a.divisao - b.divisao)
     .map((liga) => {
       const tabela = tabelaDaLiga(save, liga);
       return {
@@ -61,9 +68,39 @@ export const fimParaCarreira = (fim: readonly FimDaLiga[]): FimDeLiga[] =>
     temAcima: f.liga.divisao > 1,
   }));
 
+/** Copas ganhas na temporada, por clube. */
+export const titulosDeCopa = (save: SaveFutebol): Map<string, TipoDeCopa[]> => {
+  const t = new Map<string, TipoDeCopa[]>();
+  for (const c of Object.values(save.copas))
+    if (c.campeao !== null) t.set(c.campeao, [...(t.get(c.campeao) ?? []), c.copa]);
+  return t;
+};
+
 /** Quanto a reputação de cada técnico vai mudar pela campanha (para a tela de fim de temporada). */
 export const previaDaReputacao = (save: SaveFutebol): Map<string, number> =>
-  variacaoDaTemporada(save, fimParaCarreira(fimDasLigas(save)));
+  variacaoDaTemporada(save, fimParaCarreira(fimDasLigas(save)), titulosDeCopa(save));
+
+/** O que a temporada que acaba deixa para as copas da próxima. */
+const herancaDe = (save: SaveFutebol, fim: readonly FimDaLiga[]): HerancaDaTemporada => {
+  const primeiraDivisao = new Map<PaisFutebol, string[]>();
+  for (const f of fim) {
+    if (f.liga.divisao !== 1 || f.liga.piramide === 'CLASSICO') continue;
+    primeiraDivisao.set(
+      f.liga.piramide,
+      f.tabela.map((l) => l.clubeId),
+    );
+  }
+  const campeaoDaCopa = new Map<PaisFutebol, string>();
+  for (const c of Object.values(save.copas))
+    if (c.copa === 'nacional' && c.pais !== null && c.campeao !== null)
+      campeaoDaCopa.set(c.pais, c.campeao);
+  return {
+    primeiraDivisao,
+    campeaoDaCopa,
+    campeaoDasAmericas:
+      Object.values(save.copas).find((c) => c.copa === 'americas')?.campeao ?? null,
+  };
+};
 
 /** Aplica acessos e rebaixamentos, guarda o histórico e monta a temporada seguinte. */
 export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
@@ -76,7 +113,8 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     for (const id of f.sobem) novaDivisao.set(id, f.liga.divisao - 1);
     for (const id of f.caem) novaDivisao.set(id, f.liga.divisao + 1);
   }
-  const comReputacao = reputacaoDaTemporada(save, fimParaCarreira(fim));
+  const copasGanhas = titulosDeCopa(save);
+  const comReputacao = reputacaoDaTemporada(save, fimParaCarreira(fim), copasGanhas);
   const historico: RegistroTemporada[] = [...save.historico];
   for (const f of fim) {
     f.tabela.forEach((linha, i) => {
@@ -101,34 +139,23 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
         reputacao: Math.round(t.reputacao),
         artilheiro:
           artilheiro === undefined ? null : { nome: artilheiro.nome, gols: artilheiro.gols },
+        copas: copasGanhas.get(c.id) ?? [],
       });
     });
   }
   const virada = viradaEconomica(
     comReputacao,
     fim.map((f) => ({
+      piramide: f.liga.piramide,
       divisao: f.liga.divisao,
       ordem: f.tabela.map((l) => l.clubeId),
       sobem: f.sobem,
     })),
     novaDivisao,
   );
-  const ultima = Math.max(...fim.map((f) => f.liga.divisao));
-  const competicoes: Record<string, CompeticaoLiga> = {};
-  for (let divisao = 1; divisao <= ultima; divisao++) {
-    const ids = Object.values(virada.clubes)
-      .filter((c) => c.pais === save.modo.pais && c.divisao === divisao)
-      .map((c) => c.id);
-    const liga = criarCompeticaoLiga(
-      rng,
-      save.modo.pais,
-      divisao,
-      ids,
-      save.duracao,
-      divisao === ultima,
-    );
-    competicoes[liga.id] = liga;
-  }
+  const clubesNovos = Object.values(virada.clubes);
+  const competicoes = criarLigas(rng, save.modo, clubesNovos, save.duracao);
+  const copas = criarCopas(rng, save.modo, clubesNovos, save.duracao, herancaDe(save, fim));
   const nova: SaveFutebol = {
     ...virada,
     rng: rng.estado(),
@@ -136,7 +163,13 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     dataAtual: 0,
     situacao: 'emAndamento',
     competicoes,
-    calendario: montarCalendario(Object.values(competicoes), save.duracao),
+    copas,
+    calendario: montarCalendario(
+      save.modo,
+      save.duracao,
+      Object.values(competicoes),
+      Object.values(copas),
+    ),
     jogadores: Object.fromEntries(
       Object.entries(virada.jogadores).map(([id, j]) => [id, zerarParaTemporada(j)]),
     ),
@@ -144,7 +177,9 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     historico,
   };
   const comTecnicos = rodaDosTecnicos(nova);
-  return mercadoDoInicio({ ...comTecnicos, vez: ordemDaData(comTecnicos)[0] ?? save.vez });
+  return pularDatasSemHumanos(
+    mercadoDoInicio({ ...comTecnicos, vez: ordemDaData(comTecnicos)[0] ?? save.vez }),
+  );
 };
 
 /** A diretoria julga a temporada pelo objetivo do início (doc 02, seção 7). */
