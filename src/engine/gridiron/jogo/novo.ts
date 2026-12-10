@@ -1,0 +1,74 @@
+import { TIMES_GRIDIRON } from '../../../data/gerado/gridiron-times';
+import { Rng } from '../../core/rng';
+import { tetosIniciais } from '../economia';
+import { criarTimesGridiron } from '../geracao';
+import { DIVISOES_GRIDIRON } from '../ligas';
+import { gruposDaDivisao, semanasDaDivisao } from '../temporada';
+import { PLANO_PADRAO } from '../tipos';
+import type { EstadoDivisao, SaveGridiron } from './tipos';
+
+/** Reputação com que o técnico humano estreia (doc 04, seção 8: quem chega a uma liga começa perto de 45). */
+export const REPUTACAO_INICIAL = 45;
+
+/** Monta a tabela de todas as divisões para a temporada do save. */
+export const divisoesDaTemporada = (
+  save: Pick<SaveGridiron, 'times' | 'ano' | 'posicoesNacional' | 'semente'>,
+): EstadoDivisao[] => {
+  const posicoes = new Map(Object.entries(save.posicoesNacional));
+  return DIVISOES_GRIDIRON.map((def) => {
+    const rng = Rng.daSemente(
+      `${save.semente}:tabela:${def.liga}-${String(def.divisao)}:${String(save.ano)}`,
+    );
+    const grupos = gruposDaDivisao(save.times, def);
+    return {
+      liga: def.liga,
+      divisao: def.divisao,
+      semanas: semanasDaDivisao(rng, def, grupos, save.ano, posicoes),
+      resultados: [],
+      sementes: null,
+      fases: [],
+      fim: false,
+    };
+  });
+};
+
+export type OpcoesNovoGridiron = { nomeTecnico: string; timeId: string; semente: string };
+
+/** Carreira nova: o técnico humano assume o time escolhido (a carreira clássica começa na D3 do Brasil). */
+export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
+  const rng = Rng.daSemente(o.semente);
+  const ano = 1;
+  const times = criarTimesGridiron(rng.derivar('times'), TIMES_GRIDIRON, ano);
+  const meu = times.find((t) => t.id === o.timeId);
+  if (meu === undefined) throw new Error(`time desconhecido: ${o.timeId}`);
+  meu.reputacao = REPUTACAO_INICIAL;
+  const base = { times, ano, posicoesNacional: {}, semente: o.semente };
+  return {
+    formato: 'prancheta-gridiron',
+    versao: 1,
+    semente: o.semente,
+    rng: rng.derivar('jogo').estado(),
+    ano,
+    semana: 0,
+    fase: 'temporada',
+    times,
+    tetos: tetosIniciais(times),
+    tecnico: {
+      nome: o.nomeTecnico,
+      timeId: meu.id,
+      reputacao: REPUTACAO_INICIAL,
+      ruins: 0,
+      historico: [],
+      titulos: [],
+      convites: [],
+    },
+    plano: PLANO_PADRAO,
+    divisoes: divisoesDaTemporada(base),
+    posicoesNacional: {},
+    relatorio: null,
+  };
+};
+
+/** Times da carreira clássica: os 24 da Grande Liga Brasileira D3. */
+export const timesDaCarreiraClassica = (): typeof TIMES_GRIDIRON =>
+  TIMES_GRIDIRON.filter((t) => t.liga === 'BR' && t.divisao === 3);
