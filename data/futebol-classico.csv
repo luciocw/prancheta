@@ -24,7 +24,7 @@ divisao;ordem;nome;cidade;pais;cor1;cor2
 2;3;Atlético das Gerais;Belo Horizonte;BR;preto;branco
 2;4;West London Blues;Londres;EN;azul;branco
 2;5;Guadalquivir;Sevilha;ES;branco;vermelho
-2;6;Tevere;Roma;IT;grena;laranja
+2;6;Sette Colli;Roma;IT;grena;laranja
 2;7;Mainmetropole;Frankfurt;DE;preto;vermelho
 2;8;Banda Porteña;Buenos Aires;AR;branco;vermelho
 2;9;Invicta Azul;Porto;PT;azul;branco
@@ -65,13 +65,13 @@ divisao;ordem;nome;cidade;pais;cor1;cor2
 4;4;Diagonal La Plata;La Plata;AR;vermelho;branco
 4;5;Atlético Graciosa;Curitiba;BR;vermelho;preto
 4;6;Ferrocarril Oriental;Montevidéu;UY;amarelo;preto
-4;7;Santiago Mapocho;Santiago;CL;branco;preto
+4;7;Santiago Alameda;Santiago;CL;branco;preto
 4;8;Aburrá Verde;Medellín;CO;verde;branco
 4;9;Paraná Rosario;Rosário;AR;azul;amarelo
 4;10;Todos os Santos;Salvador;BR;azul;vermelho
 4;11;Jangadeiros;Fortaleza;BR;azul;vermelho
 4;12;Parque Montevideo;Montevidéu;UY;branco;azul
-4;13;Santiago Ñuñoa;Santiago;CL;azul;vermelho
+4;13;Santiago Oriente;Santiago;CL;azul;vermelho
 4;14;Sabana Bogotá;Bogotá;CO;azul;branco
 4;15;Capibaribe;Recife;BR;vermelho;preto
 4;16;Pequizal EC;Goiânia;BR;verde;branco
@@ -92,7 +92,7 @@ divisao;ordem;nome;cidade;pais;cor1;cor2
 5;11;Llobregat;Barcelona;ES;azul;branco
 5;12;Adige;Verona;IT;amarelo;azul
 5;13;Elbe Hamburg;Hamburgo;DE;azul;branco
-5;14;Ave;Famalicão;PT;azul;branco
+5;14;Minho Sul;Famalicão;PT;azul;branco
 5;15;Rosario Parque;Rosário;AR;vermelho;preto
 5;16;Black Country;Wolverhampton;EN;ouro;preto
 5;17;Atlántico Canario;Las Palmas;ES;amarelo;azul
@@ -133,7 +133,7 @@ divisao;ordem;nome;cidade;pais;cor1;cor2
 7;12;Sierras Córdoba;Córdoba;AR;azul;branco
 7;13;Madeira Atlântico;Funchal;PT;verde;vermelho
 7;14;Teesside;Middlesbrough;EN;vermelho;branco
-7;15;Cantabria;Santander;ES;verde;branco
+7;15;Liébana;Santander;ES;verde;branco
 7;16;Laguna;Veneza;IT;laranja;verde
 7;17;Franken;Nuremberg;DE;grena;preto
 7;18;Ilha FC;Florianópolis;BR;azul;branco
@@ -154,7 +154,7 @@ divisao;ordem;nome;cidade;pais;cor1;cor2
 8;13;Reis Magos;Natal;BR;preto;branco
 8;14;Canavieiros;Maceió;BR;azul;branco
 8;15;Dunas;Natal;BR;vermelho;branco
-8;16;Solimões;Manaus;BR;verde;branco
+8;16;Encontro das Águas;Manaus;BR;verde;branco
 8;17;Atalaia;Aracaju;BR;vermelho;azul
 8;18;Ludovicense;São Luís;BR;vermelho;amarelo
 8;19;Poti;Teresina;BR;vermelho;preto

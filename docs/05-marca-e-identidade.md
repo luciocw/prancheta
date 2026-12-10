@@ -168,4 +168,12 @@ Todas as peças são geradas a partir de SVG versionado na pasta `brand/`.
 | `abertura-celular.svg`, `abertura-tablet.svg` | Telas de abertura |
 | `post-lancamento.svg` | Post de lançamento |
 
-Ainda faltam: destaque e capturas para loja, que dependem das telas reais do jogo (Fase 6). O recorte de placar usado no banner e no post é ilustrativo e deve ser trocado por uma captura real.
+**Peças para loja** em `brand/loja/`, geradas por `tools/marca/gerar_loja.py`:
+
+| Arquivo | Peça |
+|---|---|
+| `loja-destaque.svg` | Destaque de 1024×500: logo, assinatura e três telas inclinadas |
+| `loja-captura-1-rodada.svg` a `loja-captura-5-trofeus.svg` | Cinco capturas de 1290×2796, cada uma com manchete de duas linhas |
+| `tela-rodada.svg`, `tela-escalacao.svg`, `tela-tabela.svg`, `tela-mercado.svg`, `tela-trofeus.svg` | As cinco telas soltas, em 1080×2000 |
+
+As telas são **maquetes** desenhadas a partir do doc 06, com times da Série D e jogadores sorteados das listas de nomes. Servem também de referência visual para a Fase 2. Quando o jogo existir, trocar pelas capturas reais mantendo a moldura e as manchetes; as lojas exigem que as capturas mostrem o produto de verdade. O recorte de placar do banner e do post também é ilustrativo.

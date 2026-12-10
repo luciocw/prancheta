@@ -125,14 +125,97 @@ Não é a busca individual dos 444 nomes: foram consultas dirigidas aos nomes de
 | Joinville Dragões → **Joinville Príncipes** | trocado: há um "Dragons" em atividade na liga brasileira |
 | Nürnberg Knights → **Nürnberg Burgraves** | trocado: existe um "Knights" histórico na mesma região (Francônia) e outro em atividade na segunda divisão alemã |
 | Budapest Hussars | sem conflito encontrado entre os times húngaros |
-| Tampa Bay Corsairs, Dallas Longriders, Washington Statesmen, Philadelphia Liberty | sem time profissional com esses nomes nas ligas consultadas |
+| Washington Statesmen, Philadelphia Liberty | sem time profissional com esses nomes nas ligas consultadas |
 | Minnesota Northmen | "Northmen" foi o nome de um time de 1974 que nunca chegou a jogar com ele em outra cidade; risco baixo, manter em observação |
 | Hannover Mustangs, Oldenburg Stallions, Straubing Hornets | os apelidos existem ou existiram em **outras** cidades alemãs; risco baixo |
 | Rostock Tritons | há um "Tritões" em atividade no Brasil; países e ligas diferentes, risco baixo |
 | Maringá Pioneiros | o time real da cidade tem nome de som parecido e sentido diferente; manter em observação |
 | São José dos Campos Aviadores | há um time ligado à cidade com apelido de aviação em inglês; mesma ideia, nome diferente |
 
-**Observação para o dono do projeto**: nas ligas da Alemanha, da Áustria e dos EUA, muitos apelidos do jogo são sinônimos do apelido do time real da mesma cidade (foi o critério da primeira conferência, para o jogador reconhecer o time). Nomes idênticos não há; a proximidade de ideia é proposital e deve ser reavaliada com orientação jurídica antes de publicar em loja.
+**Observação**: os apelidos que eram sinônimos do time real da mesma cidade foram trocados na etapa seguinte (ver "apelidos que eram sinônimos").
+
+## Conferência dos 444 nomes contra listas de clubes reais (10/12/2026)
+
+**Método.** A busca nome a nome na web não coube nesta etapa (444 consultas). Em vez disso, cada grupo de nomes foi comparado com a lista de clubes reais do país ou da liga na Wikipédia: listas de clubes de futebol de Brasil, Inglaterra, Espanha, Itália, Alemanha, Portugal, Argentina, Uruguai, Chile e Colômbia; clubes da liga alemã de futebol americano (atuais e históricos), liga austríaca, liga mexicana, times profissionais extintos dos EUA e do Canadá, apelidos de equipes universitárias dos EUA e a página do futebol americano no Brasil. Todos os 444 nomes passaram por essa comparação.
+
+**Limites.** Várias páginas vieram incompletas (a do Brasil sem os clubes de São Paulo; Portugal, Argentina e Chile cortadas; a de apelidos universitários se declara incompleta). Clubes pequenos sem página não aparecem. A conferência reduz o risco, não o zera.
+
+### Futebol: 13 trocas
+
+| Antes | Agora |
+|---|---|
+| Princesa do Sul | Laranjal |
+| Solimões | Encontro das Águas |
+| Cantabria | Liébana |
+| Castilla Vieja | Meseta Norte |
+| Tevere | Sette Colli |
+| Ave | Minho Sul |
+| Foz do Ave | Costa Norte |
+| Terras de Ferreira | Terras do Móvel |
+| Frontera Norte | Cuchilla de Haedo |
+| Elqui | Norte Chico |
+| Atacama Norte | Desierto Florido |
+| Santiago Mapocho | Santiago Alameda |
+| Santiago Ñuñoa | Santiago Oriente |
+
+Motivo: nome igual ao de um clube real ou com a mesma palavra distintiva (por exemplo, um clube real homônimo no Piauí, um clube real de Roma com o nome do rio, clubes reais de Rivera, de Santander e do vale do Elqui).
+
+Mantidos de propósito, apesar de dividirem a cidade ou a cor com um clube real (é o que faz o jogador reconhecer o time): Rubro Gaúcho, Birmingham Claret, Sheffield Steel, Gijón Costa, Milano Rossa, Milano Azzurra, Torino Reale, Po Torino, Roma Celeste, Genova Mare, Rosario Parque, Paraná Rosario, Córdoba Celeste, Oeste Porteño, Villa del Cerro, Ferrocarril Oriental, Valparaíso Puerto, Biobío, Neckar, Lima, Bracara.
+
+### Gridiron: apelidos que eram sinônimos do time real (36 trocas)
+
+Decisão: trocar todo apelido que era tradução ou sinônimo do apelido do time real da mesma cidade por um apelido tirado da identidade da cidade (geografia, ofício, símbolo).
+
+| Antes | Agora |
+|---|---|
+| Tampa Bay Corsairs | Tampa Bay Mangroves |
+| San Francisco Prospectors | San Francisco Fog |
+| Minnesota Northmen | Minnesota Blizzard |
+| Dallas Longriders | Dallas Wildcatters |
+| New England Colonials | New England Noreasters |
+| Pittsburgh Smelters | Pittsburgh Bridges |
+| Los Angeles Voltage | Los Angeles Canyons |
+| Orlando Squall | Orlando Citrus |
+| Dallas Rustlers | Dallas Bluebonnets |
+| Columbus Navigators | Columbus Foundry |
+| Potsdam Regents | Potsdam Grenadiers |
+| Dresden Electors | Dresden Elbe |
+| Allgäu Meteors | Allgäu Herdsmen |
+| Saarland Cyclones | Saarland Miners |
+| Pforzheim Jackals | Pforzheim Goldsmiths |
+| Wiesbaden Specters | Wiesbaden Springs |
+| Gießen Wyverns | Gießen Scholars |
+| Düsseldorf Pumas | Düsseldorf Rhinelanders |
+| Köln Gladiators | Köln Jesters |
+| Ravensburg Tuskers | Ravensburg Towers |
+| Hildesheim Vandals | Hildesheim Thorns |
+| Schwäbisch Hall Griffins | Schwäbisch Hall Salters |
+| Vienna Varangians | Vienna Fiakers |
+| Graz Colossus | Graz Clocktowers |
+| Donau Serpents | Donau Ferrymen |
+| Tirol Marauders | Tirol Ibex |
+| Praha Black Lynx | Praha Golems |
+| Fehérvár Sovereigns | Fehérvár Heralds |
+| Salzburg Drakes | Salzburg Maestros |
+| Mödling Scouts | Mödling Vintners |
+| Linz Ironworks | Linz Bargemen |
+| Telfs Minutemen | Telfs Chamois |
+| Wels Malamutes | Wels Millers |
+| Villistas | Barranqueros |
+| Santa Maria Lanceiros | Santa Maria Coxilhas |
+| Rio Regentes | Rio Arpoadores |
+
+### Gridiron: mais 3 trocas depois da comparação
+
+| Antes | Agora | Motivo |
+|---|---|---|
+| New England Noreasters | New England Schooners | apelido de uma universidade da própria região |
+| Louisville Thoroughbreds | Louisville Steamboats | apelido quase igual ao de uma universidade do mesmo estado |
+| Klagenfurt Lindworms | Klagenfurt Carinthians | quase sinônimo do apelido de um time real da mesma liga |
+
+Mantidos com apelido que existe em faculdades pequenas de outros estados: Jacksonville Herons, Kansas City Plainsmen, Washington Statesmen, Green Bay Voyageurs, New York Spires. Mantidos com apelido que existe ou existiu em outra cidade alemã: Straubing Hornets, Hannover Mustangs, Oldenburg Stallions. Kiel Corsairs: há um apelido de piratas histórico em outra cidade.
+
+**Importante**: isto é uma conferência de nomes, não um parecer jurídico. Antes de publicar em loja, vale uma consulta de marcas (INPI, EUIPO, USPTO) para o nome do jogo e para os nomes de ligas e torneios.
 
 ## Mantidos com risco baixo (rever na segunda conferência)
 

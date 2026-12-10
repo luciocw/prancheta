@@ -25,6 +25,7 @@ def texto(s, x, y, tam, peso=800, cor=TINTA, espaco=0.0, ancora="inicio"):
     f = FONTES[peso]
     cmap, glifos, upm = f.getBestCmap(), f.getGlyphSet(), f["head"].unitsPerEm
     k = tam / upm
+    s = "".join(c if ord(c) in cmap else "?" for c in s)
     larg = sum(glifos[cmap[ord(c)]].width * k + espaco * tam for c in s) - espaco * tam
     cx = x - (larg / 2 if ancora == "meio" else larg if ancora == "fim" else 0)
     partes = []

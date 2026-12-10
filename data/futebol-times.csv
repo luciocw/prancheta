@@ -34,7 +34,7 @@ BR;2;Canavieiros;Maceió;AL;azul;branco
 BR;3;Tambaú;João Pessoa;PB;preto;vermelho
 BR;3;Reis Magos;Natal;RN;preto;branco
 BR;3;Dunas;Natal;RN;vermelho;branco
-BR;3;Solimões;Manaus;AM;verde;branco
+BR;3;Encontro das Águas;Manaus;AM;verde;branco
 BR;3;Atalaia;Aracaju;SE;vermelho;azul
 BR;3;Ludovicense;São Luís;MA;vermelho;amarelo
 BR;3;Poti;Teresina;PI;vermelho;preto
@@ -43,7 +43,7 @@ BR;3;Canavial;Ribeirão Preto;SP;verde;branco
 BR;3;Sorocabano;Sorocaba;SP;vermelho;branco
 BR;3;Zona da Mata;Juiz de Fora;MG;preto;branco
 BR;3;Triângulo;Uberlândia;MG;verde;branco
-BR;3;Princesa do Sul;Pelotas;RS;vermelho;preto
+BR;3;Laranjal;Pelotas;RS;vermelho;preto
 BR;3;Campanha;Bagé;RS;amarelo;vermelho
 BR;3;Camburi;Vitória;ES;preto;branco
 BR;3;Guaicurus;Campo Grande;MS;vermelho;branco
@@ -114,9 +114,9 @@ ES;1;Moncayo;Zaragoza;Espanha;branco;azul
 ES;2;Finisterre;La Coruña;Espanha;azul;branco
 ES;2;Gijón Costa;Gijón;Espanha;vermelho;branco
 ES;2;Principado;Oviedo;Espanha;azul;branco
-ES;2;Cantabria;Santander;Espanha;verde;branco
+ES;2;Liébana;Santander;Espanha;verde;branco
 ES;2;Pisuerga;Valladolid;Espanha;roxo;branco
-ES;2;Castilla Vieja;Burgos;Espanha;branco;preto
+ES;2;Meseta Norte;Burgos;Espanha;branco;preto
 ES;2;Reino de León;León;Espanha;branco;grena
 ES;2;Guadiana;Badajoz;Espanha;preto;branco
 ES;2;Alhambra;Granada;Espanha;vermelho;branco
@@ -131,7 +131,7 @@ IT;1;Milano Azzurra;Milão;Itália;azul;preto
 IT;1;Torino Reale;Turim;Itália;preto;branco
 IT;1;Milano Rossa;Milão;Itália;vermelho;preto
 IT;1;Vesuvio;Nápoles;Itália;celeste;branco
-IT;1;Tevere;Roma;Itália;grena;laranja
+IT;1;Sette Colli;Roma;Itália;grena;laranja
 IT;1;Città Alta;Bérgamo;Itália;azul;preto
 IT;1;Roma Celeste;Roma;Itália;celeste;branco
 IT;1;Arno Firenze;Florença;Itália;roxo;branco
@@ -198,7 +198,7 @@ PT;1;Bracara;Braga;Portugal;vermelho;branco
 PT;1;Berço;Guimarães;Portugal;branco;preto
 PT;1;Foz do Douro;Porto;Portugal;preto;branco
 PT;1;Tejo;Lisboa;Portugal;azul;branco
-PT;1;Ave;Famalicão;Portugal;azul;branco
+PT;1;Minho Sul;Famalicão;Portugal;azul;branco
 PT;1;Linha de Cascais;Estoril;Portugal;amarelo;azul
 PT;1;Mondego;Coimbra;Portugal;preto;branco
 PT;1;Sado;Setúbal;Portugal;verde;branco
@@ -207,13 +207,13 @@ PT;1;Cávado;Barcelos;Portugal;vermelho;azul
 PT;1;Açores;Ponta Delgada;Portugal;vermelho;branco
 PT;1;Algarve;Faro;Portugal;branco;preto
 PT;1;Ria;Aveiro;Portugal;amarelo;preto
-PT;2;Foz do Ave;Vila do Conde;Portugal;verde;branco
+PT;2;Costa Norte;Vila do Conde;Portugal;verde;branco
 PT;2;Trás-os-Montes;Chaves;Portugal;azul;grena
 PT;2;Beira Alta;Viseu;Portugal;preto;branco
 PT;2;Lis;Leiria;Portugal;branco;vermelho
 PT;2;Barlavento;Portimão;Portugal;preto;branco
 PT;2;Serra da Estrela;Covilhã;Portugal;verde;branco
-PT;2;Terras de Ferreira;Paços de Ferreira;Portugal;amarelo;verde
+PT;2;Terras do Móvel;Paços de Ferreira;Portugal;amarelo;verde
 PT;2;Freita;Arouca;Portugal;amarelo;azul
 PT;2;Sousa;Penafiel;Portugal;vermelho;preto
 PT;2;Caramulo;Tondela;Portugal;verde;amarelo
@@ -263,12 +263,12 @@ UY;1;Villa del Cerro;Montevidéu;Uruguai;celeste;branco
 UY;1;Aduana;Montevidéu;Uruguai;verde;branco
 UY;1;Esteños;Maldonado;Uruguai;verde;vermelho
 UY;1;Sacramento;Colonia;Uruguai;vermelho;branco
-UY;1;Frontera Norte;Rivera;Uruguai;vermelho;verde
+UY;1;Cuchilla de Haedo;Rivera;Uruguai;vermelho;verde
 UY;1;Litoral Sanducero;Paysandú;Uruguai;branco;preto
 UY;1;Termas;Salto;Uruguai;laranja;preto
 UY;1;Santa Lucía;Canelones;Uruguai;azul;amarelo
-CL;1;Santiago Mapocho;Santiago;Chile;branco;preto
-CL;1;Santiago Ñuñoa;Santiago;Chile;azul;vermelho
+CL;1;Santiago Alameda;Santiago;Chile;branco;preto
+CL;1;Santiago Oriente;Santiago;Chile;azul;vermelho
 CL;1;Santiago Precordillera;Santiago;Chile;branco;azul
 CL;1;Biobío;Concepción;Chile;roxo;branco
 CL;1;Loa;Calama;Chile;laranja;preto
@@ -276,8 +276,8 @@ CL;1;Valparaíso Puerto;Valparaíso;Chile;verde;branco
 CL;1;Ciudad Jardín;Viña del Mar;Chile;amarelo;azul
 CL;1;Cachapoal;Rancagua;Chile;celeste;branco
 CL;1;Araucanía;Temuco;Chile;branco;verde
-CL;1;Atacama Norte;Antofagasta;Chile;azul;branco
-CL;1;Elqui;La Serena;Chile;grena;branco
+CL;1;Desierto Florido;Antofagasta;Chile;azul;branco
+CL;1;Norte Chico;La Serena;Chile;grena;branco
 CL;1;Maule;Talca;Chile;vermelho;preto
 CO;1;Aburrá Verde;Medellín;Colômbia;verde;branco
 CO;1;Sabana Bogotá;Bogotá;Colômbia;azul;branco

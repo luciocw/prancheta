@@ -434,25 +434,28 @@ Regras: no fim da temporada, as vagas são preenchidas de cima para baixo. O cam
 
 **Decisão do dono do projeto: a carreira clássica começa na D3 do Brasil.**
 
-**Carreira de um humano** começando num time do meio da D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`). **Tabela refeita com todas as regras finais**, menos o convite por título (medido à parte, abaixo): lesões, limite de ±12%, faixas com sobreposição, 2 importados extras e proteção para quem sobe, defesa com efeito maior.
+**Carreira de um humano** começando num time do meio da D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`). **Tabela principal, com todas as regras finais**: lesões, limite de ±12%, faixas com sobreposição, 2 importados extras e proteção para quem sobe, defesa com efeito maior e convite por título.
 
 | Modo | Habilidade | Brasil D1 | Degrau 3 (México, Áustria) | Degrau 4 (Alemanha) | Degrau 5 (Primavera) | Liga Nacional | Campeão |
 |---|---|---|---|---|---|---|---|
-| Aceita convites | +0% | 20 de 20, temporada 5 | 12, temporada 12 | 9 | 5 | 3, temporada 18 | Liga Nacional: 0 |
-| Aceita convites | +3% | 20 de 20, temporada 5 | 20, temporada 9 | 15 | 12 | 11, temporada 18 | Liga Nacional: 4 |
-| Aceita convites | +6% | 20 de 20, temporada 4 | 20, temporada 8 | 19 | 14 | 12, temporada 16 | Liga Nacional: 4 |
-| Fica no Brasil | +0% | 15 de 20, temporada 9 | — | — | — | — | brasileiro: 8 de 20 |
-| Fica no Brasil | +3% | 19 de 20, temporada 7 | — | — | — | — | brasileiro: 11 de 20, temporada 12 |
-| Fica no Brasil | +6% | 20 de 20, temporada 8 | — | — | — | — | brasileiro: 13 de 20, temporada 12 |
+| Aceita convites | +0% | 20 de 20, temporada 7 | 17, temporada 13 | 12 | 7 | 6, temporada 20 | Liga Nacional: 1 |
+| Aceita convites | +3% | 20 de 20, temporada 5 | 20, temporada 6 | 16 | 16 | 13, temporada 16 | Liga Nacional: 7 |
+| Aceita convites | +6% | 20 de 20, temporada 4 | 20, temporada 9 | 19 | 15 | 15, temporada 16 | Liga Nacional: 5 |
+| Fica no Brasil | +0% | 17 de 20, temporada 16 | — | — | — | — | brasileiro: 4 de 20 |
+| Fica no Brasil | +3% | 18 de 20, temporada 12 | — | — | — | — | brasileiro: 14 de 20, temporada 16 |
+| Fica no Brasil | +6% | 18 de 20, temporada 8 | — | — | — | — | brasileiro: 13 de 20, temporada 14 |
 
-**Convite por título (adotado).** Regra nova: o técnico campeão de uma liga tem prioridade nas vagas do degrau de cima, qualquer que seja a reputação. Aceitando convites:
+**Convite por título (adotado).** O técnico campeão de uma liga tem prioridade nas vagas do degrau de cima, qualquer que seja a reputação. Comparação com a mesma simulação sem a regra:
 
-| Habilidade | Sem a regra: Liga Nacional | Com a regra: Liga Nacional | Com a regra: campeão da Liga Nacional |
-|---|---|---|---|
-| +0% | 3 de 20, temporada 18 | 6 de 20, temporada 20 | 1 |
-| +3% | 11 de 20, temporada 18 | 13 de 20, temporada 16 | 7 |
+| Linha | Sem a regra | Com a regra |
+|---|---|---|
+| Aceita convites, +0%: chega à Liga Nacional | 3 de 20 | 6 de 20 |
+| Aceita convites, +3%: chega à Liga Nacional | 11 de 20, temporada 18 | 13 de 20, temporada 16 |
+| Aceita convites, +3%: campeão da Liga Nacional | 4 | 7 |
+| Fica no Brasil, +3%: chega à D1 | 19 de 20, temporada 7 | 18 de 20, temporada 12 |
+| Fica no Brasil, +3%: campeão brasileiro | 11 de 20 | 14 de 20 |
 
-Com +3%, o degrau 3 chega na temporada 6 (era 9) e a Liga da Primavera em 16 de 20 carreiras (eram 12). O ganho é moderado, mas a regra é fácil de entender: ganhou, é chamado.
+A regra ajuda quem aceita convites. Para quem fica no mesmo clube, o acesso à D1 demorou mais nesta rodada (temporada 12 em vez de 7), embora o título brasileiro tenha saído em mais carreiras. Não achei a causa; com 20 carreiras pode ser acaso. Fica como ponto aberto.
 
 **Escada de quatro degraus: testada e descartada.** Juntando Alemanha, Áustria e México num degrau só, a Liga Nacional chegou em 9 de 20 carreiras na temporada 20 (+3%) e em 6 de 20 (+0%): não acelera. O gargalo não é o número de degraus, é a porta de cima: a Liga Nacional tem 32 cargos e abre cerca de 2 vagas por temporada. **A escada fica com as seis ligas.**
 
@@ -471,8 +474,8 @@ Com +3%, o degrau 3 chega na temporada 6 (era 9) e a Liga da Primavera em 16 de 
 
 Leitura:
 
-- Como no Modo Clássico do futebol, **o que travava era o degrau de Força entre divisões**. Com as faixas se sobrepondo e o reforço de acesso, levar um time da D3 à D1 cai de cerca de 15 para 7 a 9 temporadas.
-- Aceitando convites, a D1 chega em 5 temporadas e a Liga Nacional, por volta da 16ª, para cerca de dois terços das boas carreiras. É o fim de uma escada de seis ligas; chegar lá é o prêmio de uma carreira longa.
+- Como no Modo Clássico do futebol, **o que travava era o degrau de Força entre divisões**. Com as faixas se sobrepondo e o reforço de acesso, levar um time da D3 à D1 cai de cerca de 15 para 8 a 12 temporadas.
+- Aceitando convites, a D1 chega em 5 temporadas e a Liga Nacional, por volta da 16ª, para cerca de dois terços das boas carreiras (13 a 15 de 20). É o fim de uma escada de seis ligas; chegar lá é o prêmio de uma carreira longa.
 - A habilidade pesa mais para ganhar do que para subir, e o humano não vira dinastia na Liga Nacional.
 - Com 20 carreiras por linha, diferenças de 2 ou 3 carreiras são ruído.
 
@@ -480,5 +483,5 @@ Leitura:
 
 1. A Liga Nacional chega por volta da temporada 16. Foram testados e não aceleram: convite de três degraus, reputação levada entre ligas e escada de quatro degraus. Aceito como desenho do jogo.
 2. Recém-promovido no Brasil ainda cai em cerca de um terço das vezes.
-3. Repetir a tabela principal de carreira já com o convite por título.
+3. Com o convite por título, quem fica no mesmo clube levou mais tempo para chegar à D1 (temporada 12 contra 7). Repetir com mais carreiras para separar efeito de acaso.
 4. Busca individual dos 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).

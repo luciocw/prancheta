@@ -115,7 +115,7 @@ Branch: `chore/revisao-geral`
 
 | Lacuna | Situação |
 |---|---|
-| Peças de marca | **Feito**: 20 SVG em `brand/` e o gerador em `tools/marca/`. Faltam destaque e capturas para loja (Fase 6, dependem das telas reais) |
+| Peças de marca | **Feito**: 20 SVG em `brand/` e 11 em `brand/loja/` (destaque, cinco capturas e as telas soltas, como maquetes). Trocar as maquetes por capturas reais na Fase 6 |
 | Listas de nomes de jogadores | **Feito**: `data/nomes/`, com lista de combinações bloqueadas |
 | Clubes do Modo Clássico | **Feito**: `data/futebol-classico.csv` |
 | Telas do gridiron | **Feito**: doc 06, seção 3 |
@@ -126,7 +126,7 @@ Branch: `chore/revisao-geral`
 | Cansaço em campo | **Definido e simulado** (doc 02, seção 4.4b) |
 | Vários técnicos humanos | **Feito**: doc 02, seção 8 |
 | Formato vigente da NFL | **Reconferido** em 10/12/2026 (doc 04, seção 2). Repetir antes da Fase 7 |
-| Segunda conferência dos 444 nomes | **Parcial**: os 12 novos da Superliga e uma amostra de risco do gridiron passaram por busca na web (5 trocas). A busca nome a nome, sobretudo dos 292 do futebol, continua pendente. Fazer antes da Fase 6 |
+| Segunda conferência dos 444 nomes | **Feita contra listas de clubes reais** (57 trocas no total nesta etapa; ver `data/checagem-de-nomes.md`). Falta a consulta de marcas antes de publicar em loja |
 
 ## Depois do MVP (ideias, sem compromisso)
 

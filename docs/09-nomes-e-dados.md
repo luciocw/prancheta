@@ -21,7 +21,7 @@ O **editor de times** permite que cada jogador renomeie tudo no próprio aparelh
 
 ## 2. Checagem obrigatória antes do lançamento
 
-Uma primeira conferência dos 444 nomes já foi feita e trocou 62 deles; o registro completo, com critérios e o roteiro da segunda conferência, está em `data/checagem-de-nomes.md`. Ela foi feita em boa parte por conhecimento, não por busca individual, então clubes pequenos podem ter escapado. Antes da Fase 6 e de novo na Fase 9:
+Uma primeira conferência dos 444 nomes trocou 62 deles, e uma segunda, contra listas de clubes reais, trocou mais 57; o registro completo, com critérios e o roteiro da segunda conferência, está em `data/checagem-de-nomes.md`. Ela foi feita em boa parte por conhecimento, não por busca individual, então clubes pequenos podem ter escapado. Antes da Fase 6 e de novo na Fase 9:
 
 1. Buscar cada nome + cidade e trocar os que coincidirem com clube, franquia ou marca esportiva ativa.
 2. Conferir os apelidos em inglês do gridiron contra franquias profissionais e universitárias dos EUA.

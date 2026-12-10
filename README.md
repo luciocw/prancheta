@@ -54,8 +54,8 @@ tools/         protótipo em Python que simula e calibra os motores de partida
 | [`data/futebol-classico.csv`](data/futebol-classico.csv) | 160 clubes do Modo Clássico em 8 divisões de 20 (gerado) |
 | [`data/nomes/`](data/nomes) | Listas de prenomes e sobrenomes por nacionalidade, apelidos e combinações bloqueadas |
 | [`data/textos/pt-BR.json`](data/textos/pt-BR.json) | Textos-semente: manchetes, relato da rodada, recados e frases da diretoria |
-| [`brand/`](brand) | Logo, ícone, banner e demais peças em SVG (geradas por `tools/marca/gerar_marca.py`) |
-| [`data/checagem-de-nomes.md`](data/checagem-de-nomes.md) | Registro da conferência dos nomes: 62 trocas e roteiro da segunda conferência |
+| [`brand/`](brand) | Logo, ícone, banner e demais peças em SVG (geradas por `tools/marca/gerar_marca.py`); em `brand/loja/`, destaque, capturas e maquetes de tela (`gerar_loja.py`) |
+| [`data/checagem-de-nomes.md`](data/checagem-de-nomes.md) | Registro das conferências dos nomes: 62 trocas na primeira, 57 na segunda (contra listas de clubes reais) |
 
 Dentro de cada divisão, a ordem das linhas é a ordem de força.
 
