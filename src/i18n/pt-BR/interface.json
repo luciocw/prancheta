@@ -10,6 +10,41 @@
     "carregar": "Carregar",
     "editor": "Editor de times",
     "opcoes": "Opções",
-    "emBreve": "Em breve"
+    "emBreve": "Em breve",
+    "laboratorio": "Laboratório do motor"
+  },
+  "divisao": {
+    "BR": {
+      "1": "Série A",
+      "2": "Série B",
+      "3": "Série C",
+      "4": "Série D"
+    }
+  },
+  "tabela": {
+    "posicao": "Pos.",
+    "time": "Time",
+    "pontos": "P",
+    "jogos": "J",
+    "vitorias": "V",
+    "empates": "E",
+    "derrotas": "D",
+    "saldo": "SG",
+    "golsPro": "GP",
+    "forca": "Força",
+    "acesso": "Acesso",
+    "rebaixamento": "Rebaixamento",
+    "legendaForca": "Força média dos titulares no início da temporada"
+  },
+  "laboratorio": {
+    "titulo": "Laboratório do motor",
+    "explicacao": "Simula uma temporada inteira das quatro divisões do Brasil, só com técnicos da IA, e mostra a tabela final.",
+    "semente": "Semente",
+    "simular": "Simular temporada",
+    "simulando": "Simulando…",
+    "voltar": "Voltar",
+    "golsPorJogo": "{{gols}} gols por jogo",
+    "tempo": "Temporada simulada em {{ms}} ms",
+    "divisao": "Divisão"
   }
 }

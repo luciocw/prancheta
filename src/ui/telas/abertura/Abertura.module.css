@@ -66,8 +66,20 @@
 
 .rodape {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   padding: 16px 0;
   text-align: center;
   font-family: var(--fonte-numero);
   font-size: 0.8125rem;
+}
+
+.laboratorio {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  color: var(--papel);
+  font-family: var(--fonte-texto);
 }

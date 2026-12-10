@@ -5,6 +5,7 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/calibragem/**/*.test.ts'],
     passWithNoTests: true,
+    disableConsoleIntercept: true,
     testTimeout: 600_000,
     hookTimeout: 600_000,
   },

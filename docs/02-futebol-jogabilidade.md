@@ -112,7 +112,7 @@ Consequência: nenhuma postura é a melhor sempre. A retranca só compensa contr
 ### 4.2 A cada minuto
 
 ```
-posse_A  = MEI_A^2,8 / (MEI_A^2,8 + MEI_B^2,8)
+posse_A  = MEI_A^3 / (MEI_A^3 + MEI_B^3)
 P(chance de A) = 0,135 × ritmo × posse_A          (idem para B)
 
 Se houve chance:
@@ -120,7 +120,7 @@ Se houve chance:
   senão:
     barreira = 0,65 × DEF_B + 0,35 × GOL_B
     duelo    = ATA_A² / (ATA_A² + barreira²)
-    P(gol)   = limitar(0,2165 × duelo / 0,5, 0,04, 0,45)
+    P(gol)   = limitar(0,205 × duelo / 0,5, 0,04, 0,45)
 ```
 
 Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, multiplicado pela Força).
@@ -158,12 +158,33 @@ Outros resultados da simulação:
 
 O que mudou em relação à primeira versão do plano: expoentes maiores na posse e no duelo (a Força pesava pouco), curva dos setores mais suave, pênaltis de 8% para 2,5% das chances, vermelho direto pela metade, mando de 1,06 para 1,055, o fator de ritmo na postura e, na última rodada de ajustes, o encaixe entre posturas, a curva própria do ataque, o meio-campo de cinco rendendo menos e a chance de gol de 0,236 para 0,2165 (para manter 2,56 gols por jogo).
 
+**Segunda conferência no motor em TypeScript (Fase 1, 10/12/2026).** `npm run calibrar` (`tests/calibragem/futebol.test.ts`) roda os mesmos cenários com o motor real: elencos individuais, condição, cartões por jogador (com peso pela Disciplina), lesões, cansaço aos 60', trocas da IA e técnicos da IA com estilo próprio. Dois valores mudaram:
+
+- **Chance de gol de 0,2165 para 0,205.** Com elencos de verdade e técnicos da IA usando as três posturas (30% retranqueiros, 40% equilibrados, 30% ofensivos), a Série A dava 2,82 gols por jogo e 23% de empates. O cansaço também pesa: a IA troca primeiro atacantes cansados por atacantes descansados, e isso aumenta os gols no fim do jogo.
+- **Expoente da posse de 2,8 para 3,0**, para compensar a chance de gol menor e manter o "+10 de Força" dentro da meta.
+
+| Métrica | Meta | Motor real |
+|---|---|---|
+| Gols por jogo (70 × 70) | 2,4 a 2,9 | 2,52 |
+| Mandante / empate / visitante | 45% / 27% / 28% (±3) | 44,4% / 26,5% / 29,1% |
+| Time com +10 de Força vence (campo neutro) | 58% a 64% | 59,1% |
+| Amarelos e vermelhos por jogo | 3,5 a 5 · 0,15 a 0,30 | 4,13 · 0,22 |
+| 5-0-5 contra 4-4-2 | abaixo de 40% | 2,8% |
+| Série A com elencos gerados, 50 temporadas: gols por jogo | 2,4 a 2,9 | 2,60 |
+| Série A: líder acima de 90% | menos de 1 em 50 | 0 em 50 |
+| Série A: campeão e lanterna | referência 62 e 22 | 62 e 22 |
+| Simulação rápida contra motor completo (+10, com mando) | gols até 0,2 de diferença; vitória até 3 pontos | 2,60 × 2,70 · 66,2% × 66,6% |
+
+Formações contra um 4-4-2 de mesma Força, no motor real: 4-4-2 45,9% · 3-5-2 44,8% · 3-4-3 44,6% · 5-3-2 41,4% · 4-3-3 40,6% · 4-5-1 38,8% · 5-4-1 38,7% · 4-2-4 30,6%. Posturas contra equilibrada: retranca 25,6%, ofensiva 50,9%. O encaixe continua valendo: retranca contra ofensiva 55,2%, equilibrada contra retranca 64,9%.
+
+Diferenças que ficam: com elencos gerados (estrelas, reservas, estilos da IA), o campeão sai dos quatro mais fortes em 86% das temporadas (o protótipo dava 96%), e o segundo amarelo do mesmo jogador usa um peso de cuidado (o jogador amarelado tem um quarto da chance de levar outro), para os vermelhos ficarem em 0,22 por jogo.
+
 **Pontos abertos para a segunda conferência (na implementação em TypeScript):**
 
-1. Reproduzir as métricas acima com o motor real, que tem elencos com Forças diferentes por jogador, condição, moral e substituições. O protótipo usa uma Força única por time.
+1. ~~Reproduzir as métricas acima com o motor real.~~ **Feito na Fase 1** (tabela acima).
 2. **Domínio do 3-5-2: corrigido.** O meio-campo de cinco passou a render 1,02 em vez de 1,05 (e o de seis, 1,04). A escolha de formação agora se divide entre 3-4-3, 4-4-2 e 3-5-2. Conferir com elencos reais, em que nem todo time tem três bons zagueiros.
 3. Medir o efeito de lesões e expulsões no resultado, que o protótipo trata de forma simplificada.
-4. **Cansaço em campo: definido e simulado** (seção 4.4b). Falta reproduzir no motor real, com Força e condição por jogador.
+4. **Cansaço em campo: definido e simulado** (seção 4.4b). No motor real desde a Fase 1 (titular que continua rende 90% a partir dos 60'; a IA troca até 3 aos 60'). O valor das substituições do humano se mede na Fase 2, com a rodada ao vivo.
 5. Finanças, mercado, evolução, copa, condição e lesões foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
 
 ### 4.4b Cansaço e substituições

@@ -109,8 +109,8 @@ Nenhum clube joga duas competições de meio de semana na mesma data: quem está
 
 Regras do gerador de calendário:
 
-- Algoritmo de rodízio (método do círculo) para turno e returno, com alternância de mando.
-- Nenhum time joga mais de duas vezes seguidas em casa ou fora, quando possível.
+- Algoritmo de rodízio (tabela de Berger, método do círculo) para turno e returno, com alternância de mando. O returno repete os confrontos do turno com o mando invertido, começando pela 2ª rodada do turno (a 1ª vira a última): é o que garante que ninguém jogue três vezes seguidas no mesmo mando, nem na virada do turno.
+- Nenhum time joga mais de duas vezes seguidas em casa ou fora (garantido para 12, 16 e 20 times; teste em `tests/engine/calendario.test.ts`).
 - Ligas com 12 times (22 rodadas) começam na semana 11 para terminar junto, na semana 32.
 - O calendário é o mesmo para todos os países, o que simplifica a simulação em paralelo.
 
