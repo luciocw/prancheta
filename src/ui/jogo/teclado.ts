@@ -55,6 +55,9 @@ export const useAtalhos = (mapa: Readonly<Record<string, (() => void) | null>>):
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
       const alvo = e.target instanceof HTMLElement ? e.target : null;
       if (alvo !== null && (DIGITANDO.has(alvo.tagName) || alvo.isContentEditable)) return;
+      // Espaço e Enter num botão ou link acionam o próprio elemento, não o atalho.
+      if (alvo !== null && (e.key === ' ' || e.key === 'Enter') && INTERATIVOS.has(alvo.tagName))
+        return;
       const acao = atual.current[e.key.toLowerCase()];
       if (acao === undefined || acao === null) return;
       e.preventDefault();

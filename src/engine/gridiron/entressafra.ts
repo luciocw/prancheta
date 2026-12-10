@@ -487,12 +487,14 @@ export const preencherVagas = (
   vagasIniciais: readonly string[],
   campeoes: readonly string[],
   humano: TecnicoGridiron,
+  /** Clube que o humano dirigia na temporada que acabou (o mesmo de `humano.timeId`, se não caiu). */
+  anterior: string | null = humano.timeId,
 ): ConviteGridiron[] => {
   const porId = new Map(mundo.times.map((t) => [t.id, t]));
   const vagas = new Set(vagasIniciais);
   const convites: ConviteGridiron[] = [];
   const meu = humano.timeId === null ? undefined : porId.get(humano.timeId);
-  if (humano.timeId !== null) vagas.delete(humano.timeId);
+  if (anterior !== null) vagas.delete(anterior);
   const campeao = meu !== undefined && campeoes.includes(meu.id);
 
   if (meu !== undefined) {
@@ -522,10 +524,14 @@ export const preencherVagas = (
       }
     }
   } else {
-    // Sem clube: convites de vagas do degrau em que estava ou abaixo.
-    for (const id of vagas) {
+    // Sem clube: convites de vagas do degrau em que estava ou abaixo, nunca do clube que o demitiu.
+    const antigo = anterior === null ? undefined : porId.get(anterior);
+    const teto = antigo === undefined ? 1 : degrau(antigo);
+    const abertas = mundo.times.filter((t) => vagas.has(t.id) && degrau(t) <= teto);
+    abertas.sort((a, b) => degrau(b) - degrau(a));
+    for (const t of abertas) {
       if (convites.length >= 3) break;
-      convites.push({ timeId: id, motivo: 'demissao' });
+      convites.push({ timeId: t.id, motivo: 'demissao' });
     }
     for (const c of convites) vagas.delete(c.timeId);
   }

@@ -39,6 +39,18 @@ const banco = (): Promise<IDBPDatabase<Banco>> | null => {
       if (versaoAntiga < 2) db.createObjectStore('edicoes', { keyPath: 'esporte' });
       if (versaoAntiga < 3) db.createObjectStore('gridiron', { keyPath: 'espaco' });
     },
+    // Outra aba com versão nova do jogo pediu para atualizar o banco: esta solta a conexão.
+    blocking: () => {
+      const velha = conexao;
+      conexao = null;
+      void velha?.then((db) => {
+        db.close();
+      });
+    },
+  }).catch((erro: unknown) => {
+    // Uma abertura que falhou não fica guardada: a próxima leitura tenta de novo.
+    conexao = null;
+    throw erro;
   });
   return conexao;
 };
