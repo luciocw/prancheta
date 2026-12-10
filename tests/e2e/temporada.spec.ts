@@ -42,15 +42,15 @@ test('joga uma temporada curta da Série D do sorteio ao fim, salva e continua',
   );
 
   await jogarRodada(page, true);
-  await expect(page.getByText('Sem 2')).toBeVisible();
+  await expect(page.getByText('Sem 3')).toBeVisible();
 
   // Recarregar a página e continuar do salvamento automático.
   await page.goto('./');
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.getByText('Sem 2')).toBeVisible();
+  await expect(page.getByText('Sem 3')).toBeVisible();
 
   for (let r = 1; r < 15; r++) {
-    await expect(page.getByText(`Sem ${r + 1}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(`Sem ${String(r + 2)}`, { exact: true })).toBeVisible();
     // Jogador lesionado ou suspenso bloqueia o JOGAR: o técnico acerta o time.
     if (await page.getByRole('button', { name: 'JOGAR' }).isVisible()) {
       await page.getByRole('link', { name: 'Elenco', exact: true }).click();

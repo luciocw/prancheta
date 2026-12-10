@@ -33,7 +33,9 @@ export const LayoutDoJogo = () => {
           </span>
         </div>
         <span className={`${estilos.semana} ${comum.numero}`}>
-          {t('layout.semana', { n: Math.min(save.dataAtual + 1, save.calendario.length) })}
+          {t('layout.semana', {
+            n: (save.calendario[save.dataAtual] ?? save.calendario.at(-1))?.semana ?? 0,
+          })}
         </span>
       </header>
       <main className={estilos.conteudo}>

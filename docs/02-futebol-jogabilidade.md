@@ -237,7 +237,7 @@ Moeda fictícia **$**, exibida em mil (k) e milhão (M).
 |---|---|
 | Salários | Soma do elenco, paga toda semana |
 | Manutenção do estádio | $1,2 por lugar por semana |
-| Custos operacionais | 30% da receita semanal estimada (comissão técnica, base, viagens, impostos) |
+| Custos operacionais | 35% da receita semanal estimada (comissão técnica, base, viagens, impostos). O plano previa 30%; ver "Calibragem no motor do jogo" |
 | Juros | Sobre o saldo devedor do empréstimo, toda semana |
 | Compras e multas | Quando acontecem |
 
@@ -314,6 +314,31 @@ Obras e estrutura absorvem cerca de 20% da receita total da liga por temporada.
 **Copa Nacional em 20 temporadas**: 19 títulos da Série A e 1 da Série B. Semifinalistas: 84% da A, 11% da B, 5% da C. Quando um time da Série D recebe um da Série A, elimina em 6% das vezes.
 
 O que a simulação corrigiu: os juros (de 1,5% para 0,4% por semana), a evolução dos jovens (inflava a Força em 3 a 4 pontos por década), os juvenis, a escala salarial, a recuperação da condição, e a criação dos custos operacionais, da venda de emergência e do destino do caixa. O bônus de acesso subiu de 50% do prêmio do campeão da própria divisão para 100% do prêmio do campeão da divisão de cima, e o prestígio do clube que sobe passa a valer no mínimo o piso da nova divisão mais 1.
+
+### Calibragem no motor do jogo (Fase 3)
+
+**Medida em 10/12/2026** com `npm run calibrar` (`tests/calibragem/economia.test.ts`): o motor em TypeScript, 64 clubes do Brasil, 10 temporadas seguidas, todos com a IA. Ainda **sem a Copa Nacional**, que chega na Fase 5; a calibragem será refeita então.
+
+| Métrica | Meta | Resultado |
+|---|---|---|
+| Resultado mediano antes dos investimentos (média das 10 temporadas) | −10% a +20% da receita | A +18% · B +15% · C +11% · D +12% |
+| Maior caixa depois dos investimentos | até 1× a receita | 1,15× (protótipo, em 20 temporadas: 0,8×) |
+| Clubes com 12 ou mais semanas no vermelho | menos de 5% | 0 |
+| Variação da Força média dos titulares | até ±2,5 | A −1,0 · B +2,0 · C +0,5 · D +0,7 |
+| Idade média e tamanho do elenco | 24,5 a 27,5 · 18 a 30 | 25,8 anos · 22,9 (19 a 26) |
+
+| Média por clube | Série A | Série B | Série C | Série D |
+|---|---|---|---|---|
+| Receita por temporada (protótipo) | 82,8M (84,4M) | 25,3M (23,7M) | 7,3M (7,6M) | 2,9M (2,7M) |
+| Folha sobre a receita (protótipo) | 47% (52%) | 42% (48%) | 47% (50%) | 47% (52%) |
+
+O que mudou em relação ao plano:
+
+- **Custos operacionais de 30% para 35%** da receita semanal estimada. Com 30%, os clubes da Série A fechavam o ano com +22% de resultado, acima da meta. A folha do motor fica uns 5 pontos abaixo da do protótipo (elencos um pouco menores, compras só nas sessões de início e meio de temporada), e o custo operacional compensa a diferença.
+- **Renovação** (ponto aberto 2): o jogador do técnico humano pede o salário da Força atual, com pelo menos 10% de aumento sobre o que ganha. Contrato vencido sem renovação: ele sai de graça no fim da temporada. Os clubes da IA renovam sozinhos, pelo salário da Força.
+- **Moral do time** (usada no motor de partida): baixa com 2 ou mais semanas de caixa no vermelho; alta com 2 vitórias nos 3 últimos jogos; baixa com 2 derrotas nos 3 últimos; normal no resto.
+- **Lista de transferências**: depois de a IA comprar nas sessões de mercado, a lista é completada com jogadores de fora até ter 30 nomes, para o técnico humano sempre ter opções.
+- **Calendário**: o caixa anda por semana de calendário (34 semanas na temporada completa, 17 na curta). Semanas sem jogo pagam salários e contas do mesmo jeito; o fim da temporada fecha as semanas que faltam e paga os prêmios (metade na temporada curta).
 
 ### Técnico humano contra a economia
 

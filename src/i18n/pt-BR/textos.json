@@ -180,7 +180,9 @@
     "juvenil": ["A base mandou subir um garoto: {jogador}."],
     "estadio_pronto": ["A ampliação do estádio ficou pronta."],
     "convite": ["O {adversario} quer você no comando. A resposta é sua."],
-    "sem_recados": ["Semana tranquila. Aproveite."]
+    "sem_recados": ["Semana tranquila. Aproveite."],
+    "venda_forcada": ["Caixa no vermelho há semanas: a diretoria vendeu {jogador} por {valor}."],
+    "saiu_de_graca": ["O contrato de {jogador} acabou e ele foi embora de graça."]
   },
   "diretoria": {
     "confianca_alta": [

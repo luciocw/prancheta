@@ -167,3 +167,40 @@
 .barra[data-nivel='baixo'] > span {
   background: var(--vermelho-caneta);
 }
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.campo input,
+.campo select {
+  min-height: var(--toque-minimo);
+  padding: 0 8px;
+  border: var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  color: var(--texto);
+  font-family: var(--fonte-numero);
+  font-size: 1rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.pilha {
+  display: grid;
+  gap: 8px;
+}
+
+.pilha > p,
+.pilha > h2,
+.pilha > h3 {
+  margin: 0;
+}

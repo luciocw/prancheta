@@ -128,7 +128,9 @@ describe('economia em 10 temporadas (Pronto quando da Fase 3)', () => {
     );
 
     expect(maxNoVermelho).toBeLessThanOrEqual(3); // menos de 5% dos 64 clubes
-    fim.forEach((f, i) => { expect(Math.abs(f - (inicio[i] ?? f))).toBeLessThanOrEqual(2.5); });
+    fim.forEach((f, i) => {
+      expect(Math.abs(f - (inicio[i] ?? f))).toBeLessThanOrEqual(2.5);
+    });
     for (const r of resultados.slice(2)) for (const x of r) expect(x).toBeGreaterThan(-0.15);
     expect(maiorCaixa).toBeLessThan(1.5);
     expect(media(idades)).toBeGreaterThan(24.5);

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { definirEscalacao } from '../../../engine/futebol/jogo/acoes';
 import { elencoDe } from '../../../engine/futebol/jogo/consultas';
 import { escalacaoValida } from '../../../engine/futebol/jogo/rodada';
@@ -64,7 +65,7 @@ export const Elenco = () => {
     .sort((a, b) => ORDEM[a.posicao] - ORDEM[b.posicao] || b.forca - a.forca);
 
   const linha = (j: JogadorFutebol, lugar?: string) => (
-    <li key={j.id}>
+    <li key={j.id} className={estilos.linha}>
       <button
         type="button"
         className={estilos.jogador}
@@ -98,6 +99,13 @@ export const Elenco = () => {
         <span className={estilos.forca}>{j.forca}</span>
         <BarraDeCondicao condicao={j.condicao} />
       </button>
+      <Link
+        to={`/jogo/jogador/${j.id}`}
+        className={estilos.abrirFicha}
+        aria-label={t('ficha.abrir', { nome: j.nome })}
+      >
+        {j.aVenda !== null ? '$' : '›'}
+      </Link>
     </li>
   );
 

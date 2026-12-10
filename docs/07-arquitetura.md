@@ -136,7 +136,7 @@ O motor devolve o resultado e uma linha do tempo de eventos (`{ minuto, tipo, cl
 ## 5. Persistência
 
 - Um banco IndexedDB `prancheta`, com as coleções `saves` (até 5 espaços + 1 automático) e `edicoes` (pacotes do editor). **Na Fase 2**: espaço automático (salvo a cada rodada e a cada mudança de escalação) e três espaços manuais, na aba Clube. Todo save lido passa pela validação de `src/engine/futebol/jogo/save.ts` antes de entrar no jogo; save danificado é recusado com aviso.
-- Campo `versao` no save e funções de migração encadeadas (`v1→v2→v3`). Nunca quebrar save antigo sem migração.
+- Campo `versao` no save e funções de migração encadeadas (`v1→v2→v3`). Nunca quebrar save antigo sem migração. **Versão 2 (Fase 3)**: finanças de cada clube (saldo, dívida, estádio, ingresso, estrutura, obra, extrato das últimas 10 semanas), jogadores com preço de venda, jogos e gols na temporada, e no save a lista de transferências, as propostas e os recados da semana. `migrarV1` (em `jogo/save.ts`) dá a um save da versão 1 as finanças iniciais de cada clube e um mercado vazio; o teste está em `tests/engine/economia.test.ts`.
 - Exportar e importar save como arquivo `.prancheta` (JSON comprimido).
 - Tamanho esperado: 1 a 3 MB por save do futebol com todos os países.
 

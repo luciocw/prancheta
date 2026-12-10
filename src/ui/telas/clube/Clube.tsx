@@ -8,10 +8,11 @@ import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { useNomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import estilos from './Clube.module.css';
+import { Banco, Caixa, Diretoria, Estadio, Estrutura } from './Financas';
 
 const MANUAIS: readonly Espaco[] = ['espaco-1', 'espaco-2', 'espaco-3'];
 
-/** Clube: por enquanto carreira e salvar. Caixa, banco, estádio e estrutura chegam na Fase 3. */
+/** Clube (doc 06): caixa, banco, estádio, estrutura, diretoria, carreira e salvar. */
 export const Clube = () => {
   const { t } = useTranslation();
   const navegar = useNavigate();
@@ -32,10 +33,16 @@ export const Clube = () => {
 
   return (
     <div className={estilos.tela}>
+      <Caixa />
+      <Banco />
+      <Estadio />
+      <Estrutura />
+      <Diretoria />
       <section className={comum.cartao}>
         <h2 className={comum.rotulo}>{t('clube.carreira')}</h2>
         <p>
-          <strong>{tecnico.nome}</strong> · {t('clube.reputacao', { n: tecnico.reputacao })}
+          <strong>{tecnico.nome}</strong> ·{' '}
+          {t('clube.reputacao', { n: Math.round(tecnico.reputacao) })}
         </p>
         {historico.length === 0 ? (
           <p className={comum.suave}>{t('clube.semHistorico')}</p>
@@ -77,7 +84,6 @@ export const Clube = () => {
         )}
       </section>
       <section className={comum.cartao}>
-        <p className={comum.suave}>{t('clube.emBreve')}</p>
         <button
           type="button"
           className={comum.secundario}

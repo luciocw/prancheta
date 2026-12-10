@@ -14,7 +14,7 @@ export const ECONOMIA = {
   capacidadeCrescimento: 1.08,
   capacidadeMaxima: 75_000,
   /** Comissão técnica, base, viagens e impostos: fração da receita semanal estimada. */
-  operacional: 0.3,
+  operacional: 0.35,
   /** Fração do valor obtida numa venda de emergência para o exterior. */
   vendaExterior: 0.6,
   /** $ por lugar por semana. */
