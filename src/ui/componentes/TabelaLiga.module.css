@@ -1,0 +1,97 @@
+.moldura {
+  overflow-x: auto;
+  border: var(--borda);
+  border-color: var(--texto);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  box-shadow: var(--sombra-impressa);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabela th {
+  padding: 6px 4px;
+  border-bottom: var(--borda);
+  border-color: var(--texto);
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+}
+
+.tabela td {
+  padding: 4px;
+  border-bottom: 1px solid var(--divisoria);
+}
+
+.num {
+  text-align: right;
+  font-family: var(--fonte-numero);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time {
+  text-align: left;
+}
+
+td.time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pontos {
+  font-weight: 700;
+}
+
+.acesso td:first-child {
+  box-shadow: inset 4px 0 0 var(--gramado);
+}
+
+.rebaixamento td:first-child {
+  box-shadow: inset 4px 0 0 var(--vermelho-caneta);
+}
+
+.destaque {
+  font-weight: 700;
+  background: var(--papel-claro);
+}
+
+.legenda {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 8px;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.marcaAcesso::before,
+.marcaRebaixamento::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.marcaAcesso::before {
+  background: var(--gramado);
+}
+
+.marcaRebaixamento::before {
+  background: var(--vermelho-caneta);
+}

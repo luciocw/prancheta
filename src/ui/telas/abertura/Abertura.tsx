@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { LinhasDeCampo } from '../../componentes/LinhasDeCampo';
 import logo from '../../marca/logo-empilhado-claro.svg';
 import estilos from './Abertura.module.css';
@@ -27,7 +28,12 @@ export const Abertura = () => {
           </span>
         </nav>
       </div>
-      <footer className={estilos.rodape}>{t('app.versao', { versao: __VERSAO__ })}</footer>
+      <footer className={estilos.rodape}>
+        <Link to="/laboratorio" className={estilos.laboratorio}>
+          {t('abertura.laboratorio')}
+        </Link>
+        <span>{t('app.versao', { versao: __VERSAO__ })}</span>
+      </footer>
     </main>
   );
 };

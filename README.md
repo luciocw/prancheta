@@ -17,7 +17,7 @@ Todos os times, jogadores e competições são fictícios, e o jogo traz um edit
 
 ## Situação do projeto
 
-**Fase 0 (fundação) concluída.** O app abre, instala no celular e funciona offline; o jogo começa a ser construído na Fase 1 do [roteiro](docs/08-roteiro.md).
+**Fase 1 (motor de liga) concluída.** O motor de partida e de liga do futebol está calibrado (`npm run calibrar`), e o Laboratório do motor, na abertura, simula uma temporada das quatro divisões do Brasil. O jogo jogável chega na Fase 2 do [roteiro](docs/08-roteiro.md).
 
 Endereço publicado: **https://luciocw.github.io/prancheta/**
 
