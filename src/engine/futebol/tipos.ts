@@ -37,6 +37,11 @@ export type JogadorFutebol = {
   situacao: Situacao;
   /** Amarelos acumulados na competição (a cada 3, um jogo de suspensão). */
   amarelos: number;
+  /** Preço pedido quando o técnico humano põe o jogador à venda. */
+  aVenda: number | null;
+  /** Jogos e gols na temporada (ficha do jogador e evolução dos jovens). */
+  jogos: number;
+  gols: number;
 };
 
 /** Onde cada titular joga. A posição do lugar pode ser diferente da posição do jogador. */

@@ -33,7 +33,57 @@ export type ClubeFutebol = {
   moral: Moral;
   /** Escalação escolhida pelo técnico humano; a IA escala a cada jogo. */
   escalacao: Escalacao | null;
+  financas: FinancasClube;
 };
+
+/** Categorias do extrato do caixa (doc 06, Clube). Positivo entra, negativo sai. */
+export const CATEGORIAS_DO_CAIXA = [
+  'bilheteria',
+  'tv',
+  'patrocinio',
+  'premios',
+  'vendas',
+  'salarios',
+  'manutencao',
+  'operacional',
+  'juros',
+  'compras',
+  'obras',
+  'estrutura',
+  'multas',
+] as const;
+export type CategoriaDoCaixa = (typeof CATEGORIAS_DO_CAIXA)[number];
+
+export type LinhaDoExtrato = {
+  temporada: number;
+  semana: number;
+  lancamentos: Partial<Record<CategoriaDoCaixa, number>>;
+  saldo: number;
+};
+
+export type FinancasClube = {
+  saldo: number;
+  /** Empréstimo do banco. */
+  divida: number;
+  capacidade: number;
+  ingresso: number;
+  /** Centro de treinamento e base: até +4 na Força dos juvenis. */
+  estrutura: number;
+  obra: { lugares: number; semanas: number } | null;
+  semanasNoVermelho: number;
+  receitaNaTemporada: number;
+  saldoNoInicio: number;
+  ultimoPublico: number;
+  investiuNaTemporada: boolean;
+  /** Últimas 10 datas. */
+  extrato: LinhaDoExtrato[];
+};
+
+/** Jogador na lista de transferências; sem clube é um jogador de fora. */
+export type ItemDoMercado = { jogadorId: string; clubeId: string | null; preco: number };
+
+/** Proposta de um clube da IA por um jogador do técnico humano. */
+export type Proposta = { id: string; jogadorId: string; clubeId: string; valor: number; semana: number };
 
 export type JogoDisputado = {
   rodada: number;
@@ -83,7 +133,7 @@ export type RegistroTemporada = {
 };
 
 export type SaveFutebol = {
-  versao: 1;
+  versao: 2;
   esporte: 'futebol';
   modo: { tipo: 'mundo'; pais: PaisFutebol };
   duracao: 'completa' | 'curta';
@@ -99,4 +149,12 @@ export type SaveFutebol = {
   competicoes: Record<string, CompeticaoLiga>;
   ultimosJogos: Record<string, ResumoDoJogo>;
   historico: RegistroTemporada[];
+  /** Última semana da temporada cujas contas já foram pagas. */
+  semanaPaga: number;
+  mercado: ItemDoMercado[];
+  propostas: Proposta[];
+  /** Recados da semana para o técnico humano (lesão, venda, juvenil…), já com o texto escolhido. */
+  noticias: Noticia[];
 };
+
+export type Noticia = { chave: string; vars: Record<string, string | number>; para: string };
