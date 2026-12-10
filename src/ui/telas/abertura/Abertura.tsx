@@ -2,7 +2,8 @@ import { Suspense, use, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useJogo } from '../../../state/jogo';
-import { lerListaDeSaves } from '../../../state/leitura';
+import { useGridiron } from '../../../state/gridiron';
+import { lerGridironSalvo, lerListaDeSaves } from '../../../state/leitura';
 import { lerJogo } from '../../../state/persistencia';
 import { LinhasDeCampo } from '../../componentes/LinhasDeCampo';
 import logo from '../../marca/logo-empilhado-claro.svg';
@@ -13,6 +14,8 @@ const Menu = () => {
   const navegar = useNavigate();
   const carregar = useJogo((s) => s.carregar);
   const saves = use(lerListaDeSaves());
+  const gridiron = use(lerGridironSalvo());
+  const carregarGridiron = useGridiron((s) => s.carregar);
   const [erro, setErro] = useState<string | null>(null);
   const [abrindo, iniciar] = useTransition();
   const temAutomatico = saves.some((s) => s.espaco === 'auto');
@@ -36,7 +39,22 @@ const Menu = () => {
           {t('abertura.continuar')}
         </button>
       )}
-      <Link to="/novo" className={temAutomatico ? estilos.secundario : estilos.principal}>
+      {gridiron.tipo === 'ok' && (
+        <button
+          type="button"
+          className={temAutomatico ? estilos.secundario : estilos.principal}
+          onClick={() => {
+            carregarGridiron(gridiron.save);
+            void navegar('/gridiron');
+          }}
+        >
+          {t('gridiron.abertura.continuar')}
+        </button>
+      )}
+      <Link
+        to="/novo"
+        className={temAutomatico || gridiron.tipo === 'ok' ? estilos.secundario : estilos.principal}
+      >
         {t('abertura.novoJogo')}
       </Link>
       {saves.length > 0 && (

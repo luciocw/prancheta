@@ -1,0 +1,56 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const comecarCarreira = async (page: Page): Promise<void> => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Novo jogo' }).click();
+  await page.getByRole('button', { name: 'Futebol americano' }).click();
+  await page.getByRole('textbox', { name: 'Seu nome de técnico' }).fill('Lucio');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByText('Grande Liga Brasileira D3').first()).toBeVisible();
+};
+
+/** Joga a semana: rodada ao vivo (com o intervalo) ou, sem jogo, avança. */
+const jogarSemana = async (page: Page): Promise<void> => {
+  const jogar = page.getByRole('link', { name: 'JOGAR', exact: true });
+  if (await jogar.isVisible()) {
+    await jogar.click();
+    await page.getByRole('button', { name: 'Pular' }).click();
+    await page.getByRole('button', { name: 'Segundo tempo' }).click();
+    await page.getByRole('button', { name: 'Pular' }).click();
+    await page.getByRole('button', { name: 'Concluir semana' }).click();
+    return;
+  }
+  await page.getByRole('button', { name: 'Avançar semana' }).click();
+};
+
+test('carreira no gridiron: começa na D3, joga uma semana ao vivo e muda o plano', async ({
+  page,
+}) => {
+  await comecarCarreira(page);
+  await page.getByRole('link', { name: 'Plano', exact: true }).click();
+  await page.getByRole('button', { name: 'Aéreo' }).click();
+  await expect(page.getByText('Você vai passar mais')).toBeVisible();
+  await page.getByRole('link', { name: 'Tabela', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Grande Liga Brasileira D3' })).toBeVisible();
+  await page.getByRole('link', { name: 'Clube', exact: true }).click();
+  await expect(page.getByText('você está aqui')).toBeVisible();
+  await page.getByRole('link', { name: 'Escritório', exact: true }).click();
+  await jogarSemana(page);
+  await expect(page.getByText('Sem 2')).toBeVisible();
+});
+
+test('joga a temporada inteira do gridiron e vira para a seguinte', async ({ page }) => {
+  test.setTimeout(240_000);
+  await comecarCarreira(page);
+  const virar = page.getByRole('button', { name: 'Começar a próxima temporada' });
+  for (let i = 0; i < 30 && !(await virar.isVisible()); i++) await jogarSemana(page);
+  await expect(page.getByText('Campeões')).toBeVisible();
+  await virar.click();
+  const ficar = page.getByRole('button', { name: 'Ficar onde estou' });
+  if (await ficar.isVisible()) await ficar.click();
+  await expect(page.getByText('Temporada 2')).toBeVisible();
+  // A carreira fica salva no aparelho e volta pela Abertura.
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Continuar · futebol americano' }).click();
+  await expect(page.getByText('Temporada 2')).toBeVisible();
+});

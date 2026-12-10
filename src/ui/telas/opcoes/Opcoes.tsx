@@ -3,7 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useJogo } from '../../../state/jogo';
 import { esquecerEdicoes, esquecerLeituras } from '../../../state/leitura';
-import { apagarTudo, dadosDoJogo, importarJogo } from '../../../state/persistencia';
+import { ehSaveGridiron } from '../../../engine/gridiron/jogo/save';
+import { useGridiron } from '../../../state/gridiron';
+import {
+  apagarTudo,
+  dadosDoGridiron,
+  dadosDoJogo,
+  importarGridiron,
+  importarJogo,
+} from '../../../state/persistencia';
 import { usePreferencias, type Tema, type VelocidadePadrao } from '../../../state/preferencias';
 import { Escolha } from '../../componentes/Escolha';
 import comum from '../../componentes/comum.module.css';
@@ -18,18 +26,19 @@ export const Opcoes = () => {
   const { t } = useTranslation();
   const p = usePreferencias();
   const sair = useJogo((s) => s.sair);
+  const sairGridiron = useGridiron((s) => s.sair);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [confirmando, setConfirmando] = useState(false);
   const [ocupado, iniciar] = useTransition();
 
-  const exportar = (): void => {
+  const exportar = (esporte: 'futebol' | 'gridiron') => (): void => {
     iniciar(async () => {
-      const dados = await dadosDoJogo('auto');
+      const dados = esporte === 'futebol' ? await dadosDoJogo('auto') : await dadosDoGridiron();
       if (dados === null) {
         setAviso('semSave');
         return;
       }
-      baixarJson(dados, 'prancheta-jogo.json');
+      baixarJson(dados, esporte === 'futebol' ? 'prancheta-jogo.json' : 'prancheta-gridiron.json');
       setAviso('exportado');
     });
   };
@@ -40,7 +49,10 @@ export const Opcoes = () => {
     if (arquivo === undefined) return;
     iniciar(async () => {
       const dados = await lerArquivoJson(arquivo);
-      const ok = dados !== null && (await importarJogo(dados));
+      // O arquivo diz de que esporte é; cada um tem a própria validação.
+      const ok =
+        dados !== null &&
+        (ehSaveGridiron(dados) ? await importarGridiron(dados) : await importarJogo(dados));
       esquecerLeituras();
       setAviso(ok ? 'importado' : 'importInvalido');
     });
@@ -52,6 +64,7 @@ export const Opcoes = () => {
       esquecerLeituras();
       esquecerEdicoes();
       sair();
+      sairGridiron();
       setConfirmando(false);
       setAviso('apagado');
     });
@@ -122,8 +135,21 @@ export const Opcoes = () => {
         <h2 className={comum.rotulo}>{t('opcoes.dados')}</h2>
         <p className={comum.suave}>{t('opcoes.explicaDados')}</p>
         <div className={estilos.acoes}>
-          <button type="button" className={comum.secundario} onClick={exportar} disabled={ocupado}>
+          <button
+            type="button"
+            className={comum.secundario}
+            onClick={exportar('futebol')}
+            disabled={ocupado}
+          >
             {t('opcoes.exportar')}
+          </button>
+          <button
+            type="button"
+            className={comum.secundario}
+            onClick={exportar('gridiron')}
+            disabled={ocupado}
+          >
+            {t('opcoes.exportarGridiron')}
           </button>
           <label className={`${comum.secundario} ${estilos.arquivo}`}>
             {t('opcoes.importar')}

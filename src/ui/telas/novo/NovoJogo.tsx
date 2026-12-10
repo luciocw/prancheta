@@ -13,6 +13,7 @@ import { Escolha } from '../../componentes/Escolha';
 import comum from '../../componentes/comum.module.css';
 import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import estilos from './NovoJogo.module.css';
+import { NovoGridiron } from '../../gridiron/NovoGridiron';
 
 const novaSemente = (): number => {
   const v = new Uint32Array(1);
@@ -153,6 +154,7 @@ const Formulario = ({ edicoes }: { edicoes: PacoteDeEdicoes }) => {
   const { t } = useTranslation();
   const navegar = useNavigate();
   const definir = useJogo((s) => s.definir);
+  const [esporte, setEsporte] = useState<'futebol' | 'gridiron'>('futebol');
   const [cadastros, setCadastros] = useState<Cadastro[]>([novoCadastro()]);
   const [duracao, setDuracao] = useState<'completa' | 'curta'>('completa');
   const [tipo, setTipo] = useState<ModoFutebol['tipo']>('mundo');
@@ -198,108 +200,114 @@ const Formulario = ({ edicoes }: { edicoes: PacoteDeEdicoes }) => {
         </Link>
         <h1 className={comum.titulo}>{t('novo.titulo')}</h1>
       </header>
-      <form onSubmit={comecar} className={estilos.formulario}>
+      <div className={estilos.formulario}>
         <Escolha
           legenda={t('novo.esporte')}
-          valor="futebol"
-          aoMudar={() => undefined}
+          valor={esporte}
+          aoMudar={setEsporte}
           opcoes={[
             { valor: 'futebol', rotulo: t('novo.futebol') },
-            { valor: 'gridiron', rotulo: t('novo.gridiron'), emBreve: true },
+            { valor: 'gridiron', rotulo: t('novo.gridiron') },
           ]}
         />
-        <Escolha
-          legenda={t('novo.modo')}
-          valor={tipo}
-          aoMudar={(v) => {
-            setTipo(v);
-            semClubes();
-          }}
-          opcoes={[
-            { valor: 'mundo', rotulo: t('novo.mundo') },
-            { valor: 'classico', rotulo: t('novo.classico') },
-          ]}
-        />
-        <p className={comum.suave}>
-          {tipo === 'mundo' ? t('novo.explicaMundo') : t('novo.explicaClassico')}
-        </p>
-        {tipo === 'mundo' ? (
+      </div>
+      {esporte === 'gridiron' ? (
+        <NovoGridiron />
+      ) : (
+        <form onSubmit={comecar} className={estilos.formulario}>
           <Escolha
-            legenda={t('novo.pais')}
-            valor={pais}
+            legenda={t('novo.modo')}
+            valor={tipo}
             aoMudar={(v) => {
-              setPais(v);
-              semClubes();
-            }}
-            opcoes={PAISES_FUTEBOL.map((p) => ({ valor: p, rotulo: t(`pais.${p}`) }))}
-          />
-        ) : (
-          <Escolha
-            legenda={t('novo.divisoes')}
-            valor={divisoes === 8 ? 'oito' : 'quatro'}
-            aoMudar={(v) => {
-              setDivisoes(v === 'oito' ? 8 : 4);
+              setTipo(v);
               semClubes();
             }}
             opcoes={[
-              { valor: 'quatro', rotulo: t('novo.quatro') },
-              { valor: 'oito', rotulo: t('novo.oito') },
+              { valor: 'mundo', rotulo: t('novo.mundo') },
+              { valor: 'classico', rotulo: t('novo.classico') },
             ]}
           />
-        )}
-        {cadastros.map((c, i) => (
-          <CadastroDeTecnico
-            key={i}
-            indice={i}
-            cadastro={c}
-            modo={modo}
-            edicoes={edicoes}
-            ocupados={
-              new Set(
-                cadastros.flatMap((x, k) => (k !== i && x.clubeId !== null ? [x.clubeId] : [])),
-              )
-            }
-            aoMudar={(novo) => {
-              setCadastros(cadastros.map((x, k) => (k === i ? novo : x)));
-            }}
-            aoRemover={
-              i === 0
-                ? null
-                : () => {
-                    setCadastros(cadastros.filter((_, k) => k !== i));
-                  }
-            }
+          <p className={comum.suave}>
+            {tipo === 'mundo' ? t('novo.explicaMundo') : t('novo.explicaClassico')}
+          </p>
+          {tipo === 'mundo' ? (
+            <Escolha
+              legenda={t('novo.pais')}
+              valor={pais}
+              aoMudar={(v) => {
+                setPais(v);
+                semClubes();
+              }}
+              opcoes={PAISES_FUTEBOL.map((p) => ({ valor: p, rotulo: t(`pais.${p}`) }))}
+            />
+          ) : (
+            <Escolha
+              legenda={t('novo.divisoes')}
+              valor={divisoes === 8 ? 'oito' : 'quatro'}
+              aoMudar={(v) => {
+                setDivisoes(v === 'oito' ? 8 : 4);
+                semClubes();
+              }}
+              opcoes={[
+                { valor: 'quatro', rotulo: t('novo.quatro') },
+                { valor: 'oito', rotulo: t('novo.oito') },
+              ]}
+            />
+          )}
+          {cadastros.map((c, i) => (
+            <CadastroDeTecnico
+              key={i}
+              indice={i}
+              cadastro={c}
+              modo={modo}
+              edicoes={edicoes}
+              ocupados={
+                new Set(
+                  cadastros.flatMap((x, k) => (k !== i && x.clubeId !== null ? [x.clubeId] : [])),
+                )
+              }
+              aoMudar={(novo) => {
+                setCadastros(cadastros.map((x, k) => (k === i ? novo : x)));
+              }}
+              aoRemover={
+                i === 0
+                  ? null
+                  : () => {
+                      setCadastros(cadastros.filter((_, k) => k !== i));
+                    }
+              }
+            />
+          ))}
+          {cadastros.length < MAX_HUMANOS && (
+            <button
+              type="button"
+              className={comum.secundario}
+              onClick={() => {
+                setCadastros([...cadastros, novoCadastro()]);
+              }}
+            >
+              {t('novo.adicionarTecnico')}
+            </button>
+          )}
+          {cadastros.length > 1 && <p className={comum.suave}>{t('novo.explicaVarios')}</p>}
+          <Escolha
+            legenda={t('novo.duracao')}
+            valor={duracao}
+            aoMudar={setDuracao}
+            opcoes={[
+              { valor: 'completa', rotulo: t('novo.completa') },
+              { valor: 'curta', rotulo: t('novo.curta') },
+            ]}
           />
-        ))}
-        {cadastros.length < MAX_HUMANOS && (
-          <button
-            type="button"
-            className={comum.secundario}
-            onClick={() => {
-              setCadastros([...cadastros, novoCadastro()]);
-            }}
-          >
-            {t('novo.adicionarTecnico')}
+          <p className={comum.suave}>
+            {duracao === 'completa' ? t('novo.explicaCompleta') : t('novo.explicaCurta')}
+          </p>
+          <button type="submit" className={comum.principal} disabled={!podeComecar}>
+            {t('novo.comecar')}
           </button>
-        )}
-        {cadastros.length > 1 && <p className={comum.suave}>{t('novo.explicaVarios')}</p>}
-        <Escolha
-          legenda={t('novo.duracao')}
-          valor={duracao}
-          aoMudar={setDuracao}
-          opcoes={[
-            { valor: 'completa', rotulo: t('novo.completa') },
-            { valor: 'curta', rotulo: t('novo.curta') },
-          ]}
-        />
-        <p className={comum.suave}>
-          {duracao === 'completa' ? t('novo.explicaCompleta') : t('novo.explicaCurta')}
-        </p>
-        <button type="submit" className={comum.principal} disabled={!podeComecar}>
-          {t('novo.comecar')}
-        </button>
-        <p className={comum.suave}>{t('novo.avisoAutomatico')}</p>
-      </form>
+          <p className={comum.suave}>{t('novo.avisoAutomatico')}</p>
+        </form>
+      )}
     </main>
   );
 };

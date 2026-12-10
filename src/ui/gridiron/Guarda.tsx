@@ -1,0 +1,17 @@
+import { Navigate, Outlet, useLocation } from 'react-router';
+import { useGridiron } from '../../state/gridiron';
+import { meuGridironDe } from './contexto';
+
+/**
+ * Sem carreira carregada volta para a Abertura; fim de temporada ou técnico sem time (demitido)
+ * vai para a tela de fim, onde estão os convites.
+ */
+export const GuardaGridiron = () => {
+  const save = useGridiron((s) => s.save);
+  const { pathname } = useLocation();
+  if (save === null) return <Navigate to="/" replace />;
+  const naFim = pathname === '/gridiron/fim';
+  if ((save.fase === 'fim' || meuGridironDe(save) === null) && !naFim)
+    return <Navigate to="/gridiron/fim" replace />;
+  return <Outlet />;
+};

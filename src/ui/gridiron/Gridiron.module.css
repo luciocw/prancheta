@@ -1,0 +1,133 @@
+.lista {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.lista li {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--divisoria);
+}
+
+.escada {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.degrau {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--divisoria);
+  border-radius: var(--raio);
+  font-size: 0.875rem;
+}
+
+.degrauAtual {
+  border: var(--borda);
+  font-weight: 700;
+  background: var(--destaque);
+}
+
+/* Faixa de campo da rodada ao vivo: 100 jardas, a campanha desenhada de onde começou a onde parou. */
+.campo {
+  position: relative;
+  height: 34px;
+  border: 1.5px solid var(--papel);
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, var(--gramado) 0 10%, var(--gramado-escuro) 10% 20%);
+  overflow: hidden;
+}
+
+.endzone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6%;
+  opacity: 0.85;
+}
+
+.campanha {
+  position: absolute;
+  top: 13px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--amarelo-cartao);
+}
+
+.bola {
+  position: absolute;
+  top: 9px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+}
+
+.lances {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  display: grid;
+  gap: 2px;
+}
+
+.placarGrande {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-size: 1.75rem;
+  color: var(--amarelo-cartao);
+}
+
+.lado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--fonte-texto);
+  font-size: 0.9375rem;
+  color: var(--papel);
+}
+
+.planoNoIntervalo {
+  color: var(--texto);
+}
+
+/* Telas fora da moldura com abas (fim de temporada, convites). */
+.solta {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 6px;
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.nomeTime {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
