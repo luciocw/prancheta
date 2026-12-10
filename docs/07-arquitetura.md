@@ -91,7 +91,18 @@ type Clube = {
   tatica: TaticaFutebol | PlanoGridiron;
   financas: { saldo: number; divida: number; ingresso: number; extrato: Lancamento[] };
   estadio: { capacidade: number; obra: null | { lugares: number; prontoNaSemana: number } };
-  tecnico: { tipo: 'humano'; tecnicoId: string } | { tipo: 'ia' };
+  estrutura: number;                             // centro de treinamento e base (doc 02, seção 6)
+  confianca: number;                             // confiança da diretoria no técnico, 0–100
+  tecnicoId: string;                             // todo clube tem um técnico, humano ou da IA
+};
+
+type Tecnico = {
+  id: string; nome: string;
+  controle: { tipo: 'humano'; modo: 'sorteio' | 'livre' } | { tipo: 'ia' };
+  reputacao: number;                             // 0–100; no gridiron vale dentro da liga atual
+  estilo: EstiloFutebol | EstiloGridiron;        // postura e formação preferidas, ou plano preferido
+  clubeId: string | null;                        // null = sem clube
+  historico: PassagemPorClube[];
 };
 
 type Competicao = {
@@ -103,8 +114,9 @@ type Competicao = {
 
 type Save = {
   versao: number; esporte: Esporte; semente: number; contadorRng: number;
+  modo: { tipo: 'mundo'; pais: string } | { tipo: 'classico'; divisoes: 4 | 8 };   // só futebol; no gridiron é sempre 'mundo'
   temporada: number; semana: number;
-  tecnicos: Tecnico[];
+  tecnicos: Record<string, Tecnico>;      // humanos e da IA, com e sem clube
   clubes: Record<string, Clube>;
   jogadores: Record<string, Jogador>;
   competicoes: Record<string, Competicao>;

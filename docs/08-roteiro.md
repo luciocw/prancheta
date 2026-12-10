@@ -72,11 +72,11 @@ Branch: `feat/ligas-e-copas`
 
 Branch: `feat/acabamento-visual`
 
-- Segunda conferência dos nomes dos times, por busca, conforme `data/checagem-de-nomes.md`.
+- Fechar a conferência dos nomes (itens de "O que ainda falta" em `data/checagem-de-nomes.md`) e a consulta de marcas.
 - Escudos gerados, identidade visual final, modo escuro, movimento e som.
 - Editor de times com exportar e importar.
 - Recados do auxiliar na primeira semana, estados vazios, acessibilidade.
-- Arte final do logo e das peças do doc 05.
+- Arte final do logo e das peças do doc 05; trocar as maquetes de `brand/loja/` por capturas reais.
 
 **Pronto quando**: checklist de acessibilidade do doc 06 cumprido e as 5 capturas de tela para loja geradas a partir do jogo real.
 
@@ -85,7 +85,7 @@ Branch: `feat/acabamento-visual`
 Branch: `feat/gridiron-motor`
 
 - Posições, geração de elencos, unidades, motor por campanha, calibragem.
-- Formatos das seis ligas, conferências, playoffs, acesso e rebaixamento onde existe.
+- Formatos das seis ligas (a Superliga Brasil com três divisões), conferências, playoffs, acesso e rebaixamento onde existe.
 - Liga Nacional no formato exato da NFL vigente: reconferir tabela, playoffs, prorrogação, elenco e draft antes de implementar.
 
 **Pronto quando**: as metas do doc 04 passam e as seis ligas rodam uma temporada completa com campeão.

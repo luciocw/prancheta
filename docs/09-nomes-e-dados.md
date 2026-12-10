@@ -21,10 +21,10 @@ O **editor de times** permite que cada jogador renomeie tudo no próprio aparelh
 
 ## 2. Checagem obrigatória antes do lançamento
 
-Uma primeira conferência dos 444 nomes trocou 62 deles, e uma segunda, contra listas de clubes reais, trocou mais 57; o registro completo, com critérios e o roteiro da segunda conferência, está em `data/checagem-de-nomes.md`. Ela foi feita em boa parte por conhecimento, não por busca individual, então clubes pequenos podem ter escapado. Antes da Fase 6 e de novo na Fase 9:
+Uma primeira conferência dos 444 nomes trocou 62 deles, e uma segunda, contra listas de clubes reais, trocou mais 57; o registro completo, com o método, os limites e o que ainda falta, está em `data/checagem-de-nomes.md`. Várias listas de clubes reais vieram incompletas e clubes pequenos podem ter escapado. Antes da Fase 6 e de novo na Fase 9:
 
-1. Buscar cada nome + cidade e trocar os que coincidirem com clube, franquia ou marca esportiva ativa.
-2. Conferir os apelidos em inglês do gridiron contra franquias profissionais e universitárias dos EUA.
+1. Repetir a comparação onde as listas vieram incompletas e buscar os nomes de risco baixo um a um.
+2. Reconferir os apelidos em inglês do gridiron contra franquias profissionais e universitárias dos EUA.
 3. Consultar o INPI para "Prancheta" na classe de jogos e software.
 4. Registrar as trocas em `data/checagem-de-nomes.md`.
 
@@ -117,9 +117,9 @@ O elenco é gerado em volta dessa média, com desvio de ±6 e um ou dois jogador
 | Liga Mexicana · Tazón Nacional | LFA |
 | Liga Alemã · Bowl Alemão | GFL |
 | Liga Austríaca · Bowl Austríaco | AFL |
-| Superliga Brasil D1, D2 e D3 · Bowl do Norte · Bowl do Sul · Bowl Nacional | Superliga D1 (a pirâmide de três divisões é criação do jogo) |
+| Superliga Brasil D1, D2 e D3 · Bowl do Norte · Bowl do Sul · Bowl Cruzeiro do Sul | Superliga D1 (a pirâmide de três divisões é criação do jogo) |
 
-"Copa Sul-Americana" e "Taça Intercontinental" são descritivos, mas próximos de nomes oficiais: incluir na checagem da Fase 9.
+"Copa Sul-Americana" e "Taça Intercontinental" são descritivos, mas próximos de nomes oficiais: incluir na checagem da Fase 9. A final brasileira do gridiron chamava-se "Bowl Nacional" e foi trocada por "Bowl Cruzeiro do Sul", porque a final real da segunda divisão usa um nome quase igual. "Liga Nacional" também já foi nome de uma liga real de futebol americano no Brasil; no jogo ela designa a liga dos EUA, mas vale reavaliar.
 
 ## 6. Referências de formato (dezembro de 2026)
 

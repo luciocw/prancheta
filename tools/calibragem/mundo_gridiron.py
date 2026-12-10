@@ -214,7 +214,7 @@ def temporada_liga(rng, l):
         n, s_ = c1
         q = [jogar(rng, None, n[0], s_[3], None), jogar(rng, None, s_[1], n[2], None), jogar(rng, None, s_[0], n[3], None), jogar(rng, None, n[1], s_[2], None)]
         camp = jogar(rng, None, jogar(rng, None, q[0], q[1], None), jogar(rng, None, q[2], q[3], None), None, neutro=True)
-    else:                                                               # Brasil: 4 melhores de cada conferência, final de conferência, Bowl Nacional
+    else:                                                               # Brasil: 4 melhores de cada conferência, final de conferência, Bowl Cruzeiro do Sul
         finalistas = [jogar(rng, None, jogar(rng, None, cl[0], cl[3], None), jogar(rng, None, cl[1], cl[2], None), None) for cl in c1]
         camp = jogar(rng, None, finalistas[0], finalistas[1], None, neutro=True)
     # acesso e rebaixamento entre divisões vizinhas

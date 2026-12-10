@@ -141,7 +141,7 @@ Ao fim, resumo com as sete escolhas e os contratos de calouro.
 
 **Lesões.** Recado no Escritório e marca na escalação. O substituto entra sozinho; o jogador pode trocar. Lesionado até o fim da temporada sai da lista de relacionados e abre vaga para promover alguém do esquadrão de treino.
 
-**Carreira.** A escada das seis ligas aparece desenhada como degraus, com o degrau atual marcado e a reputação na liga atual.
+**Carreira.** A escada aparece desenhada como degraus (as três divisões do Brasil e as outras cinco ligas), com o degrau atual marcado e a reputação na liga atual.
 
 ## 3b. Esboços de tela (celular em pé)
 

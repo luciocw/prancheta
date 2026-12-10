@@ -4,12 +4,15 @@ teto salarial, draft de 7 rodadas, mercado livre, evolução, aposentadoria, rep
 Uso: python3 economia_gridiron.py [semente] [temporadas]
 Tabela pela fórmula oficial de 17 jogos; playoffs com 14 times; ordem do draft pela fase de eliminação.
 """
+import os
 import random
 import statistics as st
 import sys
 
 import gridiron as motor
 import nucleo
+
+LIMITE_SO_REPUTACAO = os.environ.get("LIMITE_SOMA") != "1"
 
 G = dict(
     faixa=(78, 90),
@@ -25,7 +28,7 @@ G = dict(
     draft_slot=4.0,                                 # quanto a primeira escolha de cada rodada vale mais que a última
     lesao_titular=0.0375,                           # 24 titulares × 3,75% ≈ 0,9 lesão por time por jogo
     renova_ate=0.97, renova_prob=0.85,              # renova titulares enquanto a folha couber em 97% do teto
-    vantagem_max=0.12,                              # limite da soma de reputação e habilidade do técnico
+    vantagem_max=float(os.environ.get("VANTAGEM_MAX", "0.12")),                              # limite da soma de reputação e habilidade do técnico
     tecnico_efeito=0.09,                            # ±9% nas unidades a cada 15 pontos de reputação do técnico acima ou abaixo de 50
     rep_inercia=0.40, rep_ganho=0.8, rep_ruido=13.0,  # reputação: volta 60% à média por ano, +0,8 por vitória acima de 8,5, acaso de ±13
     rep_novo=(45, 12),                              # técnico recém-contratado
@@ -52,8 +55,11 @@ def melhores(time, pos, n, so_disponiveis=False):
 def unidades(time):
     m = lambda pos: (lambda l: sum(j["f"] for j in l) / len(l) if l else 45)(melhores(time, pos, G["titulares"][pos], so_disponiveis=True))
     qb, rb, wr, te, ol, dl, lb, db = (m(p) for p in ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"))
-    k = G["tecnico_efeito"] * max(-2, min(2, (time["rep"] - 50) / 15)) + time.get("hab", 0.0)   # reputação do técnico (50 é a média da liga) + habilidade do humano
-    k = 1 + max(-G["vantagem_max"], min(G["vantagem_max"], k))            # limite da vantagem total do técnico
+    k = G["tecnico_efeito"] * max(-2, min(2, (time["rep"] - 50) / 15))    # reputação do técnico (50 é a média da liga)
+    if LIMITE_SO_REPUTACAO:                                              # como o jogo real funciona: o limite vale para o bônus de reputação;
+        k = 1 + max(-G["vantagem_max"], min(G["vantagem_max"], k)) + time.get("hab", 0.0)   # o que o jogador ganha com as próprias decisões entra por cima
+    else:                                                                # primeira versão do teste: limite sobre a soma
+        k = 1 + max(-G["vantagem_max"], min(G["vantagem_max"], k + time.get("hab", 0.0)))
     return dict(PASSE=k * (0.45 * qb + 0.30 * wr + 0.05 * te + 0.20 * ol), CORRIDA=k * (0.45 * rb + 0.45 * ol + 0.10 * te),
                 DEF_PASSE=k * (0.55 * db + 0.30 * dl + 0.15 * lb), DEF_CORR=k * (0.50 * dl + 0.40 * lb + 0.10 * db), K=m("K"), P=m("P"))
 

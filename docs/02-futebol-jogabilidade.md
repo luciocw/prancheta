@@ -17,7 +17,7 @@ Uma **semana** tem um jogo de liga e, em algumas semanas, um jogo de copa no mei
 1. Escolher o esporte (Futebol) e o modo: **Mundo** (cada país com a sua liga; o jogador escolhe o país) ou **Clássico** (uma pirâmide única com 4 ou 8 divisões de 20 times e uma grande copa; doc 03, seção 7).
 2. Informar o nome do técnico. Até 4 técnicos humanos no mesmo aparelho.
 3. Forma de começar:
-   - **Clássico** (padrão): o jogo sorteia um time da última divisão do país.
+   - **Sorteio** (padrão): o jogo sorteia um time da última divisão do país (ou da pirâmide, no Modo Clássico).
    - **Escolha livre**: o jogador escolhe qualquer time. Fica marcado no save como "carreira livre".
 4. Duração da temporada: **completa** (turno e returno) ou **curta** (turno único).
 
@@ -203,7 +203,7 @@ Moeda fictícia **$**, exibida em mil (k) e milhão (M).
 | Fonte | Regra |
 |---|---|
 | Bilheteria | Público × preço do ingresso, só em jogos em casa |
-| Patrocínio | Valor fixo por semana, definido pela divisão e pela reputação do clube |
+| Patrocínio | Valor fixo por semana, definido pelo prestígio do clube ("Receitas em números") |
 | Cotas de TV | Valor por jogo, maior nas divisões de cima |
 | Prêmios | Por posição final na liga e por fase avançada nas copas |
 | Venda de jogadores | Valor negociado |
@@ -229,7 +229,7 @@ Moeda fictícia **$**, exibida em mil (k) e milhão (M).
 
 ### Estádio
 
-- Ampliar em blocos de 5.000 lugares. Custo por lugar sobe a cada bloco.
+- Ampliar em blocos de 10% da capacidade (mínimo de mil lugares), até 75 mil. O custo por lugar sobe com o tamanho do estádio ("Destino do caixa excedente").
 - Obra leva 8 semanas; a capacidade atual continua valendo durante a obra.
 - Capacidade inicial por divisão (Brasil): A 30–70 mil, B 15–35 mil, C 8–18 mil, D 3–10 mil.
 
@@ -264,7 +264,7 @@ A IA faz isso sozinha. Para o técnico humano, estádio e estrutura são botões
 
 ### Copa Nacional em números
 
-Jogo único no meio da semana, nas semanas 4, 9, 15, 21, 27 e 32. Pagamento por fase alcançada: 120k, 240k, 480k, 900k, 1,8M para os finalistas e mais 6M para o campeão. Bilheteria do mandante com ingresso 20% mais caro; final com renda dividida.
+Jogo único no meio da semana, nas semanas 4, 9, 15, 21, 27 e 32 (calendário completo no doc 03, seção 4). Pagamento por fase alcançada: 120k, 240k, 480k, 900k, 1,8M para os finalistas e mais 6M para o campeão. Bilheteria do mandante com ingresso 20% mais caro; final com renda dividida.
 
 ### Calibragem da economia
 
@@ -323,7 +323,7 @@ Duas conclusões:
 
 - Todo técnico, humano ou da IA, tem **reputação de 0 a 100**, numa escala única para o mundo todo.
 - Cada clube "pede" uma reputação conforme o seu prestígio: `(prestígio − 40) × 2 + 5`, entre 5 e 97. Um clube do meio da Série D pede cerca de 15; um grande da elite, mais de 90.
-- **O time rende +6% a cada 15 pontos que o técnico tem acima do que o clube pede**, e −6% a cada 15 abaixo, com limite de ±12%. Um técnico bom demais para o clube faz o time jogar acima do orçamento; é assim que se sobe.
+- **O time rende +6% a cada 15 pontos que o técnico tem acima do que o clube pede**, e −6% a cada 15 abaixo, com limite de ±12%. O limite vale para este bônus de reputação; o que o jogador ganha escalando e escolhendo bem a tática vem do próprio motor e entra por cima. Um técnico bom demais para o clube faz o time jogar acima do orçamento; é assim que se sobe.
 - Quando o clube cresce, passa a pedir mais, e a vantagem diminui sozinha.
 
 ### Como a reputação muda (fim de temporada)
@@ -447,7 +447,6 @@ A subida tem dois eixos, e o técnico pode avançar por qualquer um:
 A **elite mundial** não é só europeia: os grandes da Série A do Brasil têm o mesmo status, a mesma faixa de Força e o mesmo prestígio dos grandes da Europa (doc 03, seção 1). Dá para fazer a carreira inteira no Brasil e chegar ao topo, e a Taça Intercontinental é um confronto de iguais.
 
 Quem começa em outro país entra na última divisão daquele país, no degrau correspondente.
-- **Sala de troféus**: histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
 
 ## 8. Vários técnicos no mesmo aparelho
 
@@ -459,7 +458,7 @@ Regras para os casos que geram dúvida:
 |---|---|
 | Ordem | Fixa durante a temporada, na ordem de cadastro. A cada rodada, quem começou passa para o fim da fila |
 | Dois humanos se enfrentam | Cada um escala sem ver a escalação do outro; o estilo do adversário aparece como "Técnico humano" |
-| Humanos em divisões diferentes | A rodada ao vivo mostra uma divisão por vez, começando pela mais baixa; o relógio é o mesmo |
+| Humanos em divisões diferentes | Todos os jogos correm no mesmo relógio; a tela tem uma aba por divisão com humano, e o jogo troca de aba sozinho quando sai gol no jogo de um deles |
 | Copa no meio de semana | Só passam pela escalação os técnicos que ainda estão na copa |
 | Pausa durante a rodada | Qualquer técnico pode pedir; só ele mexe no time, os outros esperam |
 | Mercado | Propostas entre humanos são resolvidas na vez de quem recebe; leilão não existe |

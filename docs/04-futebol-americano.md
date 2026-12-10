@@ -81,7 +81,7 @@ Cada time tem uma semana de folga, entre as semanas 5 e 14. A tabela segue a fó
 - Tabela única, 10 jogos.
 - 4 melhores vão às semifinais. Final: **Bowl da Primavera**.
 - Teto salarial baixo e igual para todos. Sem draft: a liga recebe os jogadores dispensados da Liga Nacional.
-- Evento opcional na 2ª temporada: expansão para 10 times (Oklahoma City Twisters e Salt Lake Canyon), como a liga real planeja para 2028.
+- Evento opcional na 2ª temporada: expansão para 10 times, com duas cidades novas, como a liga real planeja para 2028. Os dois nomes ficam para a conferência de nomes.
 
 ### Liga Mexicana — 10 times
 
@@ -107,14 +107,14 @@ Decisão do dono do projeto: nas ligas em crescimento há liberdade criativa. A 
 
 | Divisão | Times | Conferências | Jogos | Decisão |
 |---|---|---|---|---|
-| D1 | 16 | Norte e Sul, 8 cada | 10 (7 na conferência + 3 contra a outra) | 4 melhores de cada conferência: semifinal, final de conferência (**Bowl do Norte**, **Bowl do Sul**) e **Bowl Nacional** em campo neutro |
+| D1 | 16 | Norte e Sul, 8 cada | 10 (7 na conferência + 3 contra a outra) | 4 melhores de cada conferência: semifinal, final de conferência (**Bowl do Norte**, **Bowl do Sul**) e **Bowl Cruzeiro do Sul** em campo neutro |
 | D2 | 16 | Norte e Sul, 8 cada | 10 (igual à D1) | os dois melhores de cada conferência jogam a final; o vencedor sobe |
 | D3 | 24 | Sul, Sudeste, Nordeste e Centro-Norte, 6 cada | 10 (turno e returno) | os 4 campeões regionais jogam duas finais; os dois vencedores sobem |
 
 - **Acesso e rebaixamento**: 2 sobem e 2 caem entre D1 e D2 e entre D2 e D3 (cai o último de cada conferência).
 - Faixas de Força, com sobreposição entre divisões vizinhas: D1 48–56, D2 44–52, D3 38–46. Importados: 3 na D1, 1 na D2 e 1 na D3.
 - **Reforço de acesso**: quem sobe recebe 25% da receita média da divisão de cima e pode inscrever **2 importados a mais** na primeira temporada. O técnico não é demitido na temporada seguinte ao acesso. Vale para as três ligas com acesso (Brasil, Alemanha, Áustria).
-- Dos 56 times, 44 já existiam e 12 são novos (Blumenau, Cascavel, Chapecó, Uberlândia, São José dos Campos, Sorocaba, Petrolina, Mossoró, Feira de Santana, Rio Branco, Sinop e Anápolis). Os 12 nomes novos **ainda não passaram pela checagem**: estão listados em `data/checagem-de-nomes.md`.
+- Dos 56 times, 44 já existiam e 12 são novos (Blumenau, Cascavel, Chapecó, Uberlândia, São José dos Campos, Sorocaba, Petrolina, Mossoró, Feira de Santana, Rio Branco, Sinop e Anápolis). Os nomes passaram pela conferência contra listas de times reais (`data/checagem-de-nomes.md`).
 
 ## 3. Jogador
 
@@ -134,7 +134,7 @@ Mesma ficha do futebol (Força 1–99, idade, condição, moral, salário, contr
 
 **Importados**: nas ligas fora dos EUA, todo jogador é local ou importado. Importados são mais fortes e mais caros. Limite por elenco: Brasil 3, Áustria 4, México 6, Alemanha 6. É a principal decisão de mercado nessas ligas.
 
-Faixa de Força média dos titulares: Liga Nacional 78–90, Primavera 68–76, Alemã 58–68, Mexicana e Austríaca 52–62, Brasil D1 44–56, segundas divisões 36–46.
+Faixa de Força média dos titulares: Liga Nacional 78–90, Primavera 68–76, Alemã 58–68 (2ª divisão 46–58), Mexicana e Austríaca 52–62 (Austríaca 2: 40–52), Brasil D1 48–56, D2 44–52 e D3 38–46.
 
 ## 4. Escalação e plano de jogo
 
@@ -171,6 +171,10 @@ Ajustes permitidos antes do jogo e no intervalo. Trocar um titular lesionado é 
 
 (Tabelas refeitas depois da recalibragem do motor. O efeito de fechar um setor subiu de ×1,08/×0,92 para ×1,14/×0,88, para a leitura do adversário pesar mais.)
 
+Nenhuma opção domina: cada uma rende quando combina com o elenco ou com o que o adversário faz. Para chegar aqui, o passe ganhou mais jogadas longas (12,5% contra 5% da corrida; antes eram 9% iguais, e o jogo terrestre vencia sempre) e a blitz ficou menos arriscada.
+
+Pontos abertos: a 4ª descida agressiva ainda é um pouco melhor em qualquer situação, e o ritmo pesa pouco. Avaliar se valem ajuste ou se o ritmo sai da lista de decisões.
+
 ### Quanto vale o plano de jogo
 
 **Simulado em 10/12/2026** com `tools/calibragem/decisoes_gridiron.py`: um time escolhe o melhor plano (ataque, defesa e 4ª descida) para cada adversário, conhecendo o elenco e o estilo dele, contra a regra da IA (ataque pelo ponto forte do próprio elenco, defesa pelo ponto forte do adversário, seguida em 70% dos jogos).
@@ -182,8 +186,6 @@ Ajustes permitidos antes do jogo e no intervalo. Trocar um titular lesionado é 
 | 4 pontos mais fraco | 40,8% | 43,1% | +1,1% |
 
 Com o efeito antigo da defesa (×1,08) eram +0,7% a +1,3%. **No gridiron o plano de jogo vale cerca de +1,5%**, menos que a tática do futebol (+2,3% a +3,0%), porque a regra da IA já lê bem o adversário. O resto da vantagem do jogador vem do draft e do elenco (medidos logo abaixo).
-
-Limite conhecido: a 4ª descida agressiva entrou em quase todos os melhores planos.
 
 ### Quanto valem o draft e a montagem do elenco
 
@@ -200,10 +202,6 @@ Limite conhecido: a 4ª descida agressiva entrou em quase todos os melhores plan
 - Escolher bem no draft vale cerca de **+0,8 vitória por temporada**, o mesmo que +3% de Força em campo. Passar de bom para excelente não rende mais: o teto salarial obriga a soltar os bons jogadores depois do contrato de calouro.
 - **Somando plano de jogo e draft, o bom jogador fica em cerca de +4,5%**, na mesma faixa do futebol (+3,5% a +4%). Nas tabelas de carreira da seção 8, a linha de +3% é a referência realista.
 - Nas cinco ligas menores não há draft; lá a vantagem vem do plano de jogo e da escolha dos importados (não medida em separado).
-
-Nenhuma opção domina: cada uma rende quando combina com o elenco ou com o que o adversário faz. Para chegar aqui, o passe ganhou mais jogadas longas (12,5% contra 5% da corrida; antes eram 9% iguais, e o jogo terrestre vencia sempre) e a blitz ficou menos arriscada.
-
-Pontos abertos: a 4ª descida agressiva ainda é um pouco melhor em qualquer situação, e o ritmo pesa pouco. Avaliar se valem ajuste ou se o ritmo sai da lista de decisões.
 
 ## 5. Motor de partida
 
@@ -307,7 +305,7 @@ Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar
   | Bilheteria | 20% | 30% | só em jogo em casa; varia ±15% com a fase do time |
   | Prêmios e playoffs | 5% | 5% | no fim da temporada: metade garantida a todos, metade pela campanha |
 
-  Salários saem toda semana da temporada (folha anual ÷ semanas). Custos operacionais: 30% da receita, em parcelas semanais. Fora dos EUA o público é de 500 a 8.000 pessoas.
+  O total da temporada segue o modelo da seção 8 (varia com a campanha; o campeão recebe um bônus à parte). Esta tabela só reparte esse total pelas semanas. Salários saem toda semana da temporada (folha anual ÷ semanas). Custos operacionais: 30% da receita, em parcelas semanais. Fora dos EUA o público é de 500 a 8.000 pessoas.
 
   **Simulado em 10/12/2026** com `tools/calibragem/caixa_gridiron.py` (20.000 temporadas por caso, time com folha de 65% da receita):
 
@@ -344,9 +342,9 @@ Só com teto, draft e mercado livre, a simulação mostrou todos os times da Lig
 - Todo técnico, humano ou da IA, tem **reputação de 0 a 100**. A média de cada liga é 50.
 - Nas cinco ligas menores, as unidades do time rendem **+6% a cada 15 pontos de reputação acima de 50**, e −6% a cada 15 abaixo. A reputação muda a cada temporada: volta 25% em direção a 50, sobe ou desce com o aproveitamento e tem um acaso de ±5.
 - Na **Liga Nacional**, depois da recalibragem contra os dados reais: **±9% a cada 15 pontos**; a reputação volta 60% em direção a 50 a cada ano, soma 0,8 ponto por vitória acima de 8,5 e tem um acaso de ±13. A liga real muda muito de um ano para o outro (correlação de 0,30), e por isso a reputação lá é mais volátil.
-- **Limite da vantagem do técnico: ±12%**, somando reputação e habilidade do jogador humano. Vale para as seis ligas.
-- Duas temporadas seguidas com menos de 6 vitórias demitem o técnico da IA. O substituto chega com reputação em torno de 45.
-- Vale para as seis ligas. A reputação é medida dentro da liga: ao subir de liga por convite, o técnico recomeça perto de 50 nela.
+- **Limite do bônus de reputação: ±12%**, nas seis ligas. O limite vale para o bônus de reputação; o que o jogador ganha com o plano de jogo e com o elenco vem do próprio motor e entra por cima.
+- Na Liga Nacional, duas temporadas seguidas com menos de 6 vitórias demitem o técnico da IA. O substituto chega com reputação em torno de 45.
+- A reputação é medida dentro da liga: ao subir de liga por convite, o técnico recomeça perto de 45 nela.
 - Não cria tela nova: aparece como uma barra na tela Carreira.
 
 O futebol usa a mesma ideia, com uma escala mundial de reputação em vez de uma por liga (doc 02, seção 7).
@@ -375,15 +373,15 @@ Leitura: a temporada regular bate com a liga real. A diferença que sobra está 
 
 Outros parâmetros ajustados: a primeira escolha de cada rodada do draft vale 4 pontos de Força a mais que a última (era menos), para os piores times se recuperarem como na liga real. Lesões: cada titular tem 3,75% de chance por jogo; 70% ficam fora 1 a 2 jogos, 20% de 3 a 6 e 10% o resto da temporada.
 
-**Técnico humano na Liga Nacional, com o limite de ±12%** (num time mediano, sem ser demitido, 30 temporadas, 12 carreiras por linha):
+**Técnico humano na Liga Nacional** (num time mediano, sem ser demitido, 30 temporadas, 12 carreiras por linha; bônus de reputação limitado a ±12% e a habilidade do jogador somada por cima, como o jogo real vai funcionar):
 
 | Habilidade | Vitórias por temporada | Vai aos playoffs | Títulos em 30 temporadas |
 |---|---|---|---|
 | +0% | 8,8 | 46% | 0,6 (máximo 2) |
-| +3% | 9,5 | 53% | 1,7 (máximo 4) |
-| +6% | 10,0 | 64% | 2,0 (máximo 4) |
+| +3% | 9,4 | 55% | 1,4 (máximo 4) |
+| +6% | 10,5 | 69% | 2,9 (máximo 5) |
 
-**A dinastia do humano acabou.** Antes, com +6%, eram 7 títulos em 30 temporadas (máximo 12); agora são 2 (máximo 4). Dois efeitos somados: o limite de ±12% e a reputação mais volátil da liga recalibrada. Limites mais apertados (8%, 6%, 4%) deram resultados parecidos, dentro do ruído; ficou o de 12%.
+**A dinastia do humano acabou.** Na primeira versão, com +6%, eram 7 títulos em 30 temporadas (máximo 12); agora são cerca de 3 (máximo 5). O que mudou foi a reputação mais volátil da liga recalibrada, que impede o técnico de acumular bônus ano após ano. Um teste anterior limitava a soma de reputação e habilidade; o jogo real não tem como medir a habilidade do jogador, e por isso a regra ficou só sobre a reputação. Limite de ±6% dá praticamente o mesmo para o humano (3,2 títulos com +6%), mas achata a liga (desvio das vitórias de 2,6 contra 3,1 do real); ficou o de ±12%.
 
 Pontos abertos: a melhor campanha média ficou 0,8 vitória acima do real; o desfecho dos playoffs varia bastante entre sementes.
 
@@ -434,7 +432,7 @@ Regras: no fim da temporada, as vagas são preenchidas de cima para baixo. O cam
 
 **Decisão do dono do projeto: a carreira clássica começa na D3 do Brasil.**
 
-**Carreira de um humano** começando num time do meio da D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`). **Tabela principal, com todas as regras finais**: lesões, limite de ±12%, faixas com sobreposição, 2 importados extras e proteção para quem sobe, defesa com efeito maior e convite por título.
+**Carreira de um humano** começando num time do meio da D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`). **Tabela principal, com todas as regras finais**: lesões, faixas com sobreposição, 2 importados extras e proteção para quem sobe, defesa com efeito maior e convite por título.
 
 | Modo | Habilidade | Brasil D1 | Degrau 3 (México, Áustria) | Degrau 4 (Alemanha) | Degrau 5 (Primavera) | Liga Nacional | Campeão |
 |---|---|---|---|---|---|---|---|
@@ -484,4 +482,4 @@ Leitura:
 1. A Liga Nacional chega por volta da temporada 16. Foram testados e não aceleram: convite de três degraus, reputação levada entre ligas e escada de quatro degraus. Aceito como desenho do jogo.
 2. Recém-promovido no Brasil ainda cai em cerca de um terço das vezes.
 3. Com o convite por título, quem fica no mesmo clube levou mais tempo para chegar à D1 (temporada 12 contra 7). Repetir com mais carreiras para separar efeito de acaso.
-4. Busca individual dos 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).
+4. As tabelas de carreira desta seção usaram o limite sobre a soma de reputação e habilidade; a regra final limita só a reputação. O teste do humano na Liga Nacional já foi refeito; repetir as carreiras.
