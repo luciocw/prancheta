@@ -54,3 +54,31 @@ test('joga a temporada inteira do gridiron e vira para a seguinte', async ({ pag
   await page.getByRole('button', { name: 'Continuar · futebol americano' }).click();
   await expect(page.getByText('Temporada 2')).toBeVisible();
 });
+
+test('editor do gridiron: edita um time da D3, compartilha o link e o time aparece no novo jogo', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('./#/editor');
+  await page.getByRole('button', { name: 'Futebol americano' }).click();
+  await page.getByRole('button', { name: /Caxias do Sul Vinhateiros/ }).click();
+  await page.getByRole('textbox', { name: 'Nome' }).fill('Capivaras do Norte');
+  await expect(page.getByRole('button', { name: 'Losango' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByText('Edição salva.')).toBeVisible();
+  await page.getByRole('button', { name: 'Gerar link' }).click();
+  const link = await page.getByRole('textbox', { name: 'Seu link' }).inputValue();
+  expect(link).toContain('#/editor?times=G1.');
+
+  const outro = await browser.newContext();
+  const pagina = await outro.newPage();
+  await pagina.goto(link);
+  await expect(pagina.getByText('Você recebeu 1 time editado')).toBeVisible();
+  await pagina.getByRole('button', { name: 'Usar estes times' }).click();
+  await expect(pagina.getByText('Pacote importado.')).toBeVisible();
+  await pagina.goto(link.replace(/#.*$/u, '#/novo'));
+  await pagina.getByRole('button', { name: 'Futebol americano' }).click();
+  await pagina.getByRole('button', { name: 'Escolha livre' }).click();
+  await expect(pagina.getByRole('button', { name: /Capivaras do Norte/ })).toBeVisible();
+  await outro.close();
+});

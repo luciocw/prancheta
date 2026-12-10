@@ -8,16 +8,18 @@ import {
   LIMITE_CIDADE,
   LIMITE_NOME,
   type EdicaoDeTime,
+  type EsporteDasEdicoes,
   type PacoteDeEdicoes,
 } from '../../../data/edicoes';
 import { TIMES_FUTEBOL } from '../../../data/gerado/futebol-times';
+import { TIMES_GRIDIRON } from '../../../data/gerado/gridiron-times';
 import {
   CORES_UNIFORME,
   FORMATOS_ESCUDO,
   PADROES_ESCUDO,
   type CorUniforme,
 } from '../../../data/paleta';
-import { PAISES_FUTEBOL, type PaisFutebol, type TimeFutebolDados } from '../../../data/tipos';
+import { LIGAS_GRIDIRON, PAISES_FUTEBOL, type TimeBase } from '../../../data/tipos';
 import { esquecerEdicoes, lerEdicoesSalvas } from '../../../state/leitura';
 import { salvarEdicoes, validarPacote } from '../../../state/persistencia';
 import { Escolha } from '../../componentes/Escolha';
@@ -27,9 +29,12 @@ import { baixarJson, lerArquivoJson } from '../../jogo/arquivo';
 import {
   codificarPacote,
   decodificarPacote,
+  esporteDoCodigo,
   extrairCodigo,
   linkDoCodigo,
 } from '../../jogo/compartilhar';
+import { Capacete } from '../../gridiron/Capacete';
+import { useNomeDaLiga } from '../../gridiron/nomes';
 import estilos from './Editor.module.css';
 
 const CORES = Object.keys(CORES_UNIFORME).filter((c): c is CorUniforme => c in CORES_UNIFORME);
@@ -37,6 +42,13 @@ const CORES = Object.keys(CORES_UNIFORME).filter((c): c is CorUniforme => c in C
 /** Editor de times: nome, sigla, cidade, cores e escudo, com prévia ao vivo (doc 06). */
 export const Editor = () => {
   const { t } = useTranslation();
+  const [escolhido, setEscolhido] = useState<EsporteDasEdicoes>('futebol');
+  const [busca, setBusca] = useSearchParams();
+  const recebido = busca.get('times');
+  // Um link recebido abre direto no esporte do código, e o editor fica nele depois.
+  const doCodigo = recebido === null ? null : esporteDoCodigo(recebido);
+  if (doCodigo !== null && doCodigo !== escolhido) setEscolhido(doCodigo);
+  const esporte = doCodigo ?? escolhido;
   return (
     <main className={estilos.tela}>
       <Link to="/" className={comum.voltar}>
@@ -44,17 +56,70 @@ export const Editor = () => {
       </Link>
       <h1 className={comum.titulo}>{t('editor.titulo')}</h1>
       <p className={comum.suave}>{t('editor.aviso')}</p>
-      <Suspense fallback={<p aria-busy="true">{t('comum.carregando')}</p>}>
-        <ComPacote />
+      <Escolha
+        legenda={t('novo.esporte')}
+        valor={esporte}
+        aoMudar={(novo) => {
+          setEscolhido(novo);
+          if (recebido !== null) setBusca({}, { replace: true });
+        }}
+        opcoes={[
+          { valor: 'futebol', rotulo: t('novo.futebol') },
+          { valor: 'gridiron', rotulo: t('novo.gridiron') },
+        ]}
+      />
+      <Suspense key={esporte} fallback={<p aria-busy="true">{t('comum.carregando')}</p>}>
+        <ComPacote esporte={esporte} />
       </Suspense>
     </main>
   );
 };
 
-const ComPacote = () => <Edicao inicial={use(lerEdicoesSalvas())} />;
+const ComPacote = ({ esporte }: { esporte: EsporteDasEdicoes }) => (
+  <Edicao esporte={esporte} inicial={use(lerEdicoesSalvas(esporte))} />
+);
+
+/** Time da lista do editor: `regiao` é o país (futebol) ou a liga (gridiron). */
+type TimeDaLista = TimeBase & { regiao: string };
+
+const TIMES_DA_LISTA: Readonly<Record<EsporteDasEdicoes, readonly TimeDaLista[]>> = {
+  futebol: TIMES_FUTEBOL.map((x) => ({ ...x, regiao: x.pais })),
+  gridiron: TIMES_GRIDIRON.map((x) => ({ ...x, regiao: x.liga })),
+};
+
+/** Escudo no futebol, capacete no gridiron. */
+const Insignia = ({
+  esporte,
+  time,
+  tamanho,
+  rotulo,
+}: {
+  esporte: EsporteDasEdicoes;
+  time: Pick<TimeBase, 'sigla' | 'cores' | 'escudo'>;
+  tamanho: number;
+  rotulo?: string;
+}) =>
+  esporte === 'gridiron' ? (
+    <Capacete cores={time.cores} tamanho={tamanho} rotulo={rotulo} />
+  ) : (
+    <Escudo
+      sigla={time.sigla}
+      cores={time.cores}
+      escudo={time.escudo}
+      tamanho={tamanho}
+      rotulo={rotulo}
+    />
+  );
 
 type Aviso =
-  'salvo' | 'exportado' | 'importado' | 'importInvalido' | 'copiado' | 'codigoInvalido' | null;
+  | 'salvo'
+  | 'exportado'
+  | 'importado'
+  | 'importInvalido'
+  | 'copiado'
+  | 'codigoInvalido'
+  | 'outroEsporte'
+  | null;
 
 /** Leitura de um código recebido, guardada para o Suspense não repetir a decodificação. */
 const lidos = new Map<string, Promise<PacoteDeEdicoes | null>>();
@@ -69,11 +134,12 @@ const lerCodigo = (codigo: string): Promise<PacoteDeEdicoes | null> => {
   return promessa;
 };
 
-const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
+const Edicao = ({ esporte, inicial }: { esporte: EsporteDasEdicoes; inicial: PacoteDeEdicoes }) => {
   const { t } = useTranslation();
+  const nomeDaLiga = useNomeDaLiga();
   const [pacote, setPacote] = useState(inicial);
-  const [pais, setPais] = useState<PaisFutebol>('BR');
-  const [divisao, setDivisao] = useState(1);
+  const [regiao, setRegiao] = useState<string>(esporte === 'futebol' ? 'BR' : 'BR');
+  const [divisao, setDivisao] = useState(esporte === 'futebol' ? 1 : 3);
   const [aberto, setAberto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [link, setLink] = useState<string | null>(null);
@@ -128,20 +194,35 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
         setAviso('importInvalido');
         return;
       }
+      if (lido.pacote.esporte !== esporte) {
+        setAviso('outroEsporte');
+        return;
+      }
       guardar(lido.pacote, 'importado');
     });
   };
 
-  const doPais = TIMES_FUTEBOL.filter((x) => x.pais === pais);
-  const divisoes = [...new Set(doPais.map((x) => x.divisao))].sort((a, b) => a - b);
-  const times = doPais.filter((x) => x.divisao === divisao).sort((a, b) => a.ordem - b.ordem);
-  const timeAberto = TIMES_FUTEBOL.find((x) => x.id === aberto);
+  const todos = TIMES_DA_LISTA[esporte];
+  const daRegiao = todos.filter((x) => x.regiao === regiao);
+  const divisoes = [...new Set(daRegiao.map((x) => x.divisao))].sort((a, b) => a - b);
+  const times = daRegiao.filter((x) => x.divisao === divisao).sort((a, b) => a.ordem - b.ordem);
+  const timeAberto = todos.find((x) => x.id === aberto);
+  const regioes =
+    esporte === 'futebol'
+      ? PAISES_FUTEBOL.map((p) => ({ valor: p, rotulo: t(`pais.${p}`) }))
+      : LIGAS_GRIDIRON.map((l) => ({ valor: l, rotulo: t(`gridiron.liga.${l}`) }));
+  const nomeDaDivisao = (d: number): string => {
+    const liga = LIGAS_GRIDIRON.find((l) => l === regiao);
+    return esporte === 'gridiron' && liga !== undefined ? nomeDaLiga(liga, d) : String(d);
+  };
 
   if (timeAberto !== undefined)
     return (
       <Ficha
         key={timeAberto.id}
+        esporte={esporte}
         time={timeAberto}
+        todos={todos}
         pacote={pacote}
         aoSalvar={(e) => {
           guardar({ ...pacote, times: { ...pacote.times, [timeAberto.id]: e } }, 'salvo');
@@ -175,19 +256,23 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
         </Suspense>
       )}
       <label className={estilos.campo}>
-        <span className={comum.rotulo}>{t('editor.pais')}</span>
+        <span className={comum.rotulo}>
+          {t(esporte === 'futebol' ? 'editor.pais' : 'editor.liga')}
+        </span>
         <select
-          value={pais}
+          value={regiao}
           onChange={(e) => {
-            const novo = PAISES_FUTEBOL.find((p) => p === e.target.value);
-            if (novo === undefined) return;
-            setPais(novo);
-            setDivisao(1);
+            const novo = e.target.value;
+            setRegiao(novo);
+            const primeira = Math.min(
+              ...todos.filter((x) => x.regiao === novo).map((x) => x.divisao),
+            );
+            setDivisao(Number.isFinite(primeira) ? primeira : 1);
           }}
         >
-          {PAISES_FUTEBOL.map((p) => (
-            <option key={p} value={p}>
-              {t(`pais.${p}`)}
+          {regioes.map((r) => (
+            <option key={r.valor} value={r.valor}>
+              {r.rotulo}
             </option>
           ))}
         </select>
@@ -195,7 +280,7 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
       {divisoes.length > 1 && (
         <Escolha<string>
           legenda={t('editor.divisao')}
-          opcoes={divisoes.map((d) => ({ valor: String(d), rotulo: String(d) }))}
+          opcoes={divisoes.map((d) => ({ valor: String(d), rotulo: nomeDaDivisao(d) }))}
           valor={String(divisao)}
           aoMudar={(d) => {
             setDivisao(Number(d));
@@ -215,7 +300,7 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
                   setAviso(null);
                 }}
               >
-                <Escudo sigla={v.sigla} cores={v.cores} escudo={v.escudo} tamanho={36} />
+                <Insignia esporte={esporte} time={v} tamanho={36} />
                 <span>
                   <strong>{v.nome}</strong>
                   <small className={comum.suave}>
@@ -238,7 +323,10 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
             type="button"
             className={comum.secundario}
             onClick={() => {
-              baixarJson(pacote, 'prancheta-times.json');
+              baixarJson(
+                pacote,
+                esporte === 'futebol' ? 'prancheta-times.json' : 'prancheta-times-gridiron.json',
+              );
               setAviso('exportado');
             }}
           >
@@ -327,7 +415,7 @@ const Recebido = ({
         </div>
       </section>
     );
-  const amostra = TIMES_FUTEBOL.filter((x) => x.id in pacote.times).slice(0, 6);
+  const amostra = TIMES_DA_LISTA[pacote.esporte].filter((x) => x.id in pacote.times).slice(0, 6);
   return (
     <section className={`${comum.cartao} ${estilos.pacote}`} aria-labelledby="recebido">
       <h2 id="recebido" className={comum.rotulo}>
@@ -338,7 +426,7 @@ const Recebido = ({
           const v = comEdicao(x, pacote);
           return (
             <li key={x.id}>
-              <Escudo sigla={v.sigla} cores={v.cores} escudo={v.escudo} tamanho={28} />
+              <Insignia esporte={pacote.esporte} time={v} tamanho={28} />
               <span>{v.nome}</span>
             </li>
           );
@@ -364,13 +452,17 @@ const Recebido = ({
 };
 
 const Ficha = ({
+  esporte,
   time,
+  todos,
   pacote,
   aoSalvar,
   aoRestaurar,
   aoVoltar,
 }: {
-  time: TimeFutebolDados;
+  esporte: EsporteDasEdicoes;
+  time: TimeBase;
+  todos: readonly TimeBase[];
   pacote: PacoteDeEdicoes;
   aoSalvar: (e: EdicaoDeTime) => void;
   aoRestaurar: () => void;
@@ -378,7 +470,7 @@ const Ficha = ({
 }) => {
   const { t } = useTranslation();
   const [e, setE] = useState<EdicaoDeTime>(() => edicaoDe(comEdicao(time, pacote)));
-  const erros = errosDaEdicao(time.id, e, TIMES_FUTEBOL, pacote);
+  const erros = errosDaEdicao(time.id, e, todos, pacote);
   const mudar = (parcial: Partial<EdicaoDeTime>): void => {
     setE({ ...e, ...parcial });
   };
@@ -398,12 +490,17 @@ const Ficha = ({
         ‹ {t('editor.voltarALista')}
       </button>
       <div className={estilos.previa} aria-live="polite">
-        <Escudo
-          sigla={e.sigla}
-          cores={e.cores}
-          escudo={{ formato: e.formato, padrao: e.padrao }}
+        <Insignia
+          esporte={esporte}
+          time={{
+            sigla: e.sigla,
+            cores: e.cores,
+            escudo: { formato: e.formato, padrao: e.padrao },
+          }}
           tamanho={112}
-          rotulo={t('editor.escudoDe', { nome: e.nome })}
+          rotulo={t(esporte === 'futebol' ? 'editor.escudoDe' : 'editor.capaceteDe', {
+            nome: e.nome,
+          })}
         />
         <p className={estilos.nomePrevia}>{e.nome}</p>
       </div>
@@ -457,22 +554,26 @@ const Ficha = ({
           ))}
         </fieldset>
       ))}
-      <Escolha
-        legenda={t('editor.formato')}
-        opcoes={FORMATOS_ESCUDO.map((f) => ({ valor: f, rotulo: t(`escudo.formato.${f}`) }))}
-        valor={e.formato}
-        aoMudar={(formato) => {
-          mudar({ formato });
-        }}
-      />
-      <Escolha
-        legenda={t('editor.padrao')}
-        opcoes={PADROES_ESCUDO.map((p) => ({ valor: p, rotulo: t(`escudo.padrao.${p}`) }))}
-        valor={e.padrao}
-        aoMudar={(padrao) => {
-          mudar({ padrao });
-        }}
-      />
+      {esporte === 'futebol' && (
+        <>
+          <Escolha
+            legenda={t('editor.formato')}
+            opcoes={FORMATOS_ESCUDO.map((f) => ({ valor: f, rotulo: t(`escudo.formato.${f}`) }))}
+            valor={e.formato}
+            aoMudar={(formato) => {
+              mudar({ formato });
+            }}
+          />
+          <Escolha
+            legenda={t('editor.padrao')}
+            opcoes={PADROES_ESCUDO.map((p) => ({ valor: p, rotulo: t(`escudo.padrao.${p}`) }))}
+            valor={e.padrao}
+            aoMudar={(padrao) => {
+              mudar({ padrao });
+            }}
+          />
+        </>
+      )}
       {erros.length > 0 && (
         <ul className={comum.aviso} role="alert">
           {erros.map((er) => (

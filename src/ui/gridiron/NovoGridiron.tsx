@@ -1,10 +1,12 @@
-import { useState, type SubmitEvent } from 'react';
+import { use, useState, type SubmitEvent } from 'react';
+import { comEdicao } from '../../data/edicoes';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { TIMES_GRIDIRON } from '../../data/gerado/gridiron-times';
 import { LIGAS_GRIDIRON, type LigaGridiron } from '../../data/tipos';
 import { novoJogoGridiron, timesDaCarreiraClassica } from '../../engine/gridiron/jogo/novo';
 import { useGridiron } from '../../state/gridiron';
+import { lerEdicoesSalvas } from '../../state/leitura';
 import { Escolha } from '../componentes/Escolha';
 import comum from '../componentes/comum.module.css';
 import estilos from '../telas/novo/NovoJogo.module.css';
@@ -27,6 +29,7 @@ export const NovoGridiron = () => {
   const navegar = useNavigate();
   const definir = useGridiron((s) => s.definir);
   const nomeDaLiga = useNomeDaLiga();
+  const edicoes = use(lerEdicoesSalvas('gridiron'));
   const [nome, setNome] = useState('');
   const [inicio, setInicio] = useState<'classica' | 'livre'>('classica');
   const [numero, setNumero] = useState(sorteio);
@@ -34,20 +37,24 @@ export const NovoGridiron = () => {
   const [divisao, setDivisao] = useState(3);
   const [escolhido, setEscolhido] = useState<string | null>(null);
 
-  const d3 = timesDaCarreiraClassica();
+  const d3 = timesDaCarreiraClassica().map((x) => comEdicao(x, edicoes));
   const sorteado = d3[numero % Math.max(1, d3.length)];
   const divisoes = [
     ...new Set(TIMES_GRIDIRON.filter((x) => x.liga === liga).map((x) => x.divisao)),
   ].sort((a, b) => a - b);
   const divisaoVista = divisoes.includes(divisao) ? divisao : (divisoes[0] ?? 1);
-  const daDivisao = TIMES_GRIDIRON.filter((x) => x.liga === liga && x.divisao === divisaoVista);
+  const daDivisao = TIMES_GRIDIRON.filter((x) => x.liga === liga && x.divisao === divisaoVista).map(
+    (x) => comEdicao(x, edicoes),
+  );
   const timeId = inicio === 'classica' ? (sorteado?.id ?? null) : escolhido;
   const pode = nome.trim().length > 0 && timeId !== null;
 
   const comecar = (e: SubmitEvent<HTMLFormElement>): void => {
     e.preventDefault();
     if (!pode) return;
-    definir(novoJogoGridiron({ nomeTecnico: nome.trim(), timeId, semente: String(sorteio()) }));
+    definir(
+      novoJogoGridiron({ nomeTecnico: nome.trim(), timeId, semente: String(sorteio()), edicoes }),
+    );
     void navegar('/gridiron');
   };
 

@@ -20,7 +20,7 @@ Lista da Fase 9. Cada item diz o que é e por que ficou de fora. A ordem é uma 
 
 ## Mods e compartilhamento
 
-1. **Compartilhar edição por link ou código.** Feito depois da Fase 9: no Editor de times, "Gerar link" cria um link com as edições comprimidas dentro dele (`#/editor?times=P1...`); quem abre vê uma prévia e escolhe se usa. Também dá para colar o link ou o código. Sem servidor.
+1. **Compartilhar edição por link ou código.** Feito depois da Fase 9: no Editor de times, "Gerar link" cria um link com as edições comprimidas dentro dele (`#/editor?times=P1...`); quem abre vê uma prévia e escolhe se usa. Também dá para colar o link ou o código. Sem servidor. Vale para os dois esportes: o editor também edita os times do gridiron (nome, sigla, cidade e cores do capacete), e o código diz de que esporte é (`P1.` futebol, `G1.` gridiron).
 2. **Sem galeria oficial com times reais.** Quem compartilha nomes reais é o usuário. O jogo não hospeda nem divulga essas edições (risco de marca, ver doc 09).
 
 ## Interface

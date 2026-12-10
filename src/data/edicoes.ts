@@ -6,7 +6,7 @@ import {
   type FormatoEscudo,
   type PadraoEscudo,
 } from './paleta';
-import type { TimeFutebolDados } from './tipos';
+import type { TimeBase } from './tipos';
 
 /** O que o editor de times muda num time (doc 06, Editor de times). */
 export type EdicaoDeTime = {
@@ -18,20 +18,25 @@ export type EdicaoDeTime = {
   padrao: PadraoEscudo;
 };
 
-/** Pacote exportável: as edições valem para novos jogos. */
+export const ESPORTES_DAS_EDICOES = ['futebol', 'gridiron'] as const;
+export type EsporteDasEdicoes = (typeof ESPORTES_DAS_EDICOES)[number];
+
+/** Pacote exportável: as edições valem para novos jogos. Cada esporte tem o seu. */
 export type PacoteDeEdicoes = {
   formato: 'prancheta-edicoes';
   versao: 1;
-  esporte: 'futebol';
+  esporte: EsporteDasEdicoes;
   times: Readonly<Record<string, EdicaoDeTime>>;
 };
 
-export const PACOTE_VAZIO: PacoteDeEdicoes = {
+export const pacoteVazio = (esporte: EsporteDasEdicoes): PacoteDeEdicoes => ({
   formato: 'prancheta-edicoes',
   versao: 1,
-  esporte: 'futebol',
+  esporte,
   times: {},
-};
+});
+
+export const PACOTE_VAZIO: PacoteDeEdicoes = pacoteVazio('futebol');
 
 export const LIMITE_NOME = 28;
 export const LIMITE_CIDADE = 32;
@@ -41,10 +46,7 @@ export type ErroDeEdicao = 'nomeVazio' | 'nomeLongo' | 'nomeRepetido' | 'sigla' 
 const SIGLA_VALIDA = /^[A-Z0-9ÁÂÃÉÊÍÓÔÕÚÇ]{2,4}$/u;
 
 /** O time com as edições aplicadas (o escudo e as cores do editor por cima dos dados). */
-export const comEdicao = (
-  dados: TimeFutebolDados,
-  pacote: PacoteDeEdicoes | undefined,
-): TimeFutebolDados => {
+export const comEdicao = <T extends TimeBase>(dados: T, pacote: PacoteDeEdicoes | undefined): T => {
   const e = pacote?.times[dados.id];
   if (e === undefined) return dados;
   return {
@@ -57,7 +59,7 @@ export const comEdicao = (
   };
 };
 
-export const edicaoDe = (dados: TimeFutebolDados): EdicaoDeTime => ({
+export const edicaoDe = (dados: TimeBase): EdicaoDeTime => ({
   nome: dados.nome,
   sigla: dados.sigla,
   cidade: dados.cidade,
@@ -70,7 +72,7 @@ export const edicaoDe = (dados: TimeFutebolDados): EdicaoDeTime => ({
 export const errosDaEdicao = (
   id: string,
   e: EdicaoDeTime,
-  times: readonly TimeFutebolDados[],
+  times: readonly TimeBase[],
   pacote: PacoteDeEdicoes,
 ): ErroDeEdicao[] => {
   const erros: ErroDeEdicao[] = [];
@@ -119,19 +121,23 @@ const lerEdicao = (v: unknown): EdicaoDeTime | null => {
  * Validação na borda de um pacote importado. Times que não existem são ignorados; qualquer
  * campo inválido recusa o pacote inteiro.
  */
-export const lerPacote = (dados: unknown, idsValidos: ReadonlySet<string>): LeituraDoPacote => {
+export const lerPacote = (
+  dados: unknown,
+  idsValidos: Readonly<Record<EsporteDasEdicoes, ReadonlySet<string>>>,
+): LeituraDoPacote => {
   if (typeof dados !== 'object' || dados === null) return { ok: false };
   if (Reflect.get(dados, 'formato') !== 'prancheta-edicoes') return { ok: false };
-  if (Reflect.get(dados, 'versao') !== 1 || Reflect.get(dados, 'esporte') !== 'futebol')
-    return { ok: false };
+  if (Reflect.get(dados, 'versao') !== 1) return { ok: false };
+  const esporte = ESPORTES_DAS_EDICOES.find((e) => e === Reflect.get(dados, 'esporte'));
+  if (esporte === undefined) return { ok: false };
   const brutos: unknown = Reflect.get(dados, 'times');
   if (typeof brutos !== 'object' || brutos === null) return { ok: false };
   const times: Record<string, EdicaoDeTime> = {};
   for (const [id, v] of Object.entries(brutos)) {
-    if (!idsValidos.has(id)) continue;
+    if (!idsValidos[esporte].has(id)) continue;
     const e = lerEdicao(v);
     if (e === null) return { ok: false };
     times[id] = e;
   }
-  return { ok: true, pacote: { ...PACOTE_VAZIO, times } };
+  return { ok: true, pacote: { ...pacoteVazio(esporte), times } };
 };

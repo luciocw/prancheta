@@ -212,7 +212,9 @@ const Formulario = ({ edicoes }: { edicoes: PacoteDeEdicoes }) => {
         />
       </div>
       {esporte === 'gridiron' ? (
-        <NovoGridiron />
+        <Suspense fallback={<p aria-busy="true">{t('comum.carregando')}</p>}>
+          <NovoGridiron />
+        </Suspense>
       ) : (
         <form onSubmit={comecar} className={estilos.formulario}>
           <Escolha

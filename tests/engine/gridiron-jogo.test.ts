@@ -9,6 +9,7 @@ import {
 } from '../../src/engine/gridiron/jogo/semana';
 import type { SaveGridiron } from '../../src/engine/gridiron/jogo/tipos';
 import { definicaoDe } from '../../src/engine/gridiron/ligas';
+import { pacoteVazio } from '../../src/data/edicoes';
 import {
   prepararRodadaGridiron,
   resultadosDaRodada,
@@ -48,6 +49,33 @@ describe('carreira no gridiron', () => {
     const depois = aceitarConvite(save, destino.id);
     expect(meuTime(depois)?.id).toBe(destino.id);
     expect(definicaoDe(destino.liga, destino.divisao).degrau).toBeGreaterThan(2);
+  });
+
+  it('as edições do editor de times entram na carreira nova', () => {
+    const t = timesDaCarreiraClassica()[0];
+    if (t === undefined) throw new Error('sem D3');
+    const save = novoJogoGridiron({
+      nomeTecnico: 'E',
+      timeId: t.id,
+      semente: 'editado',
+      edicoes: {
+        ...pacoteVazio('gridiron'),
+        times: {
+          [t.id]: {
+            nome: 'Capivaras do Norte',
+            sigla: 'CAP',
+            cidade: 'Manaus',
+            cores: ['verde', 'ouro'],
+            formato: 'redondo',
+            padrao: 'liso',
+          },
+        },
+      },
+    });
+    const meu = meuTime(save);
+    expect(meu?.nome).toBe('Capivaras do Norte');
+    expect(meu?.cores).toEqual(['verde', 'ouro']);
+    expect(lerSaveGridiron(JSON.parse(JSON.stringify(save))).ok).toBe(true);
   });
 
   it('a temporada termina com todas as divisões fechadas e vira com tabela nova', () => {

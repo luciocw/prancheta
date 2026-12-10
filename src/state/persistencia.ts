@@ -1,6 +1,12 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { TIMES_FUTEBOL } from '../data/gerado/futebol-times';
-import { lerPacote, PACOTE_VAZIO, type PacoteDeEdicoes } from '../data/edicoes';
+import {
+  lerPacote,
+  pacoteVazio,
+  type EsporteDasEdicoes,
+  type PacoteDeEdicoes,
+} from '../data/edicoes';
+import { TIMES_GRIDIRON } from '../data/gerado/gridiron-times';
 import { lerSave } from '../engine/futebol/jogo/save';
 import type { SaveFutebol } from '../engine/futebol/jogo/tipos';
 import { lerSaveGridiron } from '../engine/gridiron/jogo/save';
@@ -23,7 +29,7 @@ type Registro = { espaco: Espaco; salvoEm: number; resumo: ResumoDoSave; dados: 
 interface Banco extends DBSchema {
   saves: { key: Espaco; value: Registro };
   /** Pacote do editor de times, guardado cru e validado na leitura. */
-  edicoes: { key: 'futebol'; value: { esporte: 'futebol'; dados: unknown } };
+  edicoes: { key: EsporteDasEdicoes; value: { esporte: EsporteDasEdicoes; dados: unknown } };
   /** Carreira do gridiron: um espaço automático, validado na leitura. */
   gridiron: { key: 'auto'; value: { espaco: 'auto'; salvoEm: number; dados: unknown } };
 }
@@ -121,23 +127,27 @@ export const importarJogo = async (dados: unknown): Promise<boolean> => {
   return true;
 };
 
-const IDS_DOS_TIMES: ReadonlySet<string> = new Set(TIMES_FUTEBOL.map((t) => t.id));
+const IDS_DOS_TIMES: Readonly<Record<EsporteDasEdicoes, ReadonlySet<string>>> = {
+  futebol: new Set(TIMES_FUTEBOL.map((t) => t.id)),
+  gridiron: new Set(TIMES_GRIDIRON.map((t) => t.id)),
+};
 
-export const lerEdicoes = async (): Promise<PacoteDeEdicoes> => {
+export const lerEdicoes = async (esporte: EsporteDasEdicoes): Promise<PacoteDeEdicoes> => {
   const db = banco();
-  if (db === null) return PACOTE_VAZIO;
-  const registro = await (await db).get('edicoes', 'futebol');
-  if (registro === undefined) return PACOTE_VAZIO;
+  if (db === null) return pacoteVazio(esporte);
+  const registro = await (await db).get('edicoes', esporte);
+  if (registro === undefined) return pacoteVazio(esporte);
   const lido = lerPacote(registro.dados, IDS_DOS_TIMES);
-  return lido.ok ? lido.pacote : PACOTE_VAZIO;
+  return lido.ok && lido.pacote.esporte === esporte ? lido.pacote : pacoteVazio(esporte);
 };
 
 export const salvarEdicoes = async (pacote: PacoteDeEdicoes): Promise<void> => {
   const db = banco();
   if (db === null) return;
-  await (await db).put('edicoes', { esporte: 'futebol', dados: pacote });
+  await (await db).put('edicoes', { esporte: pacote.esporte, dados: pacote });
 };
 
+/** Validação na borda de um pacote vindo de arquivo ou de link; o esporte vem no próprio pacote. */
 export const validarPacote = (dados: unknown) => lerPacote(dados, IDS_DOS_TIMES);
 
 /** Apaga saves e edições (Opções, "Apagar dados"). */

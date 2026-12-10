@@ -1,12 +1,19 @@
-import type { PacoteDeEdicoes } from '../../data/edicoes';
+import type { EsporteDasEdicoes, PacoteDeEdicoes } from '../../data/edicoes';
 
 /**
  * Código de compartilhamento do pacote de edições: as edições viram uma lista compacta, são
  * comprimidas e escritas em base64 de URL. O código cabe num link (`#/editor?times=...`) e não
  * passa por servidor nenhum: quem recebe abre o link e o próprio jogo lê e valida.
  */
-const PREFIXO = 'P1.';
-const CODIGO = /P1\.[A-Za-z0-9_-]+/u;
+const PREFIXOS: Readonly<Record<EsporteDasEdicoes, string>> = { futebol: 'P1.', gridiron: 'G1.' };
+const CODIGO = /[PG]1\.[A-Za-z0-9_-]+/u;
+
+/** De que esporte é o código (pelo prefixo), ou null se não for um código do Prancheta. */
+export const esporteDoCodigo = (codigo: string): EsporteDasEdicoes | null => {
+  if (codigo.startsWith(PREFIXOS.futebol)) return 'futebol';
+  if (codigo.startsWith(PREFIXOS.gridiron)) return 'gridiron';
+  return null;
+};
 
 const passar = async (
   bytes: Uint8Array<ArrayBuffer>,
@@ -41,7 +48,10 @@ export const codificarPacote = async (pacote: PacoteDeEdicoes): Promise<string> 
     e.padrao,
   ]);
   const bytes = new TextEncoder().encode(JSON.stringify(linhas));
-  return PREFIXO + paraBase64Url(await passar(bytes, new CompressionStream('deflate-raw')));
+  return (
+    PREFIXOS[pacote.esporte] +
+    paraBase64Url(await passar(bytes, new CompressionStream('deflate-raw')))
+  );
 };
 
 /** Acha o código num texto colado (o código sozinho ou o link inteiro). */
@@ -52,10 +62,11 @@ export const extrairCodigo = (texto: string): string | null => CODIGO.exec(texto
  * resultado por `validarPacote`. Código danificado vira null.
  */
 export const decodificarPacote = async (codigo: string): Promise<unknown> => {
-  if (!codigo.startsWith(PREFIXO)) return null;
+  const esporte = esporteDoCodigo(codigo);
+  if (esporte === null) return null;
   try {
     const bytes = await passar(
-      deBase64Url(codigo.slice(PREFIXO.length)),
+      deBase64Url(codigo.slice(PREFIXOS[esporte].length)),
       new DecompressionStream('deflate-raw'),
     );
     const linhas: unknown = JSON.parse(new TextDecoder().decode(bytes));
@@ -69,7 +80,7 @@ export const decodificarPacote = async (codigo: string): Promise<unknown> => {
       if (typeof id !== 'string') return null;
       times[id] = { nome, sigla, cidade, cores: [c1, c2], formato, padrao };
     }
-    return { formato: 'prancheta-edicoes', versao: 1, esporte: 'futebol', times };
+    return { formato: 'prancheta-edicoes', versao: 1, esporte, times };
   } catch {
     return null;
   }

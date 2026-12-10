@@ -19,7 +19,7 @@ export type Nacionalidade = (typeof NACIONALIDADES)[number];
 
 export type Escudo = { formato: FormatoEscudo; padrao: PadraoEscudo };
 
-type TimeBase = {
+export type TimeBase = {
   id: string;
   nome: string;
   sigla: string;

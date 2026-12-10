@@ -1,4 +1,4 @@
-import type { PacoteDeEdicoes } from '../data/edicoes';
+import type { EsporteDasEdicoes, PacoteDeEdicoes } from '../data/edicoes';
 import {
   lerEdicoes,
   lerGridiron,
@@ -9,7 +9,7 @@ import {
 
 /** Promessas guardadas para o Suspense: a mesma leitura serve todas as renderizações. */
 let saves: Promise<ResumoDoSave[]> | null = null;
-let edicoes: Promise<PacoteDeEdicoes> | null = null;
+const edicoes = new Map<EsporteDasEdicoes, Promise<PacoteDeEdicoes>>();
 let gridiron: Promise<LeituraGridiron> | null = null;
 
 export const lerGridironSalvo = (): Promise<LeituraGridiron> => {
@@ -17,14 +17,19 @@ export const lerGridironSalvo = (): Promise<LeituraGridiron> => {
   return gridiron;
 };
 
-export const lerEdicoesSalvas = (): Promise<PacoteDeEdicoes> => {
-  edicoes ??= lerEdicoes();
-  return edicoes;
+export const lerEdicoesSalvas = (
+  esporte: EsporteDasEdicoes = 'futebol',
+): Promise<PacoteDeEdicoes> => {
+  const ja = edicoes.get(esporte);
+  if (ja !== undefined) return ja;
+  const promessa = lerEdicoes(esporte);
+  edicoes.set(esporte, promessa);
+  return promessa;
 };
 
 /** Depois de salvar as edições, a próxima leitura busca de novo. */
 export const esquecerEdicoes = (): void => {
-  edicoes = null;
+  edicoes.clear();
 };
 
 export const lerListaDeSaves = (): Promise<ResumoDoSave[]> => {
