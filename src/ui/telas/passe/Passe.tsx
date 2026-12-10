@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { proximoNaFila } from '../../../engine/futebol/carreira/carreira';
@@ -13,7 +14,10 @@ export const Passe = () => {
   const navegar = useNavigate();
   const save = useSave();
   const definir = useJogo((s) => s.definir);
+  // Depois de confirmar, a fila já andou: não redirecionar para a rodada no meio da troca.
+  const [confirmado, setConfirmado] = useState(false);
   const proximo = proximoNaFila(save);
+  if (confirmado) return null;
   const tecnico = proximo === null ? undefined : save.tecnicos[proximo];
   if (proximo === null || tecnico === undefined) return <Navigate to="/rodada" replace />;
   const clube = tecnico.clubeId === null ? undefined : save.clubes[tecnico.clubeId];
@@ -29,6 +33,7 @@ export const Passe = () => {
           type="button"
           className={comum.principal}
           onClick={() => {
+            setConfirmado(true);
             definir({ ...save, vez: proximo });
             void navegar('/jogo');
           }}

@@ -61,6 +61,8 @@ test('joga uma temporada curta da Série D do sorteio ao fim, salva e continua',
   await page.getByRole('link', { name: 'Fim de temporada' }).click();
   await expect(page.getByText('Fim da temporada 1')).toBeVisible();
   await page.getByRole('button', { name: 'Virar a página' }).click();
+  await expect(page.getByText(/^Reputação \d+ → \d+/)).toBeVisible();
+  await page.getByRole('button', { name: 'Virar a página' }).click();
   await expect(page.getByText('Como ficou o país')).toBeVisible();
   await page.getByRole('button', { name: 'Começar a próxima temporada' }).click();
   await expect(page.getByText('Temporada 2')).toBeVisible();
