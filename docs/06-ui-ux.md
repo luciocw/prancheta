@@ -74,6 +74,7 @@ Abas: Liga, Copa, Continental, Artilharia, Outros.
 - Liga: P, J, V, E, D, SG, GP. Zonas de acesso e rebaixamento com faixa lateral colorida e legenda. Seu time em negrito com fundo Papel claro.
 - Copa: chaveamento rolável na horizontal.
 - Outros: seletor de país e divisão para ver qualquer tabela.
+- **No Modo Clássico**: as abas são Liga, Grande Copa, Artilharia e Divisões (seletor da 1ª à 4ª ou à 8ª). Não há aba Continental.
 
 ### Mercado
 

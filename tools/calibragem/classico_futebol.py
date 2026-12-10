@@ -12,14 +12,18 @@ import sys
 
 import mundo_futebol as m
 
-FAIXAS = [(72, 86), (62, 72), (52, 62), (42, 52), (36, 44), (30, 38), (24, 32), (18, 26)]
+FAIXAS = [(70, 86), (62, 76), (54, 68), (46, 60), (40, 52), (34, 46), (28, 40), (22, 34)]     # adotadas: divisões vizinhas se sobrepõem
+FAIXAS_SEPARADAS = [(72, 86), (62, 72), (52, 62), (42, 52), (36, 44), (30, 38), (24, 32), (18, 26)]   # primeira versão, descartada: a subida ficava lenta demais
 BASE = [(0, 1.0), (1, 1.0), (2, 1.0), (3, 1.0), (3, 0.6), (3, 0.4), (3, 0.25), (3, 0.15)]      # valores de TV e prêmio: base da Série A–D × riqueza
 
 
 def configurar(divisoes):
-    m.W["ligas"] = [("CL", i + 1, 20, FAIXAS[i], BASE[i][0], BASE[i][1]) for i in range(divisoes)]
+    faixas = FAIXAS_SEPARADAS if os.environ.get("FAIXAS") == "separadas" else FAIXAS
+    m.W["ligas"] = [("CL", i + 1, 20, faixas[i], BASE[i][0], BASE[i][1]) for i in range(divisoes)]
     m.W["continental"] = False
     m.W["sobem"] = int(os.environ.get("SOBEM", "3"))      # times que sobem e caem por divisão
+    m.E["bonus_acesso"] *= float(os.environ.get("BONUS_X", "1"))        # prêmio de acesso multiplicado (opção de teste)
+    m.E["prestigio_acesso"] += float(os.environ.get("PREST_MAIS", "0"))  # prestígio extra de quem sobe (opção de teste)
     m.E["semanas"] = 42                                   # 38 rodadas de liga
     m.E["rodadas"] = 38
     m.W["conf_ganho"] = 3.0 * 30 / 38                    # mesma paciência da diretoria com 38 rodadas em vez de 30

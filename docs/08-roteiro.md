@@ -98,7 +98,7 @@ Branch: `feat/gridiron-jogo`
 - Teto salarial, draft, peneira, importados.
 - Escada de ligas na carreira, capacetes gerados.
 
-**Pronto quando**: uma carreira começa na Superliga Brasil D2 e recebe convite de outra liga depois de um título.
+**Pronto quando**: uma carreira começa na Superliga Brasil D3 e recebe convite de outra liga depois de um título.
 
 ## Fase 9 · Revisão geral antes do MVP
 
@@ -110,6 +110,25 @@ Branch: `chore/revisao-geral`
 - Checagem de nomes: colisão dos nomes fictícios com clubes e marcas reais (ver doc 09).
 
 **Pronto quando**: nenhuma falha grave aberta e o dono do projeto jogou uma temporada inteira de cada modo no celular e no Mac.
+
+## Lacunas conhecidas do plano (levantadas em 10/12/2026)
+
+O que os documentos ainda não trazem. Cada item precisa ser resolvido na fase indicada, antes de programar a parte correspondente.
+
+| Lacuna | Onde deveria estar | Resolver até |
+|---|---|---|
+| Peças de marca: só existe `brand/logo-conceito.svg`. Faltam as versões do logo, ícone do app, banner do README, prévia social e tela de abertura em SVG | doc 05, seção 11, e pasta `brand/` | Fase 0 (ícone e banner), Fase 6 (resto) |
+| Listas de nomes de jogadores por nacionalidade (`data/nomes/`) | doc 09, seção 4 | Fase 1 |
+| Lista dos 80 e dos 160 clubes do Modo Clássico (hoje só há a cota por país) | doc 03, seção 7, e uma coluna nova no CSV | Fase 5 |
+| Telas do gridiron em detalhe: draft, mercado livre, indicador de teto, chave de playoffs, lesões. Hoje são cinco linhas | doc 06, seção 3 | Fase 8 |
+| Esboços de tela (wireframes). O doc 06 descreve as telas só em texto | doc 06 | Fase 2 |
+| Textos do jogo: manchetes, recados do auxiliar, frases da diretoria, relato da rodada. Só há o tom de voz e exemplos | doc 05, seção 10, e `src/i18n/pt-BR` | Fase 2 e Fase 6 |
+| Quanto valem as decisões do jogador no gridiron (no futebol foi medido) | doc 04, seção 8 | Fase 7 |
+| Receita semanal do gridiron (bilheteria, patrocínio); hoje é um valor único por temporada | doc 04, seção 6 | Fase 8 |
+| Cansaço dentro da partida, para as substituições valerem algo | doc 02, seção 4 | Fase 4 |
+| Regras de vários técnicos humanos no mesmo jogo em copas e no gridiron | doc 02, seção 8 | Fase 4 |
+| Formato vigente da NFL e dados do nflverse: reconferir | doc 04, seções 2 e 5.3 | Fase 7 |
+| Segunda conferência dos 444 nomes por busca individual | `data/checagem-de-nomes.md` | Fase 6 |
 
 ## Depois do MVP (ideias, sem compromisso)
 

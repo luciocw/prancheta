@@ -18,6 +18,12 @@ import nucleo
 ELENCO = {"QB": 2, "RB": 3, "WR": 5, "TE": 2, "OL": 7, "DL": 7, "LB": 5, "DB": 7, "K": 1, "P": 1}     # 40
 TIT = eg.G["titulares"]
 PESO = eg.G["peso_sal"]
+# opções de teste por variável de ambiente (doc 04, seção 8)
+FAIXAS_BR = [tuple(int(x) for x in f.split("-")) for f in os.environ.get("FAIXAS_BR", "48-56,44-52,38-46").split(",")]
+ACESSOS_D3 = int(os.environ.get("ACESSOS_D3", "2"))           # times que sobem da D3 para a D2 do Brasil
+CONVITE_DEGRAUS = int(os.environ.get("CONVITE_DEGRAUS", "2"))  # de quantos degraus abaixo pode vir o técnico convidado
+HABS = tuple(float(x) for x in os.environ.get("HABS", "0,0.03,0.06").split(","))
+
 M = dict(
     # nome, nível da escada (1ª e 2ª divisão), times (1ª, 2ª), faixas, conferências, limite de importados, teto salarial
     # por liga: nível na escada, times, faixa de Força e conferências de cada divisão; limite de importados; teto salarial
@@ -27,7 +33,7 @@ M = dict(
         dict(nome="Alemanha", nivel=[4, 2], n=[14, 16], faixas=[(58, 68), (46, 58)], confs=[2, 2], imp=6, teto=False, formato="alemanha", extra=0),
         dict(nome="Áustria", nivel=[3, 2], n=[8, 8], faixas=[(52, 62), (40, 52)], confs=[1, 1], imp=4, teto=False, formato="austria", extra=3),
         # Superliga Brasil redesenhada: três divisões, 56 times; D1 e D2 com 2 conferências de 8 (10 jogos), D3 com 4 regionais de 6 (10 jogos)
-        dict(nome="Brasil", nivel=[2, 1, 0], n=[16, 16, 24], faixas=[(48, 56), (41, 49), (33, 42)], confs=[2, 2, 4], imp=3, teto=False, formato="brasil", extra=3),
+        dict(nome="Brasil", nivel=[2, 1, 0], n=[16, 16, 24], faixas=FAIXAS_BR, confs=[2, 2, 4], imp=3, teto=False, formato="brasil", extra=3),
     ],
     lesao_titular=0.0375,
     protege_acesso=True,          # técnico não é demitido na temporada seguinte ao acesso
@@ -216,6 +222,11 @@ def temporada_liga(rng, l):
             ch.sort(key=lambda t: -tab[id(t)][0] / tab[id(t)][2])
             sobem = [jogar(rng, None, ch[0], ch[3], None), jogar(rng, None, ch[1], ch[2], None)]
             caem = [cl[-1] for cl in cima]
+            if ACESSOS_D3 == 3:                                         # terceira vaga: os dois campeões que perderam jogam por ela
+                perd = [t for t in ch if t not in sobem]
+                sobem.append(jogar(rng, None, perd[0], perd[1], None))
+                penult = sorted((cl[-2] for cl in cima), key=lambda t: tab[id(t)][0] / tab[id(t)][2])
+                caem.append(penult[0])
         elif f == "brasil":                                             # D2: final de cada conferência vale o acesso
             sobem = [jogar(rng, None, cl[0], cl[1], None) for cl in baixo]
             caem = [cl[-1] for cl in cima]
@@ -334,7 +345,7 @@ def escada(rng, ligas, nacional, humano, stats):
         t = fila.pop()
         t["vaga"] = False
         nv = nivel_de(t)
-        cands = [c for c in todos if c is not t and not c.get("vaga") and nivel_de(c) in (nv - 1, nv - 2) and c["rep"] >= M["convite_rep"]
+        cands = [c for c in todos if c is not t and not c.get("vaga") and nv - CONVITE_DEGRAUS <= nivel_de(c) < nv and c["rep"] >= M["convite_rep"]
                  and (not c["humano"] or humano["modo"] == "carreirista")]
         if humano and humano["time"] is None and nv <= humano["nivel_max"]:
             # humano sem clube aceita a primeira vaga no seu nível ou abaixo
@@ -454,7 +465,7 @@ def carreiras(T, sementes):
     print("Degraus: 0 Brasil D3 · 1 Brasil D2 · 2 Brasil D1, Áustria 2, Alemanha 2 · 3 México, Áustria · 4 Alemanha · 5 Primavera · 6 Liga Nacional\n")
     for modo in ([os.environ["MODO"]] if os.environ.get("MODO") else ("fiel", "carreirista")):
         print(f"  Modo {modo}:")
-        for hab in (0.0, 0.03, 0.06):
+        for hab in HABS:
             chegada = {k: [] for k in (1, 2, 3, 4, 5, 6)}
             tit_br, tit_nac, clubes, dems, nivel_fim = [], [], [], [], []
             for s in sementes:

@@ -10,14 +10,16 @@ static inline double u01(Rng *r) { return (prox(r) >> 11) * (1.0 / 9007199254740
 static inline int entre(Rng *r, int a, int b) { return a + (int)(u01(r) * (b - a + 1)); }
 
 /* ------------------------------------------------------------------ futebol */
-static const double CURVA[7] = {0.0, 0.60, 0.80, 0.92, 1.00, 1.05, 1.08};
+static double CURVA[7] = {0.0, 0.60, 0.80, 0.92, 1.00, 1.02, 1.04};
+/* curva do meio-campo com 5 e 6 jogadores (para experimentos de calibragem) */
+void config_curva_meio(double c5, double c6) { CURVA[5] = c5; CURVA[6] = c6; }
 static const double CURVA_DEF[7] = {0.0, 0.50, 0.70, 0.86, 1.00, 1.05, 1.08};
 static const double CURVA_ATA[7] = {0.0, 0.66, 0.86, 0.94, 1.00, 1.04, 1.06};
 static double RITMO[3] = {0.86, 1.0, 1.08};          /* retranca, equilibrada, ofensiva */
 static double POST_DEF[3] = {1.10, 1.0, 0.86}, POST_ATA[3] = {0.88, 1.0, 1.10};
 
 /* encaixe entre posturas: ofensiva pressiona a equilibrada (ATA), retranca contra-ataca a ofensiva (ATA), equilibrada controla a retranca (MEI) */
-static double ENC_OF_EQ = 1.12, ENC_RET_OF = 1.35, ENC_EQ_RET = 1.18;
+static double ENC_OF_EQ = 1.18, ENC_RET_OF = 1.50, ENC_EQ_RET = 1.28;
 void config_encaixe(double of_eq, double ret_of, double eq_ret) { ENC_OF_EQ = of_eq; ENC_RET_OF = ret_of; ENC_EQ_RET = eq_ret; }
 static void encaixe(double *eu, int meu, int dele) {
     if (meu == 2 && dele == 1) eu[3] *= ENC_OF_EQ;

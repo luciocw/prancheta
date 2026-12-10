@@ -112,7 +112,7 @@ Decisão do dono do projeto: nas ligas em crescimento há liberdade criativa. A 
 | D3 | 24 | Sul, Sudeste, Nordeste e Centro-Norte, 6 cada | 10 (turno e returno) | os 4 campeões regionais jogam duas finais; os dois vencedores sobem |
 
 - **Acesso e rebaixamento**: 2 sobem e 2 caem entre D1 e D2 e entre D2 e D3 (cai o último de cada conferência).
-- Faixas de Força: D1 48–56, D2 41–49, D3 33–42. Importados: 3 na D1, 1 na D2 e 1 na D3.
+- Faixas de Força, com sobreposição entre divisões vizinhas: D1 48–56, D2 44–52, D3 38–46. Importados: 3 na D1, 1 na D2 e 1 na D3.
 - **Prêmio de acesso**: 25% da receita média da divisão de cima. O técnico não é demitido na temporada seguinte ao acesso.
 - Dos 56 times, 44 já existiam e 12 são novos (Blumenau, Cascavel, Chapecó, Uberlândia, São José dos Campos, Sorocaba, Petrolina, Mossoró, Feira de Santana, Rio Branco, Sinop e Anápolis). Os 12 nomes novos **ainda não passaram pela checagem**: estão listados em `data/checagem-de-nomes.md`.
 
@@ -354,13 +354,13 @@ Regras do modelo das cinco ligas:
 | México | 9 | 7 | 6 títulos | 33% | 81% e 15% | 58 → 57 | 1,9 |
 | Alemanha | 12 | 15 | 8 títulos | 23% | 81% e 23% | 64 → 62 (2ª: 53 → 55) | 3,0 |
 | Áustria | 10 | 10 | 7 títulos | 30% | 78% e 21% | 57 → 56 (2ª: 47 → 48) | 2,6 |
-| Brasil (3 divisões) | 10 | 17 | 5 títulos | 20% | 83% e 18% | 53 → 52 (2ª: 45 → 46; 3ª: 38 → 39) | 2,4 |
+| Brasil (3 divisões) | 10 | 17 | 5 títulos | 20% | 83% e 15% | 53 → 52 (2ª: 48 → 48; 3ª: 43 → 44) | 2,4 |
 
 Finanças: folha média de 65% da receita e nenhum dos 120 times com saldo acumulado negativo. Técnicos: 16% dos times trocam por temporada, e cerca de 12 técnicos sobem de liga por temporada.
 
 **Lesões nas cinco ligas: simuladas.** Mesma regra da Liga Nacional (3,75% por titular por jogo), cerca de 1 lesão de titular por time por jogo. O efeito apareceu onde se esperava: mais campeões diferentes (Alemanha de 13 para 15, Áustria de 8 para 10, Brasil de 13 para 17) e menos vezes em que a melhor campanha leva o título. Nenhuma liga se desorganizou.
 
-**Superliga Brasil com três divisões.** O problema antigo (o melhor time vencia 89% dos jogos e o pior, 6%) vinha das conferências de sete times com Forças muito distantes. Com 16 times em duas conferências, faixa mais estreita e 10 jogos, ficou em 83% e 18%, igual às outras ligas. Ponto fraco que sobrou: o recém-promovido cai de volta em metade a dois terços das vezes (24% na Alemanha, 7% a 24% na Áustria), mesmo com o prêmio de acesso.
+**Superliga Brasil com três divisões.** O problema antigo (o melhor time vencia 89% dos jogos e o pior, 6%) vinha das conferências de sete times com Forças muito distantes. Com 16 times em duas conferências, faixa mais estreita e 10 jogos, ficou em 83% e 15%, igual às outras ligas. Ponto fraco que sobrou: o recém-promovido cai de volta em cerca de metade das vezes (48%, 48%, 59% e 48% em quatro sementes; 24% na Alemanha, 7% a 24% na Áustria).
 
 **Freios de dinastia** (títulos do maior vencedor em 30 temporadas, média de 4 sementes):
 
@@ -380,29 +380,41 @@ O teto suave foi o único freio que funcionou. É uma proposta: a regra aparece 
 
 Regras: no fim da temporada, as vagas são preenchidas de cima para baixo. Com 85% de chance, a vaga vai para o técnico de maior reputação (58 ou mais) entre os que trabalham um ou dois degraus abaixo; senão, entra um estreante. Quem sobe começa com reputação perto de 45 na liga nova. Demissão: dois anos seguidos com menos de 34% de aproveitamento, ou, com 20% de chance, reputação abaixo de 42.
 
-**Carreira de um humano** começando num time do meio da Superliga Brasil D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`), já com lesões, limite de ±12% e proteção no ano seguinte ao acesso:
+**Decisão do dono do projeto: a carreira clássica começa na D3 do Brasil.**
 
-| Modo | Habilidade | Brasil D1 | Degrau 3 (México, Áustria) | Degrau 4 (Alemanha) | Degrau 5 (Primavera) | Liga Nacional | Campeão da Liga Nacional |
+**Carreira de um humano** começando num time do meio da D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`), com lesões, limite de ±12%, proteção no ano seguinte ao acesso e as faixas de Força adotadas:
+
+| Modo | Habilidade | Brasil D1 | Degrau 3 (México, Áustria) | Degrau 4 (Alemanha) | Degrau 5 (Primavera) | Liga Nacional | Campeão |
 |---|---|---|---|---|---|---|---|
-| Aceita convites | +0% | 20 de 20, temporada 6 | 18, temporada 13 | 12 | 8 | 6, temporada 18 | 1 |
-| Aceita convites | +3% | 20 de 20, temporada 5 | 19, temporada 10 | 14 | 13 | 12, temporada 14 | 3 |
-| Aceita convites | +6% | 20 de 20, temporada 5 | 20, temporada 8 | 16 | 12 | 8, temporada 15 | 4 |
-| Fica no Brasil | +0% | 11 de 20, temporada 17 | — | — | — | — | campeão brasileiro em 2 de 20 |
-| Fica no Brasil | +3% | 18 de 20, temporada 15 | — | — | — | — | campeão brasileiro em 5 de 20 |
-| Fica no Brasil | +6% | 18 de 20, temporada 12 | — | — | — | — | campeão brasileiro em 10 de 20, temporada 17 |
+| Aceita convites | +0% | 19 de 20, temporada 6 | 14, temporada 12 | 10 | 5 | 3 | Liga Nacional: 2 |
+| Aceita convites | +3% | 20 de 20, temporada 5 | 17, temporada 12 | 14 | 10 | 8, temporada 20 | Liga Nacional: 2 |
+| Aceita convites | +6% | 20 de 20, temporada 5 | 17, temporada 10 | 15 | 14 | 11, temporada 17 | Liga Nacional: 4 |
+| Fica no Brasil | +0% | 15 de 20, temporada 15 | — | — | — | — | brasileiro: 7 de 20 |
+| Fica no Brasil | +3% | 16 de 20, temporada 8 | — | — | — | — | brasileiro: 9 de 20 |
+| Fica no Brasil | +6% | 20 de 20, temporada 10 | — | — | — | — | brasileiro: 13 de 20, temporada 16 |
+
+### Opções testadas para a escada brasileira (fica no Brasil, +3%, 20 carreiras)
+
+| Opção | Chega à D1 | Campeão brasileiro | Resultado |
+|---|---|---|---|
+| Faixas 48–56 / 41–49 / 33–42, 2 acessos (primeira versão) | 18 de 20, temporada 15 | 5 | lento |
+| 3 acessos da D3 para a D2 | 15 de 20, temporada 15 | 4 | não ajuda |
+| Prêmio de acesso de 100% da receita (era 25%) | 16 de 20, temporada 11 | 8 | ajuda um pouco |
+| **Faixas com sobreposição 48–56 / 44–52 / 38–46 (adotado)** | **16 de 20, temporada 8** | **9** | melhor opção |
+| As três juntas | 15 de 20, temporada 11 | 8 | não soma |
+| Convite de até 3 degraus acima (aceitando convites) | — | — | não acelera: Liga Nacional em 10 de 20, temporada 17 |
 
 Leitura:
 
-- **Aceitando convites, a terceira divisão não atrasa a carreira**: a D1 brasileira chega em 5 a 6 temporadas e a Liga Nacional, por volta da 14ª, para 12 de 20 carreiras com +3%.
-- **Ficando no mesmo clube, a escada brasileira ficou longa**: levar um time da D3 à D1 toma de 12 a 17 temporadas, porque só 2 sobem por divisão e o recém-promovido costuma cair.
-- A habilidade continua pesando mais para ganhar do que para subir, e o humano não vira dinastia na Liga Nacional (no máximo 4 títulos em 20 carreiras).
-- Demissões por carreira: 1 a 3.
+- Como no Modo Clássico do futebol, **o que travava era o degrau de Força entre divisões**. Com as faixas se sobrepondo, levar um time da D3 à D1 cai de cerca de 15 para 8 a 10 temporadas.
+- Aceitando convites, a D1 chega em 5 a 6 temporadas e a Liga Nacional, entre a 17ª e a 20ª, para cerca de metade das boas carreiras.
+- A habilidade pesa mais para ganhar do que para subir, e o humano não vira dinastia na Liga Nacional.
+- Com 20 carreiras por linha, diferenças de 2 ou 3 carreiras são ruído.
 
 **Pontos abertos para a segunda conferência:**
 
-1. **Onde começa a carreira no Brasil**: na D3 (escada mais longa, como simulado) ou na D2 (a D3 fica como risco de queda). Alternativa: 3 acessos entre D3 e D2.
-2. **Recém-promovido no Brasil cai demais** (metade a dois terços das vezes). Aproximar as faixas de Força (D2 44–52, por exemplo) ou aumentar o prêmio de acesso.
-3. A escada é longa para o celular? Seis ligas em 14 a 18 temporadas. Opções: convite de até três degraus acima, ou reduzir a quatro degraus.
-4. Ligar mais a subida ao mérito: o convite depende da reputação dentro da liga, e ela volta a 45 a cada mudança.
-5. Bilheteria e patrocínio do gridiron estão resumidos numa receita única por prestígio; falta o detalhe semanal que o futebol tem.
-6. Conferir os 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).
+1. **Recém-promovido no Brasil ainda cai em metade das vezes.** Próximo teste: prêmio de acesso em Força (dois importados extras no primeiro ano), em vez de dinheiro.
+2. **A Liga Nacional chega tarde** (temporada 17 a 20). Convite de três degraus não resolveu. Falta testar: a reputação não voltar a 45 a cada mudança de liga, ou reduzir a escada a quatro degraus.
+3. **Quanto valem as decisões do jogador no gridiron**: no futebol foi medido (+3,5% a +4%); aqui só o equilíbrio do plano de jogo foi medido, não a soma. As linhas de +3% e +6% são hipóteses.
+4. Bilheteria e patrocínio do gridiron estão resumidos numa receita única por prestígio; falta o detalhe semanal que o futebol tem.
+5. Conferir os 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).

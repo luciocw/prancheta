@@ -167,7 +167,18 @@ Decisão do dono do projeto: **4 divisões de 20 times** como padrão, com a op�
 | Início clássico | sorteio de um time da última divisão |
 | Economia, mercado, carreira | as mesmas regras do Modo Mundo (doc 02) |
 
-Faixas de Força por divisão: 72–86 · 62–72 · 52–62 · 42–52 · 36–44 · 30–38 · 24–32 · 18–26. TV e prêmios da 1ª à 4ª seguem os das Séries A a D; da 5ª à 8ª, os da Série D multiplicados por 0,6 · 0,4 · 0,25 · 0,15.
+Calendário do Modo Clássico (42 semanas):
+
+| Semanas | Fim de semana | Meio de semana (4 divisões) |
+|---|---|---|
+| 1–38 | Liga, rodadas 1 a 38 | Grande Copa nas semanas 3 (preliminar), 8, 13, 18, 24 (quartas) e 30 (semifinais) |
+| 36 | Liga | Final da Grande Copa |
+| 39–41 | livres (datas de reserva) | — |
+| 42 | Fim de temporada | — |
+
+Com 8 divisões a copa tem uma fase a mais: semanas 2, 6, 10, 15, 20, 25, 31 e final na 37.
+
+Faixas de Força por divisão, **com sobreposição entre vizinhas**: 70–86 · 62–76 · 54–68 · 46–60 · 40–52 · 34–46 · 28–40 · 22–34. (A primeira versão tinha faixas separadas, 72–86 · 62–72 · 52–62 · 42–52; a subida ficava lenta demais. Ver "Opções testadas".) TV e prêmios da 1ª à 4ª seguem os das Séries A a D; da 5ª à 8ª, os da Série D multiplicados por 0,6 · 0,4 · 0,25 · 0,15.
 
 **Quais clubes entram** (proposta, escolhidos entre os 292 de `data/futebol-times.csv`, os de maior Força de cada país):
 
@@ -180,43 +191,54 @@ Os escolhidos são ordenados pela Força e cortados em divisões de 20, com a Fo
 
 ### Simulação
 
-**Simulado em 10/12/2026** com `tools/calibragem/classico_futebol.py`, 20 temporadas, semente 1998.
+**Simulado em 10/12/2026** com `tools/calibragem/classico_futebol.py`, 20 temporadas, semente 1998, já com as faixas adotadas.
 
 | Métrica | 4 divisões | 8 divisões |
 |---|---|---|
-| Força por divisão, início → fim | 78→76 · 66→69 · 56→57 · 46→48 | as quatro primeiras iguais; 39→40 · 33→35 · 27→30 · 22→25 |
-| Campeão e lanterna da 1ª divisão (de 114 pontos) | 71 e 30 | 73 e 30 |
-| Campeões diferentes em 20 temporadas | 15, o maior com 4 títulos | 14, o maior com 4 |
-| Grande Copa: campeão da 1ª divisão / da 2ª | 18 / 2 | 19 / 1 |
-| Clubes em divisão diferente da inicial ao fim | 30 de 80 | 80 de 160 |
-| Recém-promovido cai no ano seguinte | 34% | 39% |
-| Clubes com 12 ou mais semanas no vermelho | 0,1 por temporada | 0,2 por temporada |
-| Clubes que trocam de técnico por temporada | 17% | 24% (medido antes do ajuste abaixo) |
+| Força por divisão, início → fim | 77→77 · 68→69 · 60→59 · 52→52 | 77→77 · 68→69 · 60→61 · 52→51 · 45→44 · 39→38 · 33→33 · 28→28 |
+| Campeão e lanterna da 1ª divisão (de 114 pontos) | 72 e 31 | 71 e 32 |
+| Campeões diferentes em 20 temporadas | 13, o maior com 3 títulos | 15, o maior com 4 |
+| Grande Copa: campeão por divisão | 1ª: 20 | 1ª: 16 · 2ª: 3 · 3ª: 1 |
+| Clubes em divisão diferente da inicial ao fim | 35 de 80 | 78 de 160 |
+| Recém-promovido cai no ano seguinte | 32% | 31% |
+| Clubes com 12 ou mais semanas no vermelho | 0,1 por temporada | 0,5 por temporada |
+| Clubes que trocam de técnico por temporada | 19% | 18% |
 
-Ajuste feito: com 38 rodadas em vez de 30, a confiança da diretoria caía mais vezes por temporada e a troca de técnicos subia para 27%. O ganho e a perda de confiança por rodada foram multiplicados por 30/38, e a taxa voltou a 17%.
+Ajuste feito: com 38 rodadas em vez de 30, o ganho e a perda de confiança da diretoria por rodada foram multiplicados por 30/38, para a troca de técnicos ficar perto de 17%.
 
-**Carreira de um humano** começando no 10º clube da última divisão, com as decisões valendo +4% (doc 02, seção 7):
+**Carreira de um humano** começando no 10º clube da última divisão:
 
-| Formato | Modo | Chega à 1ª divisão | Campeão da 1ª divisão | Campeão da Grande Copa | Divisão média no fim |
+| Formato | Modo | Habilidade | Chega à 1ª divisão | Campeão da 1ª divisão | Campeão da Grande Copa |
 |---|---|---|---|---|---|
-| 4 divisões, 20 temporadas | fiel ao clube | 1 de 20 | 1 | 0 | 3,2 |
-| 4 divisões, 20 temporadas | aceita convites | 7 de 20, temporada 11 | 3, temporada 12 | 1 | 2,8 |
-| 8 divisões, 30 temporadas | fiel ao clube | 0 de 12 | 0 | 0 | 4,6 |
-| 8 divisões, 30 temporadas | aceita convites | 9 de 12, temporada 14 | 5, temporada 20 | 6, temporada 18 | 3,2 |
+| 4 divisões, 20 temporadas | fiel ao clube | +0% | 0 de 20 | 0 | 0 |
+| 4 divisões, 20 temporadas | aceita convites | +0% | 3 de 20, temporada 14 | 0 | 0 |
+| 4 divisões, 20 temporadas | fiel ao clube | +4% | **18 de 20**, temporada 15 | 5 | 3 |
+| 4 divisões, 20 temporadas | aceita convites | +4% | **19 de 20**, temporada 12 | 11, temporada 13 | 8 |
+| 8 divisões, 30 temporadas | fiel ao clube | +4% | 0 de 12 (chega à 5ª ou 6ª divisão) | 0 | 0 |
+| 8 divisões, 30 temporadas | aceita convites | +4% | 10 de 12, temporada 14 | 7, temporada 17 | 6 |
 
-Sem vantagem sobre a IA (+0%), nenhuma das 40 carreiras de 4 divisões saiu das duas últimas divisões.
+### Opções testadas para acelerar a subida (4 divisões, +4%, 20 carreiras)
+
+| Opção | Fiel ao clube chega à 1ª | Aceitando convites chega à 1ª | Resultado |
+|---|---|---|---|
+| Faixas separadas, 3 acessos (primeira versão) | 1 de 20 | 7 de 20 | lento |
+| 4 acessos por divisão | 2 de 20 | 6 de 20 | não ajuda; recém-promovido cai em 51% |
+| Prêmio de acesso triplicado | 4 de 20 | 7 de 20 | ajuda pouco |
+| **Faixas com sobreposição (adotado)** | **18 de 20** | **19 de 20** | resolve |
+| Faixas com sobreposição + prêmio triplicado | 14 de 20 | 16 de 20 | o prêmio não acrescenta |
 
 Leitura:
 
-- **As 4 divisões funcionam como liga**: equilíbrio, campeões variados, finanças sãs, copa com zebra ocasional.
-- **As 8 divisões também funcionam** e dão uma escada bem mais longa. É uma boa opção para quem quer a campanha de 30 temporadas, e vale só aceitando convites: fiel a um clube da 8ª divisão, ninguém chegou ao topo.
-- **A subida no Clássico é mais lenta que no Modo Mundo** (7 de 20 chegam ao topo, contra 15 de 20 na escada do Brasil). Divisões de 20 com 3 acessos são mais difíceis de escalar que divisões de 16.
+- **O que travava a subida era o degrau de Força entre divisões**, não o número de vagas nem o dinheiro. Com as faixas se sobrepondo, o time que sobe já chega competitivo.
+- Sem acertar nada acima da IA (+0%), o jogador continua preso às duas últimas divisões: a subida não vem de graça.
+- **As 8 divisões são a campanha longa** e só fecham para quem aceita convites: fiel a um clube da 8ª divisão, em 30 temporadas chega-se à 5ª ou 6ª.
+- A copa ficou mais previsível com 4 divisões (a 1ª ganhou as 20) e mais aberta com 8.
 
 **Pontos abertos para a segunda conferência:**
 
-1. Acelerar a subida no Clássico. **Testado e descartado**: 4 acessos por divisão em vez de 3 não mudou a carreira (6 de 20 chegam à 1ª divisão aceitando convites, 2 de 20 ficando no clube) e fez o recém-promovido cair mais (51%). Ficam os 3 acessos. Outras opções a testar: prêmio de acesso maior, ou faixas de Força mais próximas entre divisões.
-2. Conferir a lista de clubes por país da proposta acima e a reescala de Força.
-3. Rodar o relatório de 8 divisões já com o ajuste de confiança.
+1. Conferir a lista de clubes por país da proposta acima e a reescala de Força para as faixas novas.
+2. Com 8 divisões, 0,5 clube por temporada passa 12 semanas no vermelho (0,1 com 4): rever TV e prêmios das divisões 5 a 8.
+3. Grande Copa de 4 divisões sem zebra em 20 temporadas: avaliar mando sempre do time de divisão mais baixa em todas as fases.
 
 ## 8. Ranking e convites
 

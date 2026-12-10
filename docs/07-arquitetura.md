@@ -135,7 +135,9 @@ O motor devolve o resultado e uma linha do tempo de eventos (`{ minuto, tipo, cl
 ## 7. IA dos técnicos adversários
 
 - Escala sempre a melhor formação disponível entre 3 preferidas do clube.
-- Postura: ofensiva em casa contra time mais fraco, retranca fora contra time mais forte, equilibrada no resto. Muda no intervalo conforme o placar.
+- Cada técnico da IA tem um **estilo**: uma postura preferida (retranqueiro, equilibrado ou ofensivo) e uma formação preferida, sorteados na criação do técnico e visíveis para o jogador no pré-jogo.
+- Postura: em 70% dos jogos, a do estilo. Nos outros 30%, a regra geral: ofensiva em casa contra time mais fraco, retranca fora contra time mais forte, equilibrada no resto.
+- O técnico leva o estilo consigo quando troca de clube.
 - Mercado: compra quando tem caixa e posição carente; vende quando o saldo fica negativo; nunca deixa o elenco abaixo do mínimo.
 - Nos outros países, a gestão é resumida (só evolução, aposentadoria e reposição).
 

@@ -106,8 +106,10 @@ def main():
     rng = random.Random(int(sys.argv[1]) if len(sys.argv) > 1 else 1998)
     var = os.environ.get("POSTURAS", "v1")
     nucleo.config_posturas(*VARIANTES[var])
-    enc = tuple(float(x) for x in os.environ.get("ENCAIXE", "1.12,1.35,1.18").split(","))
+    enc = tuple(float(x) for x in os.environ.get("ENCAIXE", "1.18,1.50,1.28").split(","))
     nucleo.config_encaixe(*enc)
+    if os.environ.get("CURVA5"):                       # teste: meio-campo de cinco rende menos
+        c5 = float(os.environ["CURVA5"]); nucleo.config_curva_meio(c5, c5 + 0.02)   # padrão atual: 1,02 e 1,04
     print(f"Encaixe (ofensiva>equilibrada, retranca>ofensiva, equilibrada>retranca): {enc}")
     print(f"Posturas {var} (DEF, ATA, ritmo para retranca/equilibrada/ofensiva): {VARIANTES[var]} | desvio entre setores: {HET}")
     times = []

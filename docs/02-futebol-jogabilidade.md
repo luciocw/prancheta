@@ -83,7 +83,7 @@ ATA = média dos A × curva(n_atacantes)
 
 | Jogadores no setor | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
-| Meio | 0,00 | 0,60 | 0,80 | 0,92 | 1,00 | 1,05 | 1,08 |
+| Meio | 0,00 | 0,60 | 0,80 | 0,92 | 1,00 | 1,02 | 1,04 |
 | Defesa | 0,00 | 0,50 | 0,70 | 0,86 | 1,00 | 1,05 | 1,08 |
 | Ataque | 0,00 | 0,66 | 0,86 | 0,94 | 1,00 | 1,04 | 1,06 |
 
@@ -103,11 +103,11 @@ O ritmo multiplica as chances **dos dois times** (os fatores das duas posturas s
 
 | Quem leva vantagem | Contra | Bônus |
 |---|---|---|
-| Ofensiva | Equilibrada | ATA ×1,12 (pressiona quem não se fecha) |
-| Retranca | Ofensiva | ATA ×1,35 (contra-ataque nas costas da defesa adiantada) |
-| Equilibrada | Retranca | MEI ×1,18 (domina o meio de quem recua) |
+| Ofensiva | Equilibrada | ATA ×1,18 (pressiona quem não se fecha) |
+| Retranca | Ofensiva | ATA ×1,50 (contra-ataque nas costas da defesa adiantada) |
+| Equilibrada | Retranca | MEI ×1,28 (domina o meio de quem recua) |
 
-Consequência: nenhuma postura é a melhor sempre. A retranca só compensa contra quem ataca; contra um time equilibrado ela perde (31% de aproveitamento entre times iguais). Por isso o estilo do técnico adversário aparece no pré-jogo.
+Consequência: nenhuma postura é a melhor sempre. A retranca só compensa contra quem ataca; contra um time equilibrado ela perde (27% de aproveitamento entre times iguais). Por isso o estilo do técnico adversário aparece no pré-jogo.
 
 ### 4.2 A cada minuto
 
@@ -151,16 +151,16 @@ Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, m
 Outros resultados da simulação:
 
 - Série A (16 times, Força 68 a 86, sem mercado): campeão com 62 pontos de 90 em média, lanterna com 22. O time mais forte foi campeão em 50% das temporadas, e o campeão saiu dos quatro mais fortes em 96%. Com mercado e evolução (seção 6), o campeão faz 58 pontos em média.
-- Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-5-2 46,3% · 4-4-2 45,7% · 3-4-3 45,6% · 4-3-3 41,0% · 4-5-1 40,8% · 5-3-2 39,4% · 5-4-1 38,6% · 4-2-4 31,3%.
-- Posturas contra um time equilibrado de mesma Força: retranca 31,4% de aproveitamento (2,0 gols por jogo), ofensiva 49,0% (3,2 gols por jogo).
-- Azarão (65) visitando favorito (75) que joga equilibrado: pontua em 33,2% dos jogos com postura equilibrada, 33,9% na ofensiva e 26,3% na retranca. A retranca passa a valer a pena quando o favorito joga na ofensiva.
+- Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-5-2 46,1% · 3-4-3 46,1% · 4-4-2 45,7% · 4-3-3 41,0% · 5-3-2 39,3% · 5-4-1 38,5% · 4-5-1 38,3% · 4-2-4 31,3%.
+- Posturas contra um time equilibrado de mesma Força: retranca 27,0% de aproveitamento (2,0 gols por jogo), ofensiva 50,4% (3,3 gols por jogo).
+- Azarão (65) visitando favorito (75) que joga equilibrado: pontua em 33,2% dos jogos com postura equilibrada, 35,4% na ofensiva e 22,9% na retranca. A retranca passa a valer a pena quando o favorito joga na ofensiva.
 
-O que mudou em relação à primeira versão do plano: expoentes maiores na posse e no duelo (a Força pesava pouco), curva dos setores mais suave, pênaltis de 8% para 2,5% das chances, vermelho direto pela metade, mando de 1,06 para 1,055, o fator de ritmo na postura e, na última rodada de ajustes, o encaixe entre posturas, a curva própria do ataque e a chance de gol de 0,236 para 0,2165 (para manter 2,56 gols por jogo).
+O que mudou em relação à primeira versão do plano: expoentes maiores na posse e no duelo (a Força pesava pouco), curva dos setores mais suave, pênaltis de 8% para 2,5% das chances, vermelho direto pela metade, mando de 1,06 para 1,055, o fator de ritmo na postura e, na última rodada de ajustes, o encaixe entre posturas, a curva própria do ataque, o meio-campo de cinco rendendo menos e a chance de gol de 0,236 para 0,2165 (para manter 2,56 gols por jogo).
 
 **Pontos abertos para a segunda conferência (na implementação em TypeScript):**
 
 1. Reproduzir as métricas acima com o motor real, que tem elencos com Forças diferentes por jogador, condição, moral e substituições. O protótipo usa uma Força única por time.
-2. **O 3-5-2 é a melhor formação na maioria dos jogos** (seção 7, "Quanto valem as decisões do jogador"). Conferir com elencos reais, em que nem todo time tem três bons zagueiros e cinco bons meias; se continuar dominante, baixar a curva do meio para cinco jogadores (1,05 → 1,03).
+2. **Domínio do 3-5-2: corrigido.** O meio-campo de cinco passou a render 1,02 em vez de 1,05 (e o de seis, 1,04). A escolha de formação agora se divide entre 3-4-3, 4-4-2 e 3-5-2. Conferir com elencos reais, em que nem todo time tem três bons zagueiros.
 3. Medir o efeito de lesões e expulsões no resultado, que o protótipo trata de forma simplificada.
 4. O motor não tem cansaço dentro da partida, e por isso mexer no intervalo quase não rende (seção 7). Avaliar na Fase 4 um cansaço simples no segundo tempo para dar valor às substituições.
 5. Finanças, mercado, evolução, copa, condição e lesões foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
@@ -369,19 +369,19 @@ Medido com `tatica_futebol.py` (tática), `intervalo_futebol.py` (intervalo) e `
 
 | Decisão | Quanto rende | Observação |
 |---|---|---|
-| Formação e postura a cada jogo, conhecendo o estilo do adversário | **+2,5% a +3,2%** de Força (+3,0 a +3,4 pontos em 30 rodadas) | favorito +3,2%, meio de tabela +2,5%, ameaçado +2,8% |
+| Formação e postura a cada jogo, conhecendo o estilo do adversário | **+2,3% a +3,0%** de Força (+2,6 a +3,1 pontos em 30 rodadas) | favorito +3,0%, meio de tabela +2,3%, ameaçado +2,6% |
 | Rodízio do elenco (poupar titulares cansados no meio de semana) | +0,4% (+0,45 ponto) | prestígio do clube +1,1 em 15 temporadas |
 | Mercado agressivo (gastar o caixa em reforços) | +0,7% (+0,83 ponto) | prestígio +1,2, mas 20 vezes mais temporadas no vermelho |
 | Mexer na postura no intervalo conforme o placar | cerca de 0 (+0,1 ponto na melhor regra) | o motor não tem cansaço em campo |
-| **Soma** | **cerca de +4%** | |
+| **Soma** | **+3,5% a +4%** | |
 
 Como a tática chegou a esse valor:
 
 - Antes: +1,1% a +1,9%, quase sempre com três zagueiros e postura ofensiva.
 - Posturas mais fortes, sozinhas: +1,6% a +2,5%, ainda com uma escolha dominante.
-- **Encaixe entre posturas mais técnicos da IA com estilo próprio**: +2,5% a +3,2%, com as três posturas em uso (em 30 rodadas, o time de meio de tabela escolhe retranca 3 vezes, equilibrada 17 e ofensiva 10).
-
-Limite conhecido: o 3-5-2 foi a formação escolhida em mais de três quartos dos jogos (ponto aberto 2 da seção 4.4).
+- Encaixe entre posturas mais técnicos da IA com estilo próprio: +2,5% a +3,2%, mas com o 3-5-2 escolhido em mais de três quartos dos jogos. Parte desse ganho era só "usar sempre o 3-5-2", não decisão de jogo a jogo.
+- Corrigindo a curva do meio (o 3-5-2 deixa de dominar), o valor caiu para +1,4% a +2,0%.
+- **Valores adotados**: curva corrigida e encaixe mais forte (1,18 · 1,50 · 1,28): **+2,3% a +3,0%**, com três formações em uso e as três posturas (em 30 rodadas, o time de meio de tabela escolhe retranca 2 vezes, equilibrada 18 e ofensiva 10).
 
 ### Carreira de um humano
 
@@ -410,7 +410,7 @@ Leitura:
 **Pontos abertos para a segunda conferência:**
 
 1. Reproduzir o valor de cada decisão com o motor real e um jogador de verdade. O +4% é a soma de medições separadas; elas podem não se somar por inteiro.
-2. O 3-5-2 ainda domina a escolha de formação (seção 4.4, ponto 2).
+2. As carreiras com +4% foram simuladas antes do último ajuste da tática; a soma medida agora é +3,5% a +4%.
 3. A reputação média do mundo estabiliza em torno de 65, não de 50; o efeito médio do técnico é +3,6%, não zero.
 4. Substituições no intervalo não rendem nada hoje (seção 4.4, ponto 4).
 

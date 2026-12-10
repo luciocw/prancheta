@@ -88,12 +88,13 @@ O elenco é gerado em volta dessa média, com desvio de ±6 e um ou dois jogador
 | Taça das Américas · Copa Sul-Americana de Clubes | Torneios continentais sul-americanos |
 | Copa dos Campeões da Europa · Taça Europa | Torneios continentais europeus |
 | Taça Intercontinental | Final entre continentes |
+| Primeira a Oitava Divisão · Grande Copa (Modo Clássico) | Pirâmide única e copa com todos os clubes |
 | Liga Nacional · Grande Bowl | NFL |
 | Liga da Primavera · Bowl da Primavera | UFL |
 | Liga Mexicana · Tazón Nacional | LFA |
 | Liga Alemã · Bowl Alemão | GFL |
 | Liga Austríaca · Bowl Austríaco | AFL |
-| Superliga Brasil · Bowl Nacional | Superliga D1 |
+| Superliga Brasil D1, D2 e D3 · Bowl do Norte · Bowl do Sul · Bowl Nacional | Superliga D1 (a pirâmide de três divisões é criação do jogo) |
 
 "Copa Sul-Americana" e "Taça Intercontinental" são descritivos, mas próximos de nomes oficiais: incluir na checagem da Fase 9.
 

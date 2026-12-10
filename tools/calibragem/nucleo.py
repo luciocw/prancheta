@@ -21,6 +21,7 @@ _D3 = ctypes.c_double * 3
 _lib.config_posturas.argtypes = [_D3, _D3, _D3]
 _lib.config_grid.argtypes = [ctypes.c_double] * 3
 _lib.config_encaixe.argtypes = [ctypes.c_double] * 3
+_lib.config_curva_meio.argtypes = [ctypes.c_double] * 2
 POSTURA = {"retranca": 0, "equilibrada": 1, "ofensiva": 2}
 _442 = _I3(4, 4, 2)
 PLANO_PADRAO = (0.52, 0.30, 1.0, 1.0)      # fração de passe, arriscar 4ª descida, relógio por série, jogada longa sofrida
@@ -66,6 +67,11 @@ def config_posturas(defesa, ataque, ritmo):
 
 def config_grid(to_passe, to_corrida, fd_base):
     _lib.config_grid(to_passe, to_corrida, fd_base)
+
+
+def config_curva_meio(c5, c6):
+    """Rendimento do meio-campo com 5 e 6 jogadores (padrão 1,05 e 1,08)."""
+    _lib.config_curva_meio(c5, c6)
 
 
 def config_encaixe(of_eq, ret_of, eq_ret):

@@ -21,8 +21,8 @@ P = dict(
     retranca=(1.10, 0.88), ofensiva=(0.86, 1.10),   # (DEF, ATA)
     ritmo={'retranca': 0.86, 'equilibrada': 1.0, 'ofensiva': 1.08},  # multiplica as chances dos dois times
     # encaixe entre posturas: (minha, dele) → (setor, multiplicador). Cada postura vence uma e perde para outra.
-    encaixe={('ofensiva', 'equilibrada'): ('ATA', 1.12), ('retranca', 'ofensiva'): ('ATA', 1.35), ('equilibrada', 'retranca'): ('MEI', 1.18)},
-    curva={0: 0.0, 1: 0.60, 2: 0.80, 3: 0.92, 4: 1.00, 5: 1.05, 6: 1.08},
+    encaixe={('ofensiva', 'equilibrada'): ('ATA', 1.18), ('retranca', 'ofensiva'): ('ATA', 1.50), ('equilibrada', 'retranca'): ('MEI', 1.28)},
+    curva={0: 0.0, 1: 0.60, 2: 0.80, 3: 0.92, 4: 1.00, 5: 1.02, 6: 1.04},
     curva_def={0: 0.0, 1: 0.50, 2: 0.70, 3: 0.86, 4: 1.00, 5: 1.05, 6: 1.08},   # a defesa sente mais a falta de um homem
     curva_ata={0: 0.0, 1: 0.66, 2: 0.86, 3: 0.94, 4: 1.00, 5: 1.04, 6: 1.06},   # um atacante a mais rende menos que um zagueiro a menos custa
 )
