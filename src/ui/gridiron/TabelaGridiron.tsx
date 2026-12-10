@@ -1,0 +1,188 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LIGAS_GRIDIRON, type LigaGridiron } from '../../data/tipos';
+import { aproveitamento, type LinhaGridiron } from '../../engine/gridiron/classificacao';
+import { tabelaDaDivisao } from '../../engine/gridiron/jogo/consultas';
+import { sementesDe } from '../../engine/gridiron/jogo/semana';
+import type { EstadoDivisao, SaveGridiron } from '../../engine/gridiron/jogo/tipos';
+import { Escolha } from '../componentes/Escolha';
+import comum from '../componentes/comum.module.css';
+import tabela from '../componentes/TabelaLiga.module.css';
+import estilos from '../telas/tabela/Tabela.module.css';
+import { Capacete } from './Capacete';
+import { useMeuGridiron } from './contexto';
+import proprio from './Gridiron.module.css';
+import { useNomeDaLiga } from './nomes';
+
+const pct = (l: LinhaGridiron): string => aproveitamento(l).toFixed(3).replace(/^0/, '');
+
+/** Um grupo (conferência, divisão ou região) numa tabela compacta: V, D, %, PF, PC. */
+const Grupo = ({
+  save,
+  nome,
+  linhas,
+  destaque,
+  classificados,
+}: {
+  save: SaveGridiron;
+  nome: string | null;
+  linhas: readonly LinhaGridiron[];
+  destaque: string | null;
+  classificados: ReadonlySet<string>;
+}) => {
+  const { t } = useTranslation();
+  const porId = new Map(save.times.map((x) => [x.id, x]));
+  return (
+    <section aria-label={nome ?? undefined}>
+      {nome !== null && <h3 className={comum.rotulo}>{nome}</h3>}
+      <div className={`${tabela.moldura} ${tabela.compacta}`}>
+        <table className={tabela.tabela}>
+          <thead>
+            <tr>
+              <th scope="col" className={tabela.num}>
+                {t('tabela.posicao')}
+              </th>
+              <th scope="col" className={tabela.time}>
+                {t('gridiron.tabela.colTime')}
+              </th>
+              <th scope="col" className={tabela.num}>
+                {t('gridiron.tabela.colV')}
+              </th>
+              <th scope="col" className={tabela.num}>
+                {t('gridiron.tabela.colD')}
+              </th>
+              <th scope="col" className={tabela.num}>
+                {t('gridiron.tabela.colPct')}
+              </th>
+              <th scope="col" className={tabela.num}>
+                {t('gridiron.tabela.colPF')}
+              </th>
+              <th scope="col" className={tabela.num}>
+                {t('gridiron.tabela.colPC')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map((l, i) => {
+              const x = porId.get(l.timeId);
+              return (
+                <tr
+                  key={l.timeId}
+                  className={
+                    [
+                      classificados.has(l.timeId) ? tabela.acesso : '',
+                      l.timeId === destaque ? tabela.destaque : '',
+                    ].join(' ') || undefined
+                  }
+                  aria-current={l.timeId === destaque ? 'true' : undefined}
+                >
+                  <td className={tabela.num}>{i + 1}</td>
+                  <td className={tabela.time}>
+                    {x !== undefined && <Capacete cores={x.cores} tamanho={18} />}
+                    <span className={tabela.nome}>
+                      {l.timeId === destaque ? <strong>{x?.nome}</strong> : x?.nome}
+                    </span>
+                  </td>
+                  <td className={tabela.num}>{l.vitorias}</td>
+                  <td className={tabela.num}>
+                    {l.derrotas}
+                    {l.empates > 0 && `-${String(l.empates)}`}
+                  </td>
+                  <td className={tabela.num}>{pct(l)}</td>
+                  <td className={tabela.num}>{l.pontosPro}</td>
+                  <td className={tabela.num}>{l.pontosContra}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+};
+
+/** A divisão inteira: grupos lado a lado e, depois da temporada regular, o mata-mata. */
+const Divisao = ({
+  save,
+  d,
+  destaque,
+}: {
+  save: SaveGridiron;
+  d: EstadoDivisao;
+  destaque: string | null;
+}) => {
+  const { t } = useTranslation();
+  const nomeDaLiga = useNomeDaLiga();
+  const porId = new Map(save.times.map((x) => [x.id, x]));
+  const grupos = tabelaDaDivisao(save, d);
+  const regular = save.semana < d.semanas.length && !d.fim;
+  const classificados = new Set(regular ? [] : sementesDe(save, d).flat());
+  return (
+    <section aria-label={nomeDaLiga(d.liga, d.divisao)}>
+      <h2 className={comum.rotulo}>{nomeDaLiga(d.liga, d.divisao)}</h2>
+      <div className={estilos.quadro}>
+        {grupos.map((g) => (
+          <Grupo
+            key={g.nome ?? 'unica'}
+            save={save}
+            nome={g.nome}
+            linhas={g.classificacao}
+            destaque={destaque}
+            classificados={classificados}
+          />
+        ))}
+      </div>
+      <h3 className={comum.rotulo}>{t('gridiron.tabela.playoffs')}</h3>
+      {d.fases.length === 0 ? (
+        <p className={comum.suave}>{t('gridiron.tabela.semPlayoffs')}</p>
+      ) : (
+        <ul className={proprio.lista}>
+          {d.fases.flatMap((f) =>
+            f.confrontos.map((c, i) => {
+              const vencedor = f.vencedores[i];
+              return (
+                <li key={`${c.fase}-${c.casa}-${c.fora}`}>
+                  <small className={comum.suave}>{t(`gridiron.tabela.fase.${c.fase}`)} · </small>
+                  {c.casa === vencedor ? (
+                    <strong>{porId.get(c.casa)?.nome}</strong>
+                  ) : (
+                    porId.get(c.casa)?.nome
+                  )}
+                  {' × '}
+                  {c.fora === vencedor ? (
+                    <strong>{porId.get(c.fora)?.nome}</strong>
+                  ) : (
+                    porId.get(c.fora)?.nome
+                  )}
+                </li>
+              );
+            }),
+          )}
+        </ul>
+      )}
+    </section>
+  );
+};
+
+/** Tabela do gridiron: a minha liga inteira e, num seletor, as outras cinco. */
+export const TabelaGridiron = () => {
+  const { t } = useTranslation();
+  const { save, time } = useMeuGridiron();
+  const [liga, setLiga] = useState<LigaGridiron>(time.liga);
+  const divisoes = save.divisoes
+    .filter((d) => d.liga === liga)
+    .sort((a, b) => a.divisao - b.divisao);
+  return (
+    <div>
+      <Escolha
+        legenda={t('gridiron.tabela.outras')}
+        valor={liga}
+        aoMudar={setLiga}
+        opcoes={LIGAS_GRIDIRON.map((l) => ({ valor: l, rotulo: t(`gridiron.liga.${l}`) }))}
+      />
+      {divisoes.map((d) => (
+        <Divisao key={`${d.liga}-${String(d.divisao)}`} save={save} d={d} destaque={time.id} />
+      ))}
+    </div>
+  );
+};

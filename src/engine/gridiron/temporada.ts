@@ -28,7 +28,7 @@ import {
   type FaseJogada,
   type Sementes,
 } from './playoffs';
-import type { Prorrogacao, TimeGridiron } from './tipos';
+import type { PlanoDeJogo, Prorrogacao, TimeGridiron } from './tipos';
 import { titulares, unidadesDoTime } from './unidades';
 
 const ORDEM_NACIONAL = [
@@ -129,45 +129,52 @@ export type ResumoDivisao = {
   caem: string[];
 };
 
-type Jogar = (
+export type Jogar = (
   casa: string,
   fora: string,
   neutro: boolean,
   prorrogacao: Prorrogacao,
 ) => ResultadoGridiron;
 
-/** Partida entre dois times da IA, com lesões dos titulares (doc 04, seção 8). */
+/** Lesões dos titulares depois de um jogo (doc 04, seção 8). */
+export const lesionarTitulares = (rng: Rng, t: TimeGridiron, semanasNaTemporada: number): void => {
+  for (const j of titulares(t.elenco)) {
+    if (!rng.chance(LESAO.chance)) continue;
+    const x = rng.proximo();
+    const fora =
+      x < LESAO.curta
+        ? rng.inteiro(1, 2)
+        : x < LESAO.curta + LESAO.media
+          ? rng.inteiro(3, 6)
+          : semanasNaTemporada;
+    j.lesao = fora + 1;
+  }
+};
+
+/**
+ * Partida entre dois times (planos da IA, ou o plano fixo do humano), com lesões dos titulares.
+ */
 export const jogadorDePartidas = (
   rng: Rng,
   times: ReadonlyMap<string, TimeGridiron>,
   semanasNaTemporada: number,
+  planoFixo?: { timeId: string; plano: PlanoDeJogo },
 ): Jogar => {
-  const lesionar = (t: TimeGridiron): void => {
-    for (const j of titulares(t.elenco)) {
-      if (!rng.chance(LESAO.chance)) continue;
-      const x = rng.proximo();
-      const fora =
-        x < LESAO.curta
-          ? rng.inteiro(1, 2)
-          : x < LESAO.curta + LESAO.media
-            ? rng.inteiro(3, 6)
-            : semanasNaTemporada;
-      j.lesao = fora + 1;
-    }
-  };
   return (casa, fora, neutro, prorrogacao) => {
     const a = times.get(casa);
     const b = times.get(fora);
     if (a === undefined || b === undefined) throw new Error('time desconhecido na partida');
     const ua = unidadesDoTime(a);
     const ub = unidadesDoTime(b);
+    const pa = planoFixo?.timeId === casa ? planoFixo.plano : planoDaIA(rng, ua, ub);
+    const pb = planoFixo?.timeId === fora ? planoFixo.plano : planoDaIA(rng, ub, ua);
     const p = simularPartidaGridiron(rng, ua, ub, {
-      planos: [planoDaIA(rng, ua, ub), planoDaIA(rng, ub, ua)],
+      planos: [pa, pb],
       mando: !neutro,
       prorrogacao,
     });
-    lesionar(a);
-    lesionar(b);
+    lesionarTitulares(rng, a, semanasNaTemporada);
+    lesionarTitulares(rng, b, semanasNaTemporada);
     return {
       mandante: casa,
       visitante: fora,
@@ -284,6 +291,28 @@ export const jogarPlayoffs = (
   return fases;
 };
 
+/** Fecha uma divisão: classificação, campeão, vice, quem sobe e quem cai. */
+export const resumirDivisao = (
+  def: DefinicaoDivisao,
+  grupos: readonly GrupoDaDivisao[],
+  resultados: ResultadoGridiron[],
+  fases: FaseJogada[],
+  semente: number,
+): ResumoDivisao => {
+  const tabelas = classificarDivisao(def, grupos, resultados, semente);
+  const { campeao, vice } = desfecho(fases);
+  return {
+    liga: def.liga,
+    divisao: def.divisao,
+    grupos: tabelas,
+    resultados,
+    fases,
+    campeao,
+    vice,
+    ...acessos(def, tabelas, fases, campeao),
+  };
+};
+
 /**
  * Temporada completa das seis ligas, todos com a IA: tabela, lesões, classificação, mata-mata,
  * campeões e acessos. Não mexe em divisões (ver `aplicarAcessos`).
@@ -313,17 +342,7 @@ export const simularTemporadaGridiron = (
       passarSemana(daDivisao);
     });
     for (const t of daDivisao) for (const j of t.elenco) j.lesao = 0;
-    const { campeao, vice } = desfecho(fases);
-    return {
-      liga: def.liga,
-      divisao: def.divisao,
-      grupos: tabelas,
-      resultados,
-      fases,
-      campeao,
-      vice,
-      ...acessos(def, tabelas, fases, campeao),
-    };
+    return resumirDivisao(def, grupos, resultados, fases, ano);
   });
 };
 

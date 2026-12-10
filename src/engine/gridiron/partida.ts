@@ -17,6 +17,9 @@ export type EventoGridiron = {
   jardas: number;
   /** Só para TD: o ponto extra entrou. */
   pontoExtra: boolean;
+  /** Jarda do ataque (0 = a própria end zone, 100 = a do adversário) no começo e no fim da campanha. */
+  de: number;
+  ate: number;
   placar: readonly [number, number];
 };
 
@@ -45,7 +48,14 @@ export type OpcoesPartidaGridiron = {
 /** Modo de jogo da campanha: normal; um field goal basta; só touchdown serve; prorrogação. */
 type Modo = 0 | 1 | 2 | 3;
 
-type Campanha = { res: ResultadoCampanha; segundos: number; proxima: number; jardas: number };
+/** `ate`: jarda (do ataque) em que a campanha terminou. */
+type Campanha = {
+  res: ResultadoCampanha;
+  segundos: number;
+  proxima: number;
+  jardas: number;
+  ate: number;
+};
 
 type Lances = {
   passe: number;
@@ -86,9 +96,15 @@ const limitar = (x: number, min: number, max: number): number => Math.max(min, M
 const chute = (rng: Rng, of: Efetivas, jarda: number, segundos: number): Campanha => {
   const distancia = 100 - jarda + 17;
   if (rng.chance(chanceFieldGoal(distancia, of.k))) {
-    return { res: 'fg', segundos, proxima: G.jardaInicial, jardas: distancia };
+    return { res: 'fg', segundos, proxima: G.jardaInicial, jardas: distancia, ate: jarda };
   }
-  return { res: 'fgErrado', segundos, proxima: Math.max(20, 100 - jarda + 7), jardas: distancia };
+  return {
+    res: 'fgErrado',
+    segundos,
+    proxima: Math.max(20, 100 - jarda + 7),
+    jardas: distancia,
+    ate: jarda,
+  };
 };
 
 /** Uma campanha, série a série (doc 04, seção 5.2). */
@@ -118,6 +134,7 @@ const campanha = (
         segundos,
         proxima: Math.max(1, 100 - jarda - rng.inteiro(-5, 15)),
         jardas: 0,
+        ate: jarda,
       };
     }
     let ganho: number;
@@ -137,7 +154,8 @@ const campanha = (
       } else {
         ganho = rng.inteiro(0, 9);
         jarda += ganho;
-        if (jarda >= 100) return { res: 'td', segundos, proxima: G.jardaInicial, jardas: ganho };
+        if (jarda >= 100)
+          return { res: 'td', segundos, proxima: G.jardaInicial, jardas: ganho, ate: 100 };
         if (jarda >= G.limiteFieldGoal && modo !== 2) return chute(rng, of, jarda, segundos);
         if (
           modo === 2 ||
@@ -148,91 +166,141 @@ const campanha = (
             const extra = rng.inteiro(1, 8);
             jarda += extra;
             if (jarda >= 100)
-              return { res: 'td', segundos, proxima: G.jardaInicial, jardas: extra };
+              return { res: 'td', segundos, proxima: G.jardaInicial, jardas: extra, ate: 100 };
             continue;
           }
-          return { res: 'downs', segundos, proxima: 100 - jarda, jardas: 0 };
+          return { res: 'downs', segundos, proxima: 100 - jarda, jardas: 0, ate: jarda };
         }
         const punt = rng.inteiro(G.punt[0], G.punt[1]) + Math.trunc((of.p - 60) / 10);
         const proxima = jarda + punt >= 100 ? 20 : Math.max(20, 100 - (jarda + punt));
-        return { res: 'punt', segundos, proxima, jardas: 0 };
+        return { res: 'punt', segundos, proxima, jardas: 0, ate: jarda };
       }
     }
-    if (jarda >= 100) return { res: 'td', segundos, proxima: G.jardaInicial, jardas: ganho };
+    if (jarda >= 100)
+      return { res: 'td', segundos, proxima: G.jardaInicial, jardas: ganho, ate: 100 };
   }
 };
 
 const zerada = (): EstatisticasGridiron => ({ td: 0, fg: 0, turnovers: 0, punts: 0, campanhas: 0 });
 
-/**
- * Partida completa por campanhas (doc 04, seção 5.2): dois tempos de 30 minutos, regra de fim
- * de jogo nos últimos 200 segundos e a prorrogação pedida.
- */
-export const simularPartidaGridiron = (
+/** Partida em andamento, tempo a tempo (para o intervalo da rodada ao vivo). */
+export type EstadoPartidaGridiron = {
+  casa: Unidades;
+  fora: Unidades;
+  mando: boolean;
+  primeiro: Lado;
+  pts: [number, number];
+  est: [EstatisticasGridiron, EstatisticasGridiron];
+  eventos: EventoGridiron[];
+  /** Tempos já jogados (0, 1 ou 2). */
+  tempos: number;
+};
+
+export const iniciarPartidaGridiron = (
   rng: Rng,
   casa: Unidades,
   fora: Unidades,
-  opcoes: OpcoesPartidaGridiron = {},
-): PartidaGridiron => {
-  const planos = opcoes.planos ?? [PLANO_PADRAO, PLANO_PADRAO];
-  const mando = opcoes.mando ?? true;
-  const u: readonly [Efetivas, Efetivas] = [
-    efetivas(casa, planos[0], mando),
-    efetivas(fora, planos[1], false),
-  ];
-  const lances: readonly [Lances, Lances] = [lancesDoPlano(planos[0]), lancesDoPlano(planos[1])];
-  const pts: [number, number] = [0, 0];
-  const est: [EstatisticasGridiron, EstatisticasGridiron] = [zerada(), zerada()];
-  const eventos: EventoGridiron[] = [];
+  mando = true,
+): EstadoPartidaGridiron => ({
+  casa,
+  fora,
+  mando,
+  primeiro: rng.chance(0.5) ? 1 : 0,
+  pts: [0, 0],
+  est: [zerada(), zerada()],
+  eventos: [],
+  tempos: 0,
+});
 
-  const registrar = (lado: Lado, c: Campanha, segundo: number): void => {
-    const e = est[lado];
-    e.campanhas++;
-    let pontoExtra = false;
-    if (c.res === 'td') {
-      e.td++;
-      pontoExtra = rng.chance(G.pontoExtra);
-      pts[lado] += 6 + (pontoExtra ? 1 : 0);
-    } else if (c.res === 'fg') {
-      e.fg++;
-      pts[lado] += 3;
-    } else if (c.res === 'turnover') e.turnovers++;
-    else if (c.res === 'punt') e.punts++;
-    eventos.push({
-      segundo,
-      lado,
-      tipo: c.res,
-      jardas: c.jardas,
-      pontoExtra,
-      placar: [pts[0], pts[1]],
-    });
-  };
+type Lado2 = readonly [Efetivas, Efetivas];
 
-  const primeiro: Lado = rng.chance(0.5) ? 1 : 0;
-  for (const metade of [0, 1] as const) {
-    let relogio = 1800;
-    let posse: Lado = metade === 0 ? primeiro : primeiro === 0 ? 1 : 0;
-    let jarda: number = G.jardaInicial;
-    while (relogio > 0) {
-      const outro: Lado = posse === 0 ? 1 : 0;
-      const dif = pts[posse] - pts[outro];
-      const fim = metade === 1 && relogio <= G.fimDeJogo;
-      const modo: Modo = fim ? (dif <= 0 && dif >= -3 ? 1 : dif < -3 ? 2 : 0) : 0;
-      let c = campanha(rng, u[posse], u[outro], lances[posse], jarda, modo);
-      relogio -= c.segundos;
-      if (relogio < 0 && (c.res === 'td' || c.res === 'fg') && modo === 0 && rng.chance(0.5)) {
-        c = { ...c, res: 'tempo', jardas: 0 };
-      }
-      registrar(posse, c, metade * 1800 + Math.min(1800, 1800 - relogio));
-      posse = outro;
-      jarda = c.proxima;
+const preparar = (
+  e: EstadoPartidaGridiron,
+  planos: readonly [PlanoDeJogo, PlanoDeJogo],
+): { u: Lado2; lances: readonly [Lances, Lances] } => ({
+  u: [efetivas(e.casa, planos[0], e.mando), efetivas(e.fora, planos[1], false)],
+  lances: [lancesDoPlano(planos[0]), lancesDoPlano(planos[1])],
+});
+
+const registrar = (
+  rng: Rng,
+  e: EstadoPartidaGridiron,
+  lado: Lado,
+  c: Campanha,
+  de: number,
+  segundo: number,
+): void => {
+  const s = e.est[lado];
+  s.campanhas++;
+  let pontoExtra = false;
+  if (c.res === 'td') {
+    s.td++;
+    pontoExtra = rng.chance(G.pontoExtra);
+    e.pts[lado] += 6 + (pontoExtra ? 1 : 0);
+  } else if (c.res === 'fg') {
+    s.fg++;
+    e.pts[lado] += 3;
+  } else if (c.res === 'turnover') s.turnovers++;
+  else if (c.res === 'punt') s.punts++;
+  e.eventos.push({
+    segundo,
+    lado,
+    tipo: c.res,
+    jardas: c.jardas,
+    pontoExtra,
+    de,
+    ate: Math.min(100, c.ate),
+    placar: [e.pts[0], e.pts[1]],
+  });
+};
+
+/** Joga o próximo tempo de 30 minutos com os planos dados. */
+export const jogarTempo = (
+  rng: Rng,
+  e: EstadoPartidaGridiron,
+  planos: readonly [PlanoDeJogo, PlanoDeJogo] = [PLANO_PADRAO, PLANO_PADRAO],
+): void => {
+  if (e.tempos >= 2) return;
+  const metade = e.tempos;
+  const { u, lances } = preparar(e, planos);
+  let relogio = 1800;
+  let posse: Lado = metade === 0 ? e.primeiro : e.primeiro === 0 ? 1 : 0;
+  let jarda: number = G.jardaInicial;
+  while (relogio > 0) {
+    const outro: Lado = posse === 0 ? 1 : 0;
+    const dif = e.pts[posse] - e.pts[outro];
+    const fim = metade === 1 && relogio <= G.fimDeJogo;
+    const modo: Modo = fim ? (dif <= 0 && dif >= -3 ? 1 : dif < -3 ? 2 : 0) : 0;
+    let c = campanha(rng, u[posse], u[outro], lances[posse], jarda, modo);
+    relogio -= c.segundos;
+    if (relogio < 0 && (c.res === 'td' || c.res === 'fg') && modo === 0 && rng.chance(0.5)) {
+      c = { ...c, res: 'tempo', jardas: 0 };
     }
+    registrar(rng, e, posse, c, jarda, metade * 1800 + Math.min(1800, 1800 - relogio));
+    posse = outro;
+    jarda = c.proxima;
   }
+  e.tempos++;
+};
 
-  const regra = opcoes.prorrogacao ?? 'nenhuma';
+/** Depois dos dois tempos: prorrogação, se a regra pedir, e o resultado final. */
+export const encerrarPartidaGridiron = (
+  rng: Rng,
+  e: EstadoPartidaGridiron,
+  regra: Prorrogacao = 'nenhuma',
+  planos: readonly [PlanoDeJogo, PlanoDeJogo] = [PLANO_PADRAO, PLANO_PADRAO],
+): PartidaGridiron => {
+  while (e.tempos < 2) jogarTempo(rng, e, planos);
+  const pts = e.pts;
   if (pts[0] !== pts[1] || regra === 'nenhuma') {
-    return { placar: [pts[0], pts[1]], estatisticas: est, prorrogacao: false, eventos };
+    return {
+      placar: [pts[0], pts[1]],
+      estatisticas: e.est,
+      prorrogacao: false,
+      eventos: e.eventos,
+    };
   }
+  const { u, lances } = preparar(e, planos);
   let relogio = regra === 'nflRegular' ? G.segundosProrrogacaoNfl : Number.POSITIVE_INFINITY;
   let posse: Lado = rng.chance(0.5) ? 1 : 0;
   let jarda: number = G.jardaInicial;
@@ -246,13 +314,30 @@ export const simularPartidaGridiron = (
     if (relogio < 0 && (c.res === 'td' || c.res === 'fg') && rng.chance(0.5)) {
       c = { ...c, res: 'tempo', jardas: 0 };
     }
-    registrar(posse, c, corrido);
+    registrar(rng, e, posse, c, jarda, corrido);
     n++;
     posse = outro;
     jarda = c.proxima;
     if (n >= 2 && pts[0] !== pts[1]) break;
   }
-  return { placar: [pts[0], pts[1]], estatisticas: est, prorrogacao: true, eventos };
+  return { placar: [pts[0], pts[1]], estatisticas: e.est, prorrogacao: true, eventos: e.eventos };
+};
+
+/**
+ * Partida completa por campanhas (doc 04, seção 5.2): dois tempos de 30 minutos, regra de fim
+ * de jogo nos últimos 200 segundos e a prorrogação pedida.
+ */
+export const simularPartidaGridiron = (
+  rng: Rng,
+  casa: Unidades,
+  fora: Unidades,
+  opcoes: OpcoesPartidaGridiron = {},
+): PartidaGridiron => {
+  const planos = opcoes.planos ?? [PLANO_PADRAO, PLANO_PADRAO];
+  const e = iniciarPartidaGridiron(rng, casa, fora, opcoes.mando ?? true);
+  jogarTempo(rng, e, planos);
+  jogarTempo(rng, e, planos);
+  return encerrarPartidaGridiron(rng, e, opcoes.prorrogacao ?? 'nenhuma', planos);
 };
 
 /** Vencedor da partida (lado), ou null no empate. */

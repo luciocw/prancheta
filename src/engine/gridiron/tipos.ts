@@ -50,6 +50,14 @@ export type TimeGridiron = {
   elenco: JogadorGridiron[];
   /** Reputação do técnico dentro da liga, 0 a 100 (média 50). */
   reputacao: number;
+  /** Nível do clube (Força de referência): define receita e o nível dos calouros. */
+  prestigio: number;
+  /** Saldo acumulado, em milhões. */
+  caixa: number;
+  /** Subiu de divisão nesta temporada: 2 importados a mais e técnico protegido. */
+  recem: boolean;
+  /** Temporadas ruins seguidas do técnico (duas demitem). */
+  ruins: number;
 };
 
 export const ATAQUES = ['terrestre', 'equilibrado', 'aereo'] as const;

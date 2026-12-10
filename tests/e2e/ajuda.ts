@@ -6,14 +6,16 @@ export const gravarSave = async (page: Page, save: SaveFutebol): Promise<void> =
   await page.goto('./');
   await page.evaluate(async (dados: SaveFutebol) => {
     await new Promise<void>((ok, erro) => {
-      // Mesma estrutura do jogo (versão 2 do banco: saves e edições de times).
-      const pedido = indexedDB.open('prancheta', 2);
+      // Mesma estrutura do jogo (versão 3 do banco: saves, edições de times e gridiron).
+      const pedido = indexedDB.open('prancheta', 3);
       pedido.onupgradeneeded = () => {
         const db = pedido.result;
         if (!db.objectStoreNames.contains('saves'))
           db.createObjectStore('saves', { keyPath: 'espaco' });
         if (!db.objectStoreNames.contains('edicoes'))
           db.createObjectStore('edicoes', { keyPath: 'esporte' });
+        if (!db.objectStoreNames.contains('gridiron'))
+          db.createObjectStore('gridiron', { keyPath: 'espaco' });
       };
       pedido.onerror = () => {
         erro(new Error('sem banco'));

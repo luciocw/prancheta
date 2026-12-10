@@ -1,5 +1,14 @@
 import { createHashRouter, RouterProvider } from 'react-router';
 import { Guarda } from './jogo/Guarda';
+import { ClubeGridiron } from './gridiron/ClubeGridiron';
+import { ElencoGridiron } from './gridiron/ElencoGridiron';
+import { FimGridiron } from './gridiron/FimGridiron';
+import { GuardaGridiron } from './gridiron/Guarda';
+import { LayoutGridiron } from './gridiron/LayoutGridiron';
+import { Plano } from './gridiron/Plano';
+import { Quadro } from './gridiron/Quadro';
+import { RodadaGridiron } from './gridiron/RodadaGridiron';
+import { TabelaGridiron } from './gridiron/TabelaGridiron';
 import { Abertura } from './telas/abertura/Abertura';
 import { Carregar } from './telas/carregar/Carregar';
 import { Editor } from './telas/editor/Editor';
@@ -45,6 +54,24 @@ const roteador = createHashRouter([
           { path: 'mercado', element: <Mercado /> },
           { path: 'clube', element: <Clube /> },
           { path: 'jogador/:id', element: <Ficha /> },
+        ],
+      },
+    ],
+  },
+  {
+    element: <GuardaGridiron />,
+    children: [
+      { path: '/gridiron/rodada', element: <RodadaGridiron /> },
+      { path: '/gridiron/fim', element: <FimGridiron /> },
+      {
+        path: '/gridiron',
+        element: <LayoutGridiron />,
+        children: [
+          { index: true, element: <Quadro /> },
+          { path: 'elenco', element: <ElencoGridiron /> },
+          { path: 'plano', element: <Plano /> },
+          { path: 'tabela', element: <TabelaGridiron /> },
+          { path: 'clube', element: <ClubeGridiron /> },
         ],
       },
     ],

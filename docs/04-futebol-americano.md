@@ -305,7 +305,7 @@ O que ficou para a Fase 8: teto salarial, draft, peneira, evolução e reputaç�
 
 ### 5.4 Rodada ao vivo
 
-Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar e o relato das campanhas ("TD de 34 jardas", "Field goal de 41", "Interceptação"). O jogador pode pedir pausa para mudar o plano.
+Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar e o relato das campanhas ("TD de 34 jardas", "Field goal de 41", "Interceptação"). ~~O jogador pode pedir pausa para mudar o plano.~~ **Como ficou (Fase 8):** sem pausa, como no futebol revisto; o plano muda só no intervalo e vale para o segundo tempo daquele jogo. A rodada mostra os jogos da divisão do técnico. Em 1× dura um minuto (60 segundos de jogo por segundo); em 4×, 15 segundos.
 
 ## 6. O que muda na gestão
 
@@ -341,6 +341,12 @@ Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar
   A primeira proposta deixava o time metade da temporada no vermelho, só por causa da ordem dos pagamentos. Com metade do patrocínio adiantada e metade do prêmio garantida, o aperto vira exceção: uma ou duas semanas, quando a tabela começa com jogos fora. O pior saldo típico fica em cerca de −1% da receita anual.
 
 - **Entressafra**: aposentadorias → evolução → renovações → draft ou peneira → mercado livre → convites para o técnico.
+
+**Como ficou no jogo (Fase 8), por decisão de deixar a carreira rápida** (doc 01, pilar da agilidade, e o pedido do dono do projeto de um jogo "veloz, para jogar 5 a 10 minutos"):
+
+- **Finanças por temporada**, não por semana: receita, salários e custos entram de uma vez na entressafra (o modelo da seção 8 e a tabela acima dão o total; a divisão semanal fica para depois). O caixa aparece no Escritório e no Clube.
+- **Draft, renovações, mercado livre, peneira e importados são automáticos**: o auxiliar faz pelo técnico, com as mesmas regras da IA (teto ou limite de folha da liga respeitado). O resumo aparece no fim da temporada e na primeira semana ("calouros, importados, aposentados"). As telas interativas de draft, mercado livre e peneira do doc 06 ficam para depois do MVP.
+- **Titulares escolhidos sozinhos**: os melhores disponíveis de cada posição; lesionado sai do time até voltar.
 
 ## 7. Reaproveitamento do motor
 

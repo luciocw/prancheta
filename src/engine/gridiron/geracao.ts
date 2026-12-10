@@ -2,6 +2,7 @@ import type { LigaGridiron, TimeGridironDados } from '../../data/tipos';
 import { gerarNome } from '../core/nomes';
 import type { Rng } from '../core/rng';
 import type { PaisOrigem } from '../core/tipos';
+import { ECONOMIA, receitaBase } from './economia';
 import { definicaoDe } from './ligas';
 import { ELENCO_MENOR, ELENCO_NACIONAL, PESO_SALARIO, TITULARES } from './parametros';
 import { melhoresDaPosicao } from './unidades';
@@ -95,8 +96,11 @@ export const contratarImportados = (
   time: TimeGridiron,
   quantos: number,
   temporada: number,
+  /** Limite de folha: só entra o importado que cabe (doc 04, seção 8). */
+  limite = Number.POSITIVE_INFINITY,
 ): void => {
   const def = definicaoDe(time.liga, time.divisao);
+  const folha = (): number => time.elenco.reduce((s, j) => s + j.salario, 0);
   const teto = def.faixa[1];
   const apelidos = new Set<string>();
   for (let i = 0; i < quantos; i++) {
@@ -120,7 +124,11 @@ export const contratarImportados = (
       const tit = melhoresDaPosicao(time.elenco, posicao, TITULARES[posicao]);
       const pior = tit.length >= TITULARES[posicao] ? Math.min(...tit.map((j) => j.forca)) : 20;
       const ganho = ((candidato.forca - pior) * peso) / TITULARES[posicao];
-      if (ganho > 0 && (melhor === null || ganho > melhor.ganho))
+      const saiAqui = time.elenco
+        .filter((j) => j.posicao === posicao && !j.importado)
+        .reduce((m, j) => Math.min(m, j.salario), Number.POSITIVE_INFINITY);
+      const cabe = folha() - (Number.isFinite(saiAqui) ? saiAqui : 0) + candidato.salario <= limite;
+      if (cabe && ganho > 0 && (melhor === null || ganho > melhor.ganho))
         melhor = { ganho, jogador: candidato };
     }
     if (melhor === null) return;
@@ -193,6 +201,9 @@ const niveis = (
   );
 };
 
+/** Orçamento inicial de salários: 62% da receita do prestígio (doc 04, seção 8). */
+const orcamentoInicial = (t: TimeGridiron): number => receitaBase(t) * ECONOMIA.folhaSobreReceita;
+
 /** Desvio da reputação inicial na Liga Nacional: 12 deixa o desvio das vitórias perto do real (3,1). */
 const DESVIO_REP_NACIONAL = 12;
 
@@ -231,13 +242,17 @@ export const criarTimesGridiron = (
         divisao: d.divisao,
         grupo: d.grupo,
         elenco: [],
+        prestigio: Math.round((nivel.get(d.id) ?? def.faixa[0]) * 10) / 10,
+        caixa: 0,
+        recem: false,
+        ruins: 0,
         reputacao: Math.max(
           10,
           Math.min(95, r.gauss(50, d.liga === 'US1' ? DESVIO_REP_NACIONAL : 15)),
         ),
       };
       time.elenco = criarElenco(r, time, nivel.get(d.id) ?? def.faixa[0], temporada);
-      contratarImportados(r, time, def.importados, temporada);
+      contratarImportados(r, time, def.importados, temporada, orcamentoInicial(time));
       times.push(time);
     }
   }

@@ -100,6 +100,8 @@ Branch: `feat/gridiron-jogo`
 
 **Pronto quando**: uma carreira começa na Grande Liga Brasileira D3 e recebe convite de outra liga depois de um título.
 
+**Feito (branch `feat/gridiron-telas`):** o teste `tests/engine/gridiron-jogo.test.ts` confere a carreira da D3 ao convite de outra liga; o e2e `tests/e2e/gridiron.spec.ts` joga uma temporada inteira pela interface. Draft, mercado livre, peneira e importados ficaram automáticos (doc 04, seção 6).
+
 ## Fase 9 · Revisão geral antes do MVP
 
 Branch: `chore/revisao-geral`

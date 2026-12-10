@@ -488,7 +488,8 @@
       "importInvalido": "Arquivo inválido: não é um jogo do Prancheta.",
       "semSave": "Não há jogo salvo para exportar.",
       "apagado": "Dados apagados."
-    }
+    },
+    "exportarGridiron": "Exportar jogo (futebol americano)"
   },
   "editor": {
     "titulo": "Editor de times",
@@ -574,5 +575,209 @@
     "pular": "Pular para o intervalo ou o fim",
     "seguir": "Concluir a rodada",
     "dica": "Tecle ? para ver os atalhos"
+  },
+  "gridiron": {
+    "liga": {
+      "US1": "Liga Nacional",
+      "US2": "Liga da Primavera",
+      "MX": "Liga Mexicana",
+      "DE": "Liga Alemã",
+      "AT": "Liga Austríaca",
+      "BR": "Grande Liga Brasileira"
+    },
+    "divisao": "{{liga}} {{n}}",
+    "divisaoBR": "Grande Liga Brasileira D{{n}}",
+    "abas": {
+      "quadro": "Escritório",
+      "elenco": "Elenco",
+      "plano": "Plano",
+      "tabela": "Tabela",
+      "clube": "Clube"
+    },
+    "ano": "Temporada {{n}}",
+    "semana": "Sem {{n}}",
+    "novo": {
+      "inicio": "Como começar",
+      "classica": "Carreira clássica",
+      "livre": "Escolha livre",
+      "explicaClassica": "Você assume um time da terceira divisão brasileira e sobe de liga por convite, até a Liga Nacional dos EUA.",
+      "explicaLivre": "Escolha qualquer time de qualquer uma das seis ligas.",
+      "sorteado": "Seu time",
+      "outroSorteio": "Sortear outro",
+      "ligaRotulo": "Liga",
+      "divisaoRotulo": "Divisão",
+      "time": "Time"
+    },
+    "quadro": {
+      "registro": "{{v}}-{{d}}",
+      "registroEmpate": "{{v}}-{{d}}-{{e}}",
+      "colocacao": "Posição",
+      "posicao": "{{n}}º",
+      "grupo": "Grupo",
+      "forca": "Força",
+      "reputacao": "Reputação",
+      "tecnico": "Técnico",
+      "campanha": "Campanha",
+      "proximo": "Próximo jogo",
+      "emCasa": "em casa",
+      "fora": "fora",
+      "neutro": "campo neutro",
+      "mataMata": "mata-mata",
+      "semJogo": "Sem jogo nesta semana.",
+      "ataqueForte": "Ataque",
+      "defesaForte": "Defesa",
+      "forte": {
+        "aereo": "aéreo",
+        "terrestre": "terrestre",
+        "equilibrado": "equilibrado"
+      },
+      "caixa": "Caixa {{valor}}",
+      "folha": "Folha {{folha}} de {{limite}}",
+      "folhaTeto": "Folha {{folha}} · teto {{limite}}",
+      "elenco": "Elenco ({{n}}) ›",
+      "colPos": "Pos",
+      "colNome": "Nome",
+      "colNac": "Nac",
+      "colForca": "F",
+      "colIdade": "Id",
+      "colSalario": "Salário",
+      "colContrato": "Até",
+      "lesao": "lesionado, {{n}} sem.",
+      "titular": "titular",
+      "relatorio": "Na entressafra: {{calouros}} calouros, {{importados}} importados, {{aposentados}} aposentados.",
+      "defesaValor": {
+        "aereo": "forte contra o passe",
+        "terrestre": "forte contra a corrida",
+        "equilibrado": "equilibrada"
+      }
+    },
+    "elenco": {
+      "titulares": "Titulares",
+      "reservas": "Reservas",
+      "explica": "Os titulares são os melhores de cada posição, escolhidos sozinhos. Lesionado sai do time até voltar.",
+      "ataque": "Ataque",
+      "defesa": "Defesa",
+      "especiais": "Especiais"
+    },
+    "plano": {
+      "titulo": "Plano de jogo",
+      "ataque": "Ataque",
+      "ritmo": "Ritmo",
+      "quarta": "4ª descida",
+      "defesa": "Defesa",
+      "opcao": {
+        "terrestre": "Terrestre",
+        "equilibrado": "Equilibrado",
+        "aereo": "Aéreo",
+        "gastar": "Gastar o relógio",
+        "normal": "Normal",
+        "acelerado": "Acelerado",
+        "conservador": "Conservador",
+        "agressivo": "Agressivo",
+        "equilibrada": "Equilibrada",
+        "fecharCorrida": "Fechar a corrida",
+        "fecharPasse": "Fechar o passe",
+        "blitz": "Blitz"
+      },
+      "resumo": {
+        "ataque": {
+          "terrestre": "Você vai correr mais com a bola",
+          "equilibrado": "Você vai alternar corrida e passe",
+          "aereo": "Você vai passar mais"
+        },
+        "quarta": {
+          "conservador": "e chutar na 4ª descida.",
+          "normal": "e arriscar a 4ª descida só quando valer a pena.",
+          "agressivo": "e arriscar na 4ª descida."
+        },
+        "defesa": {
+          "equilibrada": "A defesa fica equilibrada.",
+          "fecharCorrida": "A defesa fecha a corrida e deixa o passe mais aberto.",
+          "fecharPasse": "A defesa fecha o passe e deixa a corrida mais aberta.",
+          "blitz": "A defesa pressiona o quarterback: rouba bolas, mas cede jogadas longas."
+        }
+      },
+      "dica": "{{nome}}: ataque {{ataque}}, defesa {{defesa}}."
+    },
+    "tabela": {
+      "colTime": "Time",
+      "colV": "V",
+      "colD": "D",
+      "colE": "E",
+      "colPct": "%",
+      "colPF": "PF",
+      "colPC": "PC",
+      "outras": "Outras ligas",
+      "geral": "Classificação",
+      "playoffs": "Mata-mata",
+      "semPlayoffs": "O mata-mata começa depois da temporada regular.",
+      "fase": {
+        "wildCard": "Wild card",
+        "divisional": "Divisional",
+        "semifinal": "Semifinal",
+        "quartas": "Quartas",
+        "finalConferencia": "Final de conferência",
+        "final": "Final",
+        "decisaoAcesso": "Decisão do acesso"
+      }
+    },
+    "clube": {
+      "financas": "Finanças",
+      "caixa": "Caixa",
+      "folha": "Folha da temporada",
+      "limite": "Limite da liga",
+      "teto": "Teto salarial",
+      "espaco": "Espaço livre",
+      "prestigio": "Prestígio",
+      "carreira": "Carreira",
+      "escada": "A escada",
+      "aqui": "você está aqui",
+      "historico": "Histórico",
+      "linhaHistorico": "{{ano}} · {{time}} · {{divisao}} · {{posicao}}º",
+      "titulos": "Títulos: {{n}}",
+      "semHistorico": "A primeira temporada ainda não acabou.",
+      "automatico": "Draft, renovações, mercado livre e importados são feitos pelo auxiliar na entressafra, para a carreira andar rápido."
+    },
+    "rodada": {
+      "quarto": "{{n}}º Q",
+      "prorrogacao": "Prorrog.",
+      "intervalo": "Intervalo",
+      "fim": "Fim",
+      "segundoTempo": "Segundo tempo",
+      "concluir": "Concluir semana",
+      "tdDe": "TD {{n}} jd",
+      "fgDe": "FG {{n}} jd",
+      "perda": "Perda de bola",
+      "mudarPlano": "Mude o plano para o segundo tempo, se quiser.",
+      "campo": "Campo de 100 jardas",
+      "golAnunciado": "Pontos de {{time}}. {{casa}} {{pc}} a {{pf}} {{fora}}.",
+      "semJogo": "Sem jogo seu nesta semana.",
+      "avancar": "Avançar semana",
+      "outros": "Outros jogos da divisão"
+    },
+    "fim": {
+      "titulo": "Fim da temporada {{n}}",
+      "campeoes": "Campeões",
+      "minha": "Sua campanha: {{posicao}}º no grupo, {{registro}}",
+      "virar": "Começar a próxima temporada",
+      "convites": "Convites",
+      "semConvites": "Nenhum convite desta vez.",
+      "aceitar": "Aceitar",
+      "recusar": "Ficar onde estou",
+      "demitido": "Você foi demitido. Escolha um dos convites para continuar.",
+      "motivo": {
+        "titulo": "pelo título",
+        "reputacao": "pela reputação",
+        "demissao": "para recomeçar"
+      },
+      "semNada": "Sem convites e sem clube. A carreira acabou aqui.",
+      "voltar": "Voltar à abertura",
+      "entressafra": "Entressafra",
+      "saldo": "Saldo da temporada {{valor}}"
+    },
+    "abertura": {
+      "continuar": "Continuar · futebol americano"
+    },
+    "milhoes": "$ {{n}} mi"
   }
 }

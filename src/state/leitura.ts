@@ -1,9 +1,21 @@
 import type { PacoteDeEdicoes } from '../data/edicoes';
-import { lerEdicoes, listarSaves, type ResumoDoSave } from './persistencia';
+import {
+  lerEdicoes,
+  lerGridiron,
+  listarSaves,
+  type LeituraGridiron,
+  type ResumoDoSave,
+} from './persistencia';
 
 /** Promessas guardadas para o Suspense: a mesma leitura serve todas as renderizações. */
 let saves: Promise<ResumoDoSave[]> | null = null;
 let edicoes: Promise<PacoteDeEdicoes> | null = null;
+let gridiron: Promise<LeituraGridiron> | null = null;
+
+export const lerGridironSalvo = (): Promise<LeituraGridiron> => {
+  gridiron ??= lerGridiron();
+  return gridiron;
+};
 
 export const lerEdicoesSalvas = (): Promise<PacoteDeEdicoes> => {
   edicoes ??= lerEdicoes();
@@ -23,4 +35,5 @@ export const lerListaDeSaves = (): Promise<ResumoDoSave[]> => {
 /** Depois de salvar ou apagar, a próxima leitura busca de novo. */
 export const esquecerLeituras = (): void => {
   saves = null;
+  gridiron = null;
 };

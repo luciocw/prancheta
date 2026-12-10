@@ -140,6 +140,8 @@ Ao fim, resumo com as sete escolhas e os contratos de calouro.
 
 **Lesões.** Recado no Escritório e marca na escalação. O substituto entra sozinho; o jogador pode trocar. Lesionado até o fim da temporada sai da lista de relacionados e abre vaga para promover alguém do esquadrão de treino.
 
+**Como ficou na Fase 8.** O gridiron usa o mesmo estilo enxuto do futebol revisto: Escritório como quadro geral (meu time com campanha V-D, Força e reputação; próximo adversário com ponto forte do ataque e da defesa; caixa e folha com o teto ou o limite da liga; elenco inteiro numa tabela), Elenco em três grupos (Ataque, Defesa, Especiais; titulares em negrito), aba **Plano** com as quatro decisões e a frase de efeito, Tabela com os grupos lado a lado (V, D, %, PF, PC), os classificados marcados e o mata-mata em lista, Clube com finanças, a escada e o histórico. A rodada ao vivo mostra o placar grande, a faixa de 100 jardas com a última campanha e os lances, e os outros jogos da divisão; o plano muda no intervalo. Os times usam **capacetes gerados** a partir das duas cores. Atalhos: Q, E, P, T, C, J e ?. Draft, mercado livre, importados e peneira são automáticos nesta versão (doc 04, seção 6).
+
 **Carreira.** A escada aparece desenhada como degraus (as três divisões do Brasil e as outras cinco ligas), com o degrau atual marcado e a reputação na liga atual.
 
 ## 3b. Esboços de tela (celular em pé)
