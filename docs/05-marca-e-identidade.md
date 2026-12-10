@@ -168,12 +168,16 @@ Todas as peças são geradas a partir de SVG versionado na pasta `brand/`.
 | `abertura-celular.svg`, `abertura-tablet.svg` | Telas de abertura |
 | `post-lancamento.svg` | Post de lançamento |
 
-**Peças para loja** em `brand/loja/`, geradas por `tools/marca/gerar_loja.py`:
+**Peças para loja** em `brand/loja/`:
 
-| Arquivo | Peça |
-|---|---|
-| `loja-destaque.svg` | Destaque de 1024×500: logo, assinatura e três telas inclinadas |
-| `loja-captura-1-rodada.svg` a `loja-captura-5-trofeus.svg` | Cinco capturas de 1290×2796, cada uma com manchete de duas linhas |
-| `tela-rodada.svg`, `tela-escalacao.svg`, `tela-tabela.svg`, `tela-mercado.svg`, `tela-trofeus.svg` | As cinco telas soltas, em 1080×2000 |
+| Arquivo | Peça | Como é gerada |
+|---|---|---|
+| `loja-captura-1-rodada.png` a `loja-captura-5-trofeus.png` | Cinco capturas de 1290×2796, cada uma com manchete de duas linhas | `npm run capturas` (`tests/loja/capturas.spec.ts`): joga uma carreira de duas temporadas e meia no motor real, fotografa as telas do jogo e monta a moldura |
+| `tela-rodada.png` a `tela-trofeus.png` | As cinco telas soltas, em 1080×2000 | Idem |
+| `loja-destaque.svg` | Destaque de 1024×500: logo, assinatura e três telas inclinadas | `tools/marca/gerar_loja.py` (ainda com as maquetes; ilustrativo) |
 
-As telas são **maquetes** desenhadas a partir do doc 06, com times da Série D e jogadores sorteados das listas de nomes. Servem também de referência visual para a Fase 2. Quando o jogo existir, trocar pelas capturas reais mantendo a moldura e as manchetes; as lojas exigem que as capturas mostrem o produto de verdade. O recorte de placar do banner e do post também é ilustrativo.
+**Fase 6**: as maquetes das capturas foram trocadas por capturas reais do jogo, mantendo a moldura (Gramado, manchete em Papel e Amarelo cartão, celular em Tinta, símbolo no canto) e as manchetes. Rode `npm run capturas` de novo sempre que a interface mudar. O destaque de 1024×500 continua desenhado e serve de arte promocional; trocar por telas reais antes de publicar na loja.
+
+### Ajustes de acessibilidade nas cores (Fase 6)
+
+Para cumprir o contraste de 4,5:1 (doc 06, seção 5), o texto em vermelho e as letras sobre vermelho usam uma variante mais escura do Vermelho caneta, `#B8321F` (5,0:1 sobre Papel). No modo escuro, texto de alerta usa `#EE7464` (5,5:1), links usam `#8FA8E8` (6,7:1), o botão principal continua em Gramado `#1F6B3A` (6,0:1 com Papel claro) e o destaque do seu time na tabela usa `#2C3034`. Os demais pares já passavam: Tinta suave sobre Papel 6,0:1, Amarelo cartão sobre Gramado escuro 6,1:1.

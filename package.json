@@ -14,7 +14,8 @@
     "tipos": "tsc",
     "test": "vitest run",
     "calibrar": "vitest run --config vitest.calibragem.config.ts",
-    "e2e": "playwright test --trace off"
+    "e2e": "playwright test --trace off",
+    "capturas": "npm run build && playwright test --config playwright.loja.config.ts"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

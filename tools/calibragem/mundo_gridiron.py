@@ -4,7 +4,7 @@ A Liga Nacional roda com o modelo completo de economia_gridiron.py (teto, draft,
 
 Uso: python3 mundo_gridiron.py [semente] [temporadas]              → relatório das ligas (todos IA)
      python3 mundo_gridiron.py freio [temporadas] [sementes]        → compara freios de dinastia e o Brasil com 8 jogos
-     python3 mundo_gridiron.py carreira [temporadas] [sementes]     → técnico humano da Superliga Brasil D2 à Liga Nacional
+     python3 mundo_gridiron.py carreira [temporadas] [sementes]     → técnico humano da Grande Liga Brasileira D2 à Liga Nacional
 """
 import os
 import random
@@ -37,7 +37,7 @@ M = dict(
         dict(nome="México", nivel=[3], n=[10], faixas=[(52, 62)], confs=[1], imp=6, teto=False, formato="simples", extra=0),
         dict(nome="Alemanha", nivel=[3 if ESCADA4 else 4, 2], n=[14, 16], faixas=[(58, 68), (46, 58)], confs=[2, 2], imp=6, teto=False, formato="alemanha", extra=0),
         dict(nome="Áustria", nivel=[3, 2], n=[8, 8], faixas=[(52, 62), (40, 52)], confs=[1, 1], imp=4, teto=False, formato="austria", extra=3),
-        # Superliga Brasil redesenhada: três divisões, 56 times; D1 e D2 com 2 conferências de 8 (10 jogos), D3 com 4 regionais de 6 (10 jogos)
+        # Grande Liga Brasileira redesenhada: três divisões, 56 times; D1 e D2 com 2 conferências de 8 (10 jogos), D3 com 4 regionais de 6 (10 jogos)
         dict(nome="Brasil", nivel=[2, 1, 0], n=[16, 16, 24], faixas=FAIXAS_BR, confs=[2, 2, 4], imp=3, teto=False, formato="brasil", extra=3),
     ],
     lesao_titular=0.0375,
@@ -472,7 +472,7 @@ def freio(T, sementes):
 
 
 def carreiras(T, sementes):
-    print(f"Carreira de um técnico humano começando num time do meio da Superliga Brasil D3, {T} temporadas, {len(sementes)} carreiras por linha")
+    print(f"Carreira de um técnico humano começando num time do meio da Grande Liga Brasileira D3, {T} temporadas, {len(sementes)} carreiras por linha")
     print("Degraus: 0 Brasil D3 · 1 Brasil D2 · 2 Brasil D1, Áustria 2, Alemanha 2 · 3 México, Áustria · 4 Alemanha · 5 Primavera · 6 Liga Nacional\n")
     for modo in ([os.environ["MODO"]] if os.environ.get("MODO") else ("fiel", "carreirista")):
         print(f"  Modo {modo}:")

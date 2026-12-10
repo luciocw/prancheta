@@ -53,14 +53,14 @@ divisao;ordem;nome;cidade;pais;cor1;cor2
 3;12;Albufera;Castellón;ES;amarelo;azul
 3;13;Due Torri;Bolonha;IT;vermelho;marinho
 3;14;Weser;Bremen;DE;verde;branco
-3;15;Berço;Guimarães;PT;branco;preto
+3;15;Citânia;Guimarães;PT;branco;preto
 3;16;Enseada;Rio de Janeiro;BR;preto;branco
 3;17;East London;Londres;EN;grena;celeste
 3;18;Galicia Celeste;Vigo;ES;celeste;branco
 3;19;Po Torino;Turim;IT;grena;branco
 3;20;Autostadt;Wolfsburg;DE;verde;branco
 4;1;Oeste Porteño;Buenos Aires;AR;branco;azul
-4;2;Foz do Douro;Porto;PT;preto;branco
+4;2;Castelo do Queijo;Porto;PT;preto;branco
 4;3;Ponta da Praia;Santos;BR;branco;preto
 4;4;Diagonal La Plata;La Plata;AR;vermelho;branco
 4;5;Atlético Graciosa;Curitiba;BR;vermelho;preto
@@ -73,7 +73,7 @@ divisao;ordem;nome;cidade;pais;cor1;cor2
 4;12;Parque Montevideo;Montevidéu;UY;branco;azul
 4;13;Santiago Oriente;Santiago;CL;azul;vermelho
 4;14;Sabana Bogotá;Bogotá;CO;azul;branco
-4;15;Capibaribe;Recife;BR;vermelho;preto
+4;15;Tejipió;Recife;BR;vermelho;preto
 4;16;Pequizal EC;Goiânia;BR;verde;branco
 4;17;Pinheiral;Curitiba;BR;verde;branco
 4;18;Iracema;Fortaleza;BR;preto;branco
@@ -148,14 +148,14 @@ divisao;ordem;nome;cidade;pais;cor1;cor2
 8;7;Guamá;Belém;BR;marinho;branco
 8;8;Marajó;Belém;BR;celeste;branco
 8;9;Vila Operária;Goiânia;BR;vermelho;branco
-8;10;Chapada EC;Cuiabá;BR;verde;amarelo
+8;10;Coxipó EC;Cuiabá;BR;verde;amarelo
 8;11;Tambaú;João Pessoa;BR;preto;vermelho
 8;12;Eixo Monumental;Brasília;BR;amarelo;verde
 8;13;Reis Magos;Natal;BR;preto;branco
 8;14;Canavieiros;Maceió;BR;azul;branco
 8;15;Dunas;Natal;BR;vermelho;branco
 8;16;Encontro das Águas;Manaus;BR;verde;branco
-8;17;Atalaia;Aracaju;BR;vermelho;azul
+8;17;Coroa do Meio;Aracaju;BR;vermelho;azul
 8;18;Ludovicense;São Luís;BR;vermelho;amarelo
 8;19;Poti;Teresina;BR;vermelho;preto
 8;20;Norte Paranaense;Londrina;BR;celeste;branco

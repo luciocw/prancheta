@@ -62,7 +62,7 @@ Branch: `feat/carreira-do-tecnico`
 Branch: `feat/ligas-e-copas`
 
 - Demais países com simulação rápida e escolha de país no novo jogo.
-- Copas nacionais, Supercopa, competições continentais, Taça Intercontinental.
+- Copas nacionais, Supercopa, competições continentais, Taça dos Dois Mundos.
 - Calendário completo do doc 03, premiações, convites do exterior.
 - **Modo Clássico** (doc 03, seção 7): pirâmide única com 4 ou 8 divisões de 20 times e a Grande Copa, escolhido no Novo jogo.
 
@@ -85,7 +85,7 @@ Branch: `feat/acabamento-visual`
 Branch: `feat/gridiron-motor`
 
 - Posições, geração de elencos, unidades, motor por campanha, calibragem.
-- Formatos das seis ligas (a Superliga Brasil com três divisões), conferências, playoffs, acesso e rebaixamento onde existe.
+- Formatos das seis ligas (a Grande Liga Brasileira com três divisões), conferências, playoffs, acesso e rebaixamento onde existe.
 - Liga Nacional no formato exato da NFL vigente: reconferir tabela, playoffs, prorrogação, elenco e draft antes de implementar.
 
 **Pronto quando**: as metas do doc 04 passam e as seis ligas rodam uma temporada completa com campeão.
@@ -98,7 +98,7 @@ Branch: `feat/gridiron-jogo`
 - Teto salarial, draft, peneira, importados.
 - Escada de ligas na carreira, capacetes gerados.
 
-**Pronto quando**: uma carreira começa na Superliga Brasil D3 e recebe convite de outra liga depois de um título.
+**Pronto quando**: uma carreira começa na Grande Liga Brasileira D3 e recebe convite de outra liga depois de um título.
 
 ## Fase 9 · Revisão geral antes do MVP
 

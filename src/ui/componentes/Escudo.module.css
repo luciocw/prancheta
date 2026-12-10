@@ -1,18 +1,10 @@
 .escudo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex: none;
-  border: 1.5px solid var(--tinta);
-  border-radius: 50% 50% 45% 45% / 35% 35% 65% 65%;
+  overflow: visible;
 }
 
 .sigla {
-  padding: 0 2px;
-  border-radius: 2px;
-  background: var(--papel-claro);
-  color: var(--tinta);
   font-family: var(--fonte-titulo);
   font-weight: 800;
-  line-height: 1.1;
+  letter-spacing: -0.01em;
 }

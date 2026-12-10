@@ -1,4 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { TIMES_FUTEBOL } from '../data/gerado/futebol-times';
+import { lerPacote, PACOTE_VAZIO, type PacoteDeEdicoes } from '../data/edicoes';
 import { lerSave } from '../engine/futebol/jogo/save';
 import type { SaveFutebol } from '../engine/futebol/jogo/tipos';
 
@@ -18,6 +20,8 @@ type Registro = { espaco: Espaco; salvoEm: number; resumo: ResumoDoSave; dados: 
 
 interface Banco extends DBSchema {
   saves: { key: Espaco; value: Registro };
+  /** Pacote do editor de times, guardado cru e validado na leitura. */
+  edicoes: { key: 'futebol'; value: { esporte: 'futebol'; dados: unknown } };
 }
 
 let conexao: Promise<IDBPDatabase<Banco>> | null = null;
@@ -25,9 +29,10 @@ let conexao: Promise<IDBPDatabase<Banco>> | null = null;
 /** Sem IndexedDB (navegação privada antiga, testes), o jogo roda sem salvar. */
 const banco = (): Promise<IDBPDatabase<Banco>> | null => {
   if (typeof indexedDB === 'undefined') return null;
-  conexao ??= openDB<Banco>('prancheta', 1, {
-    upgrade: (db) => {
-      db.createObjectStore('saves', { keyPath: 'espaco' });
+  conexao ??= openDB<Banco>('prancheta', 2, {
+    upgrade: (db, versaoAntiga) => {
+      if (versaoAntiga < 1) db.createObjectStore('saves', { keyPath: 'espaco' });
+      if (versaoAntiga < 2) db.createObjectStore('edicoes', { keyPath: 'esporte' });
     },
   });
   return conexao;
@@ -82,4 +87,47 @@ export const apagarJogo = async (espaco: Espaco): Promise<void> => {
   const db = banco();
   if (db === null) return;
   await (await db).delete('saves', espaco);
+};
+
+/** O save cru, para exportar em arquivo. */
+export const dadosDoJogo = async (espaco: Espaco): Promise<unknown> => {
+  const db = banco();
+  if (db === null) return null;
+  return (await (await db).get('saves', espaco))?.dados ?? null;
+};
+
+/** Importa um save de arquivo: só entra se passar pela validação (e pelas migrações). */
+export const importarJogo = async (dados: unknown): Promise<boolean> => {
+  const lido = lerSave(dados);
+  if (!lido.ok) return false;
+  await salvarJogo('auto', lido.valor);
+  return true;
+};
+
+const IDS_DOS_TIMES: ReadonlySet<string> = new Set(TIMES_FUTEBOL.map((t) => t.id));
+
+export const lerEdicoes = async (): Promise<PacoteDeEdicoes> => {
+  const db = banco();
+  if (db === null) return PACOTE_VAZIO;
+  const registro = await (await db).get('edicoes', 'futebol');
+  if (registro === undefined) return PACOTE_VAZIO;
+  const lido = lerPacote(registro.dados, IDS_DOS_TIMES);
+  return lido.ok ? lido.pacote : PACOTE_VAZIO;
+};
+
+export const salvarEdicoes = async (pacote: PacoteDeEdicoes): Promise<void> => {
+  const db = banco();
+  if (db === null) return;
+  await (await db).put('edicoes', { esporte: 'futebol', dados: pacote });
+};
+
+export const validarPacote = (dados: unknown) => lerPacote(dados, IDS_DOS_TIMES);
+
+/** Apaga saves e edições (Opções, "Apagar dados"). */
+export const apagarTudo = async (): Promise<void> => {
+  const db = banco();
+  if (db === null) return;
+  const d = await db;
+  await d.clear('saves');
+  await d.clear('edicoes');
 };

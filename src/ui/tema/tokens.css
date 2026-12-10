@@ -22,7 +22,11 @@
   --marca: var(--gramado);
   --vitoria: var(--gramado);
   --empate: var(--tinta-suave);
-  --derrota: var(--vermelho-caneta);
+  /* Variante escura do Vermelho caneta para texto e fundo de letra (contraste 4,5:1, doc 06). */
+  --derrota: #b8321f;
+  --texto-alerta: #b8321f;
+  --texto-link: var(--azul-caneta);
+  --destaque: var(--papel-claro);
 
   --fonte-titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --fonte-texto: 'IBM Plex Sans', system-ui, sans-serif;
@@ -42,7 +46,9 @@
     --texto-suave: #b9b2a0;
     --divisoria: #3a3d40;
     --marca: #2f9a57;
-    --vitoria: #2f9a57;
+    --texto-alerta: #ee7464;
+    --texto-link: #8fa8e8;
+    --destaque: #2c3034;
   }
 }
 
@@ -53,5 +59,7 @@
   --texto-suave: #b9b2a0;
   --divisoria: #3a3d40;
   --marca: #2f9a57;
-  --vitoria: #2f9a57;
+  --texto-alerta: #ee7464;
+  --texto-link: #8fa8e8;
+  --destaque: #2c3034;
 }

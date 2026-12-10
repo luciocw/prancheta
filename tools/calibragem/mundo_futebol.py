@@ -35,8 +35,8 @@ W = dict(
     cont_semanas=dict(grupos=[5, 7, 10, 12, 15, 17], quartas=[19, 22], semis=[24, 27], final=32),
     cont_premios=dict(grupo=1_500_000, quartas=1_500_000, semis=2_500_000, final=4_000_000, campeao=10_500_000),
     inter_premio=5_000_000, inter_semana=33,
-    vagas_americas2={"BR": 4, "AR": 4, "UY": 3, "CL": 3, "CO": 2},      # Copa Sul-Americana de Clubes (segundo escalão)
-    vagas_europa2={"EN": 3, "ES": 3, "IT": 3, "DE": 3, "PT": 4},        # Taça Europa
+    vagas_americas2={"BR": 4, "AR": 4, "UY": 3, "CL": 3, "CO": 2},      # Copa Austral (segundo escalão)
+    vagas_europa2={"EN": 3, "ES": 3, "IT": 3, "DE": 3, "PT": 4},        # Copa Boreal
     seg_semanas=dict(oitavas=[6, 9], quartas=[11, 13], semis=[16, 18], final=29),
     seg_premios=dict(oitavas=500_000, quartas=500_000, semis=1_000_000, final=1_500_000, campeao=2_500_000),
     supercopa_premio=1_000_000, rep_segundo=4,
@@ -716,13 +716,13 @@ def relatorio(semente, T):
         print("  " + " | ".join(linha[i:i + 4]))
     tops = sorted(clubes, key=lambda c: -forca_xi(c))[:20]
     print("\nOs 20 times mais fortes do mundo no fim, por país: " + ", ".join(f"{p} {sum(c['liga']['pais'] == p for c in tops)}" for p in sorted({c['liga']['pais'] for c in tops})))
-    for nome, rot in (("americas", "Taça das Américas"), ("europa", "Copa dos Campeões da Europa")):
+    for nome, rot in (("americas", "Taça das Américas"), ("europa", "Taça do Velho Continente")):
         cs = camp[nome]
         print(f"{rot}: títulos por país " + ", ".join(f"{p} {cs.count(p)}" for p in sorted(set(cs), key=lambda p: -cs.count(p))))
     it = stats_total["inter"]
     sul = sum(p in W["vagas_americas"] for p in it)
-    print(f"Taça Intercontinental: América do Sul {sul} × {len(it) - sul} Europa" + (f" (Brasil {it.count('BR')})" if it else ""))
-    for nome, rot in (("americas2", "Copa Sul-Americana de Clubes"), ("europa2", "Taça Europa")):
+    print(f"Taça dos Dois Mundos: América do Sul {sul} × {len(it) - sul} Europa" + (f" (Brasil {it.count('BR')})" if it else ""))
+    for nome, rot in (("americas2", "Copa Austral"), ("europa2", "Copa Boreal")):
         cs = [p for n, p in stats_total["seg"] if n == nome]
         print(f"{rot}: títulos por país " + ", ".join(f"{p} {cs.count(p)}" for p in sorted(set(cs), key=lambda p: -cs.count(p))))
     print(f"Supercopas disputadas: {stats_total['supercopas']}")

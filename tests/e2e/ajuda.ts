@@ -1,0 +1,42 @@
+import type { Page } from '@playwright/test';
+import type { SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
+
+/** Grava um save no espaço automático do aparelho, como o jogo faz. */
+export const gravarSave = async (page: Page, save: SaveFutebol): Promise<void> => {
+  await page.goto('./');
+  await page.evaluate(async (dados: SaveFutebol) => {
+    await new Promise<void>((ok, erro) => {
+      // Mesma estrutura do jogo (versão 2 do banco: saves e edições de times).
+      const pedido = indexedDB.open('prancheta', 2);
+      pedido.onupgradeneeded = () => {
+        const db = pedido.result;
+        if (!db.objectStoreNames.contains('saves'))
+          db.createObjectStore('saves', { keyPath: 'espaco' });
+        if (!db.objectStoreNames.contains('edicoes'))
+          db.createObjectStore('edicoes', { keyPath: 'esporte' });
+      };
+      pedido.onerror = () => {
+        erro(new Error('sem banco'));
+      };
+      pedido.onsuccess = () => {
+        const tx = pedido.result.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({
+          espaco: 'auto',
+          salvoEm: Date.now(),
+          resumo: {
+            espaco: 'auto',
+            salvoEm: Date.now(),
+            tecnico: 'Lucio',
+            clube: '',
+            temporada: 1,
+            semana: 12,
+          },
+          dados,
+        });
+        tx.oncomplete = () => {
+          ok();
+        };
+      };
+    });
+  }, save);
+};

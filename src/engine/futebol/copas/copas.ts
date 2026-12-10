@@ -181,7 +181,7 @@ export const criarCopaDeTodos = (
   return sortearFase(copa, 0, fases[0]?.entram ?? [], b.rng, b.divisaoDe);
 };
 
-/** Jogo único entre dois clubes (Supercopa e Taça Intercontinental). */
+/** Jogo único entre dois clubes (Supercopa e Taça dos Dois Mundos). */
 export const criarFinalUnica = (
   b: BaseDaCopa & { semana: number; premio: number },
 ): CompeticaoCopa => {
@@ -498,7 +498,7 @@ export const depoisDaEtapa = (
   };
 };
 
-/** Inscreve um clube numa final ainda sem adversários (Taça Intercontinental). */
+/** Inscreve um clube numa final ainda sem adversários (Taça dos Dois Mundos). */
 export const inscreverNaFinal = (
   copa: CompeticaoCopa,
   clubeId: string,

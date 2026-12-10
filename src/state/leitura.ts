@@ -1,7 +1,19 @@
-import { listarSaves, type ResumoDoSave } from './persistencia';
+import type { PacoteDeEdicoes } from '../data/edicoes';
+import { lerEdicoes, listarSaves, type ResumoDoSave } from './persistencia';
 
 /** Promessas guardadas para o Suspense: a mesma leitura serve todas as renderizações. */
 let saves: Promise<ResumoDoSave[]> | null = null;
+let edicoes: Promise<PacoteDeEdicoes> | null = null;
+
+export const lerEdicoesSalvas = (): Promise<PacoteDeEdicoes> => {
+  edicoes ??= lerEdicoes();
+  return edicoes;
+};
+
+/** Depois de salvar as edições, a próxima leitura busca de novo. */
+export const esquecerEdicoes = (): void => {
+  edicoes = null;
+};
 
 export const lerListaDeSaves = (): Promise<ResumoDoSave[]> => {
   saves ??= listarSaves();

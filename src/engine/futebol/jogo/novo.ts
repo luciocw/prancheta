@@ -1,6 +1,7 @@
 import { diretoriaInicial, reputacaoPedida } from '../carreira/carreira';
 import { mercadoDoInicio } from '../economia/mercado';
 import { financasIniciais } from '../economia/financas';
+import { comEdicao, type PacoteDeEdicoes } from '../../../data/edicoes';
 import { TIMES_FUTEBOL } from '../../../data/gerado/futebol-times';
 import { CLUBES_CLASSICO } from '../../../data/gerado/classico';
 import type { TimeFutebolDados } from '../../../data/tipos';
@@ -25,6 +26,8 @@ export type OpcoesNovoJogo = {
   tecnicos: readonly TecnicoNovo[];
   modo: ModoFutebol;
   duracao: SaveFutebol['duracao'];
+  /** Pacote do editor de times (doc 06): nomes, cores e escudos trocados pelo jogador. */
+  edicoes?: PacoteDeEdicoes;
 };
 
 export const ID_HUMANO = 'humano-1';
@@ -34,10 +37,10 @@ export const idDoHumano = (i: number): string => `humano-${String(i + 1)}`;
 type ClubeInicial = { dados: TimeFutebolDados; divisao: number; ordem: number; n: number };
 
 /** Os clubes do modo, com a divisão e a ordem de força de cada um. */
-export const clubesDoModo = (modo: ModoFutebol): ClubeInicial[] => {
+export const clubesDoModo = (modo: ModoFutebol, edicoes?: PacoteDeEdicoes): ClubeInicial[] => {
   if (modo.tipo === 'mundo') {
     return TIMES_FUTEBOL.map((dados) => ({
-      dados,
+      dados: comEdicao(dados, edicoes),
       divisao: dados.divisao,
       ordem: dados.ordem,
       n: TIMES_FUTEBOL.filter((x) => x.pais === dados.pais && x.divisao === dados.divisao).length,
@@ -46,7 +49,9 @@ export const clubesDoModo = (modo: ModoFutebol): ClubeInicial[] => {
   const porId = new Map(TIMES_FUTEBOL.map((t) => [t.id, t]));
   return CLUBES_CLASSICO.filter((c) => c.divisao <= modo.divisoes).flatMap((c) => {
     const dados = porId.get(c.timeId);
-    return dados === undefined ? [] : [{ dados, divisao: c.divisao, ordem: c.ordem, n: 20 }];
+    return dados === undefined
+      ? []
+      : [{ dados: comEdicao(dados, edicoes), divisao: c.divisao, ordem: c.ordem, n: 20 }];
   });
 };
 
@@ -60,7 +65,7 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
   const clubes: Record<string, ClubeFutebol> = {};
   const jogadores: Record<string, JogadorFutebol> = {};
   const tecnicos: Record<string, TecnicoFutebol> = {};
-  const iniciais = clubesDoModo(o.modo);
+  const iniciais = clubesDoModo(o.modo, o.edicoes);
 
   for (const { dados: d, divisao, ordem, n } of iniciais) {
     const piramide = o.modo.tipo === 'classico' ? 'CLASSICO' : d.pais;

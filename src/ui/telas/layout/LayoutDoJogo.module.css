@@ -43,6 +43,7 @@
 
 .conteudo {
   grid-area: conteudo;
+  animation: folha 0.2s ease-out;
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
@@ -138,5 +139,12 @@
 
   .acao > * {
     width: min(100%, 360px);
+  }
+}
+
+@keyframes folha {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
   }
 }

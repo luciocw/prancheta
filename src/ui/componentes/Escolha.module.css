@@ -1,0 +1,26 @@
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opcoes > button {
+  flex-direction: column;
+  flex: 1 1 96px;
+}
+
+.emBreve {
+  font-family: var(--fonte-texto);
+  font-size: 0.6875rem;
+  text-transform: none;
+}

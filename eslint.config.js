@@ -65,6 +65,7 @@ export default tseslint.config(
     files: [
       'vite.config.ts',
       'playwright.config.ts',
+      'playwright.loja.config.ts',
       'vitest.config.ts',
       'vitest.calibragem.config.ts',
       'eslint.config.js',

@@ -13,6 +13,7 @@ import {
   ultimosResultados,
 } from '../../../engine/futebol/jogo/consultas';
 import { frase } from '../../../i18n/frases';
+import { useDicas } from '../../../state/dicas';
 import { Bolinhas } from '../../componentes/Bolinhas';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
@@ -23,12 +24,14 @@ import estilos from './Escritorio.module.css';
 
 const AUXILIAR = ['boas_vindas', 'escalacao', 'adversario', 'jogar'] as const;
 
-type Recado = { texto: string; para: string; icone: string };
+type Recado = { texto: string; para: string; icone: string; aoTocar?: () => void };
 
 /** A folha de rosto da semana, em formato de jornal (doc 06, Escritório). */
 export const Escritorio = () => {
   const { t } = useTranslation();
   const meu = useMeuJogo();
+  const vistas = useDicas((d) => d.vistas);
+  const avancar = useDicas((d) => d.avancar);
   const { save, clube, liga, tecnico } = meu;
   const semente = `${save.temporada}:${save.dataAtual}`;
   const tabela = tabelaDaLiga(save, liga);
@@ -48,12 +51,18 @@ export const Escritorio = () => {
     adversario === undefined ? undefined : save.tecnicos[adversario.tecnicoId];
 
   const recados: Recado[] = [];
-  const dica = AUXILIAR[save.dataAtual];
-  if (save.temporada === 1 && dica !== undefined) {
+  // Até o primeiro jogo, o auxiliar dá um recado por vez; tocar passa para o próximo.
+  const primeiraSemana = save.temporada === 1 && ultimosResultados(save, clube.id).length === 0;
+  const indiceDaDica = Math.min(vistas, AUXILIAR.length - 1);
+  const dica = AUXILIAR[indiceDaDica];
+  if (primeiraSemana && dica !== undefined) {
     recados.push({
       texto: frase(`auxiliar.${dica}`, semente, { time: clube.nome }),
-      para: dica === 'jogar' ? '/rodada' : '/jogo/elenco',
+      para: dica === 'jogar' ? '/rodada' : dica === 'adversario' ? '/jogo' : '/jogo/elenco',
       icone: '✎',
+      aoTocar: () => {
+        avancar(indiceDaDica + 1);
+      },
     });
   }
   for (const c of save.convites.filter((x) => x.tecnicoId === tecnico.id)) {
@@ -123,7 +132,7 @@ export const Escritorio = () => {
           <div className={estilos.confronto}>
             {[clube, adversario].map((c) => (
               <div key={c.id} className={estilos.lado}>
-                <Escudo sigla={c.sigla} cores={c.cores} tamanho={40} />
+                <Escudo sigla={c.sigla} cores={c.cores} escudo={c.escudo} tamanho={40} />
                 <strong>{c.nome}</strong>
                 <span className={comum.numero}>
                   {t('escritorio.posicao', { n: posicaoNaLiga(c) })} ·{' '}
@@ -153,7 +162,7 @@ export const Escritorio = () => {
           <ul className={estilos.recados}>
             {recados.slice(0, 3).map((r) => (
               <li key={r.texto}>
-                <Link to={r.para} className={estilos.recado}>
+                <Link to={r.para} className={estilos.recado} onClick={r.aoTocar}>
                   <span aria-hidden="true">{r.icone}</span>
                   <span>{r.texto}</span>
                   <span aria-hidden="true">›</span>

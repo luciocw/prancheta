@@ -1,4 +1,5 @@
 import type { CorUniforme } from '../../data/paleta';
+import type { Escudo } from '../../data/tipos';
 import { Rng } from '../core/rng';
 import { saldo, type LinhaTabela } from '../core/tabela';
 import { forcaDoTime } from './geracao';
@@ -9,6 +10,7 @@ export type LinhaDepuracao = LinhaTabela & {
   nome: string;
   sigla: string;
   cores: readonly [CorUniforme, CorUniforme];
+  escudo: Escudo;
   forca: number;
   /** Posição do clube na ordem de força do início da temporada (1 = favorito). */
   ordemInicial: number;
@@ -38,6 +40,7 @@ export const temporadaDeDepuracao = (semente: number): ResumoDepuracao => {
         nome: c?.dados.nome ?? l.clubeId,
         sigla: c?.dados.sigla ?? '',
         cores: c?.dados.cores ?? ['branco', 'preto'],
+        escudo: c?.dados.escudo ?? { formato: 'classico', padrao: 'liso' },
         forca: c === undefined ? 0 : Math.round(forcaDoTime(c.elenco)),
         ordemInicial: ordem.indexOf(l.clubeId) + 1,
       };

@@ -68,7 +68,7 @@ export const FimDeTemporada = () => {
           {t('fim.temporada', { n: save.temporada })}
           {humanos.length > 1 && ` · ${tecnico.nome}`}
         </p>
-        <Escudo sigla={clube.sigla} cores={clube.cores} tamanho={72} />
+        <Escudo sigla={clube.sigla} cores={clube.cores} escudo={clube.escudo} tamanho={72} />
         <h1 className={estilos.manchete}>
           {desfecho === 'meio' && posicao <= 12
             ? frase('fim_de_temporada.meio', semente)

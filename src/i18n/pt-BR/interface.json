@@ -71,7 +71,8 @@
   },
   "comum": {
     "voltar": "Voltar",
-    "carregando": "Carregando…"
+    "carregando": "Carregando…",
+    "cancelar": "Cancelar"
   },
   "botao": {
     "jogar": "JOGAR",
@@ -126,6 +127,7 @@
   "layout": {
     "temporada": "Temporada {{n}}",
     "semana": "Sem {{n}}",
+    "semanaMeio": "Sem {{n}} · meio",
     "fimDeTemporada": "Fim de temporada",
     "escalacaoInvalida": "Tem jogador indisponível na escalação. Toque aqui para acertar o time."
   },
@@ -192,6 +194,7 @@
     "formacao": "Formação",
     "postura": "Postura",
     "titulares": "Titulares",
+    "ninguemFora": "Todo o elenco está relacionado. Contrate no Mercado para ter opções.",
     "banco": "Banco ({{n}} de {{max}})",
     "fora": "Fora da lista",
     "campo": "Time em campo",
@@ -416,10 +419,10 @@
       "supercopa": "Supercopa",
       "grande": "Grande Copa",
       "americas": "Taça das Américas",
-      "campeoes": "Copa dos Campeões da Europa",
-      "sulamericana": "Copa Sul-Americana de Clubes",
-      "europa": "Taça Europa",
-      "intercontinental": "Taça Intercontinental"
+      "campeoes": "Taça do Velho Continente",
+      "sulamericana": "Copa Austral",
+      "europa": "Copa Boreal",
+      "intercontinental": "Taça dos Dois Mundos"
     },
     "comPais": "{{copa}} · {{pais}}",
     "fase": {
@@ -445,5 +448,109 @@
     "vivo": "Na disputa",
     "ondeEstou": "{{copa}}: {{fase}}",
     "meioDeSemana": "Meio de semana"
+  },
+  "opcoes": {
+    "titulo": "Opções",
+    "som": "Som",
+    "ligado": "Ligado",
+    "desligado": "Desligado",
+    "velocidade": "Velocidade padrão da rodada",
+    "tema": "Tema",
+    "automatico": "Automático",
+    "claro": "Claro",
+    "escuro": "Escuro",
+    "movimento": "Movimento",
+    "movimentoNormal": "Normal",
+    "movimentoReduzido": "Reduzido",
+    "idioma": "Idioma",
+    "portugues": "Português (Brasil)",
+    "dados": "Dados no aparelho",
+    "explicaDados": "Os jogos ficam salvos só neste aparelho. Exporte para guardar uma cópia ou levar para outro.",
+    "exportar": "Exportar jogo",
+    "importar": "Importar jogo",
+    "apagar": "Apagar todos os dados",
+    "confirmaApagar": "Isso apaga todos os jogos salvos e as edições de times. Não tem volta.",
+    "simApagar": "Sim, apagar tudo",
+    "aviso": {
+      "exportado": "Jogo exportado.",
+      "importado": "Jogo importado. Use Continuar na abertura.",
+      "importInvalido": "Arquivo inválido: não é um jogo do Prancheta.",
+      "semSave": "Não há jogo salvo para exportar.",
+      "apagado": "Dados apagados."
+    }
+  },
+  "editor": {
+    "titulo": "Editor de times",
+    "aviso": "As edições valem para novos jogos.",
+    "pais": "País",
+    "divisao": "Divisão",
+    "editado": "editado",
+    "pacote": "Pacote de edições",
+    "timesEditados_one": "{{n}} time editado",
+    "timesEditados_other": "{{n}} times editados",
+    "exportar": "Exportar pacote",
+    "importar": "Importar pacote",
+    "voltarALista": "Voltar à lista",
+    "escudoDe": "Escudo do {{nome}}",
+    "nome": "Nome",
+    "sigla": "Sigla",
+    "cidade": "Cidade",
+    "cor1": "Cor principal",
+    "cor2": "Cor secundária",
+    "formato": "Formato do escudo",
+    "padrao": "Padrão",
+    "salvar": "Salvar",
+    "restaurar": "Voltar ao original",
+    "erro": {
+      "nomeVazio": "Dê um nome ao time.",
+      "nomeLongo": "Nome longo demais.",
+      "nomeRepetido": "Já existe um time com esse nome.",
+      "sigla": "A sigla tem de 2 a 4 letras ou números.",
+      "cidade": "Informe a cidade."
+    },
+    "mensagem": {
+      "salvo": "Edição salva.",
+      "exportado": "Pacote exportado.",
+      "importado": "Pacote importado.",
+      "importInvalido": "Arquivo inválido: não é um pacote de times do Prancheta."
+    }
+  },
+  "cor": {
+    "preto": "Preto",
+    "branco": "Branco",
+    "cinza": "Cinza",
+    "vermelho": "Vermelho",
+    "grena": "Grená",
+    "laranja": "Laranja",
+    "amarelo": "Amarelo",
+    "ouro": "Ouro",
+    "verde": "Verde",
+    "verde-escuro": "Verde-escuro",
+    "celeste": "Celeste",
+    "azul": "Azul",
+    "marinho": "Marinho",
+    "roxo": "Roxo",
+    "rosa": "Rosa",
+    "marrom": "Marrom"
+  },
+  "escudo": {
+    "formato": {
+      "redondo": "Redondo",
+      "classico": "Clássico",
+      "suico": "Suíço",
+      "losango": "Losango",
+      "hexagono": "Hexágono",
+      "flamula": "Flâmula"
+    },
+    "padrao": {
+      "liso": "Liso",
+      "listrasVerticais": "Listras verticais",
+      "listrasHorizontais": "Listras horizontais",
+      "faixaDiagonal": "Faixa diagonal",
+      "metades": "Metades",
+      "quartos": "Quartos",
+      "faixaCentral": "Faixa central",
+      "bordaGrossa": "Borda grossa"
+    }
   }
 }

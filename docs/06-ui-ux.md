@@ -227,6 +227,8 @@ PLANO DE JOGO (gridiron)            DRAFT (gridiron)
 - Leitor de tela: gols anunciados em região viva; escudos com texto alternativo.
 - Opção de reduzir movimento desliga piscadas e viradas de placar.
 
+**Conferido na Fase 6:** contraste dos tokens ajustado (vermelho de derrota e alerta mais escuros no tema claro; link e destaque próprios no tema escuro; ver doc 05); layout em 130% sem cortes nas telas principais; teclado com Espaço para jogar e setas para andar nas listas; gols e placar em região viva; escudos com rótulo; Opções com "menos movimento" (e o ajuste do sistema também vale).
+
 ## 6. Desempenho
 
 - Primeira carga abaixo de 300 kB comprimidos (sem contar fontes).
