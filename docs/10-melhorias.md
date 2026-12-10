@@ -20,7 +20,7 @@ Lista da Fase 9. Cada item diz o que é e por que ficou de fora. A ordem é uma 
 
 ## Mods e compartilhamento
 
-1. **Compartilhar edição por link ou código.** A edição de nomes e cores já existe no jogo; falta exportá-la como texto curto (ou link com o conteúdo no próprio endereço) para outra pessoa importar. Não precisa de servidor.
+1. **Compartilhar edição por link ou código.** Feito depois da Fase 9: no Editor de times, "Gerar link" cria um link com as edições comprimidas dentro dele (`#/editor?times=P1...`); quem abre vê uma prévia e escolhe se usa. Também dá para colar o link ou o código. Sem servidor.
 2. **Sem galeria oficial com times reais.** Quem compartilha nomes reais é o usuário. O jogo não hospeda nem divulga essas edições (risco de marca, ver doc 09).
 
 ## Interface

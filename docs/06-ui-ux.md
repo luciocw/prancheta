@@ -100,7 +100,7 @@ Sequência de folhas que se passam com um toque, como virar página (ver `02-fut
 
 ### Editor de times
 
-Lista por país e divisão. Ao abrir um time: nome, sigla, cidade, cores (paleta de 16), formato e padrão do escudo, com prévia ao vivo. Exportar e importar pacote em arquivo. Aviso claro: "As edições valem para novos jogos."
+Lista por país e divisão. Ao abrir um time: nome, sigla, cidade, cores (paleta de 16), formato e padrão do escudo, com prévia ao vivo. Exportar e importar pacote em arquivo. Aviso claro: "As edições valem para novos jogos." **Compartilhar**: "Gerar link" cria um link com as edições comprimidas dentro dele (nada passa por servidor); quem abre vê os times recebidos e escolhe "Usar estes times" ou "Agora não". Também aceita o link ou o código colado. O jogo não mantém galeria de pacotes (doc 09).
 
 ### Opções
 
