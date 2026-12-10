@@ -1,44 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { aceitarConvite } from '../../src/engine/futebol/carreira/carreira';
 import { clubeDoTecnico } from '../../src/engine/futebol/jogo/consultas';
 import { ID_HUMANO, novoJogo } from '../../src/engine/futebol/jogo/novo';
 import { simularDataInteira } from '../../src/engine/futebol/jogo/rodada';
-import type { SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
-
-/** Grava um save no espaço automático do aparelho, como o jogo faz. */
-const gravarSave = async (page: Page, save: SaveFutebol): Promise<void> => {
-  await page.goto('./');
-  await page.evaluate(async (dados: SaveFutebol) => {
-    await new Promise<void>((ok, erro) => {
-      const pedido = indexedDB.open('prancheta', 1);
-      pedido.onupgradeneeded = () => {
-        pedido.result.createObjectStore('saves', { keyPath: 'espaco' });
-      };
-      pedido.onerror = () => {
-        erro(new Error('sem banco'));
-      };
-      pedido.onsuccess = () => {
-        const tx = pedido.result.transaction('saves', 'readwrite');
-        tx.objectStore('saves').put({
-          espaco: 'auto',
-          salvoEm: Date.now(),
-          resumo: {
-            espaco: 'auto',
-            salvoEm: Date.now(),
-            tecnico: 'Lucio',
-            clube: '',
-            temporada: 1,
-            semana: 12,
-          },
-          dados,
-        });
-        tx.oncomplete = () => {
-          ok();
-        };
-      };
-    });
-  }, save);
-};
+import { gravarSave } from './ajuda';
 
 test('técnico demitido aceita um convite e segue o jogo', async ({ page }) => {
   test.setTimeout(90_000);

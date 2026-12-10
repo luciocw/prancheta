@@ -45,8 +45,8 @@
 
 .secundario[aria-pressed='true'],
 .secundario[aria-selected='true'] {
-  background: var(--tinta);
-  color: var(--papel);
+  background: var(--texto);
+  color: var(--fundo);
 }
 
 .secundario:disabled {
@@ -78,7 +78,7 @@
 }
 
 .aviso {
-  color: var(--vermelho-caneta);
+  color: var(--texto-alerta);
   font-weight: 600;
 }
 
@@ -97,7 +97,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--toque-minimo);
-  color: var(--azul-caneta);
+  color: var(--texto-link);
   text-decoration: none;
   background: none;
   border: 0;

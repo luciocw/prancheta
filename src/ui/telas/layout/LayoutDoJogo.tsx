@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { piramideDoClube } from '../../../engine/futebol/mundo/piramide';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { proximoNaFila } from '../../../engine/futebol/carreira/carreira';
 import { escalacaoValida } from '../../../engine/futebol/jogo/rodada';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
+import { useTeclado } from '../../jogo/teclado';
 import estilos from './LayoutDoJogo.module.css';
 
 const ABAS = [
@@ -21,12 +22,23 @@ const ABAS = [
 export const LayoutDoJogo = () => {
   const { t } = useTranslation();
   const { save, clube } = useMeuJogo();
+  const local = useLocation();
   const fimDeTemporada = save.situacao === 'fimDeTemporada';
   const pronta = clube.escalacao !== null && escalacaoValida(save, clube, clube.escalacao);
+  const data = save.calendario[save.dataAtual] ?? save.calendario.at(-1);
+  const navegar = useNavigate();
+  const destinoDoJogar = proximoNaFila(save) === null ? '/rodada' : '/passe';
+  useTeclado(
+    !fimDeTemporada && pronta
+      ? () => {
+          void navegar(destinoDoJogar);
+        }
+      : null,
+  );
   return (
     <div className={estilos.moldura}>
       <header className={estilos.cabecalho}>
-        <Escudo sigla={clube.sigla} cores={clube.cores} tamanho={34} />
+        <Escudo sigla={clube.sigla} cores={clube.cores} escudo={clube.escudo} tamanho={34} />
         <div className={estilos.identidade}>
           <strong className={estilos.nomeClube}>{clube.nome}</strong>
           <span className={comum.suave}>
@@ -35,12 +47,13 @@ export const LayoutDoJogo = () => {
           </span>
         </div>
         <span className={`${estilos.semana} ${comum.numero}`}>
-          {t('layout.semana', {
-            n: (save.calendario[save.dataAtual] ?? save.calendario.at(-1))?.semana ?? 0,
+          {t(data?.meio === true ? 'layout.semanaMeio' : 'layout.semana', {
+            n: data?.semana ?? 0,
           })}
         </span>
       </header>
-      <main className={estilos.conteudo}>
+      {/* Trocar de aba troca a folha da prancheta, deslizando de lado (doc 05, seção 8). */}
+      <main key={local.pathname} className={estilos.conteudo}>
         <Outlet />
       </main>
       <div className={estilos.acao}>
@@ -50,10 +63,7 @@ export const LayoutDoJogo = () => {
           </Link>
         ) : pronta ? (
           // Com vários técnicos, o JOGAR passa o aparelho para o próximo; o último começa a rodada.
-          <Link
-            to={proximoNaFila(save) === null ? '/rodada' : '/passe'}
-            className={comum.principal}
-          >
+          <Link to={destinoDoJogar} className={comum.principal}>
             {t('botao.jogar')}
           </Link>
         ) : (

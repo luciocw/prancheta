@@ -190,7 +190,11 @@ export const Elenco = () => {
           })}
         </ul>
         <h2 className={comum.rotulo}>{t('elenco.fora')}</h2>
-        <ul className={estilos.lista}>{fora.map((j) => linha(j))}</ul>
+        {fora.length === 0 ? (
+          <p className={comum.suave}>{t('elenco.ninguemFora')}</p>
+        ) : (
+          <ul className={estilos.lista}>{fora.map((j) => linha(j))}</ul>
+        )}
       </section>
     </div>
   );

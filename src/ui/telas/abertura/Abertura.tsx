@@ -44,6 +44,12 @@ const Menu = () => {
           {t('abertura.carregar')}
         </Link>
       )}
+      <Link to="/editor" className={estilos.secundario}>
+        {t('abertura.editor')}
+      </Link>
+      <Link to="/opcoes" className={estilos.secundario}>
+        {t('abertura.opcoes')}
+      </Link>
       {erro !== null && (
         <p role="alert" className={estilos.erro}>
           {erro}

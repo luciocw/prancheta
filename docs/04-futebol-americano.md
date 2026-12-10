@@ -10,9 +10,9 @@ No futebol, a jornada é subir de divisão. No gridiron, é **subir de liga**. A
 
 | Degrau | Liga no jogo | Inspiração real | Prestígio |
 |---|---|---|---|
-| 0 | Superliga Brasil D3 | divisões regionais de acesso (criação do jogo) | 0 |
-| 1 | Superliga Brasil D2 | Superliga D2 | 1 |
-| 2 | Superliga Brasil D1 | Superliga D1 | 2 |
+| 0 | Grande Liga Brasileira D3 | divisões regionais de acesso (criação do jogo) | 0 |
+| 1 | Grande Liga Brasileira D2 | Superliga D2 | 1 |
+| 2 | Grande Liga Brasileira D1 | Superliga D1 | 2 |
 | 2 | Liga Austríaca 2 / Liga Alemã 2 | AFL Division I / GFL2 | 2 |
 | 3 | Liga Austríaca | AFL | 3 |
 | 3 | Liga Mexicana | LFA | 3 |
@@ -91,19 +91,19 @@ Cada time tem uma semana de folga, entre as semanas 5 e 14. A tabela segue a fó
 ### Liga Alemã — 14 times + segunda divisão com 16
 
 - Conferências Norte e Sul, 7 times cada. 12 jogos (turno e returno na conferência).
-- 4 melhores de cada conferência nas quartas, cruzando: 1º Norte × 4º Sul, 2º Norte × 3º Sul e o inverso. Final: **Bowl Alemão**.
+- 4 melhores de cada conferência nas quartas, cruzando: 1º Norte × 4º Sul, 2º Norte × 3º Sul e o inverso. Final: **Bowl do Reno**.
 - O último de cada conferência cai. Na Liga Alemã 2 (Norte e Sul com 8 times, 14 jogos), o campeão de cada conferência sobe.
 
 ### Liga Austríaca — 8 times + segunda divisão com 8
 
 - Tabela única, 10 jogos (turno único contra os 7, mais 3 jogos de returno contra rivais regionais).
-- 4 melhores nas semifinais. Final: **Bowl Austríaco**.
+- 4 melhores nas semifinais. Final: **Bowl do Danúbio**.
 - O último cai; o campeão da Liga Austríaca 2 (7 jogos + final) sobe.
 - Inclui times de Praga, Székesfehérvár, Budapeste e Bratislava, como na liga real.
 
-### Superliga Brasil — três divisões, 56 times
+### Grande Liga Brasileira — três divisões, 56 times
 
-Decisão do dono do projeto: nas ligas em crescimento há liberdade criativa. A Superliga do jogo mistura times inspirados nos reais com cidades novas e ganha uma pirâmide de três divisões. (A Liga Nacional não muda: segue a NFL.)
+Decisão do dono do projeto: nas ligas em crescimento há liberdade criativa. A Grande Liga Brasileira do jogo mistura times inspirados nos reais com cidades novas e ganha uma pirâmide de três divisões. (A Liga Nacional não muda: segue a NFL.)
 
 | Divisão | Times | Conferências | Jogos | Decisão |
 |---|---|---|---|---|
@@ -410,7 +410,7 @@ Finanças: folha média de 65% da receita e nenhum dos 120 times com saldo acumu
 
 **Lesões nas cinco ligas: simuladas.** Mesma regra da Liga Nacional (3,75% por titular por jogo), cerca de 1 lesão de titular por time por jogo. O efeito apareceu onde se esperava: mais campeões diferentes (Alemanha de 13 para 15, Áustria de 8 para 10, Brasil de 13 para 17) e menos vezes em que a melhor campanha leva o título. Nenhuma liga se desorganizou.
 
-**Superliga Brasil com três divisões.** O problema antigo (o melhor time vencia 89% dos jogos e o pior, 6%) vinha das conferências de sete times com Forças muito distantes. Com 16 times em duas conferências, faixa mais estreita e 10 jogos, ficou em 83% e 15%, igual às outras ligas. O recém-promovido caía de volta em metade das vezes (48%, 48%, 59% e 48% em quatro sementes); com os **2 importados extras no primeiro ano**, cai em 38%, 31%, 45% e 34% (Alemanha: 10% a 28%).
+**Grande Liga Brasileira com três divisões.** O problema antigo (o melhor time vencia 89% dos jogos e o pior, 6%) vinha das conferências de sete times com Forças muito distantes. Com 16 times em duas conferências, faixa mais estreita e 10 jogos, ficou em 83% e 15%, igual às outras ligas. O recém-promovido caía de volta em metade das vezes (48%, 48%, 59% e 48% em quatro sementes); com os **2 importados extras no primeiro ano**, cai em 38%, 31%, 45% e 34% (Alemanha: 10% a 28%).
 
 **Freios de dinastia** (títulos do maior vencedor em 30 temporadas, média de 4 sementes):
 
@@ -422,7 +422,7 @@ Finanças: folha média de 65% da receita e nenhum dos 120 times com saldo acumu
 | Prestígio mais lento, sem teto | 12,0 | 8,8 | 9,2 | 7,5 |
 | Um importado a menos, sem teto | 11,2 | 9,0 | 10,5 | 7,8 |
 
-(Tabela refeita com lesões e com a Superliga de três divisões. Na liga austríaca, de oito times, nenhum freio muda muito.)
+(Tabela refeita com lesões e com a Grande Liga Brasileira de três divisões. Na liga austríaca, de oito times, nenhum freio muda muito.)
 
 O teto suave foi o único freio que funcionou. É uma proposta: a regra aparece para o jogador como "limite de folha da liga".
 

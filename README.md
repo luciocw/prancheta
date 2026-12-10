@@ -17,7 +17,7 @@ Todos os times, jogadores e competições são fictícios, e o jogo traz um edit
 
 ## Situação do projeto
 
-**Fase 5 (mundo do futebol) concluída.** Dá para jogar o futebol em **dez países** (Modo Mundo, 292 clubes) ou no **Modo Clássico** (uma pirâmide de 4 ou 8 divisões de 20 times e a Grande Copa), sozinho ou com **até 4 técnicos no mesmo aparelho** (cada um escala na sua vez, a rodada ao vivo é uma só e o intervalo passa por todos). Além de Escritório, Elenco com ficha do jogador, rodada ao vivo, Tabela, Mercado e Clube com caixa, banco, estádio e estrutura, agora há **reputação** que mexe no rendimento do time, **confiança da diretoria** com demissão, **convites** de outros clubes, tela de técnico sem clube, sala de troféus e histórico, e a folha de carreira no fim da temporada. Há copas nacionais com mata-mata e pênaltis, Supercopa, as quatro copas continentais e a Taça Intercontinental, e convites de clubes de outros países. Acabamento visual, escudos e editor de times chegam na Fase 6 do [roteiro](docs/08-roteiro.md). O Laboratório do motor continua na abertura.
+**Fase 6 (acabamento visual) concluída.** Dá para jogar o futebol em **dez países** (Modo Mundo, 292 clubes) ou no **Modo Clássico** (uma pirâmide de 4 ou 8 divisões de 20 times e a Grande Copa), sozinho ou com **até 4 técnicos no mesmo aparelho** (cada um escala na sua vez, a rodada ao vivo é uma só e o intervalo passa por todos). Além de Escritório, Elenco com ficha do jogador, rodada ao vivo, Tabela, Mercado e Clube com caixa, banco, estádio e estrutura, agora há **reputação** que mexe no rendimento do time, **confiança da diretoria** com demissão, **convites** de outros clubes, tela de técnico sem clube, sala de troféus e histórico, e a folha de carreira no fim da temporada. Há copas nacionais com mata-mata e pênaltis, Supercopa, as quatro copas continentais e a Taça dos Dois Mundos, e convites de clubes de outros países. A Fase 6 trouxe **escudos desenhados** (6 formatos, 8 padrões), **editor de times** (nome, sigla, cidade, cores e escudo, com exportação e importação do pacote), tela de **Opções** (som, velocidade padrão, tema claro/escuro/automático, menos movimento, exportar e importar o save, apagar tudo), sons da partida, dicas do auxiliar no primeiro jogo, atalhos de teclado e ajustes de contraste. O gridiron chega nas Fases 7 e 8 do [roteiro](docs/08-roteiro.md). O Laboratório do motor continua na abertura.
 
 Endereço publicado: **https://luciocw.github.io/prancheta/**
 
@@ -92,7 +92,7 @@ python3 caixa_gridiron.py              # caixa semana a semana do futebol americ
 python3 economia_gridiron.py gestao    # quanto vale escolher bem no draft
 python3 mundo_gridiron.py              # seis ligas com elenco, importados e finanças
 python3 mundo_gridiron.py freio        # compara freios de dinastia
-python3 mundo_gridiron.py carreira     # técnico humano da Superliga Brasil D3 à Liga Nacional
+python3 mundo_gridiron.py carreira     # técnico humano da Grande Liga Brasileira D3 à Liga Nacional
 ```
 
 Os motores de partida só precisam do Python 3. As simulações longas (`mundo_*`, `tatica_*`, `planos_*`, `economia_gridiron`) usam um núcleo em C (`nucleo.c`) que se compila sozinho na primeira execução e precisa do `gcc`. Cada script imprime as métricas que os documentos 02 e 04 usam como meta. Os dois últimos aceitam semente e número de temporadas (`python3 economia_futebol.py 7 20`).
@@ -123,6 +123,7 @@ npm run e2e          # abre o jogo num navegador de celular e testa o fluxo (inc
 ```
 npm run dados        # valida os CSV e as listas de /data e gera src/data/gerado/
 npm run icones       # gera os PNG do app a partir de brand/icone*.svg
+npm run capturas     # gera as capturas de tela da loja em brand/loja/ (jogo real, 1290×2796)
 ```
 
 A fonte editável dos times e dos nomes são os arquivos de `data/`. Depois de mudar um deles, rode `npm run dados`: ele recusa cor fora da paleta, nome repetido e contagem de times errada por divisão.

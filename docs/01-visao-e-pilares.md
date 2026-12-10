@@ -24,7 +24,7 @@ Tem dois modos que compartilham o mesmo motor de ligas, finanças e carreira:
 | Países de elite | Brasil, Inglaterra, Espanha, Itália e Alemanha têm o mesmo nível; nenhum país é maior |
 | Rendimento e carreira | O rendimento do time depende da reputação do técnico; esse bônus tem limite de ±12% |
 | Liga Nacional (gridiron) | Segue o formato atual da NFL, sem simplificação. Inegociável |
-| Demais ligas do gridiron | Liberdade criativa: a Superliga Brasil tem três divisões e 56 times, e a carreira clássica começa na D3 |
+| Demais ligas do gridiron | Liberdade criativa: a Grande Liga Brasileira tem três divisões e 56 times, e a carreira clássica começa na D3 |
 
 ## Pilares de design
 

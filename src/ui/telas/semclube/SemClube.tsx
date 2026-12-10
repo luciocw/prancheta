@@ -68,7 +68,12 @@ export const SemClube = () => {
               if (clube === undefined) return null;
               return (
                 <li key={c.clubeId} className={`${comum.cartao} ${estilos.convite}`}>
-                  <Escudo sigla={clube.sigla} cores={clube.cores} tamanho={40} />
+                  <Escudo
+                    sigla={clube.sigla}
+                    cores={clube.cores}
+                    escudo={clube.escudo}
+                    tamanho={40}
+                  />
                   <div className={estilos.dados}>
                     <strong>{clube.nome}</strong>
                     <span className={comum.suave}>

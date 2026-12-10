@@ -65,14 +65,14 @@ const SorteioDoTecnico = () => {
                 const c = save.clubes[id];
                 return c === undefined ? null : (
                   <div key={i} className={estilos.casa} style={{ height: ALTURA }}>
-                    <Escudo sigla={c.sigla} cores={c.cores} tamanho={72} />
+                    <Escudo sigla={c.sigla} cores={c.cores} escudo={c.escudo} tamanho={72} />
                   </div>
                 );
               })}
             </div>
           ) : (
             <div className={estilos.casa} style={{ height: ALTURA }}>
-              <Escudo sigla={clube.sigla} cores={clube.cores} tamanho={72} />
+              <Escudo sigla={clube.sigla} cores={clube.cores} escudo={clube.escudo} tamanho={72} />
             </div>
           )}
         </div>

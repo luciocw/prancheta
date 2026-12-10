@@ -13,7 +13,7 @@ BR;1;Ponta da Praia;Santos;SP;branco;preto
 BR;1;Atlético Graciosa;Curitiba;PR;vermelho;preto
 BR;1;Todos os Santos;Salvador;BA;azul;vermelho
 BR;1;Jangadeiros;Fortaleza;CE;azul;vermelho
-BR;1;Capibaribe;Recife;PE;vermelho;preto
+BR;1;Tejipió;Recife;PE;vermelho;preto
 BR;1;Pequizal EC;Goiânia;GO;verde;branco
 BR;2;Pinheiral;Curitiba;PR;verde;branco
 BR;2;Iracema;Fortaleza;CE;preto;branco
@@ -28,14 +28,14 @@ BR;2;Andorinhas;Campinas;SP;preto;branco
 BR;2;Guamá;Belém;PA;marinho;branco
 BR;2;Marajó;Belém;PA;celeste;branco
 BR;2;Vila Operária;Goiânia;GO;vermelho;branco
-BR;2;Chapada EC;Cuiabá;MT;verde;amarelo
+BR;2;Coxipó EC;Cuiabá;MT;verde;amarelo
 BR;2;Eixo Monumental;Brasília;DF;amarelo;verde
 BR;2;Canavieiros;Maceió;AL;azul;branco
 BR;3;Tambaú;João Pessoa;PB;preto;vermelho
 BR;3;Reis Magos;Natal;RN;preto;branco
 BR;3;Dunas;Natal;RN;vermelho;branco
 BR;3;Encontro das Águas;Manaus;AM;verde;branco
-BR;3;Atalaia;Aracaju;SE;vermelho;azul
+BR;3;Coroa do Meio;Aracaju;SE;vermelho;azul
 BR;3;Ludovicense;São Luís;MA;vermelho;amarelo
 BR;3;Poti;Teresina;PI;vermelho;preto
 BR;3;Norte Paranaense;Londrina;PR;celeste;branco
@@ -46,7 +46,7 @@ BR;3;Triângulo;Uberlândia;MG;verde;branco
 BR;3;Laranjal;Pelotas;RS;vermelho;preto
 BR;3;Campanha;Bagé;RS;amarelo;vermelho
 BR;3;Camburi;Vitória;ES;preto;branco
-BR;3;Guaicurus;Campo Grande;MS;vermelho;branco
+BR;3;Anhanduí;Campo Grande;MS;vermelho;branco
 BR;4;Jalapão;Palmas;TO;amarelo;azul
 BR;4;Madeira;Porto Velho;RO;verde;amarelo
 BR;4;Seringal;Rio Branco;AC;vermelho;branco
@@ -195,8 +195,8 @@ PT;1;Lisboa Encarnada;Lisboa;Portugal;vermelho;branco
 PT;1;Invicta Azul;Porto;Portugal;azul;branco
 PT;1;Lisboa Verde;Lisboa;Portugal;verde;branco
 PT;1;Bracara;Braga;Portugal;vermelho;branco
-PT;1;Berço;Guimarães;Portugal;branco;preto
-PT;1;Foz do Douro;Porto;Portugal;preto;branco
+PT;1;Citânia;Guimarães;Portugal;branco;preto
+PT;1;Castelo do Queijo;Porto;Portugal;preto;branco
 PT;1;Tejo;Lisboa;Portugal;azul;branco
 PT;1;Minho Sul;Famalicão;Portugal;azul;branco
 PT;1;Linha de Cascais;Estoril;Portugal;amarelo;azul
@@ -210,12 +210,12 @@ PT;1;Ria;Aveiro;Portugal;amarelo;preto
 PT;2;Costa Norte;Vila do Conde;Portugal;verde;branco
 PT;2;Trás-os-Montes;Chaves;Portugal;azul;grena
 PT;2;Beira Alta;Viseu;Portugal;preto;branco
-PT;2;Lis;Leiria;Portugal;branco;vermelho
+PT;2;Pinhal de Leiria;Leiria;Portugal;branco;vermelho
 PT;2;Barlavento;Portimão;Portugal;preto;branco
 PT;2;Serra da Estrela;Covilhã;Portugal;verde;branco
 PT;2;Terras do Móvel;Paços de Ferreira;Portugal;amarelo;verde
 PT;2;Freita;Arouca;Portugal;amarelo;azul
-PT;2;Sousa;Penafiel;Portugal;vermelho;preto
+PT;2;Mozinho;Penafiel;Portugal;vermelho;preto
 PT;2;Caramulo;Tondela;Portugal;verde;amarelo
 PT;2;Terras de Santa Maria;Santa Maria da Feira;Portugal;azul;branco
 PT;2;Convento;Mafra;Portugal;amarelo;verde
@@ -271,7 +271,7 @@ CL;1;Santiago Alameda;Santiago;Chile;branco;preto
 CL;1;Santiago Oriente;Santiago;Chile;azul;vermelho
 CL;1;Santiago Precordillera;Santiago;Chile;branco;azul
 CL;1;Biobío;Concepción;Chile;roxo;branco
-CL;1;Loa;Calama;Chile;laranja;preto
+CL;1;Topáter;Calama;Chile;laranja;preto
 CL;1;Valparaíso Puerto;Valparaíso;Chile;verde;branco
 CL;1;Ciudad Jardín;Viña del Mar;Chile;amarelo;azul
 CL;1;Cachapoal;Rancagua;Chile;celeste;branco

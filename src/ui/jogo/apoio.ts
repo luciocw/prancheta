@@ -17,6 +17,7 @@ export const linhasComNomes = (
         nome: c.nome,
         sigla: c.sigla,
         cores: c.cores,
+        escudo: c.escudo,
         forca: c.prestigio,
         ordemInicial: 0,
       },

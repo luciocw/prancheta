@@ -64,20 +64,20 @@ O jogador dirige um time de um país. As ligas dos outros países rodam em simul
 - 4 grupos de 4, turno e returno (6 rodadas). Dois primeiros avançam.
 - Quartas e semifinais em ida e volta (placar agregado, depois pênaltis). Final em jogo único.
 
-### Copa Sul-Americana de Clubes (segundo escalão)
+### Copa Austral (segundo escalão)
 
 - 16 times que ficaram logo abaixo das vagas principais. Mata-mata em ida e volta desde as oitavas, final única.
 
-### Copa dos Campeões da Europa
+### Taça do Velho Continente
 
 - 16 times: Inglaterra 4, Espanha 4, Itália 3, Alemanha 3, Portugal 2.
 - Mesmo formato da Taça das Américas.
 
-### Taça Europa (segundo escalão)
+### Copa Boreal (segundo escalão)
 
 - 16 times, mata-mata em ida e volta, final única.
 
-### Taça Intercontinental
+### Taça dos Dois Mundos
 
 - Campeão sul-americano contra campeão europeu, jogo único em campo neutro, na última semana da temporada.
 
@@ -91,7 +91,7 @@ Temporada completa com 16 times por divisão: 30 rodadas de liga, em 34 semanas.
 | 2 | livre (pré-temporada) | — |
 | 3–32 | Liga, rodadas 1 a 30 | ver abaixo |
 | 33 | — | Final da Taça das Américas e da Copa dos Campeões |
-| 34 | Taça Intercontinental e fim de temporada | — |
+| 34 | Taça dos Dois Mundos e fim de temporada | — |
 
 | Competição de meio de semana | Semanas |
 |---|---|
@@ -116,7 +116,7 @@ Regras do gerador de calendário:
 
 **Como ficou no motor (Fase 5):**
 
-- Cada semana tem até duas datas: o fim de semana (liga, Supercopa, Intercontinental) vem antes do meio de semana (copas). O caixa anda uma vez por semana, na última data dela.
+- Cada semana tem até duas datas: o fim de semana (liga, Supercopa, Taça dos Dois Mundos) vem antes do meio de semana (copas). O caixa anda uma vez por semana, na última data dela.
 - **Temporada curta**: as ligas jogam só o turno (17 semanas). As copas nacionais e a Supercopa usam a metade da semana da completa (arredondada, mínimo 2) e pagam metade dos prêmios. **As copas continentais e a Intercontinental só existem na temporada completa**: com 8 a 9 datas livres, não cabem grupos, ida e volta e final sem empilhar jogos.
 - As copas continentais só são disputadas no Modo Mundo, quando os países do continente estão todos no jogo (sempre, hoje, porque o Modo Mundo simula os dez países).
 - Jogos sem técnico humano e de competições sem clube humano vão pela simulação rápida (doc 02, seção 4.5); os demais, pelo motor completo. Datas sem jogo de humano passam sozinhas.
@@ -133,22 +133,22 @@ Regras do gerador de calendário:
 | Copa Nacional | 6M | Cada fase avançada paga uma fração crescente |
 | Taça das Américas / Copa dos Campeões | 20M | Paga por fase desde os grupos |
 | Segundo escalão continental | 6M | — |
-| Taça Intercontinental | 5M | — |
+| Taça dos Dois Mundos | 5M | — |
 
-Para os demais países, os valores seguem o fator de riqueza da tabela da seção 1. Os prêmios da Taça das Américas e da Copa dos Campeões da Europa são iguais.
+Para os demais países, os valores seguem o fator de riqueza da tabela da seção 1. Os prêmios da Taça das Américas e da Taça do Velho Continente são iguais.
 
 ## 6. Simulação do mundo
 
-**Simulada em 10/12/2026** com `tools/calibragem/mundo_futebol.py`: 292 clubes, 19 ligas, mercado único entre todos os países, copa nacional e Supercopa em todos eles, as quatro copas continentais e a Taça Intercontinental.
+**Simulada em 10/12/2026** com `tools/calibragem/mundo_futebol.py`: 292 clubes, 19 ligas, mercado único entre todos os países, copa nacional e Supercopa em todos eles, as quatro copas continentais e a Taça dos Dois Mundos.
 
 | Métrica | Resultado |
 |---|---|
 | Os 20 times mais fortes do mundo (média de 6 sementes) | Inglaterra 4,2 · Alemanha 4,1 · Espanha 4,0 · Itália 3,8 · Brasil 3,8 |
-| Taça Intercontinental (6 sementes, 15 temporadas cada) | América do Sul 48 × 42 Europa |
+| Taça dos Dois Mundos (6 sementes, 15 temporadas cada) | América do Sul 48 × 42 Europa |
 | Taça das Américas em 50 temporadas | Brasil 38, Argentina 12 |
-| Copa dos Campeões da Europa em 50 temporadas | Inglaterra 15, Itália 13, Espanha 11, Alemanha 9, Portugal 2 |
-| Copa Sul-Americana de Clubes em 50 temporadas | Brasil 32, Argentina 9, Colômbia 4, Chile 2, Uruguai 2 |
-| Taça Europa em 50 temporadas | Espanha 13, Alemanha 12, Inglaterra 11, Itália 9, Portugal 4 |
+| Taça do Velho Continente em 50 temporadas | Inglaterra 15, Itália 13, Espanha 11, Alemanha 9, Portugal 2 |
+| Copa Austral em 50 temporadas | Brasil 32, Argentina 9, Colômbia 4, Chile 2, Uruguai 2 |
+| Copa Boreal em 50 temporadas | Espanha 13, Alemanha 12, Inglaterra 11, Itália 9, Portugal 4 |
 | Força das primeiras divisões em 50 temporadas | estável: BR 76→75 · EN 76→76 · ES 76→75 · IT 76→76 · DE 76→76 · PT 70→70 · AR 71→71 |
 | Força das segundas divisões em 50 temporadas | sobe devagar e estabiliza por volta da 40ª temporada (média 60,4 → 62,0 na 10ª → 64,2) |
 | Compras por temporada | cerca de 250, um quarto delas entre países |

@@ -9,6 +9,7 @@ import { ordemDaData } from '../../../engine/futebol/carreira/carreira';
 import type { SaveFutebol } from '../../../engine/futebol/jogo/tipos';
 import type { Lado } from '../../../engine/futebol/partida';
 import { totalDeInstantes, type Mudanca } from '../../../engine/futebol/partida';
+import { usePreferencias } from '../../../state/preferencias';
 
 export const VELOCIDADES = [1, 2, 4] as const;
 export type Velocidade = (typeof VELOCIDADES)[number];
@@ -83,7 +84,8 @@ export const useRelogio = (rodada: Rodada) => {
   const total = totalDeInstantes(rodada.minha.resultado.duracao);
   const intervalo = rodada.minha.resultado.duracao.primeiro;
   const [t, setT] = useState(0);
-  const [velocidade, setVelocidade] = useState<Velocidade>(1);
+  const padrao = usePreferencias((p) => p.velocidade);
+  const [velocidade, setVelocidade] = useState<Velocidade>(padrao);
   const [parada, setParada] = useState<Parada>('rodando');
   const [passouIntervalo, setPassouIntervalo] = useState(false);
   const msPorLance = (SEGUNDOS_EM_1X * 1000) / total / velocidade;

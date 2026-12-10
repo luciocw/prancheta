@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import {
@@ -19,6 +19,7 @@ import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { dinheiro, pessoas } from '../../jogo/dinheiro';
 import { useNomeDaCompeticao } from '../../jogo/NomeDaCompeticao';
+import { tocar } from '../../som';
 import { PainelDeMudancas } from './PainelDeMudancas';
 import { comMudanca, prepararAoVivo, useRelogio, VELOCIDADES, type Rodada } from './useRodada';
 import estilos from './RodadaAoVivo.module.css';
@@ -60,6 +61,25 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const visitante = save.clubes[minha.partida.visitante];
   const bilheteria = bilheteriaDoJogo(save, minha.partida.mandante, minha.partida.visitante);
   const ultimoGol = [...eventos].reverse().find((e) => e.evento.tipo === 'gol');
+
+  // Som (doc 05, seção 9): apito no começo e no fim, torcida ou murmúrio a cada gol.
+  const meuLado = rodada.vezes[0]?.lado ?? 0;
+  const ouvido = useRef({ gols: [0, 0], comecou: false, acabou: false });
+  useEffect(() => {
+    const o = ouvido.current;
+    if (!o.comecou) {
+      o.comecou = true;
+      tocar('apitoInicial');
+    }
+    const outro = meuLado === 0 ? 1 : 0;
+    if (placar[meuLado] > (o.gols[meuLado] ?? 0)) tocar('golNosso');
+    else if (placar[outro] > (o.gols[outro] ?? 0)) tocar('golContra');
+    o.gols = [placar[0], placar[1]];
+    if (relogio.parada === 'fim' && !o.acabou) {
+      o.acabou = true;
+      tocar('apitoFinal');
+    }
+  }, [placar, meuLado, relogio.parada]);
 
   const textoDoRelogio =
     relogio.parada === 'fim'
@@ -129,16 +149,33 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         <div className={estilos.placar}>
           {mandante !== undefined && (
             <span className={estilos.timeDoPlacar}>
-              <Escudo sigla={mandante.sigla} cores={mandante.cores} tamanho={40} />
+              <Escudo
+                sigla={mandante.sigla}
+                cores={mandante.cores}
+                escudo={mandante.escudo}
+                tamanho={40}
+              />
               <span>{mandante.nome}</span>
             </span>
           )}
           <span className={estilos.numeros}>
-            {placar[0]} <span aria-hidden="true">×</span> {placar[1]}
+            {/* A chave muda a cada gol: o número "vira" como placar de ripas (doc 05, seção 8). */}
+            <span key={`c${String(placar[0])}`} className={placar[0] > 0 ? estilos.gol : undefined}>
+              {placar[0]}
+            </span>{' '}
+            <span aria-hidden="true">×</span>{' '}
+            <span key={`f${String(placar[1])}`} className={placar[1] > 0 ? estilos.gol : undefined}>
+              {placar[1]}
+            </span>
           </span>
           {visitante !== undefined && (
             <span className={estilos.timeDoPlacar}>
-              <Escudo sigla={visitante.sigla} cores={visitante.cores} tamanho={40} />
+              <Escudo
+                sigla={visitante.sigla}
+                cores={visitante.cores}
+                escudo={visitante.escudo}
+                tamanho={40}
+              />
               <span>{visitante.nome}</span>
             </span>
           )}

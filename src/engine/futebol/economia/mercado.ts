@@ -193,6 +193,30 @@ const novoJogadorDeFora = (
   return j;
 };
 
+/**
+ * Depois de cada sessão, nenhum clube da IA fica abaixo do mínimo: completa com jogadores de
+ * fora, um pouco abaixo da faixa da divisão (como na virada da temporada).
+ */
+const completarElencosDaIA = (r: Rascunho, rng: Rng): void => {
+  for (const c0 of Object.values(r.clubes)) {
+    if (ehHumano(r.save, c0)) continue;
+    const [min, max] = faixaDoClube(r.save, c0);
+    while ((r.clubes[c0.id]?.elenco.length ?? ECONOMIA.elencoMinimoIA) < ECONOMIA.elencoMinimoIA) {
+      const novo = novoJogadorDeFora(
+        r,
+        rng,
+        c0.pais,
+        rng.escolher<PosicaoFutebol>(['D', 'D', 'M', 'M', 'A']),
+        rng.gauss((min + max) / 2 - 8, 3),
+        rng.inteiro(22, 29),
+      );
+      const atual = r.clubes[c0.id];
+      if (atual === undefined) break;
+      r.clubes[c0.id] = { ...atual, elenco: [...atual.elenco, novo.id] };
+    }
+  }
+};
+
 /** A lista de transferências cresce com o número de clubes (os números de base são para 64). */
 export const escalaDoMundo = (save: SaveFutebol): number =>
   Math.max(1, Object.keys(save.clubes).length / 64);
@@ -257,10 +281,13 @@ const montarLista = (r: Rascunho, rng: Rng): ItemDoMercado[] => {
       lista.push({ jogadorId: j.id, clubeId: c.id, preco: preco(j) });
     if (c.financas.saldo < 0) {
       let falta = -c.financas.saldo;
+      // Conta quem já foi para a lista: o elenco não pode cair abaixo do mínimo da IA.
+      let restantes = elenco.length - Math.max(0, excesso);
       for (const j of [...elenco].sort((a, b) => valorDoJogador(b) - valorDoJogador(a))) {
-        if (falta <= 0 || elenco.length <= ECONOMIA.elencoMinimoIA) break;
+        if (falta <= 0 || restantes <= ECONOMIA.elencoMinimoIA) break;
         if (lista.some((m) => m.jogadorId === j.id)) continue;
         lista.push({ jogadorId: j.id, clubeId: c.id, preco: preco(j) });
+        restantes -= 1;
         falta -= valorDoJogador(j) * ECONOMIA.vendaExterior;
       }
     }
@@ -479,6 +506,7 @@ export const depoisDaSemana = (save: SaveFutebol): SaveFutebol => {
   const meio = Math.floor(save.calendario.length / 2);
   if (save.dataAtual === meio) {
     lista = sessaoDaIA(r, rng, lista, propostas);
+    completarElencosDaIA(r, rng);
     completarComDeFora(r, rng, lista, 0);
   }
   propostasPelosAVenda(r, rng, propostas);
@@ -500,6 +528,7 @@ export const mercadoDoInicio = (save: SaveFutebol): SaveFutebol => {
   const propostas: Proposta[] = [];
   let lista = montarLista(r, rng);
   lista = sessaoDaIA(r, rng, lista, propostas);
+  completarElencosDaIA(r, rng);
   // A IA comprou da lista: o técnico humano ainda encontra pelo menos 30 nomes.
   completarComDeFora(r, rng, lista, 0);
   return fechar(r, {

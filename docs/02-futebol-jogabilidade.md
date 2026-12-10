@@ -338,6 +338,7 @@ O que mudou em relação ao plano:
 - **Fase 5: custos operacionais de 35% para 38%**, com o mundo inteiro e as copas no motor. Copas nacionais e continentais trouxeram bilheteria e prêmios que o teste da Fase 3 não tinha. Resultado médio em 10 temporadas (A / B / C / D): +24% / +18% / +9% / +11%. A Série A fica acima da meta porque os 4 a 6 clubes nas copas continentais recebem até 20M por temporada; a mediana dos demais fica dentro da faixa. Com 45%, a Série D ia a zero e os elencos encolhiam para 17. Maior caixa 1,24× a receita, no máximo 1 clube com 12+ semanas no vermelho, elencos de 18 a 27.
 - **Fase 5: limite de 28 no elenco da IA.** Na virada de temporada, a IA com mais de 28 jogadores libera os veteranos (29+ anos) mais fracos. Sem isso, os clubes ricos das copas chegavam a 33.
 - **Fase 5: Modo Clássico (8 divisões, 6 temporadas, `tests/calibragem/economia.test.ts`)**: Força por divisão estável (76,6 → 75,6 na 1ª; 26,5 → 26,2 na 8ª), no máximo 3 de 160 clubes com 12+ semanas no vermelho, elencos de 18 a 26. As divisões 5 a 8 usam a economia da Série D multiplicada por 0,6 / 0,4 / 0,25 / 0,15.
+- **Fase 6: elenco mínimo da IA garantido.** A venda por caixa negativo passou a contar quem sobra no elenco, e depois das sessões de mercado um clube da IA com menos de 20 jogadores completa o elenco com jogadores de fora (Força em torno de 8 abaixo do meio da divisão, 22 a 29 anos). Sem isso, no Modo Clássico alguns clubes das divisões de baixo caíam para 17. Medido de novo: Mundo, resultado médio A / B / C / D +25% / +20% / +10% / +10%, maior caixa 1,24×, elencos de 20 a 27; Clássico, Força 76,6 → 75,2 na 1ª e 26,5 → 26,2 na 8ª, 3 de 160 clubes no vermelho, elencos de 20 a 27.
 - **Renovação** (ponto aberto 2): o jogador do técnico humano pede o salário da Força atual, com pelo menos 10% de aumento sobre o que ganha. Contrato vencido sem renovação: ele sai de graça no fim da temporada. Os clubes da IA renovam sozinhos, pelo salário da Força.
 - **Moral do time** (usada no motor de partida): baixa com 2 ou mais semanas de caixa no vermelho; alta com 2 vitórias nos 3 últimos jogos; baixa com 2 derrotas nos 3 últimos; normal no resto.
 - **Lista de transferências**: depois de a IA comprar nas sessões de mercado, a lista é completada com jogadores de fora até ter 30 nomes a cada 64 clubes do mundo, para o técnico humano sempre ter opções.
@@ -513,7 +514,7 @@ A subida tem dois eixos, e o técnico pode avançar por qualquer um:
 | 5 | Meio de tabela da Série A e das grandes ligas europeias; grandes da Argentina e de Portugal | 60 a 78 |
 | 6 | **Elite mundial**: os grandes da Série A do Brasil e os grandes de Inglaterra, Espanha, Itália e Alemanha | 78 a 100 |
 
-A **elite mundial** não é só europeia: os grandes da Série A do Brasil têm o mesmo status, a mesma faixa de Força e o mesmo prestígio dos grandes da Europa (doc 03, seção 1). Dá para fazer a carreira inteira no Brasil e chegar ao topo, e a Taça Intercontinental é um confronto de iguais.
+A **elite mundial** não é só europeia: os grandes da Série A do Brasil têm o mesmo status, a mesma faixa de Força e o mesmo prestígio dos grandes da Europa (doc 03, seção 1). Dá para fazer a carreira inteira no Brasil e chegar ao topo, e a Taça dos Dois Mundos é um confronto de iguais.
 
 Quem começa em outro país entra na última divisão daquele país, no degrau correspondente.
 

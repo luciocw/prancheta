@@ -51,7 +51,7 @@ Colunas: `liga;divisao;grupo;nome;cidade;cor1;cor2`
 | MX | Liga Mexicana | 10 |
 | DE | Liga Alemã 1 e 2 | 14 + 16 |
 | AT | Liga Austríaca 1 e 2 | 8 + 8 |
-| BR | Superliga Brasil D1, D2 e D3 | 16 + 16 + 24 |
+| BR | Grande Liga Brasileira D1, D2 e D3 | 16 + 16 + 24 |
 
 ### `data/futebol-classico.csv` (160 times)
 
@@ -108,18 +108,18 @@ O elenco é gerado em volta dessa média, com desvio de ±6 e um ou dois jogador
 |---|---|
 | Série A, B, C, D · Copa Nacional · Supercopa | Campeonatos e copas nacionais |
 | Primeira e Segunda Divisão (demais países) | Ligas nacionais |
-| Taça das Américas · Copa Sul-Americana de Clubes | Torneios continentais sul-americanos |
-| Copa dos Campeões da Europa · Taça Europa | Torneios continentais europeus |
-| Taça Intercontinental | Final entre continentes |
+| Taça das Américas · Copa Austral | Torneios continentais sul-americanos |
+| Taça do Velho Continente · Copa Boreal | Torneios continentais europeus |
+| Taça dos Dois Mundos | Final entre continentes |
 | Primeira a Oitava Divisão · Grande Copa (Modo Clássico) | Pirâmide única e copa com todos os clubes |
 | Liga Nacional · Grande Bowl | NFL |
 | Liga da Primavera · Bowl da Primavera | UFL |
 | Liga Mexicana · Tazón Nacional | LFA |
-| Liga Alemã · Bowl Alemão | GFL |
-| Liga Austríaca · Bowl Austríaco | AFL |
-| Superliga Brasil D1, D2 e D3 · Bowl do Norte · Bowl do Sul · Bowl Cruzeiro do Sul | Superliga D1 (a pirâmide de três divisões é criação do jogo) |
+| Liga Alemã · Bowl do Reno | GFL |
+| Liga Austríaca · Bowl do Danúbio | AFL |
+| Grande Liga Brasileira D1, D2 e D3 · Bowl do Norte · Bowl do Sul · Bowl Cruzeiro do Sul | Superliga D1 (a pirâmide de três divisões é criação do jogo) |
 
-"Copa Sul-Americana" e "Taça Intercontinental" são descritivos, mas próximos de nomes oficiais: incluir na checagem da Fase 9. A final brasileira do gridiron chamava-se "Bowl Nacional" e foi trocada por "Bowl Cruzeiro do Sul", porque a final real da segunda divisão usa um nome quase igual. "Liga Nacional" também já foi nome de uma liga real de futebol americano no Brasil; no jogo ela designa a liga dos EUA, mas vale reavaliar.
+**Trocas da segunda conferência (10/12/2026, Fase 6).** "Copa Sul-Americana de Clubes" era o nome oficial exato do torneio real; "Taça Intercontinental" é o nome atual em português da copa mundial de clubes jogada todo ano desde 2024; "Copa dos Campeões da Europa" era quase o nome antigo da copa europeia real; "Taça Europa" lembrava o nome antigo do segundo torneio europeu; "Superliga" é marca de outra confederação e quase o nome da liga real de futebol americano no Brasil; "Bowl Alemão" e "Bowl Austríaco" eram traduções literais das finais reais. Viraram, nesta ordem: Copa Austral, Taça dos Dois Mundos, Taça do Velho Continente, Copa Boreal, Grande Liga Brasileira, Bowl do Reno e Bowl do Danúbio. A consulta às bases de marcas (INPI, EUIPO, USPTO) exige sessão interativa e não pôde ser feita daqui: fica para a Fase 9, feita à mão. A final brasileira do gridiron chamava-se "Bowl Nacional" e foi trocada por "Bowl Cruzeiro do Sul", porque a final real da segunda divisão usa um nome quase igual. "Liga Nacional" também já foi nome de uma liga real de futebol americano no Brasil; no jogo ela designa a liga dos EUA, mas vale reavaliar.
 
 ## 6. Referências de formato (dezembro de 2026)
 

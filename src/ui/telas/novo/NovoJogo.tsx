@@ -1,11 +1,15 @@
-import { useState, type SubmitEvent } from 'react';
+import { Suspense, use, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PacoteDeEdicoes } from '../../../data/edicoes';
+import { useDicas } from '../../../state/dicas';
+import { lerEdicoesSalvas } from '../../../state/leitura';
 import { Link, useNavigate } from 'react-router';
 import { PAISES_FUTEBOL, type PaisFutebol } from '../../../data/tipos';
 import { clubesDoModo, MAX_HUMANOS, novoJogo } from '../../../engine/futebol/jogo/novo';
 import type { ModoFutebol } from '../../../engine/futebol/jogo/tipos';
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
+import { Escolha } from '../../componentes/Escolha';
 import comum from '../../componentes/comum.module.css';
 import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import estilos from './NovoJogo.module.css';
@@ -14,46 +18,6 @@ const novaSemente = (): number => {
   const v = new Uint32Array(1);
   crypto.getRandomValues(v);
   return v[0] ?? Date.now();
-};
-
-type Opcao<T extends string> = { valor: T; rotulo: string; emBreve?: boolean };
-
-const Escolha = <T extends string>({
-  legenda,
-  opcoes,
-  valor,
-  aoMudar,
-}: {
-  legenda: string;
-  opcoes: readonly Opcao<T>[];
-  valor: T;
-  aoMudar: (v: T) => void;
-}) => {
-  const { t } = useTranslation();
-  return (
-    <fieldset className={estilos.grupo}>
-      <legend className={comum.rotulo}>{legenda}</legend>
-      <div className={estilos.opcoes}>
-        {opcoes.map((o) => (
-          <button
-            key={o.valor}
-            type="button"
-            className={comum.secundario}
-            aria-pressed={valor === o.valor}
-            disabled={o.emBreve === true}
-            onClick={() => {
-              aoMudar(o.valor);
-            }}
-          >
-            {o.rotulo}
-            {o.emBreve === true && (
-              <small className={estilos.emBreve}>{t('abertura.emBreve')}</small>
-            )}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
 };
 
 type Cadastro = { nome: string; inicio: 'sorteio' | 'livre'; clubeId: string | null };
@@ -65,6 +29,7 @@ const CadastroDeTecnico = ({
   indice,
   cadastro,
   modo,
+  edicoes,
   ocupados,
   aoMudar,
   aoRemover,
@@ -72,13 +37,14 @@ const CadastroDeTecnico = ({
   indice: number;
   cadastro: Cadastro;
   modo: ModoFutebol;
+  edicoes: PacoteDeEdicoes;
   ocupados: ReadonlySet<string>;
   aoMudar: (c: Cadastro) => void;
   aoRemover: (() => void) | null;
 }) => {
   const { t } = useTranslation();
   const piramide = modo.tipo === 'classico' ? 'CLASSICO' : modo.pais;
-  const todos = clubesDoModo(modo).filter(
+  const todos = clubesDoModo(modo, edicoes).filter(
     (c) => modo.tipo === 'classico' || c.dados.pais === modo.pais,
   );
   const divisoes = [...new Set(todos.map((c) => c.divisao))].sort((a, b) => a - b);
@@ -155,7 +121,7 @@ const CadastroDeTecnico = ({
                     aoMudar({ ...cadastro, clubeId: c.id });
                   }}
                 >
-                  <Escudo sigla={c.sigla} cores={c.cores} />
+                  <Escudo sigla={c.sigla} cores={c.cores} escudo={c.escudo} />
                   <span className={estilos.nomeClube}>{c.nome}</span>
                   <span className={comum.suave}>{c.cidade}</span>
                 </button>
@@ -174,7 +140,16 @@ const CadastroDeTecnico = ({
 };
 
 /** Novo jogo: esporte, modo, país, técnicos (até 4), início e duração (doc 06, seção 1). */
-export const NovoJogo = () => {
+/** As edições do editor de times valem para novos jogos (doc 06). */
+export const NovoJogo = () => (
+  <Suspense fallback={<main aria-busy="true" />}>
+    <ComEdicoes />
+  </Suspense>
+);
+
+const ComEdicoes = () => <Formulario edicoes={use(lerEdicoesSalvas())} />;
+
+const Formulario = ({ edicoes }: { edicoes: PacoteDeEdicoes }) => {
   const { t } = useTranslation();
   const navegar = useNavigate();
   const definir = useJogo((s) => s.definir);
@@ -208,7 +183,9 @@ export const NovoJogo = () => {
       })),
       modo,
       duracao,
+      edicoes,
     });
+    useDicas.getState().zerar();
     definir(save);
     void navegar('/sorteio');
   };
@@ -276,6 +253,7 @@ export const NovoJogo = () => {
             indice={i}
             cadastro={c}
             modo={modo}
+            edicoes={edicoes}
             ocupados={
               new Set(
                 cadastros.flatMap((x, k) => (k !== i && x.clubeId !== null ? [x.clubeId] : [])),

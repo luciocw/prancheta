@@ -1,6 +1,6 @@
 # Checagem de nomes dos times
 
-Primeira conferência feita em 09/12/2026. **Falta a segunda conferência**, descrita no fim deste arquivo.
+Primeira conferência feita em 09/12/2026. Segunda conferência feita em 10/12/2026 (Fase 6), com busca na web nome a nome: ver "Segunda conferência" no fim deste arquivo. Falta a consulta às bases de marcas, feita à mão, na Fase 9.
 
 ## Como foi feita a primeira conferência
 
@@ -234,3 +234,41 @@ Fazer antes da Fase 6 (quando os nomes ganham escudo e aparecem em material de d
 4. Consulta de marcas (INPI, EUIPO, USPTO) para "Prancheta" e para os nomes de ligas e torneios (doc 09, seção 5).
 5. Registrar aqui cada troca com a data e o motivo.
 6. Depois de qualquer troca, rodar a validação dos CSV (nome único por modo, cores da paleta, contagem por divisão) e gerar de novo `data/futebol-classico.csv` e as peças de `brand/loja/`.
+
+## Segunda conferência (10/12/2026, Fase 6)
+
+**Método.** Busca na web nome a nome (`"<nome>" + cidade + esporte`), começando pelos grupos que a primeira conferência não cobriu: os 64 nomes do Brasil (com os de São Paulo primeiro), os 76 de Portugal, Argentina e Chile, e os 40 dos EUA (apelidos universitários de M a Z, times da liga de primavera de 2026 e as praças anunciadas para 2027 e 2028). Cerca de 160 consultas.
+
+### Trocas no futebol (9)
+
+| Antes | Agora | Motivo |
+|---|---|---|
+| Capibaribe (Recife) | Tejipió | A: nome do clube grande da própria cidade |
+| Guaicurus (Campo Grande) | Anhanduí | A: clube ativo na base estadual |
+| Chapada EC (Cuiabá) | Coxipó EC | A: clube de Chapada dos Guimarães na primeira divisão estadual |
+| Atalaia (Aracaju) | Coroa do Meio | A: clube amador do bairro, citado em 2015 |
+| Berço (Guimarães) | Citânia | A: clube ativo no quarto nível português |
+| Sousa (Penafiel) | Mozinho | A: clube distrital campeão da série em 2025/26 |
+| Foz do Douro (Porto) | Castelo do Queijo | A: clube "F.C. Foz" nas ligas de base do Porto |
+| Lis (Leiria) | Pinhal de Leiria | B: apelido do clube principal da cidade |
+| Loa (Calama) | Topáter | B: nome de origem e apelido da torcida do clube da cidade |
+
+### Trocas no gridiron (3)
+
+| Antes | Agora | Motivo |
+|---|---|---|
+| Minnesota Blizzard | Minnesota Tundra | A: time semiprofissional de futebol indoor em atividade em St. Paul |
+| Colorado Springs Summit | Colorado Springs Pikes | A: time profissional de futebol feminino no mesmo estado desde 2026 |
+| Rhode Island Anchors | Rhode Island Quahogs | B: apelido de faculdade do mesmo estado, e o time real novo da cidade tem tema marítimo |
+
+### Mantidos com risco baixo, depois da busca
+
+- Brasil: Alviverde Paulista (mantido de propósito, ver acima), Sorocabano, Andorinhas, Dunas, Borborema, Vale do Aço, Agreste, Jalapão, Tambaú.
+- Portugal, Argentina e Chile: Serra da Estrela, Algarve, Paternal, Mataderos, Floresta, Caballito, Cuyo, Iberá, Cachapoal, Ciudad Jardín, Jardín Tucumán; e os mantidos de propósito pela cor e pela cidade.
+- EUA: San Francisco Fog, Philadelphia Liberty, Washington Statesmen, Cincinnati Rivermen, Las Vegas Jackpots, New Orleans Krewe.
+
+### Nomes das competições
+
+Sete trocas por risco de marca, registradas no doc 09, seção 5: Copa Austral, Taça dos Dois Mundos, Taça do Velho Continente, Copa Boreal, Grande Liga Brasileira, Bowl do Reno e Bowl do Danúbio. "Prancheta" não aparece como jogo ou aplicativo nas lojas nem no Steam; é palavra comum, o que dificulta registrar, mas reduz o risco de conflito.
+
+**Limite.** A busca pega mal os times amadores sem presença na web, e as bases de marcas pedem sessão interativa. Na Fase 9: conferir as listas de filiados das federações estaduais e distritais e fazer a consulta de marcas à mão.

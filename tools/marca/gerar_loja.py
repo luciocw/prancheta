@@ -1,7 +1,7 @@
 """Gera as peças para loja de aplicativos (docs/05, seção 11): cinco capturas de 1290×2796 e o destaque de 1024×500.
 
-As telas são MAQUETES desenhadas a partir do doc 06, com times e jogadores fictícios dos arquivos de dados.
-Quando o jogo existir (Fase 6), trocar por capturas reais mantendo a moldura e as manchetes.
+Desde a Fase 6, as cinco capturas e as telas soltas vêm do jogo real (`npm run capturas`). Este script gera só o
+destaque de 1024×500, que ainda usa as telas desenhadas (maquetes) a partir do doc 06.
 
 Uso: python3 gerar_loja.py <Barlow Condensed: package/files> <IBM Plex Sans: package/files> <IBM Plex Mono: package/files> [saída]
 """
@@ -230,10 +230,6 @@ def gerar(saida):
         prontas[nome] = tela
         corpo = (m.giz(1290, 2796, 0.07) + texto(l1, 645, 250, 150, "b8", PAPEL, -0.01, "meio") + texto(l2, 645, 400, 150, "b8", AMARELO, -0.01, "meio")
                  + celular(tela, 145, 520, 1000) + simbolo(1290 - 170, 2796 - 210, 150, "cor"))
-        with open(os.path.join(saida, f"loja-captura-{i + 1}-{nome}.svg"), "w", encoding="utf-8") as f:
-            f.write(svg(1290, 2796, corpo, f"Prancheta: {l1} {l2}".title(), GRAMADO))
-        with open(os.path.join(saida, f"tela-{nome}.svg"), "w", encoding="utf-8") as f:
-            f.write(svg(W, H, tela, f"Maquete da tela: {nome}"))
     corpo = (m.giz(1024, 500, 0.07) + simbolo(60, 120, 150, "cor") + texto("PRANCHETA", 190, 215, 78, "b8", PAPEL, -0.01) + texto("VOCÊ ESCALA.", 62, 340, 46, "b6", AMARELO, 0.06)
              + texto("A RODADA DECIDE.", 62, 395, 46, "b6", AMARELO, 0.06)
              + celular(prontas["escalacao"], 540, 112, 180, "rotate(-8)") + celular(prontas["rodada"], 672, 52, 205) + celular(prontas["tabela"], 838, 92, 180, "rotate(8)"))

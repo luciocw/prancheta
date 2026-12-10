@@ -171,7 +171,24 @@
   font-family: var(--fonte-numero);
   font-weight: 700;
   color: var(--amarelo-cartao);
-  animation: virar 0.35s ease-out;
+  animation: virar 0.18s ease-out;
+}
+
+.gol {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 4px;
+  animation:
+    virar 0.18s ease-out,
+    acender 0.9s ease-out;
+}
+
+@keyframes acender {
+  0%,
+  60% {
+    background: var(--amarelo-cartao);
+    color: var(--gramado-escuro);
+  }
 }
 
 @keyframes virar {

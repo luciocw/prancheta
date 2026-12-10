@@ -60,7 +60,7 @@ export const TabelaLiga = ({ linhas, sobem, caem, destaque }: Props) => {
             >
               <td className={estilos.num}>{i + 1}</td>
               <td className={estilos.time}>
-                <Escudo sigla={l.sigla} cores={l.cores} tamanho={22} />
+                <Escudo sigla={l.sigla} cores={l.cores} escudo={l.escudo} tamanho={22} />
                 <span className={estilos.nome}>{l.nome}</span>
               </td>
               <td className={`${estilos.num} ${estilos.pontos}`}>{l.pontos}</td>
