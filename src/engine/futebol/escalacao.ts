@@ -146,3 +146,67 @@ export const escalacaoDaIA = (
 };
 
 export const ehPostura = (v: string): v is Postura => POSTURAS.some((p) => p === v);
+
+/**
+ * Muda a formação mantendo os mesmos 11: cada vaga nova recebe, setor por setor, quem rende
+ * mais nela. Sobrando gente de um setor, ela vai para a vaga que faltar.
+ */
+export const reorganizarFormacao = (
+  elenco: readonly JogadorFutebol[],
+  e: Escalacao,
+  formacao: Formacao,
+): Escalacao => {
+  const porId = new Map(elenco.map((j) => [j.id, j]));
+  const livres = e.titulares
+    .map((t) => porId.get(t.jogadorId))
+    .filter((j): j is JogadorFutebol => j !== undefined);
+  const titulares: Titular[] = [];
+  const abertas: PosicaoFutebol[] = [];
+  for (const lugar of ['G', 'D', 'M', 'A'] as const) {
+    const quantas = vagasDaFormacao(formacao).filter((v) => v === lugar).length;
+    const daPosicao = livres
+      .filter((j) => j.posicao === lugar)
+      .sort((a, b) => rendimento(b, lugar) - rendimento(a, lugar))
+      .slice(0, quantas);
+    for (const j of daPosicao) {
+      titulares.push({ jogadorId: j.id, lugar });
+      livres.splice(livres.indexOf(j), 1);
+    }
+    for (let i = daPosicao.length; i < quantas; i++) abertas.push(lugar);
+  }
+  for (const lugar of abertas) {
+    const melhor = [...livres].sort((a, b) => rendimento(b, lugar) - rendimento(a, lugar))[0];
+    if (melhor === undefined) break;
+    titulares.push({ jogadorId: melhor.id, lugar });
+    livres.splice(livres.indexOf(melhor), 1);
+  }
+  const ordem: Record<PosicaoFutebol, number> = { G: 0, D: 1, M: 2, A: 3 };
+  titulares.sort((a, b) => ordem[a.lugar] - ordem[b.lugar]);
+  return { ...e, formacao, titulares };
+};
+
+/** Onde o jogador está na escalação. */
+export type Grupo = 'titular' | 'banco' | 'fora';
+
+export const grupoNaEscalacao = (e: Escalacao, id: string): Grupo => {
+  if (e.titulares.some((t) => t.jogadorId === id)) return 'titular';
+  if (e.banco.includes(id)) return 'banco';
+  return 'fora';
+};
+
+/**
+ * Troca dois jogadores de lugar (tocar num e depois no outro). Quem entra no time herda a
+ * vaga de quem sai; banco e "fora" trocam entre si.
+ */
+export const trocarNaEscalacao = (e: Escalacao, a: string, b: string): Escalacao => {
+  if (a === b) return e;
+  const ga = grupoNaEscalacao(e, a);
+  const gb = grupoNaEscalacao(e, b);
+  const troca = (id: string): string => (id === a ? b : id === b ? a : id);
+  if (ga === 'fora' && gb === 'fora') return e;
+  return {
+    ...e,
+    titulares: e.titulares.map((t) => ({ ...t, jogadorId: troca(t.jogadorId) })),
+    banco: e.banco.map(troca),
+  };
+};

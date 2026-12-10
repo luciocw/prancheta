@@ -1,3 +1,4 @@
+import { zerarParaTemporada } from './jogadores';
 import { Rng } from '../../core/rng';
 import type { LinhaTabela } from '../../core/tabela';
 import { criarCompeticaoLiga, montarCalendario } from './calendario';
@@ -81,6 +82,8 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     clubes,
     competicoes,
     calendario: montarCalendario(Object.values(competicoes)),
+    jogadores: Object.fromEntries(Object.entries(save.jogadores).map(([id, j]) => [id, zerarParaTemporada(j)])),
+    ultimosJogos: {},
     historico,
   };
 };

@@ -421,7 +421,47 @@ export const simularPartida = (
   opcoes: OpcoesPartida,
   rng: Rng,
   mudancas: readonly Mudanca[] = [],
-): ResultadoPartida => {
+): ResultadoPartida => executar(times, opcoes, rng, mudancas, null).resultado;
+
+/** Quem está em campo, no banco e quantas trocas cada lado já fez. */
+export type SituacaoEmCampo = {
+  emCampo: Titular[];
+  /** Reservas que ainda podem entrar. */
+  banco: string[];
+  substituicoes: number;
+  postura: Postura;
+  amarelados: string[];
+};
+
+const fotografar = (lado: EstadoLado): SituacaoEmCampo => ({
+  emCampo: lado.emCampo.map((c) => ({ jogadorId: c.jogadorId, lugar: c.lugar })),
+  banco: lado.banco.filter((id) => !lado.saiu.has(id) && !lado.emCampo.some((c) => c.jogadorId === id)),
+  substituicoes: lado.substituicoes,
+  postura: lado.postura,
+  amarelados: [...lado.amarelados],
+});
+
+/**
+ * A situação dos dois lados no começo do instante t, antes das mudanças pedidas para ele.
+ * É o que o técnico vê ao pausar ou no intervalo.
+ */
+export const situacaoNoInstante = (
+  times: readonly [TimeNaPartida, TimeNaPartida],
+  opcoes: OpcoesPartida,
+  rng: Rng,
+  mudancas: readonly Mudanca[],
+  t: number,
+): readonly [SituacaoEmCampo, SituacaoEmCampo] | null =>
+  executar(times, opcoes, rng, mudancas.filter((m) => m.t < t), t).foto;
+
+const executar = (
+  times: readonly [TimeNaPartida, TimeNaPartida],
+  opcoes: OpcoesPartida,
+  rng: Rng,
+  mudancas: readonly Mudanca[],
+  observarEm: number | null,
+): { resultado: ResultadoPartida; foto: readonly [SituacaoEmCampo, SituacaoEmCampo] | null } => {
+  let foto: readonly [SituacaoEmCampo, SituacaoEmCampo] | null = null;
   const lados: [EstadoLado, EstadoLado] = [criarLado(times[0]), criarLado(times[1])];
   const duracao: Duracao = {
     primeiro: 45 + rng.inteiro(1, 3),
@@ -439,6 +479,7 @@ export const simularPartida = (
   let cansado = false;
 
   const jogarInstante = (t: number, minutoDeJogo: number): void => {
+    if (t === observarEm) foto = [fotografar(lados[0]), fotografar(lados[1])];
     for (const m of mudancas) {
       if (m.t === t && aplicarMudanca(lados[m.lado], m.lado, m.escalacao, t, eventos)) sujo = true;
     }
@@ -571,7 +612,8 @@ export const simularPartida = (
             ? 0
             : 1;
   const posseMedia = instantes === 0 ? 0.5 : somaPosse / instantes;
-  return {
+  if (t === observarEm) foto = [fotografar(lados[0]), fotografar(lados[1])];
+  const resultado: ResultadoPartida = {
     gols,
     penaltis,
     vencedor,
@@ -580,6 +622,7 @@ export const simularPartida = (
     participantes: [[...lados[0].participantes], [...lados[1].participantes]],
     posse: [posseMedia, 1 - posseMedia],
   };
+  return { resultado, foto };
 };
 
 /** Setores dos dois times no apito inicial (para a simulação rápida e para a tela de pré-jogo). */

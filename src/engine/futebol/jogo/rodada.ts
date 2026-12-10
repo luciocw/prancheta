@@ -4,6 +4,7 @@ import { forcaDoTime } from '../geracao';
 import { relogioDe, simularPartida, type Lado, type Mudanca, type ResultadoPartida, type TimeNaPartida } from '../partida';
 import type { Escalacao, JogadorFutebol } from '../tipos';
 import { elencoDe } from './consultas';
+import { efeitosDaPartida, passarSemana } from './jogadores';
 import type { ClubeFutebol, DataDoCalendario, JogoDisputado, Marcador, SaveFutebol } from './tipos';
 
 export type PartidaPreparada = {
@@ -99,7 +100,11 @@ export type PartidaJogada = { partida: PartidaPreparada; resultado: ResultadoPar
 export const concluirRodada = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): SaveFutebol => {
   const competicoes = { ...save.competicoes };
   const ultimosJogos = { ...save.ultimosJogos };
+  const jogadores = { ...save.jogadores };
+  const rng = new Rng(save.rng).derivar(`efeitos:${save.temporada}:${save.dataAtual}`);
   for (const { partida, resultado } of jogadas) {
+    const elencos = [save.clubes[partida.mandante]?.elenco ?? [], save.clubes[partida.visitante]?.elenco ?? []] as const;
+    efeitosDaPartida(jogadores, elencos, resultado, rng);
     const comp = competicoes[partida.competicaoId];
     if (comp === undefined) continue;
     const jogo: JogoDisputado = {
@@ -133,10 +138,12 @@ export const concluirRodada = (save: SaveFutebol, jogadas: readonly PartidaJogad
     }
   }
   const dataAtual = save.dataAtual + 1;
+  for (const [id, j] of Object.entries(jogadores)) jogadores[id] = passarSemana(j);
   return {
     ...save,
     competicoes,
     ultimosJogos,
+    jogadores,
     dataAtual,
     situacao: dataAtual >= save.calendario.length ? 'fimDeTemporada' : 'emAndamento',
   };

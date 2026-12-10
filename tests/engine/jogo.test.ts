@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { Rng } from '../../src/engine/core/rng';
+import { situacaoNoInstante, totalDeInstantes } from '../../src/engine/futebol/partida';
+import { chaveNoInstante, parciaisDaRodada, placarAte } from '../../src/engine/futebol/jogo/aoVivo';
 import { clubeDoTecnico, proximoJogo, tabelaDaLiga, ultimosResultados } from '../../src/engine/futebol/jogo/consultas';
 import { ID_HUMANO, novoJogo } from '../../src/engine/futebol/jogo/novo';
 import { concluirRodada, jogarPartida, prepararRodada, simularDataInteira } from '../../src/engine/futebol/jogo/rodada';
@@ -93,5 +96,91 @@ describe('jogo do futebol: uma temporada da Série D', () => {
     const lido = lerSave(copia);
     expect(lido.ok).toBe(false);
     if (!lido.ok) expect(lido.erro).toContain('save.temporada');
+  });
+});
+
+describe('jogadores entre as rodadas', () => {
+  const inicial = novoJogo({ semente: 11, nomeTecnico: 'Y', pais: 'BR', inicio: { tipo: 'sorteio' }, duracao: 'completa' });
+
+  it('quem joga cansa, cartões se acumulam e há lesões e suspensões ao longo da temporada', () => {
+    let s = inicial;
+    let lesionados = 0;
+    let suspensos = 0;
+    let condicaoTitulares = 0;
+    let contagem = 0;
+    while (s.situacao === 'emAndamento') {
+      const rodada = prepararRodada(s);
+      if (rodada === null) break;
+      for (const p of rodada.partidas.slice(0, 4)) {
+        for (const time of p.times) {
+          for (const t of time.escalacao.titulares) {
+            condicaoTitulares += s.jogadores[t.jogadorId]?.condicao ?? 0;
+            contagem++;
+          }
+        }
+      }
+      s = simularDataInteira(s);
+      const todos = Object.values(s.jogadores);
+      lesionados += todos.filter((j) => j.situacao.tipo === 'lesionado').length;
+      suspensos += todos.filter((j) => j.situacao.tipo === 'suspenso').length;
+    }
+    const media = condicaoTitulares / contagem;
+    expect(media).toBeGreaterThan(80);
+    expect(media).toBeLessThan(95);
+    expect(lesionados).toBeGreaterThan(0);
+    expect(suspensos).toBeGreaterThan(0);
+    expect(Object.values(s.jogadores).some((j) => j.amarelos >= 3)).toBe(true);
+    const nova = iniciarNovaTemporada(s);
+    expect(Object.values(nova.jogadores).every((j) => j.amarelos === 0 && j.condicao === 100)).toBe(true);
+  });
+
+  it('a foto do intervalo mostra 11 em campo, o banco e nenhuma troca do humano', () => {
+    const rodada = prepararRodada(inicial);
+    const minha = rodada?.partidas.find((p) => p.humano !== null);
+    if (minha === undefined || minha.humano === null) throw new Error('sem jogo do humano');
+    const r = jogarPartida(minha);
+    const foto = situacaoNoInstante(minha.times, { mando: true, mataMata: false }, new Rng(minha.semente), [], r.duracao.primeiro);
+    const lado = foto?.[minha.humano];
+    expect(lado).toBeDefined();
+    const expulsos = r.eventos.filter((e) => e.tipo === 'vermelho' && e.lado === minha.humano && e.t < r.duracao.primeiro).length;
+    expect(lado?.emCampo).toHaveLength(11 - expulsos);
+    expect(lado?.banco.every((id) => !lado.emCampo.some((c) => c.jogadorId === id))).toBe(true);
+  });
+});
+
+describe('rodada ao vivo', () => {
+  const inicial = novoJogo({ semente: 5, nomeTecnico: 'Z', pais: 'BR', inicio: { tipo: 'sorteio' }, duracao: 'completa' });
+  const rodada = prepararRodada(inicial);
+  if (rodada === null) throw new Error('sem rodada');
+  const jogadas = rodada.partidas.map((partida) => ({ partida, resultado: jogarPartida(partida) }));
+  const principal = jogadas.find((j) => j.partida.humano !== null);
+  if (principal === undefined) throw new Error('sem jogo do humano');
+
+  it('no começo o placar é 0 a 0 e no fim é o placar final', () => {
+    for (const j of jogadas) {
+      expect(placarAte(j.resultado, chaveNoInstante(0, principal.resultado))).toEqual([0, 0]);
+      const fim = chaveNoInstante(totalDeInstantes(principal.resultado.duracao), principal.resultado);
+      expect(placarAte(j.resultado, fim)).toEqual(j.resultado.gols);
+    }
+  });
+
+  it('o placar parcial nunca diminui com o relógio', () => {
+    const total = totalDeInstantes(principal.resultado.duracao);
+    for (const j of jogadas) {
+      let soma = 0;
+      for (let t = 0; t <= total; t++) {
+        const [a, b] = placarAte(j.resultado, chaveNoInstante(t, principal.resultado));
+        expect(a + b).toBeGreaterThanOrEqual(soma);
+        soma = a + b;
+      }
+    }
+  });
+
+  it('a classificação ao vivo usa os placares parciais da divisão', () => {
+    const parciais = parciaisDaRodada(jogadas, Number.POSITIVE_INFINITY, principal.partida.competicaoId);
+    expect(parciais).toHaveLength(8);
+    const liga = inicial.competicoes[principal.partida.competicaoId];
+    if (liga === undefined) throw new Error('sem liga');
+    expect(tabelaDaLiga(inicial, liga, parciais).every((l) => l.jogos === 1)).toBe(true);
   });
 });
