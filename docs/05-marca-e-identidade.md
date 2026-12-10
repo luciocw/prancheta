@@ -1,0 +1,156 @@
+# 05 · Marca e identidade visual
+
+## 1. Conceito
+
+A prancheta do técnico: madeira, clipe de metal, papel já meio amarelado e canetão. Tudo no jogo parece ter sido **anotado à mão por um técnico e impresso num jornal esportivo dos anos 90**. Não é pixel art nem imitação de Windows 98; o retrô vem do papel, da tinta e da tipografia de placar.
+
+O símbolo universal da prancheta, **X e O ligados por uma seta**, serve para os dois esportes. É o fio condutor de toda a identidade.
+
+Três palavras: **direto, artesanal, esportivo**.
+
+## 2. Nome e assinatura
+
+- Nome: **Prancheta**
+- Modos: **Prancheta Futebol** e **Prancheta Gridiron**
+- Assinatura: *"Você escala. A rodada decide."*
+- Para lojas de aplicativos (o nome sozinho é genérico na busca): "Prancheta: Futebol Manager".
+
+## 3. Logo
+
+Rascunho de referência em `brand/logo-conceito.svg`. É um ponto de partida para refinar, não a arte final.
+
+### Símbolo
+
+- Uma prancheta em retrato, cantos arredondados (raio de 12% da largura), proporção 4:5, cor Madeira.
+- Folha de papel por cima, com margem de 8%, cor Papel.
+- Clipe de metal no topo, centralizado, ocupando 40% da largura, cor Metal.
+- No papel, três marcas de canetão: um **X** (Vermelho caneta) embaixo à esquerda, um **O** (Azul caneta) em cima à direita, e uma **seta curva** tracejada (Tinta) ligando o X ao O.
+- Traço do canetão com pontas arredondadas e espessura de 7% da largura.
+
+### Tipografia do logo
+
+- "PRANCHETA" em caixa alta, Barlow Condensed ExtraBold, espaçamento −1%.
+- Versão horizontal: símbolo à esquerda, nome à direita, alinhados pela base do papel.
+- Versão empilhada: símbolo em cima, nome embaixo.
+- Submarca: "FUTEBOL" ou "GRIDIRON" em Barlow Condensed SemiBold, 45% da altura do nome, na cor Gramado.
+
+### Versões obrigatórias
+
+| Versão | Uso |
+|---|---|
+| Colorida sobre Papel | Padrão |
+| Colorida sobre Gramado | Telas de abertura, banners |
+| Uma cor (Tinta) | Impressão, favicon pequeno |
+| Negativa (Papel sobre Tinta) | Modo escuro |
+| Só o símbolo | Ícone do app |
+
+Área de respiro: metade da largura do símbolo em volta. Tamanho mínimo: 24 px de altura para o símbolo.
+
+## 4. Cores
+
+### Paleta da interface
+
+| Nome | Hex | Uso |
+|---|---|---|
+| Papel | `#F2EAD3` | Fundo principal |
+| Papel claro | `#FBF6E6` | Cartões e folhas |
+| Tinta | `#1B1B1F` | Texto, traços |
+| Tinta suave | `#5B574E` | Texto secundário |
+| Linha | `#D8CDAE` | Divisórias, pautas |
+| Gramado | `#1F6B3A` | Cor da marca, cabeçalhos, botão principal |
+| Gramado escuro | `#144A28` | Fundo da rodada ao vivo |
+| Vermelho caneta | `#D23B2A` | Derrota, alerta, cartão vermelho, X |
+| Azul caneta | `#2A4FA8` | Links, informação, O |
+| Amarelo cartão | `#F2C230` | Destaque, gol, cartão amarelo |
+| Madeira | `#B07A45` | Moldura da prancheta, detalhes |
+| Metal | `#8C939B` | Clipe, ícones inativos |
+
+Vitória usa Gramado, empate usa Tinta suave, derrota usa Vermelho caneta. Nunca depender só da cor: sempre junto de letra (V, E, D) ou ícone.
+
+### Modo escuro ("vestiário à noite")
+
+Fundo `#16181A`, cartões `#202326`, texto `#EDE6D0`, Gramado `#2F9A57`. Papel vira detalhe, não fundo.
+
+### Paleta dos uniformes
+
+Os times usam só estas 16 cores, referenciadas pelo nome nos arquivos de dados. A paleta limitada dá unidade visual e cara de jogo antigo.
+
+| Nome | Hex | Nome | Hex |
+|---|---|---|---|
+| preto | `#1B1B1F` | verde | `#2E9E55` |
+| branco | `#FFFDF5` | verde-escuro | `#1F5A3A` |
+| cinza | `#8C939B` | celeste | `#6DB7E8` |
+| vermelho | `#D23B2A` | azul | `#2A5FC4` |
+| grena | `#7A1F2B` | marinho | `#1B2A55` |
+| laranja | `#E8772E` | roxo | `#6A3FA0` |
+| amarelo | `#F2C230` | rosa | `#E77FA8` |
+| ouro | `#C79A3A` | marrom | `#7A4E2D` |
+
+## 5. Tipografia
+
+Todas gratuitas (licença OFL), embutidas no app para funcionar offline.
+
+| Papel | Fonte | Uso |
+|---|---|---|
+| Títulos | **Barlow Condensed** 600/800 | Cabeçalhos, nomes de times em destaque, manchetes |
+| Texto | **IBM Plex Sans** 400/600 | Corpo, botões, tabelas |
+| Números | **IBM Plex Mono** 500/700 | Placar, relógio, dinheiro, Força. Algarismos de largura fixa |
+
+Placar da rodada: IBM Plex Mono Bold em Amarelo cartão sobre Gramado escuro, lembrando placar eletrônico de estádio.
+
+## 6. Escudos e uniformes gerados
+
+Como não há escudos reais, cada time ganha um **escudo gerado** a partir de três dados: formato, padrão e duas cores. O resultado é determinístico (mesmo time, mesmo escudo sempre).
+
+- **Formatos (6)**: redondo, escudo clássico, escudo suíço, losango, hexágono, flâmula.
+- **Padrões (8)**: liso, listras verticais, listras horizontais, faixa diagonal, metades, quartos, faixa central, borda grossa.
+- **Miolo**: sigla de 3 letras do time em Barlow Condensed, na cor de maior contraste.
+- No gridiron, o escudo vira um **capacete** de perfil com a cor 1 no casco e a cor 2 na faixa e na máscara.
+
+O editor de times deixa trocar nome, sigla, cidade, cores, formato e padrão. O jogador pode exportar e importar pacotes de edição em arquivo.
+
+## 7. Ícones e ilustração
+
+- Ícones de traço com espessura constante e pontas arredondadas, como desenhados a canetão. Conjunto base: Lucide, ajustado.
+- Pequenos rabiscos decorativos (setas, círculos em volta de números, sublinhados tortos) para destacar informação, usados com parcimônia.
+- Textura de papel muito sutil no fundo (ruído a 3% de opacidade). Sem sombras realistas, sem gradientes, sem vidro fosco.
+- Cartões têm borda de 1,5 px em Tinta e sombra sólida deslocada de 3 px (estilo impresso), não sombra borrada.
+
+## 8. Movimento
+
+- Gol: o placar pisca em Amarelo cartão e o número "vira" como placar de ripas (180 ms).
+- Mudanças na tabela ao vivo: as linhas trocam de lugar deslizando (250 ms).
+- Navegação: troca de folha, deslizando de lado (200 ms).
+- Respeitar a preferência do sistema por menos movimento.
+
+## 9. Som
+
+Desligado por padrão, com botão fácil de achar. Quatro sons curtos: apito inicial, gol do seu time (torcida), gol contra (murmúrio) e apito final. No gridiron, apito e torcida.
+
+## 10. Tom de voz
+
+Narrador de rádio que já viu de tudo. Frases curtas, humor seco, zero termos técnicos de software.
+
+| Situação | Texto |
+|---|---|
+| Demissão | "A diretoria agradece os serviços prestados." |
+| Caixa no vermelho | "O gerente do banco quer falar com você." |
+| Goleada sofrida | "Dia para esquecer." |
+| Acesso | "Subiu! A cidade não dorme hoje." |
+| Rodada pronta | "Tudo pronto. Bola pro mato que o jogo é de campeonato." |
+
+## 11. Peças gráficas
+
+| Peça | Tamanho | Composição |
+|---|---|---|
+| Ícone do app | 512 e 192 px, com versão maskable | Símbolo centralizado sobre Gramado; zona segura de 80% |
+| Favicon | 32 px e SVG | Símbolo em uma cor |
+| Tela de abertura | 1170×2532 e 2048×2732 | Logo empilhado sobre Gramado escuro, linhas de campo em giz a 10% |
+| Banner do README | 1600×400 | Logo horizontal à esquerda; à direita, recorte da tela da rodada |
+| Prévia social do GitHub | 1280×640 | Logo empilhado, assinatura embaixo, fundo Papel com rabiscos táticos |
+| Imagem de compartilhamento (Open Graph) | 1200×630 | Igual à prévia social |
+| Destaque para loja | 1024×500 | Logo + três telas inclinadas sobre Gramado |
+| Capturas para loja | 1290×2796, 5 telas | Rodada ao vivo, escalação, tabela, mercado, sala de troféus; cada uma com manchete de uma linha |
+| Post de lançamento | 1080×1350 | Manchete de jornal: "VOLTOU." + logo + tela da rodada |
+
+Todas as peças devem ser geradas a partir de SVG versionado na pasta `brand/`.

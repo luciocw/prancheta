@@ -1,0 +1,86 @@
+<p align="center">
+  <img src="brand/logo-conceito.svg" alt="Prancheta" width="560">
+</p>
+
+# Prancheta
+
+Jogo de gestão esportiva no espírito dos managers clássicos dos anos 90: você escala o time, cuida do caixa e assiste à rodada inteira acontecer ao mesmo tempo. Simples de aprender, feito para o celular.
+
+> *Você escala. A rodada decide.*
+
+Dois modos sobre o mesmo motor:
+
+- **Prancheta Futebol**: Brasil (Séries A a D), Inglaterra, Espanha, Itália, Alemanha, Portugal, Argentina, Uruguai, Chile e Colômbia, com copas nacionais e continentais.
+- **Prancheta Gridiron**: futebol americano em seis ligas (EUA, liga de primavera dos EUA, México, Alemanha, Áustria e Brasil), com uma carreira que sobe de liga em liga.
+
+Todos os times, jogadores e competições são fictícios, e o jogo traz um editor para renomear tudo.
+
+## Situação do projeto
+
+**Fase de planejamento concluída. Nenhum código de jogo ainda.** Este repositório contém o plano completo e os dados iniciais. A execução começa pela Fase 0 do [roteiro](docs/08-roteiro.md).
+
+## Como este repositório está organizado
+
+```
+README.md      este arquivo
+CLAUDE.md      instruções para quem (ou o que) for programar
+docs/          o plano do jogo, em 9 documentos
+data/          times dos dois modos, em CSV
+brand/         rascunho do logo e, depois, as peças gráficas
+```
+
+### O plano
+
+| Documento | Conteúdo |
+|---|---|
+| [01 · Visão e pilares](docs/01-visao-e-pilares.md) | O que é o jogo, decisões já tomadas, o que fica de fora |
+| [02 · Futebol: jogabilidade](docs/02-futebol-jogabilidade.md) | Ciclo do jogo, jogador, escalação, motor de partida, mercado, finanças, carreira |
+| [03 · Futebol: competições](docs/03-futebol-competicoes.md) | Ligas, copas, torneios continentais, calendário, premiação |
+| [04 · Futebol americano](docs/04-futebol-americano.md) | As seis ligas, posições, plano de jogo, motor por campanha |
+| [05 · Marca e identidade](docs/05-marca-e-identidade.md) | Logo, cores, tipografia, escudos gerados, tom de voz, peças gráficas |
+| [06 · Interface e experiência](docs/06-ui-ux.md) | Navegação, todas as telas, rodada ao vivo, acessibilidade |
+| [07 · Arquitetura](docs/07-arquitetura.md) | Stack, estrutura de pastas, modelo de dados, save, testes |
+| [08 · Roteiro](docs/08-roteiro.md) | Dez fases, cada uma com branch e critério de pronto |
+| [09 · Nomes e dados](docs/09-nomes-e-dados.md) | Política de nomes fictícios, formato dos CSV, geração de jogadores |
+
+### Os dados
+
+| Arquivo | Conteúdo |
+|---|---|
+| [`data/futebol-times.csv`](data/futebol-times.csv) | 292 times de 10 países, com cidade e cores |
+| [`data/futebol-americano-times.csv`](data/futebol-americano-times.csv) | 140 times de 6 ligas, com conferência, cidade e cores |
+
+Dentro de cada divisão, a ordem das linhas é a ordem de força.
+
+## Como começar a executar
+
+1. Ler o `CLAUDE.md` e os documentos na ordem.
+2. Abrir a branch da Fase 0 (`chore/fundacao-do-projeto`) e seguir o [roteiro](docs/08-roteiro.md).
+3. Cada fase termina com PR para a `main`, publicação no GitHub Pages e teste no celular.
+
+Quando o projeto tiver código, esta seção passa a trazer os comandos de instalação, desenvolvimento, testes e publicação.
+
+## Tecnologia prevista
+
+TypeScript estrito, React, Vite, PWA offline, IndexedDB para os saves, Vitest e Playwright para testes, GitHub Actions e GitHub Pages para publicar. Sem servidor e sem contas. Detalhes em [07 · Arquitetura](docs/07-arquitetura.md).
+
+## Roteiro resumido
+
+| Fase | Entrega |
+|---|---|
+| 0 | Fundação do projeto e PWA publicada |
+| 1 | Motor de liga e de partida do futebol, calibrado |
+| 2 | Jogo jogável com rodada ao vivo |
+| 3 | Finanças, mercado, lesões e evolução |
+| 4 | Carreira do técnico e vários técnicos no mesmo aparelho |
+| 5 | Demais países e copas |
+| 6 | Acabamento visual, editor e acessibilidade |
+| 7 | Gridiron: motor e ligas |
+| 8 | Gridiron: telas, draft, teto salarial |
+| 9 | Revisão geral antes do MVP |
+
+## Avisos
+
+- Projeto independente, sem vínculo com clubes, ligas, federações ou outros jogos.
+- Nomes de ligas reais aparecem na documentação apenas como referência de formato.
+- Licença ainda não definida: todos os direitos reservados até segunda ordem.

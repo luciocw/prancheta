@@ -1,0 +1,47 @@
+# Instruções para programar o Prancheta
+
+## Contexto
+
+O dono do projeto (Lucio) não é programador. Ele dirige o produto e testa no celular e no Mac; todo o código é escrito por você. Explique decisões em português, de forma direta e curta, e avise quando houver mais detalhe disponível.
+
+O plano completo está em `docs/`. **Leia os nove documentos antes de escrever código** e trate-os como a especificação. Se algo no plano parecer errado ou inviável, aponte e proponha a alternativa antes de divergir.
+
+## Ordem de trabalho
+
+1. Siga `docs/08-roteiro.md`, uma fase por vez, na ordem.
+2. Uma branch por fase, com o nome indicado no roteiro (ou outro que descreva o que está sendo construído). Nunca trabalhe direto na `main`.
+3. Ao terminar a fase: confira o critério "Pronto quando", abra o PR, e depois de integrado comece a próxima.
+4. Suba as mudanças no repositório sempre que houver progresso.
+5. Mantenha o `README.md` atualizado: o que o sistema é, como instalar, rodar, testar e publicar.
+
+## Regras de código
+
+- TypeScript `strict`. Proibido `any` e `as`. Use uniões discriminadas e validação na borda (leitura de save e de CSV).
+- Exportações nomeadas. Retornos antecipados. `async/await`.
+- React: componentes puros, nada de `useEffect` para buscar dados, Suspense para leitura assíncrona.
+- `src/engine/` é TypeScript puro: não importa React, DOM, armazenamento, relógio nem `Math.random`. Todo sorteio usa o `Rng` com semente.
+- Domínio em português sem acento nos identificadores (`Clube`, `rodada`, `escalacao`).
+- Todo texto de interface passa por chave de tradução (`src/i18n/pt-BR`).
+- Cores e fontes só pelos tokens de `docs/05-marca-e-identidade.md`. Times usam só a paleta de 16 cores.
+
+## Regras de produto
+
+- Os cinco pilares de `docs/01-visao-e-pilares.md` decidem qualquer dúvida de escopo. Na dúvida, o mais simples vence.
+- Nada de nomes, escudos ou marcas reais de clubes, ligas, torneios ou atletas no jogo. Ver `docs/09-nomes-e-dados.md`.
+- Não use o nome "Elifoot" em nenhum texto do jogo ou de divulgação.
+- Números de balanceamento do plano são valores iniciais: ajuste por simulação até bater as metas de calibragem, e registre no documento o valor final.
+
+## Testes
+
+- Motor sempre com teste. `npm run calibrar` precisa passar antes de qualquer PR que toque no motor.
+- Mudança no formato do save exige migração e teste da migração.
+
+## Commits e PRs
+
+- Conventional Commits em português (`feat: rodada ao vivo com intervalo`).
+- Sem linhas de atribuição a ferramentas de IA em commits e PRs.
+- PR com: o que entrou, como testar no celular, o que ficou para depois.
+
+## Publicação
+
+GitHub Pages via GitHub Actions, a cada integração na `main`. O jogo precisa funcionar em subcaminho (`/prancheta/`) e offline.

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Prancheta — rascunho de logo">
+  <rect width="760" height="300" fill="#F2EAD3"/>
+  <!-- prancheta -->
+  <rect x="40" y="38" width="184" height="230" rx="22" fill="#B07A45" stroke="#1B1B1F" stroke-width="6"/>
+  <!-- papel -->
+  <rect x="58" y="66" width="148" height="186" rx="6" fill="#FBF6E6" stroke="#1B1B1F" stroke-width="4"/>
+  <!-- clipe -->
+  <rect x="95" y="24" width="74" height="40" rx="10" fill="#8C939B" stroke="#1B1B1F" stroke-width="6"/>
+  <circle cx="132" cy="42" r="7" fill="#F2EAD3" stroke="#1B1B1F" stroke-width="4"/>
+  <!-- X -->
+  <g stroke="#D23B2A" stroke-width="13" stroke-linecap="round">
+    <line x1="80" y1="196" x2="112" y2="228"/>
+    <line x1="112" y1="196" x2="80" y2="228"/>
+  </g>
+  <!-- O -->
+  <circle cx="168" cy="112" r="19" fill="none" stroke="#2A4FA8" stroke-width="13"/>
+  <!-- seta -->
+  <path d="M112 186 C 120 150, 132 136, 148 130" fill="none" stroke="#1B1B1F" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 15"/>
+  <path d="M135 128 L150 128 L143 141" fill="none" stroke="#1B1B1F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- nome -->
+  <text x="254" y="168" font-family="'Barlow Condensed','Arial Narrow',Arial,sans-serif" font-weight="800" font-size="78" fill="#1B1B1F">PRANCHETA</text>
+  <text x="257" y="214" font-family="'Barlow Condensed','Arial Narrow',Arial,sans-serif" font-weight="600" font-size="38" letter-spacing="6" fill="#1F6B3A">FUTEBOL</text>
+</svg>

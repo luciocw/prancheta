@@ -1,0 +1,158 @@
+# 07 · Arquitetura técnica
+
+## 1. Stack
+
+| Camada | Escolha | Motivo |
+|---|---|---|
+| Linguagem | TypeScript em modo `strict` | Segurança de tipos de ponta a ponta |
+| Interface | React 19 + Vite | Mesmo ecossistema dos outros projetos do dono |
+| Rotas | React Router (modo biblioteca) | Simples, sem servidor |
+| Estado do jogo | Zustand, com o save como fonte única | Leve; o motor não depende dele |
+| Estilo | CSS Modules + variáveis CSS (tokens do doc 05) | Sem dependência pesada, tema claro e escuro por variável |
+| Persistência | IndexedDB via `idb` | Saves grandes, offline |
+| PWA | `vite-plugin-pwa` (Workbox) | Instalável e offline |
+| Simulação | Web Worker com `comlink` | Rodada sem travar a tela |
+| Testes | Vitest + Testing Library; Playwright para o fluxo principal | — |
+| Qualidade | ESLint (typescript-eslint estrito), Prettier | — |
+| Deploy | GitHub Actions → GitHub Pages | Igual ao Mare Tenebrosum |
+| Tradução | `i18next`, textos em `src/i18n/pt-BR/*.json` | Inglês e espanhol depois |
+
+Sem backend. Sem contas. Sem telemetria na v1.
+
+## 2. Regra de ouro: motor separado da interface
+
+```
+src/
+  engine/            ← TypeScript puro. Proibido importar React, DOM ou Zustand.
+    core/            ← compartilhado pelos dois esportes
+      rng.ts           gerador pseudoaleatório com semente
+      calendario.ts    rodízio, mata-mata, grupos
+      tabela.ts        classificação e desempates
+      financas.ts      receitas, despesas, banco, estádio
+      mercado.ts       valores, propostas, contratos
+      carreira.ts      reputação, confiança, convites
+      geracao.ts       jogadores e nomes
+      temporada.ts     orquestra a semana e a virada de temporada
+    futebol/
+      partida.ts       motor minuto a minuto
+      rapida.ts        simulação resumida
+      escalacao.ts     formações, melhor escalação, IA dos técnicos
+      regras.ts        competições do futebol
+    gridiron/
+      partida.ts       motor por campanha
+      escalacao.ts
+      regras.ts        teto salarial, draft, importados
+  data/              ← times, ligas, paleta, nomes (gerado a partir de /data)
+  state/             ← store, ações, salvar e carregar
+  worker/            ← ponte para rodar o motor fora da thread principal
+  ui/
+    telas/           ← uma pasta por tela do doc 06
+    componentes/     ← Escudo, Placar, LinhaJogador, TabelaLiga, Folha...
+    tema/            ← tokens.css, fontes
+  i18n/
+tests/
+  engine/            ← unitários e de calibragem
+  e2e/
+```
+
+O motor recebe estado e devolve estado novo mais uma lista de eventos. Nunca lê relógio, `Math.random` ou armazenamento.
+
+## 3. Determinismo
+
+- Todo sorteio passa por `Rng` com semente (algoritmo `mulberry32` ou `sfc32`).
+- A semente do save e um contador avançam a cada uso. Mesmo save + mesmas decisões = mesmo resultado.
+- Isso permite testes reproduzíveis, relato de bugs com semente e replays.
+
+## 4. Modelo de dados (resumo)
+
+```ts
+type Esporte = 'futebol' | 'gridiron';
+
+type Jogador = {
+  id: string; nome: string; nacionalidade: string; idade: number;
+  posicao: PosicaoFutebol | PosicaoGridiron;
+  forca: number;            // 1–99
+  condicao: number;         // 0–100
+  moral: 'baixa' | 'normal' | 'alta';
+  disciplina: 'calmo' | 'normal' | 'esquentado';
+  salario: number; contratoAte: number;
+  situacao: Situacao;       // disponível, lesionado, suspenso
+  aVenda: null | { preco: number };
+  importado?: boolean;      // só gridiron
+  stats: StatsTemporada;
+};
+
+type Clube = {
+  id: string; nome: string; sigla: string; cidade: string;
+  cores: [CorUniforme, CorUniforme];
+  escudo: { formato: FormatoEscudo; padrao: PadraoEscudo };
+  ligaId: string; divisao: number; grupo?: string;
+  prestigio: number; elenco: string[];           // ids
+  tatica: TaticaFutebol | PlanoGridiron;
+  financas: { saldo: number; divida: number; ingresso: number; extrato: Lancamento[] };
+  estadio: { capacidade: number; obra: null | { lugares: number; prontoNaSemana: number } };
+  tecnico: { tipo: 'humano'; tecnicoId: string } | { tipo: 'ia' };
+};
+
+type Competicao = {
+  id: string; nome: string;
+  formato: 'liga' | 'mataMata' | 'gruposMataMata';
+  participantes: string[];
+  fases: Fase[];            // rodadas, jogos, resultados
+};
+
+type Save = {
+  versao: number; esporte: Esporte; semente: number; contadorRng: number;
+  temporada: number; semana: number;
+  tecnicos: Tecnico[];
+  clubes: Record<string, Clube>;
+  jogadores: Record<string, Jogador>;
+  competicoes: Record<string, Competicao>;
+  historico: RegistroTemporada[];
+  opcoes: Opcoes;
+};
+```
+
+Uniões discriminadas no lugar de campos opcionais soltos. Nada de `any` nem de `as`.
+
+### Evento de partida
+
+O motor devolve o resultado e uma linha do tempo de eventos (`{ minuto, tipo, clubeId, jogadorId? }`). A rodada ao vivo só **reproduz** essa linha do tempo no relógio; a partida já foi calculada. Se o técnico pausa e muda algo, o motor recalcula do minuto atual em diante com o novo estado.
+
+## 5. Persistência
+
+- Um banco IndexedDB `prancheta`, com as coleções `saves` (até 5 espaços + 1 automático) e `edicoes` (pacotes do editor).
+- Campo `versao` no save e funções de migração encadeadas (`v1→v2→v3`). Nunca quebrar save antigo sem migração.
+- Exportar e importar save como arquivo `.prancheta` (JSON comprimido).
+- Tamanho esperado: 1 a 3 MB por save do futebol com todos os países.
+
+## 6. Dados dos times
+
+- A fonte editável são os CSV em `/data`. Um script (`npm run dados`) valida e gera `src/data/*.ts` tipado.
+- Validações: nome único por modo, cores dentro da paleta, contagem de times por divisão batendo com a tabela de ligas.
+- A ordem das linhas dentro de cada divisão define a força relativa (primeiro = mais forte).
+
+## 7. IA dos técnicos adversários
+
+- Escala sempre a melhor formação disponível entre 3 preferidas do clube.
+- Postura: ofensiva em casa contra time mais fraco, retranca fora contra time mais forte, equilibrada no resto. Muda no intervalo conforme o placar.
+- Mercado: compra quando tem caixa e posição carente; vende quando o saldo fica negativo; nunca deixa o elenco abaixo do mínimo.
+- Nos outros países, a gestão é resumida (só evolução, aposentadoria e reposição).
+
+## 8. Testes e calibragem
+
+- **Unitários**: tabela e desempates, rodízio, finanças, valores de mercado, migrações de save.
+- **Propriedades**: todo calendário gerado tem cada time jogando uma vez por rodada; turno e returno espelhados.
+- **Calibragem**: `npm run calibrar` simula 10.000 partidas e 50 temporadas e imprime as métricas das metas dos docs 02 e 04. Falha se alguma sair da faixa.
+- **Fluxo completo**: Playwright cria jogo, joga 3 rodadas, salva, recarrega e confere o estado.
+- Integração contínua roda lint, tipos, testes e calibragem a cada PR.
+
+## 9. Convenções de código
+
+- Exportações nomeadas, nunca `default`.
+- Funções puras e retornos antecipados.
+- `async/await` em vez de cadeias de `.then`.
+- Componentes React puros; nada de `useEffect` para buscar dados (leitura assíncrona do save via Suspense).
+- Identificadores do domínio em português (`Clube`, `rodada`, `escalacao`), sem acentos. Termos técnicos de programação em inglês.
+- Commits no padrão Conventional Commits, em português, sem linha de atribuição a ferramentas.
+- Uma fase do roteiro por branch e por PR, com nome que diga o que está sendo construído (`feat/motor-de-liga`, `feat/rodada-ao-vivo`).

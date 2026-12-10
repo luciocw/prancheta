@@ -1,0 +1,109 @@
+# 09 · Nomes, dados e cuidados de marca
+
+Este documento não é parecer jurídico. Antes de publicar em loja, vale uma consulta com advogado de propriedade intelectual.
+
+## 1. Política de nomes
+
+O jogo será publicado, então **nada licenciável entra por padrão**:
+
+- Sem nomes, apelidos, escudos, mascotes ou uniformes de clubes reais.
+- Sem nomes de atletas e técnicos reais.
+- Sem nomes de ligas e torneios reais (NFL, UFL, LFA, GFL, AFL, Libertadores, Champions League, Super Bowl, Brasil Bowl etc.). Esses nomes aparecem neste repositório só como referência de formato.
+- "Elifoot" é marca de terceiros: não usar em nome, descrição de loja, telas ou material de divulgação.
+
+O que se usa:
+
+- **Nomes de cidades, regiões, rios e acidentes geográficos**, que são de uso livre.
+- Substantivos comuns e apelidos inventados.
+- A paleta de 16 cores. Combinações de cores lembram clubes da mesma cidade de propósito, mas sem reproduzir desenho de uniforme ou escudo.
+
+O **editor de times** permite que cada jogador renomeie tudo no próprio aparelho e compartilhe pacotes de edição por arquivo. O jogo não distribui pacotes com nomes reais.
+
+## 2. Checagem obrigatória antes do lançamento
+
+Os nomes dos CSV foram criados para soar plausíveis, e por isso alguns podem coincidir com clubes pequenos ou marcas existentes. Na Fase 9:
+
+1. Buscar cada nome + cidade e trocar os que coincidirem com clube, franquia ou marca esportiva ativa.
+2. Conferir os apelidos em inglês do gridiron contra franquias profissionais e universitárias dos EUA.
+3. Consultar o INPI para "Prancheta" na classe de jogos e software.
+4. Registrar as trocas neste documento.
+
+## 3. Arquivos de dados
+
+### `data/futebol-times.csv` (292 times)
+
+Colunas: `pais;divisao;nome;cidade;regiao;cor1;cor2`
+
+| País | Divisões × times | Total |
+|---|---|---|
+| BR | 4 × 16 | 64 |
+| EN, ES, IT, DE, PT, AR | 2 × 16 cada | 192 |
+| UY, CL, CO | 1 × 12 cada | 36 |
+
+### `data/futebol-americano-times.csv` (140 times)
+
+Colunas: `liga;divisao;grupo;nome;cidade;cor1;cor2`
+
+| Código | Liga no jogo | Times |
+|---|---|---|
+| US1 | Liga Nacional | 32 (8 grupos de 4) |
+| US2 | Liga da Primavera | 8 |
+| MX | Liga Mexicana | 10 |
+| DE | Liga Alemã 1 e 2 | 14 + 16 |
+| AT | Liga Austríaca 1 e 2 | 8 + 8 |
+| BR | Superliga Brasil D1 e D2 | 28 + 16 |
+
+### Regras dos dois arquivos
+
+- Separador ponto e vírgula, UTF-8, uma linha por time.
+- **A ordem dentro de cada divisão é a ordem de força**: o primeiro é o favorito, o último é o mais fraco. Nas ligas com grupos, a ordem vale dentro do grupo.
+- Cores só da paleta do doc 05.
+- A sigla de 3 letras é gerada (primeiras consoantes do nome), com ajuste manual quando houver repetição.
+- O escudo (formato e padrão) é sorteado com a semente do nome, e pode ser fixado no CSV depois com duas colunas extras.
+
+### Da ordem à Força
+
+Para uma divisão com `n` times e faixa de Força média `[min, max]` (docs 02 e 04):
+
+```
+forcaMedia(posicao) = max − (max − min) × (posicao / (n − 1))^0,85
+```
+
+O elenco é gerado em volta dessa média, com desvio de ±6 e um ou dois jogadores "estrela" até 8 pontos acima.
+
+## 4. Geração de jogadores
+
+- Nomes fictícios montados por sorteio de **prenome + sobrenome** a partir de listas por nacionalidade. As combinações são aleatórias; nenhuma lista contém nome completo de pessoa real.
+- Listas necessárias (mínimo de 150 prenomes e 250 sobrenomes cada): brasileiro, português, espanhol/hispano-americano, inglês/norte-americano, italiano, alemão/austríaco, e uma lista menor para tcheco, húngaro e eslovaco.
+- No Brasil, 35% dos jogadores usam **apelido** de uma lista própria (uma palavra, ao estilo "Dudu", "Tico", "Chicão"), sem repetir no mesmo clube.
+- Nacionalidade: 85% do país da liga, 15% de países vizinhos ou com tradição de exportar jogadores. No gridiron fora dos EUA, os importados são norte-americanos.
+- Arquivos: `data/nomes/<nacionalidade>-prenomes.txt` e `-sobrenomes.txt`, um nome por linha. Criar na Fase 1.
+
+## 5. Nomes das competições
+
+| No jogo | Inspiração |
+|---|---|
+| Série A, B, C, D · Copa Nacional · Supercopa | Campeonatos e copas nacionais |
+| Primeira e Segunda Divisão (demais países) | Ligas nacionais |
+| Taça das Américas · Copa Sul-Americana de Clubes | Torneios continentais sul-americanos |
+| Copa dos Campeões da Europa · Taça Europa | Torneios continentais europeus |
+| Taça Intercontinental | Final entre continentes |
+| Liga Nacional · Grande Bowl | NFL |
+| Liga da Primavera · Bowl da Primavera | UFL |
+| Liga Mexicana · Tazón Nacional | LFA |
+| Liga Alemã · Bowl Alemão | GFL |
+| Liga Austríaca · Bowl Austríaco | AFL |
+| Superliga Brasil · Bowl Nacional | Superliga D1 |
+
+"Copa Sul-Americana" e "Taça Intercontinental" são descritivos, mas próximos de nomes oficiais: incluir na checagem da Fase 9.
+
+## 6. Referências de formato (dezembro de 2026)
+
+Usadas para desenhar as ligas do gridiron; convém reconferir antes da Fase 7, porque essas ligas mudam todo ano.
+
+- **UFL**: 8 times em 2027 (Columbus, Dallas, DC, Louisville, Orlando, St. Louis e as novas praças do Colorado e de Rhode Island), 10 semanas de temporada regular, 4 nos playoffs; expansão para 10 em 2028 com Oklahoma City e Utah.
+- **LFA**: 10 times anunciados para 2027.
+- **GFL**: redução para 14 times em 2027 e 12 em 2028, conferências Norte e Sul, quartas de final cruzadas, acesso e rebaixamento com a GFL2.
+- **AFL (Áustria)**: 8 times, 10 jogos na temporada regular, semifinais e Austrian Bowl; inclui times de fora da Áustria.
+- **Superliga D1 (Brasil)**: 29 times em 2026 em quatro conferências (Centro-Norte, Nordeste, Sul, Sudeste), Wild Card, finais de conferência, semifinais nacionais e Brasil Bowl; D2 com acesso.
+- **NFL**: 32 times, 17 jogos, 14 times nos playoffs.
