@@ -115,12 +115,31 @@ A busca foi por cidade, em duas consultas amplas, não nome a nome. A busca indi
 
 Os 44 times que já existiam foram só redistribuídos entre as divisões e conferências; os nomes não mudaram.
 
+## Conferência por amostra do gridiron (10/12/2026, com busca na web)
+
+Não é a busca individual dos 444 nomes: foram consultas dirigidas aos nomes de maior risco e às listas de times reais de Alemanha, Hungria, Brasil e ligas alternativas dos EUA.
+
+| Nome | Resultado |
+|---|---|
+| Cuiabá Onças → **Cuiabá Pintados** | trocado: "Onças" é o apelido da seleção brasileira de futebol americano |
+| Joinville Dragões → **Joinville Príncipes** | trocado: há um "Dragons" em atividade na liga brasileira |
+| Nürnberg Knights → **Nürnberg Burgraves** | trocado: existe um "Knights" histórico na mesma região (Francônia) e outro em atividade na segunda divisão alemã |
+| Budapest Hussars | sem conflito encontrado entre os times húngaros |
+| Tampa Bay Corsairs, Dallas Longriders, Washington Statesmen, Philadelphia Liberty | sem time profissional com esses nomes nas ligas consultadas |
+| Minnesota Northmen | "Northmen" foi o nome de um time de 1974 que nunca chegou a jogar com ele em outra cidade; risco baixo, manter em observação |
+| Hannover Mustangs, Oldenburg Stallions, Straubing Hornets | os apelidos existem ou existiram em **outras** cidades alemãs; risco baixo |
+| Rostock Tritons | há um "Tritões" em atividade no Brasil; países e ligas diferentes, risco baixo |
+| Maringá Pioneiros | o time real da cidade tem nome de som parecido e sentido diferente; manter em observação |
+| São José dos Campos Aviadores | há um time ligado à cidade com apelido de aviação em inglês; mesma ideia, nome diferente |
+
+**Observação para o dono do projeto**: nas ligas da Alemanha, da Áustria e dos EUA, muitos apelidos do jogo são sinônimos do apelido do time real da mesma cidade (foi o critério da primeira conferência, para o jogador reconhecer o time). Nomes idênticos não há; a proximidade de ideia é proposital e deve ser reavaliada com orientação jurídica antes de publicar em loja.
+
 ## Mantidos com risco baixo (rever na segunda conferência)
 
 - **Bairros e lugares associados a um clube**: Boedo, Paternal, Caballito, Floresta, Mataderos, Prado, Villa del Cerro, Kiez Hamburg, Iracema, Lanterna, Laguna.
 - **Gentílicos e regiões que também são apelido de torcida**: Bracara, Sado, Friuli, Salento, Brianza, Fuggerstadt, Regios, Tapatíos.
 - **Descritivos de cor**: Alviverde Paulista, Rubro Gaúcho, Avellaneda Rojo, Avellaneda Académico, Milano Rossa, Milano Azzurra, Roma Celeste, Lisboa Encarnada, Lisboa Verde, Invicta Azul.
-- **Apelidos comuns em vários esportes**: Köln Gladiators, Braunschweig Lancers, Nürnberg Knights, Hannover Mustangs, Kiel Corsairs, Tampa Bay Corsairs, Itajaí Corsários, Budapest Hussars, Telfs Minutemen.
+- **Apelidos comuns em vários esportes**: Köln Gladiators, Braunschweig Lancers, Hannover Mustangs, Kiel Corsairs, Tampa Bay Corsairs, Itajaí Corsários, Budapest Hussars, Telfs Minutemen.
 
 ## Segunda conferência (para quem for executar)
 

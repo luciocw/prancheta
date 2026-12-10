@@ -121,12 +121,12 @@ Branch: `chore/revisao-geral`
 | Telas do gridiron | **Feito**: doc 06, seção 3 |
 | Esboços de tela | **Feito** em texto: doc 06, seção 3b. Protótipo navegável fica para a Fase 2 |
 | Textos do jogo | **Feito** como semente: `data/textos/pt-BR.json`. Ampliar na Fase 6 |
-| Valor das decisões no gridiron | **Medido**: plano de jogo vale cerca de +1,5% (doc 04, seção 4). Draft e teto nas mãos do jogador: não medido |
-| Receita semanal do gridiron | **Especificada** (doc 04, seção 6); não simulada semana a semana |
+| Valor das decisões no gridiron | **Medido**: plano de jogo +1,5% e draft cerca de +3% (doc 04, seção 4) |
+| Receita semanal do gridiron | **Simulada** e ajustada (doc 04, seção 6) |
 | Cansaço em campo | **Definido e simulado** (doc 02, seção 4.4b) |
 | Vários técnicos humanos | **Feito**: doc 02, seção 8 |
 | Formato vigente da NFL | **Reconferido** em 10/12/2026 (doc 04, seção 2). Repetir antes da Fase 7 |
-| Segunda conferência dos 444 nomes | **Pendente**: só os 12 novos da Superliga passaram por busca na web. Fazer antes da Fase 6 |
+| Segunda conferência dos 444 nomes | **Parcial**: os 12 novos da Superliga e uma amostra de risco do gridiron passaram por busca na web (5 trocas). A busca nome a nome, sobretudo dos 292 do futebol, continua pendente. Fazer antes da Fase 6 |
 
 ## Depois do MVP (ideias, sem compromisso)
 

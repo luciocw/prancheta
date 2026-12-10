@@ -201,7 +201,10 @@ def playoffs(rng, times):
 def entressafra(rng, times, teto, stats):
     livres = []
     for t in times:
-        t["gestao"] = max(-2, min(2, t["gestao"] * 0.85 + rng.gauss(0, 0.5)))   # qualidade da diretoria, muda devagar
+        if "gestao_fixa" in t:                              # time de um humano: a qualidade das escolhas de draft e de elenco é a dele
+            t["gestao"] = t["gestao_fixa"]
+        else:
+            t["gestao"] = max(-2, min(2, t["gestao"] * 0.85 + rng.gauss(0, 0.5)))   # qualidade da diretoria, muda devagar
         t["ruins"] = t["ruins"] + 1 if t["v"] < 6 else 0
         t["vaga"] = False
         if (t["ruins"] >= 2 or rng.random() < 0.04) and not t.get("protegido"):   # duas temporadas ruins (ou saída espontânea): técnico novo
@@ -331,10 +334,11 @@ def main():
           f"{stats['cortes_teto'] / T:.0f} dispensas por teto, {stats['sem_time'] / T:.0f} jogadores livres sem time, {stats['demissoes'] / T:.1f} trocas de técnico")
 
 
-def teste_humano(T, sementes):
-    """Um técnico humano fixo num time mediano da Liga Nacional: ele domina?"""
+def teste_humano(T, sementes, casos=((0.0, None), (0.03, None), (0.06, None))):
+    """Um técnico humano fixo num time mediano da Liga Nacional: ele domina?
+    Cada caso é (habilidade em campo, qualidade fixa no draft e no elenco ou None para a diretoria da IA)."""
     print(f"Técnico humano num time da Liga Nacional, {T} temporadas, {len(sementes)} carreiras por linha (não é demitido, para medir o teto)")
-    for hab in (0.0, 0.03, 0.06):
+    for hab, gestao in casos:
         vit, tit, po, reps, melhor = [], [], [], [], []
         for s in sementes:
             rng = random.Random(s)
@@ -342,6 +346,8 @@ def teste_humano(T, sementes):
             teto = st.mean(folha(t) for t in times) * G["teto_folga"]
             eu = sorted(times, key=forca_tit)[16]
             eu.update(hab=hab, protegido=True, rep=50)
+            if gestao is not None:
+                eu["gestao"] = eu["gestao_fixa"] = gestao
             stats = dict(demissoes=0, renovados=0, aposentados=0, contratados=0, sem_time=0, cortes_teto=0, draft={r: [] for r in range(7)})
             v, t_, p = [], 0, 0
             for ano in range(T):
@@ -350,12 +356,16 @@ def teste_humano(T, sementes):
                 v.append(eu["v"] + eu["e"] / 2); t_ += camp is eu; p += eu["elim"] > 0
                 entressafra(rng, times, teto, stats)
             vit.append(st.mean(v)); tit.append(t_); po.append(p / T); reps.append(eu["rep"]); melhor.append(max(v))
-        print(f"  habilidade +{hab:.0%}: {st.mean(vit):.1f} vitórias por temporada | playoffs em {st.mean(po):.0%} das temporadas | "
+        print(f"  habilidade +{hab:.1%}" + (f", draft e elenco {gestao:+.0f}" if gestao is not None else "") + f": {st.mean(vit):.1f} vitórias por temporada | playoffs em {st.mean(po):.0%} das temporadas | "
               f"{st.mean(tit):.1f} títulos em {T} temporadas (máximo {max(tit)}) | reputação final {st.mean(reps):.0f}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "humano":
+    if len(sys.argv) > 1 and sys.argv[1] == "gestao":
+        # quanto vale escolher bem no draft e montar bem o elenco: 0 = diretoria média, +1 = boa (um desvio acima), +2 = a melhor da liga
+        teste_humano(int(sys.argv[2]) if len(sys.argv) > 2 else 30, list(range(301, 301 + (int(sys.argv[3]) if len(sys.argv) > 3 else 12))),
+                     casos=((0.0, 0), (0.0, 1), (0.0, 2), (0.015, 1), (0.015, 2)))
+    elif len(sys.argv) > 1 and sys.argv[1] == "humano":
         teste_humano(int(sys.argv[2]) if len(sys.argv) > 2 else 30, list(range(301, 301 + (int(sys.argv[3]) if len(sys.argv) > 3 else 6))))
     else:
         main()

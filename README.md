@@ -79,6 +79,8 @@ python3 tatica_futebol.py              # quanto vale escolher bem a formação e
 python3 planos_gridiron.py             # equilíbrio do plano de jogo do futebol americano
 python3 decisoes_gridiron.py           # quanto vale escolher bem o plano de jogo
 python3 cansaco_futebol.py             # cansaço em campo e valor das substituições
+python3 caixa_gridiron.py              # caixa semana a semana do futebol americano
+python3 economia_gridiron.py gestao    # quanto vale escolher bem no draft
 python3 mundo_gridiron.py              # seis ligas com elenco, importados e finanças
 python3 mundo_gridiron.py freio        # compara freios de dinastia
 python3 mundo_gridiron.py carreira     # técnico humano da Superliga Brasil D3 à Liga Nacional

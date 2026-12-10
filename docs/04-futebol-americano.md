@@ -181,9 +181,25 @@ Ajustes permitidos antes do jogo e no intervalo. Trocar um titular lesionado é 
 | 4 pontos mais forte | 60,8% | 63,4% | +1,4% |
 | 4 pontos mais fraco | 40,8% | 43,1% | +1,1% |
 
-Com o efeito antigo da defesa (×1,08) eram +0,7% a +1,3%. **No gridiron o plano de jogo vale cerca de +1,5%**, menos que a tática do futebol (+2,3% a +3,0%), porque a regra da IA já lê bem o adversário. O resto da vantagem do jogador vem do draft, do teto e do elenco, que não foram medidos em separado. Nas tabelas de carreira (seção 8), a linha realista para um bom jogador fica entre +0% e +3%.
+Com o efeito antigo da defesa (×1,08) eram +0,7% a +1,3%. **No gridiron o plano de jogo vale cerca de +1,5%**, menos que a tática do futebol (+2,3% a +3,0%), porque a regra da IA já lê bem o adversário. O resto da vantagem do jogador vem do draft e do elenco (medidos logo abaixo).
 
 Limite conhecido: a 4ª descida agressiva entrou em quase todos os melhores planos.
+
+### Quanto valem o draft e a montagem do elenco
+
+**Simulado em 10/12/2026** com `python3 economia_gridiron.py gestao 30 12`. O modelo já dava a cada time da IA uma "qualidade de diretoria" (de −2 a +2), que soma 1,5 ponto de Força por unidade a cada calouro e melhora a evolução dos jovens. O teste fixa essa qualidade no time do humano, na Liga Nacional, por 30 temporadas:
+
+| Draft e elenco do jogador | Plano de jogo | Vitórias por temporada | Playoffs | Títulos em 30 temporadas |
+|---|---|---|---|---|
+| Médio (0) | regra da IA | 8,3 | 39% | 0,6 |
+| Bom (+1, um desvio acima da média) | regra da IA | 9,1 | 48% | 1,4 |
+| O melhor da liga (+2) | regra da IA | 9,0 | 49% | 1,4 |
+| Bom (+1) | bem escolhido (+1,5%) | 9,5 | 59% | 2,3 (máximo 6) |
+| O melhor da liga (+2) | bem escolhido (+1,5%) | 9,6 | 57% | 1,7 |
+
+- Escolher bem no draft vale cerca de **+0,8 vitória por temporada**, o mesmo que +3% de Força em campo. Passar de bom para excelente não rende mais: o teto salarial obriga a soltar os bons jogadores depois do contrato de calouro.
+- **Somando plano de jogo e draft, o bom jogador fica em cerca de +4,5%**, na mesma faixa do futebol (+3,5% a +4%). Nas tabelas de carreira da seção 8, a linha de +3% é a referência realista.
+- Nas cinco ligas menores não há draft; lá a vantagem vem do plano de jogo e da escolha dos importados (não medida em separado).
 
 Nenhuma opção domina: cada uma rende quando combina com o elenco ou com o que o adversário faz. Para chegar aqui, o passe ganhou mais jogadas longas (12,5% contra 5% da corrida; antes eram 9% iguais, e o jogo terrestre vencia sempre) e a blitz ficou menos arriscada.
 
@@ -287,11 +303,24 @@ Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar
   | Fonte | Liga Nacional e Primavera | Demais ligas | Quando entra |
   |---|---|---|---|
   | TV e cota da liga | 55% | 10% | parcelas iguais, toda semana da temporada |
-  | Patrocínio | 20% | 50% | parcelas iguais, toda semana |
-  | Bilheteria | 20% | 30% | só em jogo em casa; varia ±25% com a fase do time e o adversário |
-  | Prêmios e playoffs | 5% | 10% | ao fim de cada fase |
+  | Patrocínio | 20% | 55% | metade na semana 1, o resto em parcelas semanais |
+  | Bilheteria | 20% | 30% | só em jogo em casa; varia ±15% com a fase do time |
+  | Prêmios e playoffs | 5% | 5% | no fim da temporada: metade garantida a todos, metade pela campanha |
 
-  Salários saem toda semana da temporada (folha anual ÷ semanas). Custos operacionais: 30% da receita, em parcelas semanais. Fora dos EUA o público é de 500 a 8.000 pessoas. A divisão é uma proposta: o total por temporada é o que foi simulado; o detalhe semanal ainda não.
+  Salários saem toda semana da temporada (folha anual ÷ semanas). Custos operacionais: 30% da receita, em parcelas semanais. Fora dos EUA o público é de 500 a 8.000 pessoas.
+
+  **Simulado em 10/12/2026** com `tools/calibragem/caixa_gridiron.py` (20.000 temporadas por caso, time com folha de 65% da receita):
+
+  | Divisão da receita | Semanas no vermelho | Fecha a temporada no vermelho |
+  |---|---|---|
+  | Primeira proposta (patrocínio só semanal, prêmio só por campanha, bilheteria ±25%), Liga Nacional | 9,3 de 18 | 19% |
+  | Primeira proposta, demais ligas (prêmios de 10%) | 7,0 de 10 | 37% |
+  | **Adotada**, Liga Nacional | 2,2 de 18 | 2% |
+  | **Adotada**, Liga da Primavera | 1,6 de 10 | 2% |
+  | **Adotada**, demais ligas | 1,0 de 10 | 9% |
+
+  A primeira proposta deixava o time metade da temporada no vermelho, só por causa da ordem dos pagamentos. Com metade do patrocínio adiantada e metade do prêmio garantida, o aperto vira exceção: uma ou duas semanas, quando a tabela começa com jogos fora. O pior saldo típico fica em cerca de −1% da receita anual.
+
 - **Entressafra**: aposentadorias → evolução → renovações → draft ou peneira → mercado livre → convites para o técnico.
 
 ## 7. Reaproveitamento do motor
@@ -401,20 +430,31 @@ O teto suave foi o único freio que funcionou. É uma proposta: a regra aparece 
 
 ### A escada de carreira entre ligas
 
-Regras: no fim da temporada, as vagas são preenchidas de cima para baixo. Com 85% de chance, a vaga vai para o técnico de maior reputação (58 ou mais) entre os que trabalham um ou dois degraus abaixo; senão, entra um estreante. Quem sobe começa com reputação perto de 45 na liga nova. Demissão: dois anos seguidos com menos de 34% de aproveitamento, ou, com 20% de chance, reputação abaixo de 42.
+Regras: no fim da temporada, as vagas são preenchidas de cima para baixo. O campeão de cada liga tem prioridade nas vagas do degrau de cima (convite por título). Com 85% de chance, a vaga vai para o técnico de maior reputação (58 ou mais) entre os que trabalham um ou dois degraus abaixo; senão, entra um estreante. Quem sobe começa com reputação perto de 45 na liga nova. Demissão: dois anos seguidos com menos de 34% de aproveitamento, ou, com 20% de chance, reputação abaixo de 42.
 
 **Decisão do dono do projeto: a carreira clássica começa na D3 do Brasil.**
 
-**Carreira de um humano** começando num time do meio da D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`), com lesões, limite de ±12%, proteção no ano seguinte ao acesso e as faixas de Força adotadas:
+**Carreira de um humano** começando num time do meio da D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`). **Tabela refeita com todas as regras finais**, menos o convite por título (medido à parte, abaixo): lesões, limite de ±12%, faixas com sobreposição, 2 importados extras e proteção para quem sobe, defesa com efeito maior.
 
 | Modo | Habilidade | Brasil D1 | Degrau 3 (México, Áustria) | Degrau 4 (Alemanha) | Degrau 5 (Primavera) | Liga Nacional | Campeão |
 |---|---|---|---|---|---|---|---|
-| Aceita convites | +0% | 19 de 20, temporada 6 | 14, temporada 12 | 10 | 5 | 3 | Liga Nacional: 2 |
-| Aceita convites | +3% | 20 de 20, temporada 5 | 17, temporada 12 | 14 | 10 | 8, temporada 20 | Liga Nacional: 2 |
-| Aceita convites | +6% | 20 de 20, temporada 5 | 17, temporada 10 | 15 | 14 | 11, temporada 17 | Liga Nacional: 4 |
-| Fica no Brasil | +0% | 15 de 20, temporada 15 | — | — | — | — | brasileiro: 7 de 20 |
-| Fica no Brasil | +3% | 16 de 20, temporada 8 | — | — | — | — | brasileiro: 9 de 20 |
-| Fica no Brasil | +6% | 20 de 20, temporada 10 | — | — | — | — | brasileiro: 13 de 20, temporada 16 |
+| Aceita convites | +0% | 20 de 20, temporada 5 | 12, temporada 12 | 9 | 5 | 3, temporada 18 | Liga Nacional: 0 |
+| Aceita convites | +3% | 20 de 20, temporada 5 | 20, temporada 9 | 15 | 12 | 11, temporada 18 | Liga Nacional: 4 |
+| Aceita convites | +6% | 20 de 20, temporada 4 | 20, temporada 8 | 19 | 14 | 12, temporada 16 | Liga Nacional: 4 |
+| Fica no Brasil | +0% | 15 de 20, temporada 9 | — | — | — | — | brasileiro: 8 de 20 |
+| Fica no Brasil | +3% | 19 de 20, temporada 7 | — | — | — | — | brasileiro: 11 de 20, temporada 12 |
+| Fica no Brasil | +6% | 20 de 20, temporada 8 | — | — | — | — | brasileiro: 13 de 20, temporada 12 |
+
+**Convite por título (adotado).** Regra nova: o técnico campeão de uma liga tem prioridade nas vagas do degrau de cima, qualquer que seja a reputação. Aceitando convites:
+
+| Habilidade | Sem a regra: Liga Nacional | Com a regra: Liga Nacional | Com a regra: campeão da Liga Nacional |
+|---|---|---|---|
+| +0% | 3 de 20, temporada 18 | 6 de 20, temporada 20 | 1 |
+| +3% | 11 de 20, temporada 18 | 13 de 20, temporada 16 | 7 |
+
+Com +3%, o degrau 3 chega na temporada 6 (era 9) e a Liga da Primavera em 16 de 20 carreiras (eram 12). O ganho é moderado, mas a regra é fácil de entender: ganhou, é chamado.
+
+**Escada de quatro degraus: testada e descartada.** Juntando Alemanha, Áustria e México num degrau só, a Liga Nacional chegou em 9 de 20 carreiras na temporada 20 (+3%) e em 6 de 20 (+0%): não acelera. O gargalo não é o número de degraus, é a porta de cima: a Liga Nacional tem 32 cargos e abre cerca de 2 vagas por temporada. **A escada fica com as seis ligas.**
 
 ### Opções testadas para a escada brasileira (fica no Brasil, +3%, 20 carreiras)
 
@@ -431,15 +471,14 @@ Regras: no fim da temporada, as vagas são preenchidas de cima para baixo. Com 8
 
 Leitura:
 
-- Como no Modo Clássico do futebol, **o que travava era o degrau de Força entre divisões**. Com as faixas se sobrepondo, levar um time da D3 à D1 cai de cerca de 15 para 8 a 10 temporadas.
-- Aceitando convites, a D1 chega em 5 a 6 temporadas e a Liga Nacional, entre a 17ª e a 20ª, para cerca de metade das boas carreiras.
+- Como no Modo Clássico do futebol, **o que travava era o degrau de Força entre divisões**. Com as faixas se sobrepondo e o reforço de acesso, levar um time da D3 à D1 cai de cerca de 15 para 7 a 9 temporadas.
+- Aceitando convites, a D1 chega em 5 temporadas e a Liga Nacional, por volta da 16ª, para cerca de dois terços das boas carreiras. É o fim de uma escada de seis ligas; chegar lá é o prêmio de uma carreira longa.
 - A habilidade pesa mais para ganhar do que para subir, e o humano não vira dinastia na Liga Nacional.
 - Com 20 carreiras por linha, diferenças de 2 ou 3 carreiras são ruído.
 
 **Pontos abertos para a segunda conferência:**
 
-1. **A Liga Nacional chega tarde** (temporada 16 a 20) e só para cerca de metade das boas carreiras. Convite de três degraus e reputação levada de uma liga à outra não resolveram. Resta decidir: aceitar (é o fim de uma escada de seis ligas) ou reduzir a escada a quatro degraus.
+1. A Liga Nacional chega por volta da temporada 16. Foram testados e não aceleram: convite de três degraus, reputação levada entre ligas e escada de quatro degraus. Aceito como desenho do jogo.
 2. Recém-promovido no Brasil ainda cai em cerca de um terço das vezes.
-3. As tabelas de carreira acima foram rodadas antes do reforço de 2 importados (exceto a linha indicada) e antes do efeito maior da defesa.
-4. Valor do draft e do teto nas mãos do jogador: não medido.
-5. Busca individual dos 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).
+3. Repetir a tabela principal de carreira já com o convite por título.
+4. Busca individual dos 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).

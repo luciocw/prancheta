@@ -25,15 +25,17 @@ CONVITE_DEGRAUS = int(os.environ.get("CONVITE_DEGRAUS", "2"))  # de quantos degr
 IMP_ACESSO = int(os.environ.get("IMP_ACESSO", "2"))             # importados extras para o recém-promovido no primeiro ano (adotado: 2)
 REP_LEVA = float(os.environ.get("REP_LEVA", "0.3"))             # fração da reputação acima de 58 que o técnico leva ao subir de liga
 REP_BASE = float(os.environ.get("REP_BASE", "45"))              # reputação de chegada na liga nova
+MERITO = os.environ.get("MERITO", "1") == "1"                  # adotado: campeão de liga tem prioridade no convite de cima, qualquer que seja a reputação
+ESCADA4 = os.environ.get("ESCADA") == "4"                      # teste: escada de quatro degraus (Brasil, Europa e México, Primavera, Liga Nacional)
 HABS = tuple(float(x) for x in os.environ.get("HABS", "0,0.03,0.06").split(","))
 
 M = dict(
     # nome, nível da escada (1ª e 2ª divisão), times (1ª, 2ª), faixas, conferências, limite de importados, teto salarial
     # por liga: nível na escada, times, faixa de Força e conferências de cada divisão; limite de importados; teto salarial
     ligas=[
-        dict(nome="Primavera", nivel=[5], n=[8], faixas=[(68, 76)], confs=[1], imp=0, teto=True, formato="simples", extra=3),
+        dict(nome="Primavera", nivel=[4 if ESCADA4 else 5], n=[8], faixas=[(68, 76)], confs=[1], imp=0, teto=True, formato="simples", extra=3),
         dict(nome="México", nivel=[3], n=[10], faixas=[(52, 62)], confs=[1], imp=6, teto=False, formato="simples", extra=0),
-        dict(nome="Alemanha", nivel=[4, 2], n=[14, 16], faixas=[(58, 68), (46, 58)], confs=[2, 2], imp=6, teto=False, formato="alemanha", extra=0),
+        dict(nome="Alemanha", nivel=[3 if ESCADA4 else 4, 2], n=[14, 16], faixas=[(58, 68), (46, 58)], confs=[2, 2], imp=6, teto=False, formato="alemanha", extra=0),
         dict(nome="Áustria", nivel=[3, 2], n=[8, 8], faixas=[(52, 62), (40, 52)], confs=[1, 1], imp=4, teto=False, formato="austria", extra=3),
         # Superliga Brasil redesenhada: três divisões, 56 times; D1 e D2 com 2 conferências de 8 (10 jogos), D3 com 4 regionais de 6 (10 jogos)
         dict(nome="Brasil", nivel=[2, 1, 0], n=[16, 16, 24], faixas=FAIXAS_BR, confs=[2, 2, 4], imp=3, teto=False, formato="brasil", extra=3),
@@ -240,6 +242,7 @@ def temporada_liga(rng, l):
     for t in todos:
         t["ap"] = tab[id(t)][0] / max(1, tab[id(t)][2])
     camp["titulos"] += 1
+    camp["camp_flag"] = True
     d1 = divs[0]
     melhor = max(d1, key=lambda t: (t["ap"], tab[id(t)][1]))
     return dict(campeao=camp, melhor=melhor, trocas=trocas, jogos=tab[id(d1[0])][2],
@@ -334,7 +337,7 @@ def entressafra_liga(rng, l, res, stats):
 # ---------------------------------------------------------------- escada de carreira
 
 def nivel_de(t):
-    return 6 if t.get("nacional") else t["liga"]["nivel"][t["div"]]
+    return (5 if ESCADA4 else 6) if t.get("nacional") else t["liga"]["nivel"][t["div"]]
 
 
 def escada(rng, ligas, nacional, humano, stats):
@@ -349,14 +352,14 @@ def escada(rng, ligas, nacional, humano, stats):
         t = fila.pop()
         t["vaga"] = False
         nv = nivel_de(t)
-        cands = [c for c in todos if c is not t and not c.get("vaga") and nv - CONVITE_DEGRAUS <= nivel_de(c) < nv and c["rep"] >= M["convite_rep"]
+        cands = [c for c in todos if c is not t and not c.get("vaga") and nv - CONVITE_DEGRAUS <= nivel_de(c) < nv and (c["rep"] >= M["convite_rep"] or (MERITO and c.get("camp_flag")))
                  and (not c["humano"] or humano["modo"] == "carreirista")]
         if humano and humano["time"] is None and nv <= humano["nivel_max"]:
             # humano sem clube aceita a primeira vaga no seu nível ou abaixo
             t.update(rep=45, hab=humano["hab"], humano=True, ruins=0); humano["time"] = t; humano["clubes"] += 1
             continue
         if cands and rng.random() < M["convite_prob"]:
-            c = max(cands, key=lambda c: c["rep"])
+            c = max(cands, key=lambda c: c["rep"] + (30 if MERITO and c.get("camp_flag") else 0))
             t.update(rep=REP_BASE + (c["rep"] - M["convite_rep"]) * REP_LEVA, hab=c["hab"], humano=c["humano"], ruins=0)
             if c["humano"]:
                 humano["time"] = t; humano["clubes"] += 1; humano["nivel_max"] = max(humano["nivel_max"], nv)
@@ -409,6 +412,10 @@ def mundo(rng, T, humano=None, por_temporada=None):
             era_humano["humano"] = False; era_humano["hab"] = 0.0
             humano["time"] = None; humano["demissoes"] += 1
         escada(rng, ligas, nacional, humano, stats)
+        for l in ligas:
+            for d in l["divs"]:
+                for t in d:
+                    t.pop("camp_flag", None)
     return ligas, nacional, hist, stats
 
 
@@ -481,7 +488,7 @@ def carreiras(T, sementes):
                     t = humano["time"]
                     if t is None:
                         return
-                    nv = nivel_de(t)
+                    nv = 6 if t.get("nacional") else nivel_de(t)
                     for k in chegada:
                         if nv >= k and k not in prim:
                             prim[k] = ano + 1
