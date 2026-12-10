@@ -1,0 +1,46 @@
+.lista {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 24px 1fr auto 32px 72px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--toque-minimo);
+  padding: 4px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--divisoria);
+  background: transparent;
+  color: var(--texto);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.posicao {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+}
+
+.nome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.forca {
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+.preco {
+  text-align: right;
+}

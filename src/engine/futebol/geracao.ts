@@ -46,6 +46,9 @@ export const criarJogador = (p: NovoJogador): JogadorFutebol => {
     contratoAte: p.temporada + p.rng.inteiro(0, 3),
     situacao: { tipo: 'disponivel' },
     amarelos: 0,
+    aVenda: null,
+    jogos: 0,
+    gols: 0,
   };
 };
 

@@ -17,3 +17,55 @@
 .espacos > * {
   flex: 1;
 }
+
+.grande {
+  margin: 0;
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 72px;
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+  border-bottom: 1px solid var(--texto);
+}
+
+.barras > li {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.barras span {
+  display: block;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--vitoria);
+}
+
+.barras span[data-sinal='negativo'] {
+  background: var(--derrota);
+}
+
+.extrato {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.extrato > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--divisoria);
+}
+
+.extrato dd {
+  margin: 0;
+}

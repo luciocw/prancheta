@@ -9,6 +9,7 @@ import {
   placarAte,
   type EventoNoRelogio,
 } from '../../../engine/futebol/jogo/aoVivo';
+import { bilheteriaDoJogo } from '../../../engine/futebol/economia/semana';
 import { posicaoNaTabela, tabelaDaLiga } from '../../../engine/futebol/jogo/consultas';
 import { concluirRodada, type PartidaJogada } from '../../../engine/futebol/jogo/rodada';
 import { relogioDe } from '../../../engine/futebol/partida';
@@ -16,6 +17,7 @@ import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
+import { dinheiro, pessoas } from '../../jogo/dinheiro';
 import { useNomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import { PainelDeMudancas } from './PainelDeMudancas';
 import { comMudanca, prepararAoVivo, useRelogio, VELOCIDADES, type Rodada } from './useRodada';
@@ -48,6 +50,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const eventos = eventosAte(minha.resultado, relogio.chave);
   const mandante = save.clubes[minha.partida.mandante];
   const visitante = save.clubes[minha.partida.visitante];
+  const bilheteria = bilheteriaDoJogo(save, minha.partida.mandante, minha.partida.visitante);
   const ultimoGol = [...eventos].reverse().find((e) => e.evento.tipo === 'gol');
 
   const textoDoRelogio =
@@ -220,6 +223,12 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
             {t('rodada.posse', {
               casa: Math.round(minha.resultado.posse[0] * 100),
               fora: Math.round(minha.resultado.posse[1] * 100),
+            })}
+          </p>
+          <p className={estilos.posse}>
+            {t('rodada.bilheteria', {
+              publico: pessoas(bilheteria.publico),
+              renda: dinheiro(bilheteria.renda),
             })}
           </p>
           <button type="button" className={comum.principal} onClick={concluir}>

@@ -15,6 +15,7 @@ import { Bolinhas } from '../../componentes/Bolinhas';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
+import { dinheiro } from '../../jogo/dinheiro';
 import { manchete } from '../../jogo/manchete';
 import estilos from './Escritorio.module.css';
 
@@ -45,6 +46,19 @@ export const Escritorio = () => {
       texto: frase(`auxiliar.${dica}`, semente, { time: clube.nome }),
       para: dica === 'jogar' ? '/rodada' : '/jogo/elenco',
       icone: '✎',
+    });
+  }
+  for (const n of save.noticias) {
+    const vars = Object.fromEntries(
+      Object.entries(n.vars).map(([k, v]) => [
+        k,
+        k === 'valor' && typeof v === 'number' ? dinheiro(v) : v,
+      ]),
+    );
+    recados.push({
+      texto: frase(n.chave, `${semente}:${n.chave}`, vars),
+      para: n.para,
+      icone: n.chave === 'recado.proposta' || n.chave === 'recado.venda_forcada' ? '$' : '✎',
     });
   }
   for (const j of elencoDe(save, clube)) {
@@ -145,6 +159,7 @@ export const Escritorio = () => {
 
       <p className={`${estilos.faixa} ${comum.suave}`}>
         {t(`objetivo.${objetivoDoClube(save, clube)}`)} ·{' '}
+        {t('escritorio.saldo', { valor: dinheiro(clube.financas.saldo) })} ·{' '}
         {t('escritorio.tecnico', { nome: save.tecnicos[ID_HUMANO]?.nome ?? '' })}
       </p>
     </div>

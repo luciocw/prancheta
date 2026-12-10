@@ -10,9 +10,18 @@ import {
   type TimeNaPartida,
 } from '../partida';
 import type { Escalacao, JogadorFutebol } from '../tipos';
+import { bilheteriaDoJogo, fecharSemanas, moralDoClube } from '../economia/semana';
+import { depoisDaSemana } from '../economia/mercado';
 import { elencoDe } from './consultas';
 import { efeitosDaPartida, passarSemana } from './jogadores';
-import type { ClubeFutebol, DataDoCalendario, JogoDisputado, Marcador, SaveFutebol } from './tipos';
+import type {
+  CategoriaDoCaixa,
+  ClubeFutebol,
+  DataDoCalendario,
+  JogoDisputado,
+  Marcador,
+  SaveFutebol,
+} from './tipos';
 
 export type PartidaPreparada = {
   competicaoId: string;
@@ -135,7 +144,12 @@ export const concluirRodada = (
   const ultimosJogos = { ...save.ultimosJogos };
   const jogadores = { ...save.jogadores };
   const rng = new Rng(save.rng).derivar(`efeitos:${save.temporada}:${save.dataAtual}`);
+  const renda = new Map<string, Partial<Record<CategoriaDoCaixa, number>>>();
+  const publico = new Map<string, number>();
   for (const { partida, resultado } of jogadas) {
+    const b = bilheteriaDoJogo(save, partida.mandante, partida.visitante);
+    renda.set(partida.mandante, { bilheteria: b.renda, tv: b.tv });
+    publico.set(partida.mandante, b.publico);
     const elencos = [
       save.clubes[partida.mandante]?.elenco ?? [],
       save.clubes[partida.visitante]?.elenco ?? [],
@@ -180,14 +194,26 @@ export const concluirRodada = (
   }
   const dataAtual = save.dataAtual + 1;
   for (const [id, j] of Object.entries(jogadores)) jogadores[id] = passarSemana(j);
-  return {
-    ...save,
-    competicoes,
-    ultimosJogos,
-    jogadores,
+  const semana = save.calendario[save.dataAtual]?.semana ?? save.semanaPaga;
+  const comPublico: Record<string, ClubeFutebol> = {};
+  for (const [id, c] of Object.entries(save.clubes)) {
+    const p = publico.get(id);
+    comPublico[id] = p === undefined ? c : { ...c, financas: { ...c.financas, ultimoPublico: p } };
+  }
+  const jogado = fecharSemanas(
+    { ...save, competicoes, ultimosJogos, jogadores, clubes: comPublico },
+    semana,
+    renda,
+  );
+  const clubes: Record<string, ClubeFutebol> = {};
+  for (const [id, c] of Object.entries(jogado.clubes))
+    clubes[id] = { ...c, moral: moralDoClube(jogado, c) };
+  return depoisDaSemana({
+    ...jogado,
+    clubes,
     dataAtual,
     situacao: dataAtual >= save.calendario.length ? 'fimDeTemporada' : 'emAndamento',
-  };
+  });
 };
 
 /** Joga a data atual inteira sem interface (IA e humano com a escalação salva). */
