@@ -4,10 +4,17 @@ import {
   aceitarConvite,
   concluirSemana,
   meuTime,
+  pularSemanasSemJogo,
   virarTemporada,
 } from '../../src/engine/gridiron/jogo/semana';
 import type { SaveGridiron } from '../../src/engine/gridiron/jogo/tipos';
 import { definicaoDe } from '../../src/engine/gridiron/ligas';
+import {
+  prepararRodadaGridiron,
+  resultadosDaRodada,
+  segundoTempo,
+} from '../../src/engine/gridiron/jogo/aoVivo';
+import { ehSaveGridiron, lerSaveGridiron } from '../../src/engine/gridiron/jogo/save';
 
 const jogarTemporada = (s: SaveGridiron): SaveGridiron => {
   let save = s;
@@ -61,5 +68,43 @@ describe('carreira no gridiron', () => {
       expect(time.elenco.length).toBeGreaterThanOrEqual(time.liga === 'US1' ? 53 : 30);
       expect(time.elenco.filter((j) => j.importado).length).toBeLessThanOrEqual(def.importados + 2);
     }
+  });
+});
+
+describe('save do gridiron', () => {
+  it('passa por JSON e volta igual; dado corrompido não entra', () => {
+    const primeiro = timesDaCarreiraClassica()[0];
+    if (primeiro === undefined) throw new Error('sem D3');
+    const save = concluirSemana(
+      novoJogoGridiron({ nomeTecnico: 'Teste', timeId: primeiro.id, semente: 'save' }),
+    );
+    const cru: unknown = JSON.parse(JSON.stringify(save));
+    const lido = lerSaveGridiron(cru);
+    expect(lido.ok).toBe(true);
+    if (lido.ok) expect(lido.valor).toEqual(save);
+    expect(ehSaveGridiron(cru)).toBe(true);
+    const ruim: unknown = JSON.parse(JSON.stringify({ ...save, times: [{ id: 1 }] }));
+    expect(lerSaveGridiron(ruim).ok).toBe(false);
+    expect(lerSaveGridiron({ formato: 'prancheta-gridiron', versao: 9 }).ok).toBe(false);
+  });
+});
+
+describe('rodada ao vivo do gridiron', () => {
+  it('sem mudança no intervalo, o jogo do técnico termina e a semana fecha com os placares', () => {
+    const primeiro = timesDaCarreiraClassica()[0];
+    if (primeiro === undefined) throw new Error('sem D3');
+    const save = pularSemanasSemJogo(
+      novoJogoGridiron({ nomeTecnico: 'Teste', timeId: primeiro.id, semente: 'ao-vivo' }),
+    );
+    const r = prepararRodadaGridiron(save);
+    expect(r.meu).not.toBeNull();
+    const fim = segundoTempo(r, save.plano);
+    const outra = segundoTempo(prepararRodadaGridiron(save), save.plano);
+    expect(resultadosDaRodada(fim)).toEqual(resultadosDaRodada(outra));
+    const meu = fim.jogos[fim.meu ?? 0];
+    expect(meu?.eventos.at(-1)?.segundo).toBeGreaterThan(3000);
+    const depois = concluirSemana(save, resultadosDaRodada(fim));
+    const d = depois.divisoes.find((x) => x.liga === 'BR' && x.divisao === 3);
+    expect(d?.resultados.slice(-fim.jogos.length)).toEqual(resultadosDaRodada(fim));
   });
 });

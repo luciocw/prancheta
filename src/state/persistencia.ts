@@ -3,6 +3,8 @@ import { TIMES_FUTEBOL } from '../data/gerado/futebol-times';
 import { lerPacote, PACOTE_VAZIO, type PacoteDeEdicoes } from '../data/edicoes';
 import { lerSave } from '../engine/futebol/jogo/save';
 import type { SaveFutebol } from '../engine/futebol/jogo/tipos';
+import { lerSaveGridiron } from '../engine/gridiron/jogo/save';
+import type { SaveGridiron } from '../engine/gridiron/jogo/tipos';
 
 export const ESPACOS = ['auto', 'espaco-1', 'espaco-2', 'espaco-3'] as const;
 export type Espaco = (typeof ESPACOS)[number];
@@ -22,6 +24,8 @@ interface Banco extends DBSchema {
   saves: { key: Espaco; value: Registro };
   /** Pacote do editor de times, guardado cru e validado na leitura. */
   edicoes: { key: 'futebol'; value: { esporte: 'futebol'; dados: unknown } };
+  /** Carreira do gridiron: um espaço automático, validado na leitura. */
+  gridiron: { key: 'auto'; value: { espaco: 'auto'; salvoEm: number; dados: unknown } };
 }
 
 let conexao: Promise<IDBPDatabase<Banco>> | null = null;
@@ -29,10 +33,11 @@ let conexao: Promise<IDBPDatabase<Banco>> | null = null;
 /** Sem IndexedDB (navegação privada antiga, testes), o jogo roda sem salvar. */
 const banco = (): Promise<IDBPDatabase<Banco>> | null => {
   if (typeof indexedDB === 'undefined') return null;
-  conexao ??= openDB<Banco>('prancheta', 2, {
+  conexao ??= openDB<Banco>('prancheta', 3, {
     upgrade: (db, versaoAntiga) => {
       if (versaoAntiga < 1) db.createObjectStore('saves', { keyPath: 'espaco' });
       if (versaoAntiga < 2) db.createObjectStore('edicoes', { keyPath: 'esporte' });
+      if (versaoAntiga < 3) db.createObjectStore('gridiron', { keyPath: 'espaco' });
     },
   });
   return conexao;
@@ -130,4 +135,37 @@ export const apagarTudo = async (): Promise<void> => {
   const d = await db;
   await d.clear('saves');
   await d.clear('edicoes');
+  await d.clear('gridiron');
+};
+
+export const salvarGridiron = async (save: SaveGridiron): Promise<void> => {
+  const db = banco();
+  if (db === null) return;
+  await (await db).put('gridiron', { espaco: 'auto', salvoEm: Date.now(), dados: save });
+};
+
+export type LeituraGridiron =
+  { tipo: 'vazio' } | { tipo: 'ok'; save: SaveGridiron } | { tipo: 'invalido'; erro: string };
+
+/** Lê e valida a carreira do gridiron. */
+export const lerGridiron = async (): Promise<LeituraGridiron> => {
+  const db = banco();
+  if (db === null) return { tipo: 'vazio' };
+  const registro = await (await db).get('gridiron', 'auto');
+  if (registro === undefined) return { tipo: 'vazio' };
+  const lido = lerSaveGridiron(registro.dados);
+  return lido.ok ? { tipo: 'ok', save: lido.valor } : { tipo: 'invalido', erro: lido.erro };
+};
+
+export const dadosDoGridiron = async (): Promise<unknown> => {
+  const db = banco();
+  if (db === null) return null;
+  return (await (await db).get('gridiron', 'auto'))?.dados ?? null;
+};
+
+export const importarGridiron = async (dados: unknown): Promise<boolean> => {
+  const lido = lerSaveGridiron(dados);
+  if (!lido.ok) return false;
+  await salvarGridiron(lido.valor);
+  return true;
 };
