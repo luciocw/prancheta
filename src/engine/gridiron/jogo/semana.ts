@@ -1,0 +1,249 @@
+import { Rng } from '../../core/rng';
+import type { ResultadoGridiron } from '../classificacao';
+import {
+  assumirClube,
+  entressafraGridiron,
+  preencherVagas,
+  type MundoGridiron,
+} from '../entressafra';
+import { definicaoDe, type DefinicaoDivisao } from '../ligas';
+import { proximaFase, type Confronto } from '../playoffs';
+import {
+  classificarDivisao,
+  gruposDaDivisao,
+  jogadorDePartidas,
+  lesionarTitulares,
+  passarSemana,
+  posicoesNacional,
+  resumirDivisao,
+  sementesDaDivisao,
+  type ResumoDivisao,
+} from '../temporada';
+import type { PlanoDeJogo, Prorrogacao, TimeGridiron } from '../tipos';
+import { divisoesDaTemporada } from './novo';
+import type { EstadoDivisao, SaveGridiron } from './tipos';
+
+export type JogoDaSemana = {
+  casa: string;
+  fora: string;
+  neutro: boolean;
+  prorrogacao: Prorrogacao;
+  /** Jogo de mata-mata (null na temporada regular). */
+  confronto: Confronto | null;
+};
+
+const copiar = (save: SaveGridiron): SaveGridiron => structuredClone(save);
+
+export const definicaoDoEstado = (d: Pick<EstadoDivisao, 'liga' | 'divisao'>): DefinicaoDivisao =>
+  definicaoDe(d.liga, d.divisao);
+
+export const meuTime = (save: SaveGridiron): TimeGridiron | undefined =>
+  save.tecnico.timeId === null ? undefined : save.times.find((t) => t.id === save.tecnico.timeId);
+
+export const divisaoDoTime = (save: SaveGridiron, t: TimeGridiron): EstadoDivisao | undefined =>
+  save.divisoes.find((d) => d.liga === t.liga && d.divisao === t.divisao);
+
+export const minhaDivisao = (save: SaveGridiron): EstadoDivisao | undefined => {
+  const t = meuTime(save);
+  return t === undefined ? undefined : divisaoDoTime(save, t);
+};
+
+/** Cabeças de chave da divisão (calculados quando acaba a temporada regular). */
+export const sementesDe = (save: SaveGridiron, d: EstadoDivisao): string[][] => {
+  if (d.sementes !== null) return d.sementes;
+  const def = definicaoDoEstado(d);
+  const grupos = gruposDaDivisao(save.times, def);
+  const tabelas = classificarDivisao(def, grupos, d.resultados, save.ano);
+  return sementesDaDivisao(def, grupos, tabelas, d.resultados, save.ano).map((g) => [...g]);
+};
+
+/** Jogos da divisão na semana atual; null quando a divisão já acabou. */
+export const jogosDaSemana = (save: SaveGridiron, d: EstadoDivisao): JogoDaSemana[] | null => {
+  if (d.fim) return null;
+  const def = definicaoDoEstado(d);
+  const rodada = d.semanas[save.semana];
+  if (rodada !== undefined) {
+    return rodada.map((j) => ({
+      casa: j.mandante,
+      fora: j.visitante,
+      neutro: false,
+      prorrogacao: def.prorrogacao,
+      confronto: null,
+    }));
+  }
+  if (save.semana < d.semanas.length) return [];
+  const confrontos = proximaFase(def.formato, sementesDe(save, d), d.fases);
+  if (confrontos === null) return null;
+  return confrontos.map((c) => ({
+    casa: c.casa,
+    fora: c.fora,
+    neutro: c.neutro,
+    prorrogacao: 'ateVencer',
+    confronto: c,
+  }));
+};
+
+/** Os jogos da divisão do técnico nesta semana (os que a rodada ao vivo mostra). */
+export const jogosDaMinhaDivisao = (save: SaveGridiron): JogoDaSemana[] => {
+  const d = minhaDivisao(save);
+  return d === undefined ? [] : (jogosDaSemana(save, d) ?? []);
+};
+
+export const meuJogo = (save: SaveGridiron): JogoDaSemana | null => {
+  const id = save.tecnico.timeId;
+  return jogosDaMinhaDivisao(save).find((j) => j.casa === id || j.fora === id) ?? null;
+};
+
+/** Sorteios da rodada ao vivo: derivados do estado do save, sem consumi-lo. */
+export const rngDaRodada = (save: SaveGridiron): Rng =>
+  new Rng(save.rng).derivar(`ao-vivo-${String(save.ano)}-${String(save.semana)}`);
+
+/**
+ * Fecha a semana: os jogos que a rodada ao vivo já jogou (`jogados`) entram como vieram; os
+ * outros são simulados com o plano do técnico no time dele. Depois, lesões e o mata-mata.
+ */
+export const concluirSemana = (
+  atual: SaveGridiron,
+  jogados: readonly ResultadoGridiron[] = [],
+): SaveGridiron => {
+  if (atual.fase === 'fim') return atual;
+  const save = copiar(atual);
+  const rng = new Rng(save.rng);
+  const porId = new Map(save.times.map((t) => [t.id, t]));
+  const planoFixo =
+    save.tecnico.timeId === null ? undefined : { timeId: save.tecnico.timeId, plano: save.plano };
+  for (const d of save.divisoes) {
+    const jogos = jogosDaSemana(save, d);
+    if (jogos === null) {
+      d.fim = true;
+      continue;
+    }
+    const regular = save.semana < d.semanas.length;
+    if (!regular && d.sementes === null) d.sementes = sementesDe(save, d);
+    const jogar = jogadorDePartidas(rng, porId, d.semanas.length, planoFixo);
+    const resultados = jogos.map((j) => {
+      const pronto = jogados.find((r) => r.mandante === j.casa && r.visitante === j.fora);
+      if (pronto === undefined) return jogar(j.casa, j.fora, j.neutro, j.prorrogacao);
+      for (const id of [j.casa, j.fora]) {
+        const t = porId.get(id);
+        if (t !== undefined) lesionarTitulares(rng, t, d.semanas.length);
+      }
+      return pronto;
+    });
+    if (regular) {
+      d.resultados.push(...resultados);
+    } else {
+      const confrontos = jogos.flatMap((j) => (j.confronto === null ? [] : [j.confronto]));
+      const vencedores = resultados.map((r) =>
+        r.pontosMandante > r.pontosVisitante ? r.mandante : r.visitante,
+      );
+      d.fases.push({ confrontos, vencedores });
+      if (proximaFase(definicaoDoEstado(d).formato, d.sementes ?? [], d.fases) === null)
+        d.fim = true;
+    }
+    if (
+      regular &&
+      save.semana + 1 >= d.semanas.length &&
+      proximaFase(definicaoDoEstado(d).formato, sementesDe(save, d), []) === null
+    ) {
+      d.sementes = sementesDe(save, d);
+      d.fim = true;
+    }
+    passarSemana(save.times.filter((t) => t.liga === d.liga && t.divisao === d.divisao));
+  }
+  save.semana++;
+  save.rng = rng.estado();
+  if (save.divisoes.every((d) => d.fim)) {
+    save.fase = 'fim';
+    for (const t of save.times) for (const j of t.elenco) j.lesao = 0;
+  }
+  return save;
+};
+
+/** O técnico não joga nesta semana (folga, eliminado ou divisão encerrada). */
+export const semJogoNaSemana = (save: SaveGridiron): boolean => meuJogo(save) === null;
+
+/** Simula as semanas seguidas em que o técnico não joga, até o próximo jogo dele ou o fim da temporada. */
+export const pularSemanasSemJogo = (atual: SaveGridiron): SaveGridiron => {
+  let save = atual;
+  for (let i = 0; i < 40 && save.fase === 'temporada' && semJogoNaSemana(save); i++)
+    save = concluirSemana(save);
+  return save;
+};
+
+export const definirPlano = (save: SaveGridiron, plano: PlanoDeJogo): SaveGridiron => ({
+  ...save,
+  plano,
+});
+
+/** Resumo de cada divisão da temporada que acabou. */
+export const resumosDaTemporada = (save: SaveGridiron): ResumoDivisao[] =>
+  save.divisoes.map((d) => {
+    const def = definicaoDoEstado(d);
+    return resumirDivisao(def, gruposDaDivisao(save.times, def), d.resultados, d.fases, save.ano);
+  });
+
+/**
+ * Vira a temporada: entressafra das seis ligas, história do técnico, demissão, convites e a
+ * tabela nova. Só vale quando todas as divisões acabaram.
+ */
+export const virarTemporada = (atual: SaveGridiron): SaveGridiron => {
+  if (atual.fase !== 'fim') return atual;
+  const save = copiar(atual);
+  const rng = new Rng(save.rng);
+  const resumos = resumosDaTemporada(save);
+  const tecnico = save.tecnico;
+  const meu = meuTime(save);
+  if (meu !== undefined) {
+    const r = resumos.find((x) => x.liga === meu.liga && x.divisao === meu.divisao);
+    const linhas = r?.grupos.flatMap((g) => g.classificacao) ?? [];
+    const grupo = r?.grupos.find((g) => g.classificacao.some((l) => l.timeId === meu.id));
+    const linha = linhas.find((l) => l.timeId === meu.id);
+    const titulo = r?.campeao === meu.id;
+    tecnico.historico.push({
+      ano: save.ano,
+      timeId: meu.id,
+      liga: meu.liga,
+      divisao: meu.divisao,
+      posicao: (grupo?.classificacao.findIndex((l) => l.timeId === meu.id) ?? 0) + 1,
+      aproveitamento:
+        linha === undefined || linha.jogos === 0
+          ? 0
+          : (linha.vitorias + linha.empates / 2) / linha.jogos,
+      titulo,
+    });
+    if (titulo)
+      tecnico.titulos.push({ ano: save.ano, timeId: meu.id, liga: meu.liga, divisao: meu.divisao });
+  }
+  const mundo: MundoGridiron = { ano: save.ano, times: save.times, tetos: save.tetos };
+  const { relatorio, vagas } = entressafraGridiron(rng, mundo, resumos, tecnico.timeId);
+  if (meu !== undefined) {
+    tecnico.reputacao = meu.reputacao;
+    tecnico.ruins = meu.ruins;
+  }
+  if (relatorio.demitido) tecnico.timeId = null;
+  const campeoes = resumos.flatMap((r) => (r.campeao === null ? [] : [r.campeao]));
+  tecnico.convites = preencherVagas(rng, mundo, vagas, campeoes, tecnico);
+  save.ano = mundo.ano;
+  save.semana = 0;
+  save.fase = 'temporada';
+  save.posicoesNacional = Object.fromEntries(posicoesNacional(resumos));
+  save.divisoes = divisoesDaTemporada(save);
+  save.relatorio = relatorio;
+  save.rng = rng.estado();
+  return save;
+};
+
+/** Aceita um convite: o técnico assume o clube (e recomeça perto de 45 se mudou de liga). */
+export const aceitarConvite = (atual: SaveGridiron, timeId: string): SaveGridiron => {
+  if (!atual.tecnico.convites.some((c) => c.timeId === timeId)) return atual;
+  const save = copiar(atual);
+  const rng = new Rng(save.rng);
+  assumirClube(rng, { ano: save.ano, times: save.times, tetos: save.tetos }, save.tecnico, timeId);
+  save.rng = rng.estado();
+  return save;
+};
+
+/** Recusa os convites (só quem tem clube pode recusar todos). */
+export const recusarConvites = (save: SaveGridiron): SaveGridiron =>
+  save.tecnico.timeId === null ? save : { ...save, tecnico: { ...save.tecnico, convites: [] } };
