@@ -1,0 +1,255 @@
+{
+  "manchete": {
+    "vitoria": [
+      "{time} vence o {adversario} e dorme tranquilo",
+      "Três pontos na conta do {time}",
+      "{time} faz o dever de casa: {placar}",
+      "Sem susto: {time} {placar} {adversario}",
+      "{time} sai de campo com a vitória e a tabela agradece"
+    ],
+    "vitoria_fora": [
+      "{time} vai à casa do {adversario} e traz os pontos",
+      "Visitante indigesto: {time} vence fora",
+      "{time} estraga a festa do {adversario}"
+    ],
+    "goleada_a_favor": [
+      "Passeio: {time} {placar} {adversario}",
+      "{time} não teve pena",
+      "Tarde de gala do {time}",
+      "Placar de pelada, atuação de gente grande: {placar}"
+    ],
+    "goleada_sofrida": [
+      "Dia para esquecer",
+      "{time} leva um baile do {adversario}",
+      "{placar}. Melhor nem ver o VT",
+      "Vexame: {time} é atropelado"
+    ],
+    "empate": [
+      "Tudo igual entre {time} e {adversario}",
+      "Um ponto para cada lado e ninguém comemora",
+      "{time} empata e a torcida vai embora resmungando",
+      "Empate com gosto de pouco"
+    ],
+    "empate_no_fim": [
+      "{jogador} salva o {time} aos {minuto}",
+      "No apagar das luzes, {time} arranca o empate",
+      "Castigo no fim: {time} cede o empate aos {minuto}"
+    ],
+    "derrota": [
+      "{time} perde para o {adversario} e liga o alerta",
+      "Não deu: {time} cai por {placar}",
+      "{adversario} leva a melhor sobre o {time}",
+      "Derrota para pensar durante a semana"
+    ],
+    "virada": [
+      "De virada é mais gostoso: {time} {placar} {adversario}",
+      "{time} sai atrás, vira e sai aplaudido",
+      "Virada de quem acredita"
+    ],
+    "zebra": [
+      "Zebra passeia no gramado: {time} derruba o {adversario}",
+      "Ninguém apostava. {time} {placar} {adversario}",
+      "O pequeno engoliu o grande"
+    ],
+    "titulo": [
+      "É CAMPEÃO! {time} levanta a taça",
+      "{time} campeão: a cidade não dorme hoje",
+      "A taça tem dono: {time}",
+      "Do sorteio ao título: {tecnico} faz história no {time}"
+    ],
+    "acesso": [
+      "Subiu! {time} está na {divisao}",
+      "{time} carimba o passaporte para a {divisao}",
+      "Acesso garantido e festa na praça"
+    ],
+    "rebaixamento": [
+      "Caiu. {time} vai jogar a {divisao}",
+      "{time} não resiste e é rebaixado",
+      "Fim de linha: {time} desce"
+    ],
+    "permanencia": ["Ufa! {time} escapa na última rodada", "{time} fica. Foi no sufoco, mas fica"],
+    "lideranca": [
+      "{time} assume a ponta",
+      "Olha quem está lá em cima: {time}",
+      "Novo líder na praça"
+    ],
+    "sequencia_boa": [
+      "{time} não sabe o que é perder há {semanas} rodadas",
+      "Embalou: mais uma do {time}"
+    ],
+    "sequencia_ruim": [
+      "{semanas} rodadas sem vencer. A paciência acabou?",
+      "{time} segue sem ver a cor da vitória"
+    ],
+    "copa_classificou": [
+      "{time} avança na copa",
+      "Vaga no bolso: {time} segue vivo",
+      "{time} passa de fase e sonha alto"
+    ],
+    "copa_eliminado": ["Adeus à copa: {time} fica pelo caminho", "{time} cai fora. Resta a liga"],
+    "penaltis": [
+      "Na marca da cal, deu {time}",
+      "Haja coração: {time} vence nos pênaltis",
+      "Pênaltis castigam o {time}"
+    ]
+  },
+  "relato_futebol": {
+    "inicio": ["Apita o árbitro. Bola rolando.", "Começou.", "Tudo pronto. A rodada está no ar."],
+    "gol": [
+      "GOL do {time}! {jogador}, aos {minuto}",
+      "{minuto}' — {jogador} balança a rede para o {time}",
+      "Tá lá dentro! {jogador} marca",
+      "{jogador} não perdoa: gol do {time}"
+    ],
+    "gol_penalti": [
+      "{jogador} cobra o pênalti e marca",
+      "Pênalti convertido: {jogador}, aos {minuto}"
+    ],
+    "penalti_perdido": ["{jogador} desperdiça o pênalti", "Na trave! {jogador} perde a cobrança"],
+    "amarelo": ["Amarelo para {jogador}", "{jogador} é advertido"],
+    "vermelho": [
+      "Vermelho! {jogador} vai mais cedo para o chuveiro",
+      "{jogador} é expulso. {time} com um a menos"
+    ],
+    "lesao": ["{jogador} sente e pede substituição", "{jogador} sai de maca"],
+    "intervalo": ["Fim do primeiro tempo.", "Intervalo. Hora de mexer no time."],
+    "fim": ["Fim de jogo.", "Apito final.", "Acabou."]
+  },
+  "relato_gridiron": {
+    "inicio": ["Kickoff. A bola está no ar.", "Começa o jogo."],
+    "touchdown_passe": [
+      "TOUCHDOWN do {time}! Passe de {jardas} jardas para {jogador}",
+      "{jogador} recebe na end zone: touchdown"
+    ],
+    "touchdown_corrida": [
+      "TOUCHDOWN! {jogador} corre {jardas} jardas",
+      "{jogador} atravessa a linha: seis pontos para o {time}"
+    ],
+    "field_goal": ["Field goal de {jardas} jardas. Bom!", "{jogador} acerta de {jardas}"],
+    "field_goal_errado": [
+      "Para fora! Field goal perdido de {jardas} jardas",
+      "{jogador} erra o chute"
+    ],
+    "interceptacao": ["Interceptado! A bola é do {time}", "{jogador} rouba o passe"],
+    "fumble": ["Fumble! {time} recupera", "A bola escapa e muda de dono"],
+    "quarta_convertida": [
+      "Arriscou na quarta descida e converteu",
+      "Quarta para curta: {time} segue com a bola"
+    ],
+    "quarta_falhou": ["Arriscou e parou. Bola para o adversário", "Quarta descida: nada feito"],
+    "punt": ["Punt de {jardas} jardas", "{time} devolve a bola"],
+    "fim_quarto": ["Fim do quarto.", "Troca de lado."],
+    "intervalo": ["Intervalo. Hora de rever o plano."],
+    "prorrogacao": ["Vamos para a prorrogação."],
+    "fim": ["Fim de jogo.", "Zerou o relógio."]
+  },
+  "auxiliar": {
+    "_sobre": "Recados da primeira semana, um por vez, no Escritório.",
+    "boas_vindas": ["Bem-vindo ao {time}, professor. O elenco é o que tem, mas dá para trabalhar."],
+    "escalacao": [
+      "Passe no Elenco e confira o time. Se estiver com pressa, o botão Melhor escalação resolve."
+    ],
+    "adversario": [
+      "Dê uma olhada no estilo do técnico adversário antes de escolher a postura. Contra retranqueiro, atacar por atacar não adianta."
+    ],
+    "jogar": ["Tudo certo? O botão JOGAR começa a rodada."],
+    "caixa": [
+      "Fique de olho no caixa. Salário atrasado derruba o moral, e moral baixo derruba o time."
+    ],
+    "mercado": ["Sobrou dinheiro? O Mercado tem reforço. Faltou? Tem quem pague bem pelos nossos."],
+    "condicao": [
+      "Quem joga toda semana cansa. Rodar o elenco no meio de semana poupa pernas para o domingo."
+    ]
+  },
+  "recado": {
+    "lesao": [
+      "{jogador} está fora por {semanas} semanas.",
+      "Departamento médico: {jogador}, {semanas} semanas."
+    ],
+    "volta_de_lesao": ["{jogador} está liberado para jogar."],
+    "suspensao": ["{jogador} cumpre suspensão na próxima rodada."],
+    "proposta": [
+      "O {adversario} oferece {valor} por {jogador}.",
+      "Chegou proposta por {jogador}: {valor}."
+    ],
+    "contrato_vencendo": ["O contrato de {jogador} termina em {semanas} semanas."],
+    "caixa_negativo": [
+      "O gerente do banco quer falar com você.",
+      "O caixa está no vermelho há {semanas} semanas."
+    ],
+    "juvenil": ["A base mandou subir um garoto: {jogador}."],
+    "estadio_pronto": ["A ampliação do estádio ficou pronta."],
+    "convite": ["O {adversario} quer você no comando. A resposta é sua."],
+    "sem_recados": ["Semana tranquila. Aproveite."]
+  },
+  "diretoria": {
+    "confianca_alta": [
+      "A diretoria está satisfeita. Continue assim.",
+      "Seu nome é unanimidade na sala da presidência."
+    ],
+    "confianca_media": [
+      "A diretoria acompanha com atenção.",
+      "Resultados razoáveis. Esperamos mais."
+    ],
+    "confianca_baixa": [
+      "A diretoria anda impaciente.",
+      "Mais um tropeço e a conversa vai ser outra."
+    ],
+    "ultimato": ["Vença o próximo jogo. Não é um pedido."],
+    "demissao": [
+      "A diretoria agradece os serviços prestados.",
+      "Decidimos seguir por outro caminho. Boa sorte, professor."
+    ],
+    "objetivo_titulo": ["Queremos o título. Menos que isso é pouco."],
+    "objetivo_acesso": ["O objetivo é subir. O orçamento foi feito para isso."],
+    "objetivo_meio": ["Uma campanha tranquila, longe da confusão, já nos serve."],
+    "objetivo_permanencia": ["Fique na divisão. É só o que pedimos."],
+    "renovacao": ["Objetivo cumprido. A diretoria renova a confiança para a próxima temporada."],
+    "acesso_protegido": ["Você nos trouxe até aqui. Nesta temporada, ninguém fala em troca."]
+  },
+  "fim_de_temporada": {
+    "campeao": ["Temporada para emoldurar."],
+    "acesso": ["Missão cumprida. Ano que vem o sarrafo sobe."],
+    "meio": ["Nem festa nem velório. Ano que vem tem mais."],
+    "rebaixado": ["Ano para esquecer. A volta começa agora."],
+    "aposentadoria": ["{jogador} pendura as chuteiras."],
+    "juvenis": ["A base promove {valor} garotos."],
+    "premio": ["Prêmio pela campanha: {valor}."]
+  },
+  "estado_vazio": {
+    "propostas": ["Nenhuma proposta por enquanto. Coloque alguém à venda."],
+    "mercado": ["Ninguém à venda nesta faixa de preço. Tente outro filtro."],
+    "trofeus": ["A prateleira está vazia. Por enquanto."],
+    "historico": ["Sua história começa na próxima rodada."],
+    "lesionados": ["Departamento médico vazio. Bata na madeira."],
+    "saves": ["Nenhum jogo salvo. Que tal começar um?"]
+  },
+  "confirmacao": {
+    "vender": ["Vender {jogador} por {valor}?"],
+    "dispensar": ["Dispensar {jogador}? A multa é de {valor}."],
+    "apagar_save": ["Apagar este jogo? Não tem volta."],
+    "pedir_demissao": ["Pedir demissão do {time}?"],
+    "aceitar_convite": ["Trocar o {time} pelo {adversario}?"]
+  },
+  "botao": {
+    "jogar": "JOGAR",
+    "melhor_escalacao": "Melhor escalação",
+    "segundo_tempo": "Segundo tempo",
+    "ver_rodada": "Ver rodada completa",
+    "continuar": "Continuar",
+    "novo_jogo": "Novo jogo",
+    "carregar": "Carregar",
+    "editor": "Editor de times",
+    "opcoes": "Opções"
+  },
+  "estilo_tecnico": {
+    "retranca": ["Retranqueiro", "Gosta de fechar a casinha"],
+    "equilibrada": ["Equilibrado", "Não inventa"],
+    "ofensiva": ["Ofensivo", "Joga para a frente"]
+  },
+  "rodada_pronta": [
+    "Tudo pronto. Bola pro mato que o jogo é de campeonato.",
+    "Time escalado. É só apitar.",
+    "A torcida já está na arquibancada."
+  ]
+}

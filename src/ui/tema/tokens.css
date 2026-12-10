@@ -1,0 +1,57 @@
+/* Tokens de cor e tipografia (doc 05, seções 4 e 5). Cores só por estas variáveis. */
+:root {
+  --papel: #f2ead3;
+  --papel-claro: #fbf6e6;
+  --tinta: #1b1b1f;
+  --tinta-suave: #5b574e;
+  --linha: #d8cdae;
+  --gramado: #1f6b3a;
+  --gramado-escuro: #144a28;
+  --vermelho-caneta: #d23b2a;
+  --azul-caneta: #2a4fa8;
+  --amarelo-cartao: #f2c230;
+  --madeira: #b07a45;
+  --metal: #8c939b;
+
+  /* Papéis semânticos (mudam no modo escuro) */
+  --fundo: var(--papel);
+  --cartao: var(--papel-claro);
+  --texto: var(--tinta);
+  --texto-suave: var(--tinta-suave);
+  --divisoria: var(--linha);
+  --marca: var(--gramado);
+  --vitoria: var(--gramado);
+  --empate: var(--tinta-suave);
+  --derrota: var(--vermelho-caneta);
+
+  --fonte-titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --fonte-texto: 'IBM Plex Sans', system-ui, sans-serif;
+  --fonte-numero: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --borda: 1.5px solid var(--tinta);
+  --sombra-impressa: 3px 3px 0 var(--tinta);
+  --toque-minimo: 44px;
+  --raio: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    --fundo: #16181a;
+    --cartao: #202326;
+    --texto: #ede6d0;
+    --texto-suave: #b9b2a0;
+    --divisoria: #3a3d40;
+    --marca: #2f9a57;
+    --vitoria: #2f9a57;
+  }
+}
+
+:root[data-tema='escuro'] {
+  --fundo: #16181a;
+  --cartao: #202326;
+  --texto: #ede6d0;
+  --texto-suave: #b9b2a0;
+  --divisoria: #3a3d40;
+  --marca: #2f9a57;
+  --vitoria: #2f9a57;
+}

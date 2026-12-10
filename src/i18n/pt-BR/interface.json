@@ -1,0 +1,15 @@
+{
+  "app": {
+    "nome": "Prancheta",
+    "assinatura": "Você escala. A rodada decide.",
+    "versao": "Versão {{versao}}"
+  },
+  "abertura": {
+    "continuar": "Continuar",
+    "novoJogo": "Novo jogo",
+    "carregar": "Carregar",
+    "editor": "Editor de times",
+    "opcoes": "Opções",
+    "emBreve": "Em breve"
+  }
+}

@@ -17,7 +17,9 @@ Todos os times, jogadores e competições são fictícios, e o jogo traz um edit
 
 ## Situação do projeto
 
-**Fase de planejamento concluída. Nenhum código de jogo ainda.** Este repositório contém o plano completo e os dados iniciais. A execução começa pela Fase 0 do [roteiro](docs/08-roteiro.md).
+**Fase 0 (fundação) concluída.** O app abre, instala no celular e funciona offline; o jogo começa a ser construído na Fase 1 do [roteiro](docs/08-roteiro.md).
+
+Endereço publicado: **https://luciocw.github.io/prancheta/**
 
 ## Como este repositório está organizado
 
@@ -25,9 +27,17 @@ Todos os times, jogadores e competições são fictícios, e o jogo traz um edit
 README.md      este arquivo
 CLAUDE.md      instruções para quem (ou o que) for programar
 docs/          o plano do jogo, em 9 documentos
-data/          times dos dois modos, em CSV
-brand/         rascunho do logo e, depois, as peças gráficas
+data/          times dos dois modos, em CSV, e listas de nomes
+brand/         logo e peças gráficas
 tools/         protótipo em Python que simula e calibra os motores de partida
+src/           o jogo (TypeScript + React)
+  engine/        motor puro, sem interface: partida, liga, finanças, carreira
+  data/          paleta, tipos e os dados gerados a partir de /data
+  ui/            telas, componentes e tema
+  i18n/          textos da interface (pt-BR)
+tests/         testes do motor, dos dados, da interface, de calibragem e do navegador
+scripts/       geração dos dados tipados e dos ícones
+public/        ícones do app e favicon
 ```
 
 ### O plano
@@ -50,7 +60,6 @@ tools/         protótipo em Python que simula e calibra os motores de partida
 |---|---|
 | [`data/futebol-times.csv`](data/futebol-times.csv) | 292 times de 10 países, com cidade e cores |
 | [`data/futebol-americano-times.csv`](data/futebol-americano-times.csv) | 152 times de 6 ligas, com conferência, cidade e cores |
-
 | [`data/futebol-classico.csv`](data/futebol-classico.csv) | 160 clubes do Modo Clássico em 8 divisões de 20 (gerado) |
 | [`data/nomes/`](data/nomes) | Listas de prenomes e sobrenomes por nacionalidade, apelidos e combinações bloqueadas |
 | [`data/textos/pt-BR.json`](data/textos/pt-BR.json) | Textos-semente: manchetes, relato da rodada, recados e frases da diretoria |
@@ -88,17 +97,49 @@ python3 mundo_gridiron.py carreira     # técnico humano da Superliga Brasil D3 
 
 Os motores de partida só precisam do Python 3. As simulações longas (`mundo_*`, `tatica_*`, `planos_*`, `economia_gridiron`) usam um núcleo em C (`nucleo.c`) que se compila sozinho na primeira execução e precisa do `gcc`. Cada script imprime as métricas que os documentos 02 e 04 usam como meta. Os dois últimos aceitam semente e número de temporadas (`python3 economia_futebol.py 7 20`).
 
-## Como começar a executar
+## Como instalar e rodar
+
+Precisa do Node 22 ou mais novo.
+
+```
+npm install          # instala as dependências
+npm run dev          # abre o jogo em modo de desenvolvimento (http://localhost:5173/prancheta/)
+npm run build        # gera a versão de produção em dist/
+npm run preview      # serve a versão de produção (http://localhost:4173/prancheta/)
+```
+
+### Testes e conferências
+
+```
+npm run lint         # regras de código (sem any, sem as, motor isolado da interface)
+npm run tipos        # TypeScript estrito
+npm test             # testes do motor, dos dados e das telas
+npm run calibrar     # simulação em massa: confere as metas dos docs 02 e 04
+npm run e2e          # abre o jogo num navegador de celular e testa o fluxo (inclui offline)
+```
+
+### Dados e ícones
+
+```
+npm run dados        # valida os CSV e as listas de /data e gera src/data/gerado/
+npm run icones       # gera os PNG do app a partir de brand/icone*.svg
+```
+
+A fonte editável dos times e dos nomes são os arquivos de `data/`. Depois de mudar um deles, rode `npm run dados`: ele recusa cor fora da paleta, nome repetido e contagem de times errada por divisão.
+
+### Publicação
+
+Cada integração na `main` publica sozinha no GitHub Pages (`.github/workflows/publicar.yml`), no endereço `/prancheta/`. A integração contínua (`ci.yml`) roda lint, tipos, testes, calibragem, build e o teste no navegador em cada PR. O jogo funciona offline depois da primeira visita e pode ser instalado pelo navegador ("Adicionar à tela de início").
+
+### Como trabalhar no projeto
 
 1. Ler o `CLAUDE.md` e os documentos na ordem.
-2. Abrir a branch da Fase 0 (`chore/fundacao-do-projeto`) e seguir o [roteiro](docs/08-roteiro.md).
+2. Seguir o [roteiro](docs/08-roteiro.md): uma branch e um PR por fase.
 3. Cada fase termina com PR para a `main`, publicação no GitHub Pages e teste no celular.
 
-Quando o projeto tiver código, esta seção passa a trazer os comandos de instalação, desenvolvimento, testes e publicação.
+## Tecnologia
 
-## Tecnologia prevista
-
-TypeScript estrito, React, Vite, PWA offline, IndexedDB para os saves, Vitest e Playwright para testes, GitHub Actions e GitHub Pages para publicar. Sem servidor e sem contas. Detalhes em [07 · Arquitetura](docs/07-arquitetura.md).
+TypeScript estrito, React 19, Vite, PWA offline, IndexedDB para os saves, Vitest e Playwright para testes, GitHub Actions e GitHub Pages para publicar. Sem servidor e sem contas. Detalhes em [07 · Arquitetura](docs/07-arquitetura.md).
 
 ## Roteiro resumido
 

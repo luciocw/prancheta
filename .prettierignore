@@ -1,0 +1,9 @@
+dist
+node_modules
+src/data/gerado
+docs
+data
+brand
+tools
+*.md
+package-lock.json
