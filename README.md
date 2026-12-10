@@ -27,6 +27,7 @@ CLAUDE.md      instruções para quem (ou o que) for programar
 docs/          o plano do jogo, em 9 documentos
 data/          times dos dois modos, em CSV
 brand/         rascunho do logo e, depois, as peças gráficas
+tools/         protótipo em Python que simula e calibra os motores de partida
 ```
 
 ### O plano
@@ -50,7 +51,18 @@ brand/         rascunho do logo e, depois, as peças gráficas
 | [`data/futebol-times.csv`](data/futebol-times.csv) | 292 times de 10 países, com cidade e cores |
 | [`data/futebol-americano-times.csv`](data/futebol-americano-times.csv) | 140 times de 6 ligas, com conferência, cidade e cores |
 
+| [`data/checagem-de-nomes.md`](data/checagem-de-nomes.md) | Registro da conferência dos nomes: 62 trocas e roteiro da segunda conferência |
+
 Dentro de cada divisão, a ordem das linhas é a ordem de força.
+
+### A simulação
+
+```
+python3 tools/calibragem/futebol.py     # motor do futebol
+python3 tools/calibragem/gridiron.py    # motor do futebol americano
+```
+
+Não precisa instalar nada além do Python 3. Cada script imprime as métricas que os documentos 02 e 04 usam como meta.
 
 ## Como começar a executar
 

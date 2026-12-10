@@ -75,46 +75,73 @@ ATA = média dos A × curva(n_atacantes)
 
 | Jogadores no setor | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
-| Multiplicador | 0,00 | 0,45 | 0,72 | 0,90 | 1,00 | 1,06 | 1,09 |
+| Multiplicador | 0,00 | 0,60 | 0,80 | 0,92 | 1,00 | 1,05 | 1,08 |
 
-Fator de condição: `0,6 + 0,4 × condição`. Multiplicadores do time inteiro: mando de campo ×1,06; moral alta ×1,03, baixa ×0,97.
+Fator de condição: `0,6 + 0,4 × condição`. Multiplicadores do time inteiro: mando de campo ×1,055; moral alta ×1,03, baixa ×0,97.
 
-Postura: retranca dá DEF ×1,10 e ATA ×0,88; ofensiva dá ATA ×1,10 e DEF ×0,90.
+Postura:
+
+| Postura | DEF | ATA | Ritmo do jogo |
+|---|---|---|---|
+| Retranca | ×1,10 | ×0,88 | ×0,86 |
+| Equilibrada | ×1,00 | ×1,00 | ×1,00 |
+| Ofensiva | ×0,90 | ×1,10 | ×1,08 |
+
+O ritmo multiplica as chances **dos dois times** (os fatores das duas posturas se multiplicam). É isso que faz a retranca servir ao time mais fraco: menos jogo, mais empate.
 
 ### 4.2 A cada minuto
 
 ```
-posse_A  = MEI_A^1,5 / (MEI_A^1,5 + MEI_B^1,5)
-P(chance de A) = 0,135 × posse_A          (idem para B)
+posse_A  = MEI_A^2,8 / (MEI_A^2,8 + MEI_B^2,8)
+P(chance de A) = 0,135 × ritmo × posse_A          (idem para B)
 
 Se houve chance:
-  duelo  = ATA_A / (ATA_A + 0,65 × DEF_B + 0,35 × GOL_B)
-  P(gol) = limitar(0,22 × duelo / 0,5, 0,04, 0,45)
+  2,5% das vezes é pênalti: P(gol) = 0,76
+  senão:
+    barreira = 0,65 × DEF_B + 0,35 × GOL_B
+    duelo    = ATA_A² / (ATA_A² + barreira²)
+    P(gol)   = limitar(0,236 × duelo / 0,5, 0,04, 0,45)
 ```
 
 Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, multiplicado pela Força).
 
 ### 4.3 Outros eventos
 
-- **Cartão amarelo**: 0,022 por minuto por time, com peso pela Disciplina. Dois amarelos viram vermelho.
-- **Vermelho direto**: 0,0012 por minuto por time. Time com um a menos perde o jogador do setor e a curva recalcula.
+- **Cartão amarelo**: 0,022 por minuto por time, com peso pela Disciplina. Segundo amarelo do mesmo jogador vira vermelho.
+- **Vermelho direto**: 0,0006 por minuto por time. Time com um a menos perde um jogador do setor mais povoado e a curva recalcula.
 - **Lesão**: 0,0010 por minuto por time, mais chance com condição abaixo de 60%. Fora de 1 a 8 semanas.
-- **Pênalti**: 8% das chances viram pênalti, com 76% de conversão.
 - **Suspensão**: vermelho dá 1 jogo; a cada 3 amarelos na competição, 1 jogo.
 - **Condição**: titular perde 10–14 pontos por jogo; quem não joga recupera 12 por semana.
 - **Prorrogação e pênaltis**: só em mata-mata. Disputa de pênaltis com 5 cobranças e alternadas, 76% de conversão ajustada pela Força do batedor e do goleiro.
 
-### 4.4 Metas de calibragem (10.000 jogos entre times equivalentes)
+### 4.4 Calibragem
 
-| Métrica | Meta |
-|---|---|
-| Gols por jogo | 2,4 a 2,9 |
-| Vitória do mandante / empate / visitante | 45% / 27% / 28% (±3) |
-| Time com +10 de Força média | vence 58% a 64% |
-| Amarelos por jogo | 3,5 a 5 |
-| Vermelhos por jogo | 0,15 a 0,30 |
-| Líder da Série A com mais de 90% de aproveitamento | menos de 1 em 50 temporadas |
-| 5-0-5 contra 4-4-2 de mesma Força | aproveitamento abaixo de 40% |
+**Primeira simulação feita em 09/12/2026** com o protótipo `tools/calibragem/futebol.py` (10.000 jogos por cenário, semente 1998). Os valores das seções 4.1 a 4.3 já são os calibrados.
+
+| Métrica | Meta | Resultado |
+|---|---|---|
+| Gols por jogo | 2,4 a 2,9 | 2,57 |
+| Vitória do mandante / empate / visitante | 45% / 27% / 28% (±3) | 45,4% / 25,3% / 29,3% |
+| Time com +10 de Força média vence (campo neutro) | 58% a 64% | 58,8% |
+| Amarelos por jogo | 3,5 a 5 | 4,27 |
+| Vermelhos por jogo | 0,15 a 0,30 | 0,22 |
+| Líder da Série A acima de 90% de aproveitamento | menos de 1 em 50 temporadas | 0 em 50 |
+| 5-0-5 contra 4-4-2 de mesma Força | aproveitamento abaixo de 40% | 2,7% |
+
+Outros resultados da simulação:
+
+- Série A (16 times, Força 68 a 82): campeão com 60 pontos de 90 em média, lanterna com 23. O time mais forte foi campeão em 30% das temporadas, e o campeão saiu dos quatro mais fortes em 82%.
+- Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-4-3 48,5% · 3-5-2 47,5% · 4-4-2 45,7% · 4-3-3 43,0% · 4-5-1 39,5% · 5-3-2 39,4% · 5-4-1 37,2% · 4-2-4 33,6%.
+- Azarão (65) visitando favorito (75): pontua em 32,5% dos jogos com postura equilibrada, 36,2% na retranca e 31,0% na ofensiva.
+
+O que mudou em relação à primeira versão do plano: expoentes maiores na posse e no duelo (a Força pesava pouco), curva dos setores mais suave (um atacante só era punido demais), pênaltis de 8% para 2,5% das chances, vermelho direto pela metade, mando de 1,06 para 1,055 e o fator de ritmo na postura.
+
+**Pontos abertos para a segunda conferência (na implementação em TypeScript):**
+
+1. Reproduzir as métricas acima com o motor real, que tem elencos com Forças diferentes por jogador, condição, moral e substituições. O protótipo usa uma Força única por time.
+2. As formações com três zagueiros saíram um pouco melhores que as demais e as com um atacante, um pouco piores. Avaliar se vale ajustar a curva ou se a diferença some com elencos reais (falta de zagueiros bons, por exemplo).
+3. Medir o efeito de lesões e expulsões no resultado, que o protótipo trata de forma simplificada.
+4. Calibrar finanças, mercado e evolução de jogadores em 10 temporadas seguidas. **Essa parte ainda não foi simulada.**
 
 ### 4.5 Simulação rápida
 
@@ -186,6 +213,25 @@ Meta de calibragem: um clube controlado pela IA com gestão neutra termina a tem
 - **Demissão**: confiança abaixo de 15 por 3 rodadas, ou falência. O técnico demitido recebe proposta de um clube mais fraco ou fica desempregado, simulando rodadas até surgir vaga.
 - **Convites**: no fim da temporada e, mais raramente, no meio dela, clubes cujo prestígio combina com a reputação do técnico fazem proposta. Aceitar é trocar de time na hora.
 - **Outros países**: com reputação alta, chegam convites do exterior.
+
+### A escada do futebol
+
+A subida tem dois eixos, e o técnico pode avançar por qualquer um:
+
+1. **Com o clube**: levar o time da Série D à Série A por acesso, e daí às copas continentais.
+2. **Por convite**: trocar de clube conforme a reputação cresce.
+
+| Degrau | Onde | Reputação típica |
+|---|---|---|
+| 1 | Série D do Brasil (início clássico) | 0 a 15 |
+| 2 | Série C | 15 a 30 |
+| 3 | Série B; primeira divisão de Uruguai, Chile e Colômbia | 30 a 45 |
+| 4 | Série A (meio de tabela); segunda divisão europeia; Argentina | 45 a 60 |
+| 5 | Grandes do Brasil e da Argentina; Portugal | 60 a 75 |
+| 6 | Primeira divisão de Itália, Alemanha e Espanha | 75 a 88 |
+| 7 | Gigantes europeus e Inglaterra | 88 a 100 |
+
+O topo da carreira é ganhar a Copa dos Campeões da Europa e a Taça Intercontinental. Quem começa em outro país entra na última divisão daquele país, no degrau correspondente.
 - **Sala de troféus**: histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
 
 ## 8. Vários técnicos no mesmo aparelho

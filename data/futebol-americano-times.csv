@@ -1,42 +1,42 @@
 liga;divisao;grupo;nome;cidade;cor1;cor2
-US1;1;Atlântica Leste;Buffalo Blizzard;Buffalo;azul;vermelho
-US1;1;Atlântica Leste;Miami Tide;Miami;celeste;laranja
-US1;1;Atlântica Leste;New England Colonials;Boston;marinho;vermelho
-US1;1;Atlântica Leste;New York Skyliners;Nova York;verde;branco
-US1;1;Atlântica Norte;Baltimore Harbor;Baltimore;roxo;preto
-US1;1;Atlântica Norte;Cincinnati Rivermen;Cincinnati;laranja;preto
-US1;1;Atlântica Norte;Cleveland Forge;Cleveland;marrom;laranja
-US1;1;Atlântica Norte;Pittsburgh Smelters;Pittsburgh;preto;ouro
-US1;1;Atlântica Sul;Houston Wildcatters;Houston;marinho;vermelho
-US1;1;Atlântica Sul;Indianapolis Racers;Indianápolis;azul;branco
-US1;1;Atlântica Sul;Jacksonville Herons;Jacksonville;verde-escuro;ouro
-US1;1;Atlântica Sul;Nashville Strings;Nashville;celeste;marinho
-US1;1;Atlântica Oeste;Denver Peaks;Denver;laranja;marinho
-US1;1;Atlântica Oeste;Kansas City Plainsmen;Kansas City;vermelho;ouro
-US1;1;Atlântica Oeste;Las Vegas Bandits;Las Vegas;preto;cinza
-US1;1;Atlântica Oeste;Los Angeles Voltage;Los Angeles;celeste;amarelo
-US1;1;Nacional Leste;Dallas Wranglers;Dallas;marinho;cinza
-US1;1;Nacional Leste;New York Empire;Nova York;azul;vermelho
+US1;1;Americana Leste;Buffalo Frost;Buffalo;azul;vermelho
+US1;1;Americana Leste;Miami Tide;Miami;celeste;laranja
+US1;1;Americana Leste;New England Colonials;Boston;marinho;vermelho
+US1;1;Americana Leste;New York Spires;Nova York;verde;branco
+US1;1;Americana Norte;Baltimore Harbor;Baltimore;roxo;preto
+US1;1;Americana Norte;Cincinnati Rivermen;Cincinnati;laranja;preto
+US1;1;Americana Norte;Cleveland Forge;Cleveland;marrom;laranja
+US1;1;Americana Norte;Pittsburgh Smelters;Pittsburgh;preto;ouro
+US1;1;Americana Sul;Houston Derricks;Houston;marinho;vermelho
+US1;1;Americana Sul;Indianapolis Throttle;Indianápolis;azul;branco
+US1;1;Americana Sul;Jacksonville Herons;Jacksonville;verde-escuro;ouro
+US1;1;Americana Sul;Nashville Strings;Nashville;celeste;marinho
+US1;1;Americana Oeste;Denver Peaks;Denver;laranja;marinho
+US1;1;Americana Oeste;Kansas City Plainsmen;Kansas City;vermelho;ouro
+US1;1;Americana Oeste;Las Vegas Jackpots;Las Vegas;preto;cinza
+US1;1;Americana Oeste;Los Angeles Voltage;Los Angeles;celeste;amarelo
+US1;1;Nacional Leste;Dallas Longriders;Dallas;marinho;cinza
+US1;1;Nacional Leste;New York Boroughs;Nova York;azul;vermelho
 US1;1;Nacional Leste;Philadelphia Liberty;Filadélfia;verde-escuro;cinza
-US1;1;Nacional Leste;Washington Sentinels;Washington;grena;ouro
+US1;1;Nacional Leste;Washington Statesmen;Washington;grena;ouro
 US1;1;Nacional Norte;Chicago Gales;Chicago;marinho;laranja
 US1;1;Nacional Norte;Detroit Motors;Detroit;celeste;cinza
-US1;1;Nacional Norte;Green Bay Lumberjacks;Green Bay;verde-escuro;ouro
+US1;1;Nacional Norte;Green Bay Voyageurs;Green Bay;verde-escuro;ouro
 US1;1;Nacional Norte;Minnesota Northmen;Minneapolis;roxo;ouro
-US1;1;Nacional Sul;Atlanta Firebirds;Atlanta;vermelho;preto
-US1;1;Nacional Sul;Carolina Cougars;Charlotte;celeste;preto
-US1;1;Nacional Sul;New Orleans Brass;Nova Orleans;ouro;preto
+US1;1;Nacional Sul;Atlanta Embers;Atlanta;vermelho;preto
+US1;1;Nacional Sul;Carolina Copperheads;Charlotte;celeste;preto
+US1;1;Nacional Sul;New Orleans Krewe;Nova Orleans;ouro;preto
 US1;1;Nacional Sul;Tampa Bay Corsairs;Tampa;vermelho;cinza
-US1;1;Nacional Oeste;Arizona Scorpions;Phoenix;vermelho;branco
-US1;1;Nacional Oeste;Los Angeles Surf;Los Angeles;azul;amarelo
+US1;1;Nacional Oeste;Arizona Mesas;Phoenix;vermelho;branco
+US1;1;Nacional Oeste;Los Angeles Swell;Los Angeles;azul;amarelo
 US1;1;Nacional Oeste;San Francisco Prospectors;San Francisco;vermelho;ouro
-US1;1;Nacional Oeste;Seattle Orcas;Seattle;marinho;verde
+US1;1;Nacional Oeste;Seattle Evergreens;Seattle;marinho;verde
 US2;1;;Orlando Squall;Orlando;celeste;laranja
 US2;1;;Washington Monuments;Washington;vermelho;cinza
 US2;1;;St. Louis Arches;St. Louis;azul;cinza
 US2;1;;Dallas Rustlers;Dallas;celeste;preto
 US2;1;;Louisville Thoroughbreds;Louisville;roxo;ouro
-US2;1;;Columbus Comets;Columbus;marinho;ouro
+US2;1;;Columbus Navigators;Columbus;marinho;ouro
 US2;1;;Colorado Springs Summit;Colorado Springs;verde-escuro;branco
 US2;1;;Rhode Island Anchors;Pawtucket;marinho;celeste
 MX;1;;Villistas;Chihuahua;preto;ouro
@@ -58,7 +58,7 @@ DE;1;Norte;Düsseldorf Pumas;Düsseldorf;preto;ouro
 DE;1;Norte;Hildesheim Vandals;Hildesheim;vermelho;preto
 DE;1;Sul;Schwäbisch Hall Griffins;Schwäbisch Hall;verde;branco
 DE;1;Sul;Ravensburg Tuskers;Ravensburg;vermelho;preto
-DE;1;Sul;München Rangers;Munique;azul;branco
+DE;1;Sul;München Highlanders;Munique;azul;branco
 DE;1;Sul;Allgäu Meteors;Kempten;azul;laranja
 DE;1;Sul;Saarland Cyclones;Saarbrücken;vermelho;azul
 DE;1;Sul;Pforzheim Jackals;Pforzheim;laranja;preto
@@ -78,7 +78,7 @@ DE;2;Sul;Wiesbaden Specters;Wiesbaden;preto;verde
 DE;2;Sul;Ingolstadt Pioneers;Ingolstadt;marinho;branco
 DE;2;Sul;Regensburg Kestrels;Regensburg;vermelho;branco
 DE;2;Sul;Gießen Wyverns;Gießen;ouro;preto
-DE;2;Sul;Karlsruhe Engineers;Karlsruhe;preto;vermelho
+DE;2;Sul;Karlsruhe Pyramids;Karlsruhe;preto;vermelho
 AT;1;;Vienna Varangians;Viena;roxo;amarelo
 AT;1;;Graz Colossus;Graz;azul;branco
 AT;1;;Donau Serpents;Viena;verde;preto
@@ -112,7 +112,7 @@ BR;1;Sudeste;Ribeirão Preto Rojões;Ribeirão Preto;vermelho;amarelo
 BR;1;Nordeste;Recife Arrecifes;Recife;azul;laranja
 BR;1;Nordeste;Salvador Farol;Salvador;azul;vermelho
 BR;1;Nordeste;João Pessoa Sentinelas;João Pessoa;preto;branco
-BR;1;Nordeste;Fortaleza Cangaceiros;Fortaleza;laranja;marrom
+BR;1;Nordeste;Fortaleza Jandaias;Fortaleza;laranja;marrom
 BR;1;Nordeste;Natal Dunas;Natal;amarelo;azul
 BR;1;Nordeste;Caruaru Vaqueiros;Caruaru;marrom;ouro
 BR;1;Nordeste;Maceió Jangadas;Maceió;celeste;branco
@@ -127,7 +127,7 @@ BR;2;Sul;Florianópolis Açorianos;Florianópolis;azul;branco
 BR;2;Sul;Caxias do Sul Vinhateiros;Caxias do Sul;grena;branco
 BR;2;Sul;Maringá Pioneiros;Maringá;verde;branco
 BR;2;Sul;Pelotas Charqueadores;Pelotas;vermelho;amarelo
-BR;2;Sudeste;Juiz de Fora Imperiais;Juiz de Fora;roxo;ouro
+BR;2;Sudeste;Juiz de Fora Tropeiros;Juiz de Fora;roxo;ouro
 BR;2;Sudeste;Vitória Capixabas;Vitória;celeste;rosa
 BR;2;Sudeste;Campinas Andorinhas;Campinas;preto;branco
 BR;2;Sudeste;Niterói Araribóias;Niterói;azul;branco

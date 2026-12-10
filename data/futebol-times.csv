@@ -1,26 +1,26 @@
 pais;divisao;nome;cidade;regiao;cor1;cor2
-BR;1;Guanabara FC;Rio de Janeiro;RJ;vermelho;preto
+BR;1;Corcovado FC;Rio de Janeiro;RJ;vermelho;preto
 BR;1;Alviverde Paulista;São Paulo;SP;verde;branco
 BR;1;Atlético Piratininga;São Paulo;SP;branco;vermelho
-BR;1;Bandeirantes;São Paulo;SP;preto;branco
+BR;1;Anhangabaú;São Paulo;SP;preto;branco
 BR;1;Atlético das Gerais;Belo Horizonte;MG;preto;branco
 BR;1;Estrela Mineira;Belo Horizonte;MG;azul;branco
-BR;1;Guaíba FC;Porto Alegre;RS;celeste;preto
+BR;1;Porto dos Casais;Porto Alegre;RS;celeste;preto
 BR;1;Rubro Gaúcho;Porto Alegre;RS;vermelho;branco
 BR;1;Real Carioca;Rio de Janeiro;RJ;grena;verde
-BR;1;Almirante;Rio de Janeiro;RJ;preto;branco
-BR;1;Praiano;Santos;SP;branco;preto
-BR;1;Araucária;Curitiba;PR;vermelho;preto
-BR;1;Baía FC;Salvador;BA;azul;vermelho
+BR;1;Enseada;Rio de Janeiro;RJ;preto;branco
+BR;1;Ponta da Praia;Santos;SP;branco;preto
+BR;1;Atlético Graciosa;Curitiba;PR;vermelho;preto
+BR;1;Todos os Santos;Salvador;BA;azul;vermelho
 BR;1;Jangadeiros;Fortaleza;CE;azul;vermelho
 BR;1;Capibaribe;Recife;PE;vermelho;preto
-BR;1;Cerrado EC;Goiânia;GO;verde;branco
+BR;1;Pequizal EC;Goiânia;GO;verde;branco
 BR;2;Pinheiral;Curitiba;PR;verde;branco
 BR;2;Iracema;Fortaleza;CE;preto;branco
-BR;2;Leão da Barra;Salvador;BA;vermelho;preto
+BR;2;Itapagipe;Salvador;BA;vermelho;preto
 BR;2;Mauriceia;Recife;PE;vermelho;branco
 BR;2;Ilha FC;Florianópolis;SC;azul;branco
-BR;2;Carvoeiro;Criciúma;SC;amarelo;preto
+BR;2;Carbonífera;Criciúma;SC;amarelo;preto
 BR;2;Oeste Catarinense;Chapecó;SC;verde;branco
 BR;2;Serra Verde;Caxias do Sul;RS;verde;branco
 BR;2;Campineiro;Campinas;SP;verde;branco
@@ -28,14 +28,14 @@ BR;2;Andorinhas;Campinas;SP;preto;branco
 BR;2;Guamá;Belém;PA;marinho;branco
 BR;2;Marajó;Belém;PA;celeste;branco
 BR;2;Vila Operária;Goiânia;GO;vermelho;branco
-BR;2;Pantanal EC;Cuiabá;MT;verde;amarelo
-BR;2;Planalto;Brasília;DF;amarelo;verde
+BR;2;Chapada EC;Cuiabá;MT;verde;amarelo
+BR;2;Eixo Monumental;Brasília;DF;amarelo;verde
 BR;2;Canavieiros;Maceió;AL;azul;branco
-BR;3;Tabajara;João Pessoa;PB;preto;vermelho
-BR;3;Potiguar;Natal;RN;preto;branco
+BR;3;Tambaú;João Pessoa;PB;preto;vermelho
+BR;3;Reis Magos;Natal;RN;preto;branco
 BR;3;Dunas;Natal;RN;vermelho;branco
 BR;3;Solimões;Manaus;AM;verde;branco
-BR;3;Sergipano;Aracaju;SE;vermelho;azul
+BR;3;Atalaia;Aracaju;SE;vermelho;azul
 BR;3;Ludovicense;São Luís;MA;vermelho;amarelo
 BR;3;Poti;Teresina;PI;vermelho;preto
 BR;3;Norte Paranaense;Londrina;PR;celeste;branco
@@ -45,24 +45,24 @@ BR;3;Zona da Mata;Juiz de Fora;MG;preto;branco
 BR;3;Triângulo;Uberlândia;MG;verde;branco
 BR;3;Princesa do Sul;Pelotas;RS;vermelho;preto
 BR;3;Campanha;Bagé;RS;amarelo;vermelho
-BR;3;Capixaba;Vitória;ES;preto;branco
+BR;3;Camburi;Vitória;ES;preto;branco
 BR;3;Guaicurus;Campo Grande;MS;vermelho;branco
 BR;4;Jalapão;Palmas;TO;amarelo;azul
 BR;4;Madeira;Porto Velho;RO;verde;amarelo
 BR;4;Seringal;Rio Branco;AC;vermelho;branco
 BR;4;Lavrado;Boa Vista;RR;azul;branco
 BR;4;Equador;Macapá;AP;verde;preto
-BR;4;Tapajós;Santarém;PA;azul;branco
+BR;4;Alter do Chão;Santarém;PA;azul;branco
 BR;4;Sertão;Juazeiro do Norte;CE;laranja;preto
 BR;4;Agreste;Caruaru;PE;amarelo;preto
 BR;4;Borborema;Campina Grande;PB;vermelho;preto
 BR;4;Recôncavo;Feira de Santana;BA;azul;amarelo
 BR;4;Vale do Aço;Ipatinga;MG;verde;branco
-BR;4;Imperial;Petrópolis;RJ;azul;branco
+BR;4;Quitandinha;Petrópolis;RJ;azul;branco
 BR;4;Vale do Paraíba;São José dos Campos;SP;azul;amarelo
 BR;4;Príncipes;Joinville;SC;preto;vermelho
 BR;4;Missões;Santo Ângelo;RS;vermelho;amarelo
-BR;4;Cataratas;Foz do Iguaçu;PR;azul;amarelo
+BR;4;Três Fronteiras;Foz do Iguaçu;PR;azul;amarelo
 EN;1;East Manchester;Manchester;Inglaterra;celeste;branco
 EN;1;Merseyside Reds;Liverpool;Inglaterra;vermelho;branco
 EN;1;North London;Londres;Inglaterra;vermelho;branco
@@ -74,7 +74,7 @@ EN;1;Birmingham Claret;Birmingham;Inglaterra;grena;celeste
 EN;1;South Coast;Brighton;Inglaterra;azul;branco
 EN;1;East London;Londres;Inglaterra;grena;celeste
 EN;1;Mersey Blues;Liverpool;Inglaterra;azul;branco
-EN;1;Sherwood;Nottingham;Inglaterra;vermelho;branco
+EN;1;Trentside;Nottingham;Inglaterra;vermelho;branco
 EN;1;South London;Londres;Inglaterra;vermelho;azul
 EN;1;Black Country;Wolverhampton;Inglaterra;ouro;preto
 EN;1;West Yorkshire;Leeds;Inglaterra;branco;amarelo
@@ -85,7 +85,7 @@ EN;2;Wearside;Sunderland;Inglaterra;vermelho;branco
 EN;2;Teesside;Middlesbrough;Inglaterra;vermelho;branco
 EN;2;Pennines;Burnley;Inglaterra;grena;celeste
 EN;2;East Anglia;Norwich;Inglaterra;amarelo;verde
-EN;2;Hallamshire;Sheffield;Inglaterra;azul;branco
+EN;2;South Yorkshire;Sheffield;Inglaterra;azul;branco
 EN;2;East Lancashire;Blackburn;Inglaterra;azul;branco
 EN;2;Severnside;Bristol;Inglaterra;vermelho;branco
 EN;2;South Wales;Cardiff;País de Gales;azul;branco
@@ -96,21 +96,21 @@ EN;2;Potteries;Stoke-on-Trent;Inglaterra;vermelho;branco
 EN;2;Warwickshire;Coventry;Inglaterra;celeste;branco
 EN;2;Humberside;Hull;Inglaterra;laranja;preto
 ES;1;Madrid Capital;Madri;Espanha;branco;ouro
-ES;1;Catalunya FC;Barcelona;Espanha;azul;grena
+ES;1;Tibidabo;Barcelona;Espanha;azul;grena
 ES;1;Madrid Ribera;Madri;Espanha;vermelho;branco
 ES;1;Vizcaya;Bilbao;Espanha;vermelho;branco
 ES;1;Guadalquivir;Sevilha;Espanha;branco;vermelho
 ES;1;Guipúzcoa;San Sebastián;Espanha;azul;branco
 ES;1;Turia;Valência;Espanha;branco;preto
-ES;1;Triana;Sevilha;Espanha;verde;branco
+ES;1;Giralda;Sevilha;Espanha;verde;branco
 ES;1;Albufera;Castellón;Espanha;amarelo;azul
 ES;1;Galicia Celeste;Vigo;Espanha;celeste;branco
 ES;1;Navarra;Pamplona;Espanha;vermelho;marinho
-ES;1;Baleares;Palma;Espanha;vermelho;preto
+ES;1;Tramuntana;Palma;Espanha;vermelho;preto
 ES;1;Llobregat;Barcelona;Espanha;azul;branco
-ES;1;Canarias;Las Palmas;Espanha;amarelo;azul
+ES;1;Atlántico Canario;Las Palmas;Espanha;amarelo;azul
 ES;1;Costa del Sol;Málaga;Espanha;celeste;branco
-ES;1;Aragón;Zaragoza;Espanha;branco;azul
+ES;1;Moncayo;Zaragoza;Espanha;branco;azul
 ES;2;Finisterre;La Coruña;Espanha;azul;branco
 ES;2;Gijón Costa;Gijón;Espanha;vermelho;branco
 ES;2;Principado;Oviedo;Espanha;azul;branco
@@ -122,7 +122,7 @@ ES;2;Guadiana;Badajoz;Espanha;preto;branco
 ES;2;Alhambra;Granada;Espanha;vermelho;branco
 ES;2;Cabo de Gata;Almería;Espanha;vermelho;branco
 ES;2;Bahía Gaditana;Cádiz;Espanha;amarelo;azul
-ES;2;Califal;Córdoba;Espanha;verde;branco
+ES;2;Mezquita;Córdoba;Espanha;verde;branco
 ES;2;Segura;Murcia;Espanha;grena;branco
 ES;2;Costa Blanca;Alicante;Espanha;azul;branco
 ES;2;Teide;Tenerife;Espanha;azul;branco
@@ -132,22 +132,22 @@ IT;1;Torino Reale;Turim;Itália;preto;branco
 IT;1;Milano Rossa;Milão;Itália;vermelho;preto
 IT;1;Vesuvio;Nápoles;Itália;celeste;branco
 IT;1;Tevere;Roma;Itália;grena;laranja
-IT;1;Orobica;Bérgamo;Itália;azul;preto
+IT;1;Città Alta;Bérgamo;Itália;azul;preto
 IT;1;Roma Celeste;Roma;Itália;celeste;branco
-IT;1;Giglio;Florença;Itália;roxo;branco
-IT;1;Felsinea;Bolonha;Itália;vermelho;marinho
+IT;1;Arno Firenze;Florença;Itália;roxo;branco
+IT;1;Due Torri;Bolonha;Itália;vermelho;marinho
 IT;1;Po Torino;Turim;Itália;grena;branco
 IT;1;Lanterna;Gênova;Itália;vermelho;marinho
 IT;1;Friuli;Udine;Itália;preto;branco
-IT;1;Scaligera;Verona;Itália;amarelo;azul
+IT;1;Adige;Verona;Itália;amarelo;azul
 IT;1;Sardegna;Cagliari;Itália;vermelho;marinho
-IT;1;Ducale;Parma;Itália;amarelo;azul
+IT;1;Emilia Ovest;Parma;Itália;amarelo;azul
 IT;1;Salento;Lecce;Itália;amarelo;vermelho
 IT;2;Genova Mare;Gênova;Itália;azul;branco
 IT;2;Conca d'Oro;Palermo;Itália;rosa;preto
 IT;2;Levante Barese;Bari;Itália;branco;vermelho
 IT;2;Laguna;Veneza;Itália;laranja;verde
-IT;2;Leonessa;Bréscia;Itália;azul;branco
+IT;2;Mella;Bréscia;Itália;azul;branco
 IT;2;Etna;Catânia;Itália;vermelho;celeste
 IT;2;Torre Pisana;Pisa;Itália;azul;preto
 IT;2;Val d'Arno;Empoli;Itália;azul;branco
@@ -161,7 +161,7 @@ IT;2;Adriatica;Trieste;Itália;vermelho;branco
 IT;2;Lario;Como;Itália;azul;branco
 DE;1;Isar München;Munique;Alemanha;vermelho;branco
 DE;1;Rheinwerk;Leverkusen;Alemanha;vermelho;preto
-DE;1;Westfalia;Dortmund;Alemanha;amarelo;preto
+DE;1;Hellweg;Dortmund;Alemanha;amarelo;preto
 DE;1;Messestadt;Leipzig;Alemanha;branco;vermelho
 DE;1;Mainmetropole;Frankfurt;Alemanha;preto;vermelho
 DE;1;Neckar;Stuttgart;Alemanha;branco;vermelho
@@ -203,17 +203,17 @@ PT;1;Linha de Cascais;Estoril;Portugal;amarelo;azul
 PT;1;Mondego;Coimbra;Portugal;preto;branco
 PT;1;Sado;Setúbal;Portugal;verde;branco
 PT;1;Madeira Atlântico;Funchal;Portugal;verde;vermelho
-PT;1;Galo de Barcelos;Barcelos;Portugal;vermelho;azul
+PT;1;Cávado;Barcelos;Portugal;vermelho;azul
 PT;1;Açores;Ponta Delgada;Portugal;vermelho;branco
 PT;1;Algarve;Faro;Portugal;branco;preto
 PT;1;Ria;Aveiro;Portugal;amarelo;preto
-PT;2;Caxineiros;Vila do Conde;Portugal;verde;branco
+PT;2;Foz do Ave;Vila do Conde;Portugal;verde;branco
 PT;2;Trás-os-Montes;Chaves;Portugal;azul;grena
 PT;2;Beira Alta;Viseu;Portugal;preto;branco
 PT;2;Lis;Leiria;Portugal;branco;vermelho
 PT;2;Barlavento;Portimão;Portugal;preto;branco
 PT;2;Serra da Estrela;Covilhã;Portugal;verde;branco
-PT;2;Capital do Móvel;Paços de Ferreira;Portugal;amarelo;verde
+PT;2;Terras de Ferreira;Paços de Ferreira;Portugal;amarelo;verde
 PT;2;Freita;Arouca;Portugal;amarelo;azul
 PT;2;Sousa;Penafiel;Portugal;vermelho;preto
 PT;2;Caramulo;Tondela;Portugal;verde;amarelo
@@ -222,7 +222,7 @@ PT;2;Convento;Mafra;Portugal;amarelo;verde
 PT;2;Oeste;Torres Vedras;Portugal;azul;grena
 PT;2;Alentejo;Évora;Portugal;vermelho;branco
 PT;2;Lima;Viana do Castelo;Portugal;azul;branco
-PT;2;Amadora Tricolor;Amadora;Portugal;vermelho;verde
+PT;2;Linha de Sintra;Amadora;Portugal;vermelho;verde
 AR;1;Ribera Azul;Buenos Aires;Argentina;azul;amarelo
 AR;1;Banda Porteña;Buenos Aires;Argentina;branco;vermelho
 AR;1;Avellaneda Académico;Avellaneda;Argentina;celeste;branco
@@ -251,7 +251,7 @@ AR;2;Valle de Lerma;Salta;Argentina;preto;branco
 AR;2;Quebrada;Jujuy;Argentina;celeste;branco
 AR;2;Zonda;San Juan;Argentina;verde;preto
 AR;2;Madre de Ciudades;Santiago del Estero;Argentina;preto;branco
-AR;2;Paraná Entrerriano;Paraná;Argentina;vermelho;branco
+AR;2;Litoral Entrerriano;Paraná;Argentina;vermelho;branco
 AR;2;Chaco Norte;Resistencia;Argentina;preto;amarelo
 AR;2;Patagonia Norte;Neuquén;Argentina;azul;vermelho
 AR;2;Iberá;Corrientes;Argentina;vermelho;verde
@@ -267,9 +267,9 @@ UY;1;Frontera Norte;Rivera;Uruguai;vermelho;verde
 UY;1;Litoral Sanducero;Paysandú;Uruguai;branco;preto
 UY;1;Termas;Salto;Uruguai;laranja;preto
 UY;1;Santa Lucía;Canelones;Uruguai;azul;amarelo
-CL;1;Santiago Albo;Santiago;Chile;branco;preto
-CL;1;Santiago Azul;Santiago;Chile;azul;vermelho
-CL;1;Santiago Cruzado;Santiago;Chile;branco;azul
+CL;1;Santiago Mapocho;Santiago;Chile;branco;preto
+CL;1;Santiago Ñuñoa;Santiago;Chile;azul;vermelho
+CL;1;Santiago Precordillera;Santiago;Chile;branco;azul
 CL;1;Biobío;Concepción;Chile;roxo;branco
 CL;1;Loa;Calama;Chile;laranja;preto
 CL;1;Valparaíso Puerto;Valparaíso;Chile;verde;branco

@@ -31,6 +31,14 @@ O plano completo está em `docs/`. **Leia os nove documentos antes de escrever c
 - Não use o nome "Elifoot" em nenhum texto do jogo ou de divulgação.
 - Números de balanceamento do plano são valores iniciais: ajuste por simulação até bater as metas de calibragem, e registre no documento o valor final.
 
+## Segunda conferência (obrigatória)
+
+O plano já passou por uma primeira conferência de nomes e de números. A segunda é sua:
+
+- **Números**: rode `python3 tools/calibragem/futebol.py` e `gridiron.py`, confira com as tabelas dos docs 02 e 04 e, ao implementar o motor em TypeScript, reproduza as mesmas faixas. Trate os "pontos abertos" desses documentos. Finanças, mercado, evolução, teto salarial e draft ainda não foram simulados.
+- **Nomes**: siga o roteiro de `data/checagem-de-nomes.md` (busca individual dos 432 nomes) antes da Fase 6.
+- **Liga Nacional do gridiron**: segue o formato atual da NFL sem simplificação. Isso é inegociável para o dono do projeto. Reconfira o formato vigente antes da Fase 7.
+
 ## Testes
 
 - Motor sempre com teste. `npm run calibrar` precisa passar antes de qualquer PR que toque no motor.

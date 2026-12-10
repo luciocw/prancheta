@@ -20,7 +20,7 @@ Branch: `feat/motor-de-liga`
 
 - `Rng` com semente, geração de jogadores e elencos, calendário em rodízio, tabela e desempates.
 - Motor de partida do futebol (doc 02, seção 4) e simulação rápida.
-- Script de calibragem com as metas.
+- Script de calibragem com as metas, conferido contra o protótipo em `tools/calibragem/` (segunda conferência dos números).
 - Tela de depuração simples: escolher uma divisão do Brasil, simular a temporada e ver a tabela final.
 
 **Pronto quando**: `npm run calibrar` passa em todas as metas e a temporada das 4 divisões do Brasil roda inteira com acesso e rebaixamento.
@@ -70,6 +70,7 @@ Branch: `feat/ligas-e-copas`
 
 Branch: `feat/acabamento-visual`
 
+- Segunda conferência dos nomes dos times, por busca, conforme `data/checagem-de-nomes.md`.
 - Escudos gerados, identidade visual final, modo escuro, movimento e som.
 - Editor de times com exportar e importar.
 - Recados do auxiliar na primeira semana, estados vazios, acessibilidade.
@@ -83,6 +84,7 @@ Branch: `feat/gridiron-motor`
 
 - Posições, geração de elencos, unidades, motor por campanha, calibragem.
 - Formatos das seis ligas, conferências, playoffs, acesso e rebaixamento onde existe.
+- Liga Nacional no formato exato da NFL vigente: reconferir tabela, playoffs, prorrogação, elenco e draft antes de implementar.
 
 **Pronto quando**: as metas do doc 04 passam e as seis ligas rodam uma temporada completa com campeão.
 

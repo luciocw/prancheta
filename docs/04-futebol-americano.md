@@ -27,18 +27,60 @@ Formatos baseados na estrutura real de 2026–2027, simplificados.
 
 ### Liga Nacional (EUA) — 32 times
 
-- 2 conferências (Atlântica e Nacional), 4 divisões de 4 em cada.
-- 17 jogos: 6 na divisão, 4 contra outra divisão da conferência, 4 contra uma divisão da outra conferência, 3 por posição do ano anterior.
-- Playoffs com 7 times por conferência (4 campeões de divisão + 3 melhores campanhas). O 1º folga na primeira rodada.
-- Final: **Grande Bowl**, campo neutro.
-- Sem acesso nem rebaixamento. Tem **teto salarial** e **draft**.
+**Regra fixa do projeto: esta liga reproduz o formato atual da NFL, sem simplificação.** Só os nomes mudam (times, conferências e final são fictícios). Se a NFL alterar o formato, o jogo acompanha.
+
+**Estrutura**
+
+- 2 conferências, **Americana** e **Nacional**, com 16 times cada.
+- 4 divisões por conferência (Leste, Norte, Sul, Oeste), 4 times por divisão.
+- Cada time fictício ocupa a cidade e a divisão do time real correspondente (ver o CSV).
+
+**Temporada regular: 17 jogos em 18 semanas, 272 jogos no total**
+
+Cada time tem uma semana de folga, entre as semanas 5 e 14. A tabela segue a fórmula oficial:
+
+| Jogos | Adversários |
+|---|---|
+| 6 | Ida e volta contra os 3 rivais de divisão |
+| 4 | Os 4 times de outra divisão da mesma conferência, em rodízio de 3 anos (2 em casa, 2 fora) |
+| 4 | Os 4 times de uma divisão da outra conferência, em rodízio de 4 anos (2 em casa, 2 fora) |
+| 2 | Os times que terminaram na mesma posição nas outras duas divisões da própria conferência (1 em casa, 1 fora) |
+| 1 | Um time da outra conferência que terminou na mesma posição, de uma divisão em rodízio de 4 anos (o "17º jogo") |
+
+- As conferências se alternam a cada ano: uma tem 9 jogos em casa e a outra, 8.
+- A última semana tem só jogos de divisão.
+- Na primeira temporada do save, "posição do ano anterior" é a ordem de força do CSV.
+
+**Prorrogação**
+
+- Temporada regular: um período de 10 minutos, com posse garantida para os dois times. Se continuar empatado, o jogo **termina empatado** e o empate conta meia vitória na tabela.
+- Playoffs: períodos de 15 minutos até haver vencedor, com posse garantida para os dois.
+
+**Playoffs: 14 times, 7 por conferência**
+
+- Cabeças de chave 1 a 4: campeões de divisão, ordenados pela campanha. 5 a 7: as três melhores campanhas restantes (wild cards).
+- **Rodada de Wild Card**: 2 × 7, 3 × 6, 4 × 5. O cabeça de chave 1 folga.
+- **Rodada Divisional**: o 1 enfrenta o pior classificado que sobrou; os outros dois se enfrentam. Sempre na casa do melhor classificado.
+- **Finais de conferência** e depois o **Grande Bowl**, em campo neutro.
+
+**Desempates** (ordem oficial resumida): confronto direto; campanha na divisão (se forem da mesma divisão); campanha contra adversários em comum; campanha na conferência; força das vitórias; força da tabela; pontos marcados e sofridos; sorteio.
+
+**Elenco e mercado**
+
+- Elenco de **53 jogadores**, com **48 relacionados** por jogo, e esquadrão de treino de 16.
+- **Teto salarial** rígido, igual para todos e reajustado a cada temporada.
+- **Draft de 7 rodadas**: os 18 times fora dos playoffs escolhem primeiro, do pior para o melhor; os de playoff, pela fase em que caíram. Contrato de calouro de 4 anos.
+- Mercado livre na entressafra para quem ficou sem contrato; trocas permitidas até a semana 9.
+- Sem acesso nem rebaixamento.
+
+**Simplificações de interface, não de formato**: a escalação tem o botão Melhor escalação e o esquadrão de treino é só uma lista de reservas promovíveis. Pré-temporada, escolhas compensatórias de draft e jogos internacionais ficam de fora.
 
 ### Liga da Primavera (EUA) — 8 times
 
 - Tabela única, 10 jogos.
 - 4 melhores vão às semifinais. Final: **Bowl da Primavera**.
 - Teto salarial baixo e igual para todos. Sem draft: a liga recebe os jogadores dispensados da Liga Nacional.
-- Evento opcional na 2ª temporada: expansão para 10 times (Oklahoma City Twisters e Salt Lake Canyon).
+- Evento opcional na 2ª temporada: expansão para 10 times (Oklahoma City Twisters e Salt Lake Canyon), como a liga real planeja para 2028.
 
 ### Liga Mexicana — 10 times
 
@@ -76,7 +118,7 @@ Mesma ficha do futebol (Força 1–99, idade, condição, moral, salário, contr
 | TE tight end | | |
 | OL linha ofensiva | | |
 
-**Elenco**: 30 a 45 jogadores. Inicial com 40: QB 2, RB 3, WR 5, TE 2, OL 7, DL 7, LB 5, DB 7, K 1, P 1.
+**Elenco**: 30 a 45 jogadores nas ligas menores. Inicial com 40: QB 2, RB 3, WR 5, TE 2, OL 7, DL 7, LB 5, DB 7, K 1, P 1. Na Liga Nacional o elenco é de 53 (QB 3, RB 4, WR 6, TE 3, OL 9, DL 9, LB 7, DB 10, K 1, P 1).
 
 **Titulares (24)**: QB 1, RB 1, WR 3, TE 1, OL 5 · DL 4, LB 3, DB 4 · K 1, P 1.
 
@@ -108,45 +150,64 @@ DEF_PASSE  = 0,55 média DB + 0,30 média DL + 0,15 média LB
 DEF_CORR   = 0,50 média DL + 0,40 média LB + 0,10 média DB
 ```
 
-Multiplicadores: mando ×1,04, moral e condição como no futebol. O plano defensivo dá ×1,08 no setor priorizado e ×0,94 no outro. Blitz: DEF_PASSE ×1,10, mas dobra a chance de jogada longa sofrida.
+Multiplicadores: mando ×1,02, moral e condição como no futebol. O plano defensivo dá ×1,08 no setor priorizado e ×0,94 no outro. Blitz: DEF_PASSE ×1,10, mas dobra a chance de jogada longa sofrida.
 
 ### 5.2 Simulação por campanha
 
-Cada time tem cerca de 11 campanhas por jogo. Uma campanha é uma sequência de **séries** (conjuntos de descidas) a partir de uma posição no campo.
+Cada time tem cerca de 11 campanhas por jogo. Uma campanha é uma sequência de **séries** (conjuntos de descidas) a partir de uma posição no campo. O kickoff põe a bola na jarda 25.
 
 ```
 Para cada série:
-  jogada   = passe ou corrida, sorteada pelo plano de ataque
-  vantagem = unidade ofensiva / (unidade ofensiva + unidade defensiva)
-  P(primeira descida) = limitar(0,68 × vantagem / 0,5, 0,40, 0,88)
-  P(turnover)         = 0,035 (passe 0,045, corrida 0,020), ajustada pela vantagem
-  P(jogada longa)     = 0,06 (avança 25 a 60 jardas)
-  avanço normal       = 10 a 18 jardas se converteu; 0 a 9 se não
+  jogada = passe ou corrida, sorteada pelo plano de ataque
+  v      = ofensiva^1,2 / (ofensiva^1,2 + defensiva^1,2)        (0,5 = equilíbrio)
 
-Se a série falhou (4ª descida):
-  dentro da jarda 35 do adversário → tenta field goal
-        P(acerto) pela distância e pela Força do K (97% de perto, 55% de 55 jardas)
-  entre o meio-campo e a jarda 35 → arrisca conforme o plano de 4ª descida
-  senão → punt; a Força do P define a posição do adversário
+  P(turnover)     = (passe 0,060 | corrida 0,030) × (1,5 − v)
+  P(jogada longa) = 0,09 × (0,5 + v)          → avança 25 a 60 jardas
+  P(primeira descida) = limitar(0,72 × v / 0,5, 0,40, 0,90)
+        converteu → avança 10 a 18 jardas
+        falhou    → avança 0 a 9 jardas e chega a 4ª descida
+
+Na 4ª descida:
+  da jarda 37 do adversário para frente → tenta field goal
+        distância = jardas até a end zone + 17
+        P(acerto) = 97% até 30 jardas, caindo 1,68 ponto por jarda (55 jardas ≈ 55%, piso de 35%),
+                    × (0,92 + 0,16 × Força do K / 100)
+  entre o meio-campo e a jarda 37 → arrisca em 30% das vezes (plano normal); converte com 0,50 × v / 0,5
+  senão → punt de 36 a 50 jardas, ajustado pela Força do P; touchback volta para a jarda 20
 Chegou à end zone → touchdown; ponto extra 94%, ou tentativa de 2 pontos (48%) quando a IA julgar necessário
-Recuo até a própria end zone → safety (raro)
 ```
 
-Cada série consome de 1:50 a 2:50 de relógio, conforme o ritmo. Quatro quartos de 15 minutos. Empate vai para prorrogação com posses alternadas até haver vencedor.
+Cada série consome de 42 a 82 segundos de relógio no ritmo normal. Quatro quartos de 15 minutos. A prorrogação segue a regra de cada liga: na Liga Nacional, a da NFL (ver seção 2); nas demais, posses alternadas até haver vencedor.
 
 Pontuadores: o TD é atribuído por sorteio ponderado (passe: QB lança, WR/TE recebe; corrida: RB). As estatísticas individuais são só estas: jardas e TDs de passe, corrida e recepção, sacks, interceptações, field goals.
 
-### 5.3 Metas de calibragem (10.000 jogos entre times equivalentes)
+### 5.3 Calibragem
 
-| Métrica | Meta |
-|---|---|
-| Pontos por time | 20 a 24 |
-| Touchdowns por time | 2,3 a 2,9 |
-| Field goals por time | 1,3 a 1,9 |
-| Turnovers por time | 1,1 a 1,6 |
-| Vitória do mandante | 54% a 58% |
-| Time com +8 de Força média | vence 68% a 75% |
-| Placares mais comuns | diferenças de 3 e 7 pontos |
+**Primeira simulação feita em 09/12/2026** com o protótipo `tools/calibragem/gridiron.py` (10.000 jogos por cenário, semente 1998). Os valores das seções 5.1 e 5.2 já são os calibrados.
+
+| Métrica | Meta | Resultado |
+|---|---|---|
+| Pontos por time | 20 a 24 | 22,9 |
+| Touchdowns por time | 2,3 a 2,9 | 2,53 |
+| Field goals por time | 1,3 a 1,9 | 1,77 |
+| Turnovers por time | 1,1 a 1,6 | 1,40 |
+| Punts por time | 3,5 a 5 | 4,74 |
+| Campanhas por time | 10,5 a 12 | 11,3 |
+| Vitória do mandante | 54% a 58% | 54,6% |
+| Time com +8 de Força média vence (campo neutro) | 68% a 75% | 71,2% |
+| Time com +4 de Força média vence (campo neutro) | — | 60,6% |
+| Jogos empatados no tempo normal | 3% a 6% | 3,5% |
+| Placares mais comuns | diferenças de 3 e 7 | 3 (7,4%) e 7 (7,4%) |
+
+O que mudou em relação à primeira versão do plano: a vantagem entre unidades passou a usar expoente 1,2 (um expoente alto se acumula série após série e deixava o favorito quase imbatível), mando de 1,04 para 1,02, turnovers por série quase dobrados, jogada longa de 6% para 9% e séries mais curtas no relógio.
+
+**Pontos abertos para a segunda conferência (na implementação em TypeScript):**
+
+1. Reproduzir as métricas com o motor real: unidades diferentes para passe e corrida, plano de jogo, blitz, ritmo e lesões. O protótipo usa uma Força única por time e sempre o plano equilibrado.
+2. Conferir que cada opção de plano de jogo tem custo e benefício, sem uma opção dominante.
+3. Implementar e medir a prorrogação da Liga Nacional (taxa de empates finais esperada: abaixo de 1% dos jogos).
+4. Simular uma temporada completa da Liga Nacional e conferir a distribuição de campanhas (melhor time perto de 13–4, pior perto de 4–13).
+5. Teto salarial, draft e finanças **ainda não foram simulados**.
 
 ### 5.4 Rodada ao vivo
 
@@ -155,7 +216,7 @@ Mesma tela do futebol, com o relógio em quartos ("Q2 08:41"). O feed mostra só
 ## 6. O que muda na gestão
 
 - **Teto salarial** (Liga Nacional e da Primavera): a folha não pode passar do teto. O jogo bloqueia a contratação e mostra quanto falta.
-- **Draft** (só Liga Nacional): 4 rodadas, ordem inversa da classificação. Calouros de 21–23 anos com Força visível em faixa ("70–78"), revelada depois da primeira temporada.
+- **Draft** (só Liga Nacional): 7 rodadas, na ordem descrita na seção 2. Calouros de 21–23 anos com Força visível em faixa ("70–78"), revelada depois da primeira temporada.
 - **Peneira** (demais ligas): 5 calouros locais por temporada, como os juvenis do futebol.
 - **Lesões**: mais frequentes que no futebol (0,9 por time por jogo, a maioria de 1–2 semanas).
 - **Calendário**: um jogo por semana, uma semana de folga por time nas ligas com 12 jogos ou mais.

@@ -21,12 +21,12 @@ O **editor de times** permite que cada jogador renomeie tudo no próprio aparelh
 
 ## 2. Checagem obrigatória antes do lançamento
 
-Os nomes dos CSV foram criados para soar plausíveis, e por isso alguns podem coincidir com clubes pequenos ou marcas existentes. Na Fase 9:
+Uma primeira conferência dos 432 nomes já foi feita e trocou 62 deles; o registro completo, com critérios e o roteiro da segunda conferência, está em `data/checagem-de-nomes.md`. Ela foi feita em boa parte por conhecimento, não por busca individual, então clubes pequenos podem ter escapado. Antes da Fase 6 e de novo na Fase 9:
 
 1. Buscar cada nome + cidade e trocar os que coincidirem com clube, franquia ou marca esportiva ativa.
 2. Conferir os apelidos em inglês do gridiron contra franquias profissionais e universitárias dos EUA.
 3. Consultar o INPI para "Prancheta" na classe de jogos e software.
-4. Registrar as trocas neste documento.
+4. Registrar as trocas em `data/checagem-de-nomes.md`.
 
 ## 3. Arquivos de dados
 
@@ -106,4 +106,4 @@ Usadas para desenhar as ligas do gridiron; convém reconferir antes da Fase 7, p
 - **GFL**: redução para 14 times em 2027 e 12 em 2028, conferências Norte e Sul, quartas de final cruzadas, acesso e rebaixamento com a GFL2.
 - **AFL (Áustria)**: 8 times, 10 jogos na temporada regular, semifinais e Austrian Bowl; inclui times de fora da Áustria.
 - **Superliga D1 (Brasil)**: 29 times em 2026 em quatro conferências (Centro-Norte, Nordeste, Sul, Sudeste), Wild Card, finais de conferência, semifinais nacionais e Brasil Bowl; D2 com acesso.
-- **NFL**: 32 times, 17 jogos, 14 times nos playoffs.
+- **NFL**: 32 times, 17 jogos em 18 semanas, 14 times nos playoffs. A Liga Nacional do jogo segue esse formato à risca (doc 04, seção 2); reconferir a cada temporada.
