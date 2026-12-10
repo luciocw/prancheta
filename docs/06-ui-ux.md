@@ -35,21 +35,21 @@ Fundo Gramado escuro com linhas de campo em giz. Logo empilhado. "Continuar" é 
 
 Momento de teatro: os escudos passam como bobina de caça-níquel e param no seu time. Mostra nome, cidade, divisão, estádio e o objetivo da diretoria. Botão "Assumir o cargo".
 
-### Escritório
+### Escritório (quadro geral)
 
-A folha de rosto da semana, em formato de jornal:
+Um quadro enxuto, para jogar rápido (revisto com o dono do projeto em dezembro de 2026):
 
-- **Manchete**: resultado da última rodada ou notícia principal.
-- **Próximo jogo**: adversário, mando, posição dos dois na tabela, últimos 5 resultados (bolinhas V/E/D) e o **estilo do técnico adversário** (postura e formação preferidas, por exemplo "Retranqueiro · 5-3-2"). É a informação que orienta a escolha da postura (doc 02, seção 4.1).
-- **Recados** (no máximo 3): lesão, proposta recebida, contrato vencendo, caixa negativo. Cada recado leva direto à tela que resolve.
-- **Mini tabela**: seu time e os dois vizinhos de cima e de baixo.
-- Faixa com saldo, confiança da diretoria e semana da temporada.
+- **Manchete**: resultado da última rodada ou notícia principal, numa linha.
+- **Dois cartões lado a lado** (empilham no celular): **meu clube** (divisão, posição e pontos, estádio, Força, técnico, últimos resultados) e **próximo jogo** (adversário, mando, competição, posição e pontos, divisão, Força, últimos resultados e o **estilo do técnico adversário**, por exemplo "Retranqueiro · 5-3-2", que orienta a postura; doc 02, seção 4.1).
+- Faixa com caixa, folha semanal, confiança da diretoria e objetivo.
+- **Recados** (no máximo 3), só quando há: lesão, proposta, convite. Cada um leva à tela que resolve.
+- **Elenco inteiro** numa tabela compacta: posição, nome, nacionalidade, Força, salário e gols, por posição.
 
 ### Elenco
 
 - Topo: formação (seletor), postura (3 botões), botão **Melhor escalação**.
-- Campo em miniatura com os 11 nas posições; tocar num jogador e depois em outro troca os dois.
-- Lista abaixo, agrupada em Titulares, Banco e Fora, com: posição, nome, Força (número grande), barra de condição, ícones de situação.
+- Lista enxuta, uma linha por jogador, agrupada em Titulares, Banco e Fora: posição, nome, idade, Força, barra de condição, ícones de situação. Tocar num jogador e depois em outro troca os dois.
+- Campo em miniatura recolhido em "Ver o time em campo".
 - Jogador indisponível escalado: aviso em vermelho e o botão JOGAR fica bloqueado com explicação.
 - Tocar e segurar abre a **ficha do jogador**: dados, contrato, histórico na temporada, ações (renovar, pôr à venda, dispensar).
 
@@ -57,12 +57,11 @@ A folha de rosto da semana, em formato de jornal:
 
 Fundo Gramado escuro, tela cheia.
 
-- **Topo**: relógio grande em Plex Mono ("37'"), nome da competição e rodada, controle de velocidade (1×, 2×, 4×, pular).
-- **Seu jogo** em destaque no alto: escudos, placar grande, lista de quem marcou com o minuto, cartões.
-- **Demais jogos** da divisão em lista compacta: uma linha por jogo, placar em amarelo. Quando sai gol, a linha pisca, o número vira e aparece o nome do autor por 3 segundos.
+- **Topo**: relógio grande em Plex Mono ("37'"), nome da competição e rodada, controle de velocidade (1×, 2×, 4×, pular). **4× é o padrão.**
+- **Todas as divisões do país numa tela só** (duas colunas no desktop), e a copa do dia quando o jogo é de copa. Uma linha por jogo: escudos, placar em amarelo e o último lance que importa (gol ou cartão vermelho, com autor e minuto). Seu jogo tem contorno amarelo. Quando sai gol, a linha pisca e o número vira.
 - **Classificação ao vivo** em gaveta que sobe de baixo: mostra a tabela "se a rodada acabasse agora", com setinhas de quem subiu e desceu.
 - **Intervalo**: o relógio para em 45'. Painel com substituições e mudança de tática. Botão "Segundo tempo". Com vários técnicos, cada um confirma.
-- **Pausa**: botão para parar a qualquer momento e mexer no time (gasta substituições, não tem limite de pausas).
+- **Sem pausa**: substituições e tática só no intervalo, para a rodada andar rápido.
 - **Fim**: resumo com placar, público, renda e melhor em campo. Botão "Ver rodada completa".
 
 Duração-alvo em 1×: 70 segundos por jogo de futebol. Em 4×, menos de 20 segundos.
@@ -71,9 +70,9 @@ Duração-alvo em 1×: 70 segundos por jogo de futebol. Em 4×, menos de 20 segu
 
 Abas: Liga, Copa, Continental, Artilharia, Outros.
 
-- Liga: P, J, V, E, D, SG, GP. Zonas de acesso e rebaixamento com faixa lateral colorida e legenda. Seu time em negrito com fundo Papel claro.
+- Liga: **todas as divisões do país lado a lado** (duas colunas no desktop, uma no celular), em versão enxuta: P, J, V, E, D, SG. Zonas de acesso e rebaixamento com faixa lateral colorida e legenda. Seu time em negrito com fundo Papel claro.
 - Copa: chaveamento rolável na horizontal.
-- Outros: seletor de país e divisão para ver qualquer tabela.
+- Outros: seletor de país; as divisões dele aparecem juntas, como na Liga.
 - **No Modo Clássico**: as abas são Liga, Grande Copa, Artilharia e Divisões (seletor da 1ª à 4ª ou à 8ª). Não há aba Continental.
 
 ### Mercado
@@ -224,6 +223,7 @@ PLANO DE JOGO (gridiron)            DRAFT (gridiron)
 - Cor nunca é o único sinal: zonas da tabela têm legenda; resultado tem letra.
 - Tamanho de fonte respeita o ajuste do sistema; layout testado em 130%.
 - Navegação completa por teclado no desktop: setas na lista, Enter abre, Espaço joga a rodada.
+- Atalhos de uma tecla no desktop (a letra aparece ao lado de cada aba; **?** mostra a lista): **Q** Escritório, **E** Elenco, **T** Tabela, **M** Mercado, **C** Clube, **J** jogar, **O** Opções. Na rodada: **1**, **2** e **4** mudam a velocidade, **P** pula até o intervalo ou o fim, **Espaço** ou **Enter** concluem.
 - Leitor de tela: gols anunciados em região viva; escudos com texto alternativo.
 - Opção de reduzir movimento desliga piscadas e viradas de placar.
 
