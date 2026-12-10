@@ -1,0 +1,141 @@
+.tela {
+  display: grid;
+  gap: 12px;
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.formacao {
+  display: flex;
+  flex-direction: column;
+}
+
+.formacao select {
+  min-height: var(--toque-minimo);
+  padding: 0 8px;
+  border: var(--borda);
+  border-radius: var(--raio);
+  background: var(--cartao);
+  color: var(--texto);
+  font-family: var(--fonte-numero);
+  font-size: 1rem;
+}
+
+.posturas {
+  display: flex;
+  gap: 4px;
+}
+
+.campo {
+  display: grid;
+  gap: 10px;
+  padding: 14px 6px;
+  border: 2px solid var(--papel);
+  border-radius: var(--raio);
+  background: repeating-linear-gradient(
+    180deg,
+    var(--gramado) 0 40px,
+    var(--gramado-escuro) 40px 80px
+  );
+}
+
+.linhaDoCampo {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 4px;
+}
+
+.peca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+  max-width: 72px;
+  padding: 4px 2px;
+  border: 1.5px solid var(--papel);
+  border-radius: var(--raio);
+  background: var(--tinta);
+  color: var(--papel);
+  cursor: pointer;
+}
+
+.peca[aria-pressed='true'] {
+  background: var(--amarelo-cartao);
+  color: var(--tinta);
+}
+
+.peca[data-alerta='true'] {
+  border-color: var(--vermelho-caneta);
+  outline: 2px solid var(--vermelho-caneta);
+}
+
+.pecaForca {
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+}
+
+.pecaNome {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.6875rem;
+}
+
+.lista {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.jogador {
+  display: grid;
+  grid-template-columns: 28px 1fr auto 32px 52px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--divisoria);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jogador[aria-pressed='true'] {
+  background: var(--amarelo-cartao);
+  color: var(--tinta);
+}
+
+.posicao {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+}
+
+.nome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.situacao {
+  display: flex;
+  gap: 6px;
+}
+
+.idade {
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.forca {
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-align: right;
+}

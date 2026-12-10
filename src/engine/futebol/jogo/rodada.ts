@@ -1,7 +1,14 @@
 import { Rng, type EstadoRng } from '../../core/rng';
 import { escalacaoDaIA, melhorEscalacao } from '../escalacao';
 import { forcaDoTime } from '../geracao';
-import { relogioDe, simularPartida, type Lado, type Mudanca, type ResultadoPartida, type TimeNaPartida } from '../partida';
+import {
+  relogioDe,
+  simularPartida,
+  type Lado,
+  type Mudanca,
+  type ResultadoPartida,
+  type TimeNaPartida,
+} from '../partida';
 import type { Escalacao, JogadorFutebol } from '../tipos';
 import { elencoDe } from './consultas';
 import { efeitosDaPartida, passarSemana } from './jogadores';
@@ -30,19 +37,36 @@ export const escalacaoValida = (save: SaveFutebol, clube: ClubeFutebol, e: Escal
   return (
     e.titulares.length === 11 &&
     new Set(ids).size === ids.length &&
-    ids.every((id) => elenco.has(id) && save.jogadores[id]?.situacao.tipo === 'disponivel')
+    ids.every((id) => elenco.has(id)) &&
+    e.titulares.every((t) => save.jogadores[t.jogadorId]?.situacao.tipo === 'disponivel')
   );
 };
 
-const montarTime = (rng: Rng, save: SaveFutebol, clube: ClubeFutebol, adversario: ClubeFutebol, emCasa: boolean): TimeNaPartida => {
+/** Lesionado ou suspenso no banco não bloqueia o jogo: só fica de fora desta partida. */
+const semIndisponiveisNoBanco = (save: SaveFutebol, e: Escalacao): Escalacao => ({
+  ...e,
+  banco: e.banco.filter((id) => save.jogadores[id]?.situacao.tipo === 'disponivel'),
+});
+
+const montarTime = (
+  rng: Rng,
+  save: SaveFutebol,
+  clube: ClubeFutebol,
+  adversario: ClubeFutebol,
+  emCasa: boolean,
+): TimeNaPartida => {
   const elenco = elencoDe(save, clube);
   const humano = ehHumano(save, clube);
   const tecnico = save.tecnicos[clube.tecnicoId];
   const escalacao: Escalacao =
     humano && clube.escalacao !== null && escalacaoValida(save, clube, clube.escalacao)
-      ? clube.escalacao
+      ? semIndisponiveisNoBanco(save, clube.escalacao)
       : humano
-        ? melhorEscalacao(elenco, clube.escalacao?.formacao ?? '4-4-2', clube.escalacao?.postura ?? 'equilibrada')
+        ? melhorEscalacao(
+            elenco,
+            clube.escalacao?.formacao ?? '4-4-2',
+            clube.escalacao?.postura ?? 'equilibrada',
+          )
         : escalacaoDaIA(
             rng,
             elenco,
@@ -83,7 +107,10 @@ export const prepararRodada = (save: SaveFutebol): RodadaPreparada | null => {
         mandante: m.id,
         visitante: v.id,
         humano,
-        times: [montarTime(rngEscalacao, save, m, v, true), montarTime(rngEscalacao, save, v, m, false)],
+        times: [
+          montarTime(rngEscalacao, save, m, v, true),
+          montarTime(rngEscalacao, save, v, m, false),
+        ],
         semente: base.derivar(`jogo:${rotulo}`).estado(),
       });
     });
@@ -91,19 +118,28 @@ export const prepararRodada = (save: SaveFutebol): RodadaPreparada | null => {
   return { data, partidas };
 };
 
-export const jogarPartida = (p: PartidaPreparada, mudancas: readonly Mudanca[] = []): ResultadoPartida =>
+export const jogarPartida = (
+  p: PartidaPreparada,
+  mudancas: readonly Mudanca[] = [],
+): ResultadoPartida =>
   simularPartida(p.times, { mando: true, mataMata: false }, new Rng(p.semente), mudancas);
 
 export type PartidaJogada = { partida: PartidaPreparada; resultado: ResultadoPartida };
 
 /** Registra os resultados da data e avança o calendário. */
-export const concluirRodada = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): SaveFutebol => {
+export const concluirRodada = (
+  save: SaveFutebol,
+  jogadas: readonly PartidaJogada[],
+): SaveFutebol => {
   const competicoes = { ...save.competicoes };
   const ultimosJogos = { ...save.ultimosJogos };
   const jogadores = { ...save.jogadores };
   const rng = new Rng(save.rng).derivar(`efeitos:${save.temporada}:${save.dataAtual}`);
   for (const { partida, resultado } of jogadas) {
-    const elencos = [save.clubes[partida.mandante]?.elenco ?? [], save.clubes[partida.visitante]?.elenco ?? []] as const;
+    const elencos = [
+      save.clubes[partida.mandante]?.elenco ?? [],
+      save.clubes[partida.visitante]?.elenco ?? [],
+    ] as const;
     efeitosDaPartida(jogadores, elencos, resultado, rng);
     const comp = competicoes[partida.competicaoId];
     if (comp === undefined) continue;
@@ -120,7 +156,12 @@ export const concluirRodada = (save: SaveFutebol, jogadas: readonly PartidaJogad
       if (e.tipo !== 'gol' || e.jogadorId === '') continue;
       artilharia[e.jogadorId] = (artilharia[e.jogadorId] ?? 0) + 1;
       const r = relogioDe(e.t, resultado.duracao);
-      marcadores.push({ jogadorId: e.jogadorId, minuto: r.minuto + r.acrescimo, lado: e.lado, penalti: e.penalti });
+      marcadores.push({
+        jogadorId: e.jogadorId,
+        minuto: r.minuto + r.acrescimo,
+        lado: e.lado,
+        penalti: e.penalti,
+      });
     }
     competicoes[comp.id] = { ...comp, jogos: [...comp.jogos, jogo], artilharia };
     for (const clubeId of [partida.mandante, partida.visitante]) {
@@ -153,5 +194,8 @@ export const concluirRodada = (save: SaveFutebol, jogadas: readonly PartidaJogad
 export const simularDataInteira = (save: SaveFutebol): SaveFutebol => {
   const rodada = prepararRodada(save);
   if (rodada === null) return save;
-  return concluirRodada(save, rodada.partidas.map((partida) => ({ partida, resultado: jogarPartida(partida) })));
+  return concluirRodada(
+    save,
+    rodada.partidas.map((partida) => ({ partida, resultado: jogarPartida(partida) })),
+  );
 };

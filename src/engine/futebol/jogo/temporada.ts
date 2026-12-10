@@ -7,7 +7,12 @@ import type { ClubeFutebol, CompeticaoLiga, RegistroTemporada, SaveFutebol } fro
 
 export type DesfechoDaTemporada = 'campeao' | 'acesso' | 'meio' | 'rebaixado';
 
-export type FimDaLiga = { liga: CompeticaoLiga; tabela: LinhaTabela[]; sobem: string[]; caem: string[] };
+export type FimDaLiga = {
+  liga: CompeticaoLiga;
+  tabela: LinhaTabela[];
+  sobem: string[];
+  caem: string[];
+};
 
 /** Tabelas finais de todas as ligas, com quem sobe e quem cai. */
 export const fimDasLigas = (save: SaveFutebol): FimDaLiga[] =>
@@ -23,10 +28,14 @@ export const fimDasLigas = (save: SaveFutebol): FimDaLiga[] =>
       };
     });
 
-export const desfechoDoClube = (fim: readonly FimDaLiga[], clubeId: string): DesfechoDaTemporada => {
+export const desfechoDoClube = (
+  fim: readonly FimDaLiga[],
+  clubeId: string,
+): DesfechoDaTemporada => {
   const daLiga = fim.find((f) => f.liga.clubes.includes(clubeId));
   if (daLiga === undefined) return 'meio';
-  if (daLiga.tabela[0]?.clubeId === clubeId) return daLiga.liga.divisao === 1 || daLiga.liga.sobem === 0 ? 'campeao' : 'acesso';
+  if (daLiga.tabela[0]?.clubeId === clubeId)
+    return daLiga.liga.divisao === 1 || daLiga.liga.sobem === 0 ? 'campeao' : 'acesso';
   if (daLiga.sobem.includes(clubeId)) return 'acesso';
   if (daLiga.caem.includes(clubeId)) return 'rebaixado';
   return 'meio';
@@ -70,7 +79,14 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     const ids = Object.values(clubes)
       .filter((c) => c.pais === save.modo.pais && c.divisao === divisao)
       .map((c) => c.id);
-    const liga = criarCompeticaoLiga(rng, save.modo.pais, divisao, ids, save.duracao, divisao === ultima);
+    const liga = criarCompeticaoLiga(
+      rng,
+      save.modo.pais,
+      divisao,
+      ids,
+      save.duracao,
+      divisao === ultima,
+    );
     competicoes[liga.id] = liga;
   }
   return {
@@ -82,7 +98,9 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     clubes,
     competicoes,
     calendario: montarCalendario(Object.values(competicoes)),
-    jogadores: Object.fromEntries(Object.entries(save.jogadores).map(([id, j]) => [id, zerarParaTemporada(j)])),
+    jogadores: Object.fromEntries(
+      Object.entries(save.jogadores).map(([id, j]) => [id, zerarParaTemporada(j)]),
+    ),
     ultimosJogos: {},
     historico,
   };

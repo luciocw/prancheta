@@ -131,9 +131,11 @@ Uniões discriminadas no lugar de campos opcionais soltos. Nada de `any` nem de 
 
 O motor devolve o resultado e uma linha do tempo de eventos (`{ minuto, tipo, clubeId, jogadorId? }`). A rodada ao vivo só **reproduz** essa linha do tempo no relógio; a partida já foi calculada. Se o técnico pausa e muda algo, o motor recalcula do minuto atual em diante com o novo estado.
 
+**Como ficou na Fase 2.** Cada partida tem semente própria, derivada do save (`temporada:data:competição:jogo`). Uma mudança do técnico vira `{ t, lado, escalacao }` e a partida é refeita com a mesma semente e a lista de mudanças: tudo antes de `t` sai idêntico, então o replay continua sem emenda (`situacaoNoInstante` mostra quem está em campo no instante da pausa). Os outros jogos andam pelo relógio do jogo do técnico: aparece o que aconteceu até o mesmo minuto de cada um. A rodada de uma divisão leva poucos milissegundos, então roda na thread principal; o Web Worker fica para a simulação pesada (laboratório e, na Fase 5, a semana de todos os países). A rodada em andamento não é salva: sair no meio recomeça a rodada do mesmo jeito, porque as sementes são as mesmas.
+
 ## 5. Persistência
 
-- Um banco IndexedDB `prancheta`, com as coleções `saves` (até 5 espaços + 1 automático) e `edicoes` (pacotes do editor).
+- Um banco IndexedDB `prancheta`, com as coleções `saves` (até 5 espaços + 1 automático) e `edicoes` (pacotes do editor). **Na Fase 2**: espaço automático (salvo a cada rodada e a cada mudança de escalação) e três espaços manuais, na aba Clube. Todo save lido passa pela validação de `src/engine/futebol/jogo/save.ts` antes de entrar no jogo; save danificado é recusado com aviso.
 - Campo `versao` no save e funções de migração encadeadas (`v1→v2→v3`). Nunca quebrar save antigo sem migração.
 - Exportar e importar save como arquivo `.prancheta` (JSON comprimido).
 - Tamanho esperado: 1 a 3 MB por save do futebol com todos os países.

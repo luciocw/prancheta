@@ -2,7 +2,14 @@ import { hashTexto } from '../../../data/escudo';
 import { classificar, type LinhaTabela } from '../../core/tabela';
 import { forcaDoTime } from '../geracao';
 import type { JogadorFutebol } from '../tipos';
-import type { ClubeFutebol, CompeticaoLiga, CompromissoDaData, JogoDisputado, SaveFutebol, TecnicoFutebol } from './tipos';
+import type {
+  ClubeFutebol,
+  CompeticaoLiga,
+  CompromissoDaData,
+  JogoDisputado,
+  SaveFutebol,
+  TecnicoFutebol,
+} from './tipos';
 
 export const humanos = (save: SaveFutebol): TecnicoFutebol[] =>
   Object.values(save.tecnicos).filter((t) => t.controle.tipo === 'humano');
@@ -15,7 +22,8 @@ export const clubeDoTecnico = (save: SaveFutebol, tecnicoId: string): ClubeFuteb
 export const elencoDe = (save: SaveFutebol, clube: ClubeFutebol): JogadorFutebol[] =>
   clube.elenco.map((id) => save.jogadores[id]).filter((j): j is JogadorFutebol => j !== undefined);
 
-export const forcaDoClube = (save: SaveFutebol, clube: ClubeFutebol): number => forcaDoTime(elencoDe(save, clube));
+export const forcaDoClube = (save: SaveFutebol, clube: ClubeFutebol): number =>
+  forcaDoTime(elencoDe(save, clube));
 
 const resultadosDaLiga = (liga: CompeticaoLiga) =>
   liga.jogos.map((j) => ({
@@ -25,13 +33,25 @@ const resultadosDaLiga = (liga: CompeticaoLiga) =>
     golsVisitante: j.golsVisitante,
   }));
 
-export const tabelaDaLiga = (save: SaveFutebol, liga: CompeticaoLiga, extra: readonly JogoDisputado[] = []): LinhaTabela[] =>
-  classificar(liga.clubes, [...resultadosDaLiga(liga), ...extra.map((j) => ({ ...j }))], hashTexto(`${save.temporada}:${liga.id}`));
+export const tabelaDaLiga = (
+  save: SaveFutebol,
+  liga: CompeticaoLiga,
+  extra: readonly JogoDisputado[] = [],
+): LinhaTabela[] =>
+  classificar(
+    liga.clubes,
+    [...resultadosDaLiga(liga), ...extra.map((j) => ({ ...j }))],
+    hashTexto(`${save.temporada}:${liga.id}`),
+  );
 
 export const ligaDoClube = (save: SaveFutebol, clube: ClubeFutebol): CompeticaoLiga | undefined =>
   Object.values(save.competicoes).find((c) => c.clubes.includes(clube.id));
 
-export type JogoMarcado = CompromissoDaData & { mandante: string; visitante: string; semana: number };
+export type JogoMarcado = CompromissoDaData & {
+  mandante: string;
+  visitante: string;
+  semana: number;
+};
 
 /** Próximo jogo de um clube a partir da data atual. */
 export const proximoJogo = (save: SaveFutebol, clubeId: string): JogoMarcado | null => {

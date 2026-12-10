@@ -1,0 +1,354 @@
+.tela {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 72px);
+  background: var(--gramado-escuro);
+  color: var(--papel);
+}
+
+.topo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'relogio competicao' 'velocidades velocidades';
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.relogio {
+  grid-area: relogio;
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-size: 2.5rem;
+  line-height: 1;
+  min-width: 3.5ch;
+}
+
+.competicao {
+  grid-area: competicao;
+  justify-self: end;
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.velocidades {
+  grid-area: velocidades;
+  display: flex;
+  gap: 6px;
+}
+
+.velocidades button {
+  flex: 1;
+  border: 1.5px solid var(--papel);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--papel);
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.velocidades button[aria-pressed='true'] {
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.velocidades button:disabled {
+  opacity: 0.4;
+}
+
+.meuJogo {
+  padding: 12px;
+  border: 2px solid var(--papel);
+  border-radius: var(--raio);
+  background: var(--gramado);
+}
+
+.placar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeDoPlacar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+.numeros {
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-size: 2.75rem;
+  color: var(--amarelo-cartao);
+  white-space: nowrap;
+}
+
+.lances {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.875rem;
+}
+
+.ladoCasa {
+  text-align: left;
+}
+
+.ladoFora {
+  text-align: right;
+}
+
+.cartaoAmarelo,
+.cartaoVermelho {
+  display: inline-block;
+  width: 9px;
+  height: 12px;
+  border-radius: 1px;
+  vertical-align: -1px;
+  margin-left: 4px;
+}
+
+.cartaoAmarelo {
+  background: var(--amarelo-cartao);
+}
+
+.cartaoVermelho {
+  background: var(--vermelho-caneta);
+}
+
+.somenteLeitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.outros ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.outro {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--gramado);
+  font-size: 0.9375rem;
+}
+
+.outroCasa {
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outroFora {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outroPlacar {
+  display: inline-flex;
+  gap: 10px;
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  color: var(--amarelo-cartao);
+  animation: virar 0.35s ease-out;
+}
+
+@keyframes virar {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+
+.pisca {
+  animation: piscar 0.6s ease-in-out 3;
+}
+
+@keyframes piscar {
+  50% {
+    background: var(--gramado);
+  }
+}
+
+.autor {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--amarelo-cartao);
+}
+
+.gaveta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: 0 12px env(safe-area-inset-bottom);
+  background: var(--papel);
+  color: var(--tinta);
+  border-top: var(--borda);
+  border-radius: 12px 12px 0 0;
+}
+
+.puxador {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  background: transparent;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.125rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tabelaAoVivo {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+}
+
+.tabelaAoVivo li {
+  display: grid;
+  grid-template-columns: 3ch 1fr 3ch 4ch;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.eu {
+  font-weight: 700;
+  background: var(--papel-claro);
+}
+
+.subiu {
+  color: var(--gramado);
+  font-family: var(--fonte-numero);
+}
+
+.desceu {
+  color: var(--vermelho-caneta);
+  font-family: var(--fonte-numero);
+}
+
+.painel {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 16px) 12px calc(env(safe-area-inset-bottom) + 16px);
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.linhaDeBotoes {
+  display: flex;
+  gap: 6px;
+}
+
+.linhaDeBotoes > * {
+  flex: 1;
+}
+
+.dica {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--tinta-suave);
+}
+
+.colunas {
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .colunas {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.listaPainel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.itemPainel {
+  display: grid;
+  grid-template-columns: 24px 1fr 28px 52px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.itemPainel[aria-pressed='true'] {
+  background: var(--amarelo-cartao);
+}
+
+.itemPainel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.lugar {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+}
+
+.nomeCurto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resumo {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 64px);
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: var(--borda);
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: var(--sombra-impressa);
+}
+
+.posse {
+  margin: 0;
+  font-family: var(--fonte-numero);
+}

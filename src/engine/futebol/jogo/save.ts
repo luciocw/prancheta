@@ -1,5 +1,10 @@
 import { PAISES_FUTEBOL } from '../../../data/tipos';
-import { CORES_UNIFORME, FORMATOS_ESCUDO, PADROES_ESCUDO, type CorUniforme } from '../../../data/paleta';
+import {
+  CORES_UNIFORME,
+  FORMATOS_ESCUDO,
+  PADROES_ESCUDO,
+  type CorUniforme,
+} from '../../../data/paleta';
 import {
   booleano,
   lista,
@@ -17,7 +22,14 @@ import {
   type Validador,
 } from '../../core/validacao';
 import type { Situacao } from '../../core/tipos';
-import { FORMACOES, POSTURAS, type Escalacao, type EstiloFutebol, type JogadorFutebol, type Titular } from '../tipos';
+import {
+  FORMACOES,
+  POSTURAS,
+  type Escalacao,
+  type EstiloFutebol,
+  type JogadorFutebol,
+  type Titular,
+} from '../tipos';
 import type {
   ClubeFutebol,
   CompeticaoLiga,
@@ -34,7 +46,24 @@ export const VERSAO_ATUAL = 1;
 
 const CORES = Object.keys(CORES_UNIFORME).filter((c): c is CorUniforme => c in CORES_UNIFORME);
 const posicao = umDe(['G', 'D', 'M', 'A']);
-const paisOrigem = umDe(['BR', 'EN', 'ES', 'IT', 'DE', 'PT', 'AR', 'UY', 'CL', 'CO', 'US', 'MX', 'AT', 'CZ', 'HU', 'SK']);
+const paisOrigem = umDe([
+  'BR',
+  'EN',
+  'ES',
+  'IT',
+  'DE',
+  'PT',
+  'AR',
+  'UY',
+  'CL',
+  'CO',
+  'US',
+  'MX',
+  'AT',
+  'CZ',
+  'HU',
+  'SK',
+]);
 
 const situacao: Validador<Situacao> = uniao<Situacao>([
   objeto((ler) => ({ tipo: ler('tipo', literal('disponivel')) })),
@@ -59,7 +88,10 @@ const jogador: Validador<JogadorFutebol> = objeto((ler) => ({
   amarelos: ler('amarelos', numero),
 }));
 
-const titular: Validador<Titular> = objeto((ler) => ({ jogadorId: ler('jogadorId', texto), lugar: ler('lugar', posicao) }));
+const titular: Validador<Titular> = objeto((ler) => ({
+  jogadorId: ler('jogadorId', texto),
+  lugar: ler('lugar', posicao),
+}));
 
 const escalacao: Validador<Escalacao> = objeto((ler) => ({
   formacao: ler('formacao', umDe(FORMACOES)),
@@ -74,7 +106,10 @@ const estilo: Validador<EstiloFutebol> = objeto((ler) => ({
 }));
 
 const controle: Validador<ControleTecnico> = uniao<ControleTecnico>([
-  objeto((ler) => ({ tipo: ler('tipo', literal('humano')), inicio: ler('inicio', umDe(['sorteio', 'livre'])) })),
+  objeto((ler) => ({
+    tipo: ler('tipo', literal('humano')),
+    inicio: ler('inicio', umDe(['sorteio', 'livre'])),
+  })),
   objeto((ler) => ({ tipo: ler('tipo', literal('ia')) })),
 ]);
 
@@ -96,7 +131,10 @@ const clube: Validador<ClubeFutebol> = objeto((ler) => ({
   cores: ler('cores', par(umDe(CORES), umDe(CORES))),
   escudo: ler(
     'escudo',
-    objeto((l) => ({ formato: l('formato', umDe(FORMATOS_ESCUDO)), padrao: l('padrao', umDe(PADROES_ESCUDO)) })),
+    objeto((l) => ({
+      formato: l('formato', umDe(FORMATOS_ESCUDO)),
+      padrao: l('padrao', umDe(PADROES_ESCUDO)),
+    })),
   ),
   divisao: ler('divisao', numero),
   prestigio: ler('prestigio', numero),
@@ -114,7 +152,10 @@ const jogoDisputado: Validador<JogoDisputado> = objeto((ler) => ({
   golsVisitante: ler('golsVisitante', numero),
 }));
 
-const jogoMarcado = objeto((ler) => ({ mandante: ler('mandante', texto), visitante: ler('visitante', texto) }));
+const jogoMarcado = objeto((ler) => ({
+  mandante: ler('mandante', texto),
+  visitante: ler('visitante', texto),
+}));
 
 const liga: Validador<CompeticaoLiga> = objeto((ler) => ({
   id: ler('id', texto),
@@ -169,7 +210,10 @@ const registroTemporada: Validador<RegistroTemporada> = objeto((ler) => ({
 const saveV1: Validador<SaveFutebol> = objeto((ler) => ({
   versao: ler('versao', literal(1)),
   esporte: ler('esporte', literal('futebol')),
-  modo: ler('modo', objeto((l) => ({ tipo: l('tipo', literal('mundo')), pais: l('pais', umDe(PAISES_FUTEBOL)) }))),
+  modo: ler(
+    'modo',
+    objeto((l) => ({ tipo: l('tipo', literal('mundo')), pais: l('pais', umDe(PAISES_FUTEBOL)) })),
+  ),
   duracao: ler('duracao', umDe(['completa', 'curta'])),
   rng: ler('rng', quadra(numero)),
   contador: ler('contador', numero),

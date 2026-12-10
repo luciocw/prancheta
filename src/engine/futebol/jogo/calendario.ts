@@ -2,7 +2,8 @@ import { turno, turnoEReturno } from '../../core/calendario';
 import type { Rng } from '../../core/rng';
 import type { CompeticaoLiga, DataDoCalendario, SaveFutebol } from './tipos';
 
-export const idDaLiga = (pais: string, divisao: number): string => `liga-${pais.toLowerCase()}-${divisao}`;
+export const idDaLiga = (pais: string, divisao: number): string =>
+  `liga-${pais.toLowerCase()}-${divisao}`;
 
 /** Monta a liga de uma divisão com tabela nova (turno e returno, ou turno único na temporada curta). */
 export const criarCompeticaoLiga = (
@@ -33,6 +34,8 @@ export const montarCalendario = (competicoes: readonly CompeticaoLiga[]): DataDo
   const rodadas = Math.max(0, ...competicoes.map((c) => c.rodadas.length));
   return Array.from({ length: rodadas }, (_, r) => ({
     semana: r + 1,
-    compromissos: competicoes.filter((c) => r < c.rodadas.length).map((c) => ({ competicaoId: c.id, rodada: r })),
+    compromissos: competicoes
+      .filter((c) => r < c.rodadas.length)
+      .map((c) => ({ competicaoId: c.id, rodada: r })),
   }));
 };

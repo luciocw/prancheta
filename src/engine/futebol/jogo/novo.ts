@@ -21,7 +21,8 @@ export type OpcoesNovoJogo = {
 };
 
 /** Reputação que o clube "pede" do técnico: (prestígio − 40) × 2 + 5, entre 5 e 97 (doc 02, seção 7). */
-export const reputacaoPedida = (prestigio: number): number => Math.max(5, Math.min(97, (prestigio - 40) * 2 + 5));
+export const reputacaoPedida = (prestigio: number): number =>
+  Math.max(5, Math.min(97, (prestigio - 40) * 2 + 5));
 
 export const ID_HUMANO = 'humano-1';
 
@@ -42,14 +43,22 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
     const faixa = faixas[d.divisao - 1] ?? [40, 50];
     const n = dados.filter((x) => x.divisao === d.divisao).length;
     const prestigio = forcaPelaOrdem(d.ordem - 1, n, faixa[0], faixa[1]);
-    const elenco = gerarElenco({ rng, pais: o.pais, forcaAlvo: prestigio, temporada: 1, novoId: idJogador });
+    const elenco = gerarElenco({
+      rng,
+      pais: o.pais,
+      forcaAlvo: prestigio,
+      temporada: 1,
+      novoId: idJogador,
+    });
     for (const j of elenco) jogadores[j.id] = j;
     const tecnicoId = idTecnico();
     tecnicos[tecnicoId] = {
       id: tecnicoId,
       nome: gerarNome(rng, o.pais, new Set()),
       controle: { tipo: 'ia' },
-      reputacao: Math.round(Math.max(0, Math.min(100, reputacaoPedida(prestigio) + rng.gauss(0, 8)))),
+      reputacao: Math.round(
+        Math.max(0, Math.min(100, reputacaoPedida(prestigio) + rng.gauss(0, 8))),
+      ),
       estilo: sortearEstilo(rng),
       clubeId: d.id,
     };
@@ -72,8 +81,7 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
 
   const ultima = faixas.length;
   const candidatos = Object.values(clubes).filter((c) => c.divisao === ultima);
-  const escolhido =
-    o.inicio.tipo === 'livre' ? clubes[o.inicio.clubeId] : rng.escolher(candidatos);
+  const escolhido = o.inicio.tipo === 'livre' ? clubes[o.inicio.clubeId] : rng.escolher(candidatos);
   if (escolhido === undefined) throw new Error('clube inicial não encontrado');
 
   const anterior = tecnicos[escolhido.tecnicoId];
@@ -86,7 +94,9 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
     estilo: { postura: 'equilibrada', formacao: '4-4-2' },
     clubeId: escolhido.id,
   };
-  const elencoHumano = escolhido.elenco.map((id) => jogadores[id]).filter((j): j is JogadorFutebol => j !== undefined);
+  const elencoHumano = escolhido.elenco
+    .map((id) => jogadores[id])
+    .filter((j): j is JogadorFutebol => j !== undefined);
   clubes[escolhido.id] = {
     ...escolhido,
     tecnicoId: ID_HUMANO,

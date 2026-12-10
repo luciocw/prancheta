@@ -35,7 +35,8 @@ const banco = (): Promise<IDBPDatabase<Banco>> | null => {
 
 const resumir = (espaco: Espaco, save: SaveFutebol, salvoEm: number): ResumoDoSave => {
   const humano = Object.values(save.tecnicos).find((t) => t.controle.tipo === 'humano');
-  const clube = humano?.clubeId === null || humano === undefined ? undefined : save.clubes[humano.clubeId];
+  const clube =
+    humano?.clubeId === null || humano === undefined ? undefined : save.clubes[humano.clubeId];
   return {
     espaco,
     salvoEm,
@@ -50,10 +51,13 @@ export const salvarJogo = async (espaco: Espaco, save: SaveFutebol): Promise<voi
   const db = banco();
   if (db === null) return;
   const salvoEm = Date.now();
-  await (await db).put('saves', { espaco, salvoEm, resumo: resumir(espaco, save, salvoEm), dados: save });
+  await (
+    await db
+  ).put('saves', { espaco, salvoEm, resumo: resumir(espaco, save, salvoEm), dados: save });
 };
 
-export type Leitura = { tipo: 'vazio' } | { tipo: 'ok'; save: SaveFutebol } | { tipo: 'invalido'; erro: string };
+export type Leitura =
+  { tipo: 'vazio' } | { tipo: 'ok'; save: SaveFutebol } | { tipo: 'invalido'; erro: string };
 
 /** Lê e valida um save. Dado corrompido nunca entra no jogo. */
 export const lerJogo = async (espaco: Espaco): Promise<Leitura> => {
@@ -69,7 +73,9 @@ export const listarSaves = async (): Promise<ResumoDoSave[]> => {
   const db = banco();
   if (db === null) return [];
   const registros = await (await db).getAll('saves');
-  return registros.map((r) => r.resumo).sort((a, b) => ESPACOS.indexOf(a.espaco) - ESPACOS.indexOf(b.espaco));
+  return registros
+    .map((r) => r.resumo)
+    .sort((a, b) => ESPACOS.indexOf(a.espaco) - ESPACOS.indexOf(b.espaco));
 };
 
 export const apagarJogo = async (espaco: Espaco): Promise<void> => {

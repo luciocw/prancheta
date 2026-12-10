@@ -435,7 +435,9 @@ export type SituacaoEmCampo = {
 
 const fotografar = (lado: EstadoLado): SituacaoEmCampo => ({
   emCampo: lado.emCampo.map((c) => ({ jogadorId: c.jogadorId, lugar: c.lugar })),
-  banco: lado.banco.filter((id) => !lado.saiu.has(id) && !lado.emCampo.some((c) => c.jogadorId === id)),
+  banco: lado.banco.filter(
+    (id) => !lado.saiu.has(id) && !lado.emCampo.some((c) => c.jogadorId === id),
+  ),
   substituicoes: lado.substituicoes,
   postura: lado.postura,
   amarelados: [...lado.amarelados],
@@ -452,7 +454,13 @@ export const situacaoNoInstante = (
   mudancas: readonly Mudanca[],
   t: number,
 ): readonly [SituacaoEmCampo, SituacaoEmCampo] | null =>
-  executar(times, opcoes, rng, mudancas.filter((m) => m.t < t), t).foto;
+  executar(
+    times,
+    opcoes,
+    rng,
+    mudancas.filter((m) => m.t < t),
+    t,
+  ).foto;
 
 const executar = (
   times: readonly [TimeNaPartida, TimeNaPartida],

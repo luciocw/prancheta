@@ -1,0 +1,142 @@
+.moldura {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas: 'cabecalho' 'conteudo' 'acao' 'abas';
+}
+
+.cabecalho {
+  grid-area: cabecalho;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  background: var(--fundo);
+  border-bottom: var(--borda);
+  border-color: var(--texto);
+}
+
+.identidade {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  font-size: 0.875rem;
+}
+
+.nomeClube {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.semana {
+  font-size: 0.875rem;
+}
+
+.conteudo {
+  grid-area: conteudo;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 12px 24px;
+}
+
+.acao {
+  grid-area: acao;
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom) + 60px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--fundo);
+  border-top: 1px solid var(--divisoria);
+}
+
+.bloqueio {
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.abas {
+  grid-area: abas;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  min-height: 60px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--tinta);
+}
+
+.aba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  color: var(--papel);
+  opacity: 0.75;
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.icone {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.ativa {
+  opacity: 1;
+  color: var(--amarelo-cartao);
+}
+
+@media (min-width: 1024px) {
+  .moldura {
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 'abas cabecalho' 'abas conteudo' 'abas acao';
+  }
+
+  .abas {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    grid-template-columns: 1fr;
+    grid-auto-rows: 64px;
+    align-content: start;
+    padding-top: 16px;
+  }
+
+  .aba {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0 20px;
+    font-size: 1rem;
+  }
+
+  .acao {
+    bottom: 0;
+    align-items: center;
+  }
+
+  .acao > * {
+    width: min(100%, 360px);
+  }
+}

@@ -2,11 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { Rng } from '../../src/engine/core/rng';
 import { situacaoNoInstante, totalDeInstantes } from '../../src/engine/futebol/partida';
 import { chaveNoInstante, parciaisDaRodada, placarAte } from '../../src/engine/futebol/jogo/aoVivo';
-import { clubeDoTecnico, proximoJogo, tabelaDaLiga, ultimosResultados } from '../../src/engine/futebol/jogo/consultas';
+import {
+  clubeDoTecnico,
+  proximoJogo,
+  tabelaDaLiga,
+  ultimosResultados,
+} from '../../src/engine/futebol/jogo/consultas';
 import { ID_HUMANO, novoJogo } from '../../src/engine/futebol/jogo/novo';
-import { concluirRodada, jogarPartida, prepararRodada, simularDataInteira } from '../../src/engine/futebol/jogo/rodada';
+import {
+  concluirRodada,
+  jogarPartida,
+  prepararRodada,
+  simularDataInteira,
+} from '../../src/engine/futebol/jogo/rodada';
 import { lerSave } from '../../src/engine/futebol/jogo/save';
-import { desfechoDoClube, fimDasLigas, iniciarNovaTemporada } from '../../src/engine/futebol/jogo/temporada';
+import {
+  desfechoDoClube,
+  fimDasLigas,
+  iniciarNovaTemporada,
+} from '../../src/engine/futebol/jogo/temporada';
 import type { SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
 
 const jogarTemporada = (save: SaveFutebol): SaveFutebol => {
@@ -16,7 +30,13 @@ const jogarTemporada = (save: SaveFutebol): SaveFutebol => {
 };
 
 describe('jogo do futebol: uma temporada da Série D', () => {
-  const inicial = novoJogo({ semente: 7, nomeTecnico: 'Lucio', pais: 'BR', inicio: { tipo: 'sorteio' }, duracao: 'completa' });
+  const inicial = novoJogo({
+    semente: 7,
+    nomeTecnico: 'Lucio',
+    pais: 'BR',
+    inicio: { tipo: 'sorteio' },
+    duracao: 'completa',
+  });
 
   it('sorteia um clube da Série D para o humano e cria 4 ligas com 30 rodadas', () => {
     const clube = clubeDoTecnico(inicial, ID_HUMANO);
@@ -28,7 +48,13 @@ describe('jogo do futebol: uma temporada da Série D', () => {
   });
 
   it('a escolha livre põe o humano no clube pedido', () => {
-    const s = novoJogo({ semente: 1, nomeTecnico: 'X', pais: 'BR', inicio: { tipo: 'livre', clubeId: 'br-corcovado-fc' }, duracao: 'curta' });
+    const s = novoJogo({
+      semente: 1,
+      nomeTecnico: 'X',
+      pais: 'BR',
+      inicio: { tipo: 'livre', clubeId: 'br-corcovado-fc' },
+      duracao: 'curta',
+    });
     expect(clubeDoTecnico(s, ID_HUMANO)?.id).toBe('br-corcovado-fc');
     expect(s.calendario).toHaveLength(15);
   });
@@ -52,13 +78,24 @@ describe('jogo do futebol: uma temporada da Série D', () => {
   it('a mudança do humano no intervalo vale só para o jogo dele', () => {
     const rodada = prepararRodada(inicial);
     const minha = rodada?.partidas.find((p) => p.humano !== null);
-    if (rodada === null || minha === undefined || minha.humano === null) throw new Error('sem jogo do humano');
+    if (rodada === null || minha === undefined || minha.humano === null)
+      throw new Error('sem jogo do humano');
     const lado = minha.humano;
     const time = minha.times[lado];
     const antes = jogarPartida(minha);
-    const depois = jogarPartida(minha, [{ t: antes.duracao.primeiro, lado, escalacao: { ...time.escalacao, postura: 'ofensiva' } }]);
-    expect(depois.eventos.filter((e) => e.t < antes.duracao.primeiro)).toEqual(antes.eventos.filter((e) => e.t < antes.duracao.primeiro));
-    const s = concluirRodada(inicial, rodada.partidas.map((p) => ({ partida: p, resultado: p === minha ? depois : jogarPartida(p) })));
+    const depois = jogarPartida(minha, [
+      { t: antes.duracao.primeiro, lado, escalacao: { ...time.escalacao, postura: 'ofensiva' } },
+    ]);
+    expect(depois.eventos.filter((e) => e.t < antes.duracao.primeiro)).toEqual(
+      antes.eventos.filter((e) => e.t < antes.duracao.primeiro),
+    );
+    const s = concluirRodada(
+      inicial,
+      rodada.partidas.map((p) => ({
+        partida: p,
+        resultado: p === minha ? depois : jogarPartida(p),
+      })),
+    );
     expect(s.dataAtual).toBe(1);
   });
 
@@ -100,7 +137,13 @@ describe('jogo do futebol: uma temporada da Série D', () => {
 });
 
 describe('jogadores entre as rodadas', () => {
-  const inicial = novoJogo({ semente: 11, nomeTecnico: 'Y', pais: 'BR', inicio: { tipo: 'sorteio' }, duracao: 'completa' });
+  const inicial = novoJogo({
+    semente: 11,
+    nomeTecnico: 'Y',
+    pais: 'BR',
+    inicio: { tipo: 'sorteio' },
+    duracao: 'completa',
+  });
 
   it('quem joga cansa, cartões se acumulam e há lesões e suspensões ao longo da temporada', () => {
     let s = inicial;
@@ -131,7 +174,9 @@ describe('jogadores entre as rodadas', () => {
     expect(suspensos).toBeGreaterThan(0);
     expect(Object.values(s.jogadores).some((j) => j.amarelos >= 3)).toBe(true);
     const nova = iniciarNovaTemporada(s);
-    expect(Object.values(nova.jogadores).every((j) => j.amarelos === 0 && j.condicao === 100)).toBe(true);
+    expect(Object.values(nova.jogadores).every((j) => j.amarelos === 0 && j.condicao === 100)).toBe(
+      true,
+    );
   });
 
   it('a foto do intervalo mostra 11 em campo, o banco e nenhuma troca do humano', () => {
@@ -139,17 +184,31 @@ describe('jogadores entre as rodadas', () => {
     const minha = rodada?.partidas.find((p) => p.humano !== null);
     if (minha === undefined || minha.humano === null) throw new Error('sem jogo do humano');
     const r = jogarPartida(minha);
-    const foto = situacaoNoInstante(minha.times, { mando: true, mataMata: false }, new Rng(minha.semente), [], r.duracao.primeiro);
+    const foto = situacaoNoInstante(
+      minha.times,
+      { mando: true, mataMata: false },
+      new Rng(minha.semente),
+      [],
+      r.duracao.primeiro,
+    );
     const lado = foto?.[minha.humano];
     expect(lado).toBeDefined();
-    const expulsos = r.eventos.filter((e) => e.tipo === 'vermelho' && e.lado === minha.humano && e.t < r.duracao.primeiro).length;
+    const expulsos = r.eventos.filter(
+      (e) => e.tipo === 'vermelho' && e.lado === minha.humano && e.t < r.duracao.primeiro,
+    ).length;
     expect(lado?.emCampo).toHaveLength(11 - expulsos);
     expect(lado?.banco.every((id) => !lado.emCampo.some((c) => c.jogadorId === id))).toBe(true);
   });
 });
 
 describe('rodada ao vivo', () => {
-  const inicial = novoJogo({ semente: 5, nomeTecnico: 'Z', pais: 'BR', inicio: { tipo: 'sorteio' }, duracao: 'completa' });
+  const inicial = novoJogo({
+    semente: 5,
+    nomeTecnico: 'Z',
+    pais: 'BR',
+    inicio: { tipo: 'sorteio' },
+    duracao: 'completa',
+  });
   const rodada = prepararRodada(inicial);
   if (rodada === null) throw new Error('sem rodada');
   const jogadas = rodada.partidas.map((partida) => ({ partida, resultado: jogarPartida(partida) }));
@@ -159,7 +218,10 @@ describe('rodada ao vivo', () => {
   it('no começo o placar é 0 a 0 e no fim é o placar final', () => {
     for (const j of jogadas) {
       expect(placarAte(j.resultado, chaveNoInstante(0, principal.resultado))).toEqual([0, 0]);
-      const fim = chaveNoInstante(totalDeInstantes(principal.resultado.duracao), principal.resultado);
+      const fim = chaveNoInstante(
+        totalDeInstantes(principal.resultado.duracao),
+        principal.resultado,
+      );
       expect(placarAte(j.resultado, fim)).toEqual(j.resultado.gols);
     }
   });
@@ -177,7 +239,11 @@ describe('rodada ao vivo', () => {
   });
 
   it('a classificação ao vivo usa os placares parciais da divisão', () => {
-    const parciais = parciaisDaRodada(jogadas, Number.POSITIVE_INFINITY, principal.partida.competicaoId);
+    const parciais = parciaisDaRodada(
+      jogadas,
+      Number.POSITIVE_INFINITY,
+      principal.partida.competicaoId,
+    );
     expect(parciais).toHaveLength(8);
     const liga = inicial.competicoes[principal.partida.competicaoId];
     if (liga === undefined) throw new Error('sem liga');

@@ -55,13 +55,39 @@
   cursor: pointer;
 }
 
+.principal {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
 .principal:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
-.emBreve {
-  font-size: 0.875rem;
+.secundario {
+  display: block;
+  width: 100%;
+  min-height: var(--toque-minimo);
+  padding: 10px 20px;
+  border: var(--borda);
+  border-color: var(--papel);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--papel);
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.125rem;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.erro {
+  margin: 0;
+  color: var(--amarelo-cartao);
+  text-align: center;
 }
 
 .rodape {

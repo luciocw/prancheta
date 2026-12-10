@@ -1,0 +1,90 @@
+import { useTranslation } from 'react-i18next';
+import { Link, NavLink, Outlet } from 'react-router';
+import { escalacaoValida } from '../../../engine/futebol/jogo/rodada';
+import { Escudo } from '../../componentes/Escudo';
+import comum from '../../componentes/comum.module.css';
+import { useMeuJogo } from '../../jogo/contexto';
+import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
+import estilos from './LayoutDoJogo.module.css';
+
+const ABAS = [
+  { para: '/jogo', chave: 'abas.escritorio', icone: '▤', fim: true },
+  { para: '/jogo/elenco', chave: 'abas.elenco', icone: '◫', fim: false },
+  { para: '/jogo/tabela', chave: 'abas.tabela', icone: '☰', fim: false },
+  { para: '/jogo/mercado', chave: 'abas.mercado', icone: '⇄', fim: false },
+  { para: '/jogo/clube', chave: 'abas.clube', icone: '⌂', fim: false },
+] as const;
+
+/** Barra com as 5 abas (lateral no desktop) e o botão JOGAR sempre visível. */
+export const LayoutDoJogo = () => {
+  const { t } = useTranslation();
+  const { save, clube } = useMeuJogo();
+  const fimDeTemporada = save.situacao === 'fimDeTemporada';
+  const pronta = clube.escalacao !== null && escalacaoValida(save, clube, clube.escalacao);
+  return (
+    <div className={estilos.moldura}>
+      <header className={estilos.cabecalho}>
+        <Escudo sigla={clube.sigla} cores={clube.cores} tamanho={34} />
+        <div className={estilos.identidade}>
+          <strong className={estilos.nomeClube}>{clube.nome}</strong>
+          <span className={comum.suave}>
+            <NomeDaDivisao pais={clube.pais} divisao={clube.divisao} /> ·{' '}
+            {t('layout.temporada', { n: save.temporada })}
+          </span>
+        </div>
+        <span className={`${estilos.semana} ${comum.numero}`}>
+          {t('layout.semana', { n: Math.min(save.dataAtual + 1, save.calendario.length) })}
+        </span>
+      </header>
+      <main className={estilos.conteudo}>
+        <Outlet />
+      </main>
+      <div className={estilos.acao}>
+        {fimDeTemporada ? (
+          <Link to="/fim" className={comum.principal}>
+            {t('layout.fimDeTemporada')}
+          </Link>
+        ) : pronta ? (
+          <Link to="/rodada" className={comum.principal}>
+            {t('botao.jogar')}
+          </Link>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={comum.principal}
+              disabled
+              aria-describedby="jogar-bloqueado"
+            >
+              {t('botao.jogar')}
+            </button>
+            <Link
+              id="jogar-bloqueado"
+              to="/jogo/elenco"
+              className={`${estilos.bloqueio} ${comum.aviso}`}
+            >
+              {t('layout.escalacaoInvalida')}
+            </Link>
+          </>
+        )}
+      </div>
+      <nav className={estilos.abas} aria-label={t('abas.rotulo')}>
+        {ABAS.map((a) => (
+          <NavLink
+            key={a.para}
+            to={a.para}
+            end={a.fim}
+            className={({ isActive }) =>
+              isActive ? `${estilos.aba} ${estilos.ativa}` : estilos.aba
+            }
+          >
+            <span aria-hidden="true" className={estilos.icone}>
+              {a.icone}
+            </span>
+            {t(a.chave)}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  );
+};

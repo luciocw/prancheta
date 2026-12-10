@@ -1,0 +1,19 @@
+.tela {
+  display: grid;
+  gap: 12px;
+}
+
+.historico {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.espacos {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.espacos > * {
+  flex: 1;
+}

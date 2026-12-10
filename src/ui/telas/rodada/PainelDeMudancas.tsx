@@ -1,0 +1,154 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Rng } from '../../../engine/core/rng';
+import { PARTIDA } from '../../../engine/futebol/parametros';
+import { situacaoNoInstante, type Mudanca } from '../../../engine/futebol/partida';
+import { POSTURAS, type Postura, type Titular } from '../../../engine/futebol/tipos';
+import type { SaveFutebol } from '../../../engine/futebol/jogo/tipos';
+import { BarraDeCondicao } from '../../componentes/Bolinhas';
+import comum from '../../componentes/comum.module.css';
+import type { Rodada } from './useRodada';
+import estilos from './RodadaAoVivo.module.css';
+
+type Props = {
+  save: SaveFutebol;
+  rodada: Rodada;
+  t: number;
+  titulo: string;
+  botao: string;
+  aoConfirmar: (m: Mudanca | null) => void;
+};
+
+/** Intervalo ou pausa: substituições (até 5) e postura. Vale do minuto atual em diante. */
+export const PainelDeMudancas = ({ save, rodada, t, titulo, botao, aoConfirmar }: Props) => {
+  const { t: traduzir } = useTranslation();
+  const { partida } = rodada.minha;
+  const lado = partida.humano ?? 0;
+  const time = partida.times[lado];
+  const foto = situacaoNoInstante(
+    partida.times,
+    { mando: true, mataMata: false },
+    new Rng(partida.semente),
+    rodada.mudancas,
+    t,
+  )?.[lado];
+  const [emCampo, setEmCampo] = useState<Titular[]>(foto?.emCampo ?? []);
+  const [banco, setBanco] = useState<string[]>(foto?.banco ?? []);
+  const [postura, setPostura] = useState<Postura>(foto?.postura ?? time.escalacao.postura);
+  const [trocas, setTrocas] = useState(0);
+  const [saindo, setSaindo] = useState<string | null>(null);
+  if (foto === undefined) return null;
+  const restantes = PARTIDA.maxSubstituicoes - foto.substituicoes - trocas;
+  const nome = (id: string): string => save.jogadores[id]?.nome ?? '';
+
+  const entrar = (entra: string): void => {
+    if (saindo === null || restantes <= 0) return;
+    setEmCampo(emCampo.map((c) => (c.jogadorId === saindo ? { ...c, jogadorId: entra } : c)));
+    setBanco(banco.filter((id) => id !== entra));
+    setTrocas(trocas + 1);
+    setSaindo(null);
+  };
+
+  const confirmar = (): void => {
+    if (trocas === 0 && postura === foto.postura) {
+      aoConfirmar(null);
+      return;
+    }
+    aoConfirmar({ t, lado, escalacao: { ...time.escalacao, postura, titulares: emCampo } });
+  };
+
+  return (
+    <div className={estilos.painel} role="dialog" aria-modal="true" aria-labelledby="painel-titulo">
+      <h2 id="painel-titulo" className={comum.titulo}>
+        {titulo}
+      </h2>
+      <p className={comum.rotulo}>{traduzir('rodada.postura')}</p>
+      <div className={estilos.linhaDeBotoes}>
+        {POSTURAS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            className={comum.secundario}
+            aria-pressed={postura === p}
+            onClick={() => {
+              setPostura(p);
+            }}
+          >
+            {traduzir(`postura.${p}`)}
+          </button>
+        ))}
+      </div>
+      <p className={comum.rotulo}>
+        {traduzir('rodada.substituicoes', {
+          restantes: Math.max(0, restantes),
+          max: PARTIDA.maxSubstituicoes,
+        })}
+      </p>
+      <p className={estilos.dica}>
+        {saindo === null
+          ? traduzir('rodada.dicaSai')
+          : traduzir('rodada.dicaEntra', { nome: nome(saindo) })}
+      </p>
+      <div className={estilos.colunas}>
+        <ul className={estilos.listaPainel} aria-label={traduzir('rodada.emCampo')}>
+          {emCampo.map((c) => {
+            const j = save.jogadores[c.jogadorId];
+            return (
+              <li key={c.jogadorId}>
+                <button
+                  type="button"
+                  className={estilos.itemPainel}
+                  aria-pressed={saindo === c.jogadorId}
+                  disabled={restantes <= 0}
+                  onClick={() => {
+                    setSaindo(saindo === c.jogadorId ? null : c.jogadorId);
+                  }}
+                >
+                  <span className={estilos.lugar}>{traduzir(`posicao.${c.lugar}`)}</span>
+                  <span className={estilos.nomeCurto}>
+                    {j?.nome}
+                    {foto.amarelados.includes(c.jogadorId) && (
+                      <span
+                        className={estilos.cartaoAmarelo}
+                        aria-label={traduzir('rodada.amarelado')}
+                      />
+                    )}
+                  </span>
+                  <span className={comum.numero}>{j?.forca}</span>
+                  {j !== undefined && <BarraDeCondicao condicao={j.condicao} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <ul className={estilos.listaPainel} aria-label={traduzir('rodada.reservas')}>
+          {banco.map((id) => {
+            const j = save.jogadores[id];
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  className={estilos.itemPainel}
+                  disabled={saindo === null || restantes <= 0}
+                  onClick={() => {
+                    entrar(id);
+                  }}
+                >
+                  <span className={estilos.lugar}>
+                    {j === undefined ? '' : traduzir(`posicao.${j.posicao}`)}
+                  </span>
+                  <span className={estilos.nomeCurto}>{j?.nome}</span>
+                  <span className={comum.numero}>{j?.forca}</span>
+                  {j !== undefined && <BarraDeCondicao condicao={j.condicao} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <button type="button" className={comum.principal} onClick={confirmar}>
+        {botao}
+      </button>
+    </div>
+  );
+};

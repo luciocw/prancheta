@@ -1,4 +1,10 @@
-import { relogioDe, totalDeInstantes, type EventoPartida, type Relogio, type ResultadoPartida } from '../partida';
+import {
+  relogioDe,
+  totalDeInstantes,
+  type EventoPartida,
+  type Relogio,
+  type ResultadoPartida,
+} from '../partida';
 import type { PartidaJogada } from './rodada';
 import type { JogoDisputado } from './tipos';
 
@@ -6,7 +12,8 @@ import type { JogoDisputado } from './tipos';
  * Rodada ao vivo: o relógio é o do jogo do técnico. Os demais jogos mostram o que aconteceu
  * até o mesmo minuto do relógio deles, para todos andarem juntos.
  */
-export const chaveDoRelogio = (r: Relogio): number => r.periodo * 10_000 + r.minuto * 100 + r.acrescimo;
+export const chaveDoRelogio = (r: Relogio): number =>
+  r.periodo * 10_000 + r.minuto * 100 + r.acrescimo;
 
 /** Até onde a rodada foi mostrada, a partir do instante t do jogo principal (t lances já jogados). */
 export const chaveNoInstante = (t: number, principal: ResultadoPartida): number => {
@@ -40,12 +47,17 @@ export const eventosAte = (r: ResultadoPartida, chave: number): EventoNoRelogio[
 
 export const placarAte = (r: ResultadoPartida, chave: number): readonly [number, number] => {
   const placar: [number, number] = [0, 0];
-  for (const { evento } of eventosAte(r, chave)) if (evento.tipo === 'gol') placar[evento.lado] += 1;
+  for (const { evento } of eventosAte(r, chave))
+    if (evento.tipo === 'gol') placar[evento.lado] += 1;
   return placar;
 };
 
 /** Os jogos da rodada como se ela acabasse agora, para a classificação ao vivo. */
-export const parciaisDaRodada = (jogadas: readonly PartidaJogada[], chave: number, competicaoId: string): JogoDisputado[] =>
+export const parciaisDaRodada = (
+  jogadas: readonly PartidaJogada[],
+  chave: number,
+  competicaoId: string,
+): JogoDisputado[] =>
   jogadas
     .filter((j) => j.partida.competicaoId === competicaoId)
     .map(({ partida, resultado }) => {
@@ -60,4 +72,5 @@ export const parciaisDaRodada = (jogadas: readonly PartidaJogada[], chave: numbe
     });
 
 /** Minuto para mostrar no relógio: "45+2" no acréscimo. */
-export const minutoNaTela = (r: Relogio): string => (r.acrescimo > 0 ? `${r.minuto}+${r.acrescimo}` : `${r.minuto}`);
+export const minutoNaTela = (r: Relogio): string =>
+  r.acrescimo > 0 ? `${r.minuto}+${r.acrescimo}` : `${r.minuto}`;

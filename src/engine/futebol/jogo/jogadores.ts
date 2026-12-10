@@ -4,11 +4,20 @@ import type { ResultadoPartida } from '../partida';
 import type { JogadorFutebol } from '../tipos';
 
 /** Condição, lesões e suspensões (doc 02, seção 6: "Condição, lesões e suspensões em números"). */
-export const DESGASTE = { minimo: 10, maximo: 14, recuperacaoSemanal: 11, amarelosParaSuspensao: 3 } as const;
+export const DESGASTE = {
+  minimo: 10,
+  maximo: 14,
+  recuperacaoSemanal: 11,
+  amarelosParaSuspensao: 3,
+} as const;
 
 type Jogadores = Record<string, JogadorFutebol>;
 
-const mudar = (jogadores: Jogadores, id: string, f: (j: JogadorFutebol) => JogadorFutebol): void => {
+const mudar = (
+  jogadores: Jogadores,
+  id: string,
+  f: (j: JogadorFutebol) => JogadorFutebol,
+): void => {
   const j = jogadores[id];
   if (j !== undefined) jogadores[id] = f(j);
 };
@@ -41,9 +50,13 @@ export const efeitosDaPartida = (
         return { ...j, amarelos, situacao: suspenso ? suspender(j.situacao, 1) : j.situacao };
       });
     }
-    if (e.tipo === 'vermelho') mudar(jogadores, e.jogadorId, (j) => ({ ...j, situacao: suspender(j.situacao, 1) }));
+    if (e.tipo === 'vermelho')
+      mudar(jogadores, e.jogadorId, (j) => ({ ...j, situacao: suspender(j.situacao, 1) }));
     if (e.tipo === 'lesao') {
-      mudar(jogadores, e.jogadorId, (j) => ({ ...j, situacao: { tipo: 'lesionado', semanas: e.semanas } }));
+      mudar(jogadores, e.jogadorId, (j) => ({
+        ...j,
+        situacao: { tipo: 'lesionado', semanas: e.semanas },
+      }));
     }
   }
 };
@@ -63,8 +76,16 @@ export const passarSemana = (j: JogadorFutebol): JogadorFutebol => {
   const condicao = Math.min(100, j.condicao + DESGASTE.recuperacaoSemanal);
   if (j.situacao.tipo !== 'lesionado') return { ...j, condicao };
   const semanas = j.situacao.semanas - 1;
-  return { ...j, condicao, situacao: semanas <= 0 ? { tipo: 'disponivel' } : { tipo: 'lesionado', semanas } };
+  return {
+    ...j,
+    condicao,
+    situacao: semanas <= 0 ? { tipo: 'disponivel' } : { tipo: 'lesionado', semanas },
+  };
 };
 
 /** Começo de temporada: pernas descansadas e cartões zerados. Suspensão e lesão continuam. */
-export const zerarParaTemporada = (j: JogadorFutebol): JogadorFutebol => ({ ...j, condicao: 100, amarelos: 0 });
+export const zerarParaTemporada = (j: JogadorFutebol): JogadorFutebol => ({
+  ...j,
+  condicao: 100,
+  amarelos: 0,
+});

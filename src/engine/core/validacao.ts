@@ -32,7 +32,8 @@ export const umDe =
     return achado === undefined ? falha(c, opcoes.join(' | ')) : { ok: true, valor: achado };
   };
 
-export const nulo: Validador<null> = (v, c) => (v === null ? { ok: true, valor: null } : falha(c, 'null'));
+export const nulo: Validador<null> = (v, c) =>
+  v === null ? { ok: true, valor: null } : falha(c, 'null');
 
 export const ouNulo =
   <T>(interno: Validador<T>): Validador<T | null> =>
@@ -70,7 +71,8 @@ export const quadra =
     const r = lista(item)(v, c);
     if (!r.ok) return r;
     const [a, b, d, e] = r.valor;
-    if (a === undefined || b === undefined || d === undefined || e === undefined) return falha(c, 'lista de 4');
+    if (a === undefined || b === undefined || d === undefined || e === undefined)
+      return falha(c, 'lista de 4');
     return { ok: true, valor: [a, b, d, e] };
   };
 
