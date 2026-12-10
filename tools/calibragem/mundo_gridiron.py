@@ -6,6 +6,7 @@ Uso: python3 mundo_gridiron.py [semente] [temporadas]              → relatóri
      python3 mundo_gridiron.py freio [temporadas] [sementes]        → compara freios de dinastia e o Brasil com 8 jogos
      python3 mundo_gridiron.py carreira [temporadas] [sementes]     → técnico humano da Superliga Brasil D2 à Liga Nacional
 """
+import os
 import random
 import statistics as st
 import sys
@@ -19,13 +20,18 @@ TIT = eg.G["titulares"]
 PESO = eg.G["peso_sal"]
 M = dict(
     # nome, nível da escada (1ª e 2ª divisão), times (1ª, 2ª), faixas, conferências, limite de importados, teto salarial
+    # por liga: nível na escada, times, faixa de Força e conferências de cada divisão; limite de importados; teto salarial
     ligas=[
-        dict(nome="Primavera", nivel=(5, None), n=(8, 0), faixas=((68, 76), None), confs=1, imp=0, teto=True, formato="simples", extra=3),
-        dict(nome="México", nivel=(3, None), n=(10, 0), faixas=((52, 62), None), confs=1, imp=6, teto=False, formato="simples", extra=0),
-        dict(nome="Alemanha", nivel=(4, 2), n=(14, 16), faixas=((58, 68), (46, 58)), confs=2, imp=6, teto=False, formato="alemanha", extra=0),
-        dict(nome="Áustria", nivel=(3, 2), n=(8, 8), faixas=((52, 62), (40, 52)), confs=1, imp=4, teto=False, formato="austria", extra=3),
-        dict(nome="Brasil", nivel=(2, 1), n=(28, 16), faixas=((44, 56), (36, 46)), confs=4, imp=3, teto=False, formato="brasil", extra=0),
+        dict(nome="Primavera", nivel=[5], n=[8], faixas=[(68, 76)], confs=[1], imp=0, teto=True, formato="simples", extra=3),
+        dict(nome="México", nivel=[3], n=[10], faixas=[(52, 62)], confs=[1], imp=6, teto=False, formato="simples", extra=0),
+        dict(nome="Alemanha", nivel=[4, 2], n=[14, 16], faixas=[(58, 68), (46, 58)], confs=[2, 2], imp=6, teto=False, formato="alemanha", extra=0),
+        dict(nome="Áustria", nivel=[3, 2], n=[8, 8], faixas=[(52, 62), (40, 52)], confs=[1, 1], imp=4, teto=False, formato="austria", extra=3),
+        # Superliga Brasil redesenhada: três divisões, 56 times; D1 e D2 com 2 conferências de 8 (10 jogos), D3 com 4 regionais de 6 (10 jogos)
+        dict(nome="Brasil", nivel=[2, 1, 0], n=[16, 16, 24], faixas=[(48, 56), (41, 49), (33, 42)], confs=[2, 2, 4], imp=3, teto=False, formato="brasil", extra=3),
     ],
+    lesao_titular=0.0375,
+    protege_acesso=True,          # técnico não é demitido na temporada seguinte ao acesso
+    bonus_acesso=float(os.environ.get("BONUS_ACESSO", "0.25")),   # prêmio de acesso, em fração da receita média da divisão de cima         # mesma chance por jogo da Liga Nacional
     imp_bonus=(5, 12),            # importado chega com Força entre o teto da faixa da divisão −1 e +6
     imp_salario=1.3,              # importado custa 30% a mais que um local de mesma Força
     folha_receita=0.62,           # a IA gasta até 62% da receita esperada em salários
@@ -82,7 +88,7 @@ def contratar_importados(rng, t):
     liga, div = t["liga"], t["div"]
     t["elenco"] = [j for j in t["elenco"] if not j["imp"]]
     impacto = {"QB": 3.0, "OL": 1.0, "DL": 1.2, "WR": 1.0, "DB": 1.1, "LB": 0.8, "RB": 0.8, "TE": 0.4}
-    for _ in range(liga["imp"] if div == 0 else max(1, liga["imp"] // 2)):
+    for _ in range(liga["imp"] if div == 0 else (max(1, liga["imp"] // 2) if div == 1 else 1)):
         melhor, quem = 0.0, None
         for pos, w in impacto.items():
             cand = gerar_importado(rng, liga, div, pos)
@@ -101,7 +107,7 @@ def criar_time(rng, liga, div, idx, alvo):
     for p, n in ELENCO.items():
         for k in range(n):
             elenco.append(novo(p, rng.gauss(alvo - (0 if k < TIT[p] else 9), 4), rng.randint(21, 32)))
-    t = dict(nome=f"{liga['nome']}{div + 1}-{idx}", liga=liga, div=div, conf=idx % liga["confs"], prest=alvo, elenco=elenco,
+    t = dict(nome=f"{liga['nome']}{div + 1}-{idx}", liga=liga, div=div, conf=idx % liga["confs"][div], prest=alvo, elenco=elenco,
              rep=max(10, min(95, rng.gauss(50, 15))), hab=0.0, ruins=0, saldo=0.0, humano=False, ap=0.5, titulos=0)
     t["orcamento"] = receita_base(t) * M["folha_receita"]
     contratar_importados(rng, t)
@@ -113,10 +119,8 @@ def criar(rng):
     for cfg in M["ligas"]:
         l = dict(cfg)
         l["divs"] = []
-        for div in (0, 1):
+        for div in range(len(l["n"])):
             n = l["n"][div]
-            if not n:
-                continue
             fmin, fmax = l["faixas"][div]
             l["divs"].append([criar_time(rng, l, div, i, fmax - (fmax - fmin) * i / (n - 1)) for i in range(n)])
         l["teto_valor"] = st.mean(folha(t) for t in l["divs"][0]) * M["teto_primavera"] if l["teto"] else None
@@ -127,7 +131,18 @@ def criar(rng):
 # ---------------------------------------------------------------- temporada
 
 def jogar(rng, uni, a, b, tab, neutro=False):
-    pts, _ = nucleo.partida_grid(rng, uni[id(a)], uni[id(b)], mando=not neutro, ot=2)
+    """uni não é mais usado: as unidades são recalculadas a cada jogo por causa das lesões."""
+    pts, _ = nucleo.partida_grid(rng, eg.unidades(a), eg.unidades(b), mando=not neutro, ot=2)
+    for t in (a, b):
+        for j in t["elenco"]:
+            if j.get("fora", 0) > 0:
+                j["fora"] -= 1
+        for pos, n in TIT.items():
+            for j in eg.melhores(t, pos, n, so_disponiveis=True):
+                if rng.random() < M["lesao_titular"]:
+                    x = rng.random()
+                    j["fora"] = rng.randint(1, 2) if x < 0.70 else (rng.randint(3, 6) if x < 0.90 else 17)
+                    t["lesoes"] = t.get("lesoes", 0) + 1
     v = a if pts[0] > pts[1] else b
     if tab is not None:
         tab[id(v)][0] += 1
@@ -161,44 +176,58 @@ def final4(rng, uni, cl):
 
 
 def temporada_liga(rng, l):
-    d1 = l["divs"][0]
-    d2 = l["divs"][1] if len(l["divs"]) > 1 else []
-    uni = {id(t): eg.unidades(t) for t in d1 + d2}
-    tab = {id(t): [0, 0, 0] for t in d1 + d2}
-    confs = l["confs"]
+    divs = l["divs"]
+    todos = [t for d in divs for t in d]
+    for t in todos:
+        for j in t["elenco"]:
+            j["fora"] = 0
+    tab = {id(t): [0, 0, 0] for t in todos}
     f = l["formato"]
-    grupos1 = [[t for t in d1 if t["conf"] == c] for c in range(confs)]
-    grupos2 = [[t for t in d2 if t["conf"] == c] for c in range(confs)] if d2 else []
-    for g in grupos1:
-        turno(rng, uni, g, tab, ida_volta=(f == "alemanha"))
-    if l["extra"]:
-        extras(rng, uni, d1, tab, l["extra"])
-    for g in grupos2:
-        turno(rng, uni, g, tab, ida_volta=(f in ("alemanha", "brasil")))
-    cls = [ordem(g, tab) for g in grupos1]
-    if f in ("simples", "austria"):
-        camp = final4(rng, uni, cls[0])
-    elif f == "alemanha":                                               # quartas cruzadas
-        n, s = cls
-        q = [jogar(rng, uni, n[0], s[3], None), jogar(rng, uni, s[1], n[2], None), jogar(rng, uni, s[0], n[3], None), jogar(rng, uni, n[1], s[2], None)]
-        camp = jogar(rng, uni, jogar(rng, uni, q[0], q[1], None), jogar(rng, uni, q[2], q[3], None), None, neutro=True)
-    else:                                                               # Brasil: wild card, final de conferência, semifinais nacionais
-        cc = [jogar(rng, uni, jogar(rng, uni, cl[0], cl[3], None), jogar(rng, uni, cl[1], cl[2], None), None) for cl in cls]
-        cc.sort(key=lambda t: -tab[id(t)][0] / tab[id(t)][2])
-        camp = jogar(rng, uni, jogar(rng, uni, cc[0], cc[3], None), jogar(rng, uni, cc[1], cc[2], None), None, neutro=True)
-    sobem, caem = [], []
-    if d2:
-        cls2 = [ordem(g, tab) for g in grupos2]
-        if f == "austria":
-            sobem = [jogar(rng, uni, cls2[0][0], cls2[0][1], None)]
+    grupos = [[[t for t in d if t["conf"] == c] for c in range(l["confs"][i])] for i, d in enumerate(divs)]
+    for i, d in enumerate(divs):                                        # fase regular
+        if f == "alemanha" or (f == "brasil" and i == 2):
+            ida_volta = True
         else:
-            sobem = [cl[0] for cl in cls2]
-        caem = [cl[-1] for cl in cls]
-    for t in d1 + d2:
+            ida_volta = False
+        for g in grupos[i]:
+            turno(rng, None, g, tab, ida_volta)
+        if l["extra"] and (i == 0 or (f == "brasil" and i == 1)):
+            extras(rng, None, d, tab, l["extra"])
+    cls = [[ordem(g, tab) for g in gs] for gs in grupos]
+    # campeão da primeira divisão
+    c1 = cls[0]
+    if f in ("simples", "austria"):
+        camp = final4(rng, None, c1[0])
+    elif f == "alemanha":                                               # quartas cruzadas
+        n, s_ = c1
+        q = [jogar(rng, None, n[0], s_[3], None), jogar(rng, None, s_[1], n[2], None), jogar(rng, None, s_[0], n[3], None), jogar(rng, None, n[1], s_[2], None)]
+        camp = jogar(rng, None, jogar(rng, None, q[0], q[1], None), jogar(rng, None, q[2], q[3], None), None, neutro=True)
+    else:                                                               # Brasil: 4 melhores de cada conferência, final de conferência, Bowl Nacional
+        finalistas = [jogar(rng, None, jogar(rng, None, cl[0], cl[3], None), jogar(rng, None, cl[1], cl[2], None), None) for cl in c1]
+        camp = jogar(rng, None, finalistas[0], finalistas[1], None, neutro=True)
+    # acesso e rebaixamento entre divisões vizinhas
+    trocas = []
+    for i in range(len(divs) - 1):
+        cima, baixo = cls[i], cls[i + 1]
+        if f == "austria":
+            caem, sobem = [cima[0][-1]], [jogar(rng, None, baixo[0][0], baixo[0][1], None)]
+        elif f == "brasil" and i == 1:                                  # D3: os 4 campeões regionais jogam por 2 vagas
+            ch = [cl[0] for cl in baixo]
+            ch.sort(key=lambda t: -tab[id(t)][0] / tab[id(t)][2])
+            sobem = [jogar(rng, None, ch[0], ch[3], None), jogar(rng, None, ch[1], ch[2], None)]
+            caem = [cl[-1] for cl in cima]
+        elif f == "brasil":                                             # D2: final de cada conferência vale o acesso
+            sobem = [jogar(rng, None, cl[0], cl[1], None) for cl in baixo]
+            caem = [cl[-1] for cl in cima]
+        else:
+            caem, sobem = [cl[-1] for cl in cima], [cl[0] for cl in baixo]
+        trocas.append((i, caem, sobem))
+    for t in todos:
         t["ap"] = tab[id(t)][0] / max(1, tab[id(t)][2])
     camp["titulos"] += 1
+    d1 = divs[0]
     melhor = max(d1, key=lambda t: (t["ap"], tab[id(t)][1]))
-    return dict(campeao=camp, melhor=melhor, sobem=sobem, caem=caem, jogos=tab[id(d1[0])][2],
+    return dict(campeao=camp, melhor=melhor, trocas=trocas, jogos=tab[id(d1[0])][2],
                 melhor_ap=max(t["ap"] for t in d1), pior_ap=min(t["ap"] for t in d1))
 
 
@@ -220,18 +249,25 @@ def entressafra_liga(rng, l, res, stats):
             t["prest"] = max(fmin - 6, min(fmax + 3, (1 - M["prestigio_vel"]) * t["prest"] + M["prestigio_vel"] * alvo))
             t["ruins"] = t["ruins"] + 1 if t["ap"] < M["ruim"] else 0
             t["vaga"] = False
-            if t["ruins"] >= 2 or rng.random() < 0.04 or (t["rep"] < 42 and rng.random() < M["troca_fim"]):
+            if t.pop("recem", False) and M["protege_acesso"]:      # ano seguinte ao acesso: a diretoria não demite
+                t["ruins"] = 0
+            elif t["ruins"] >= 2 or rng.random() < 0.04 or (t["rep"] < 42 and rng.random() < M["troca_fim"]):
                 t["vaga"], t["ruins"] = True, 0
                 stats["demissoes"] += 1
             else:
                 t["rep"] = max(5, min(99, 50 + M["rep_inercia"] * (t["rep"] - 50) + M["rep_ganho"] * (t["ap"] - 0.5) + rng.gauss(0, M["rep_ruido"])))
     # acesso e rebaixamento
-    for cai, sobe in zip(res["caem"], res["sobem"]):
-        l["divs"][0].remove(cai); l["divs"][1].remove(sobe)
-        cai["conf"], sobe["conf"] = sobe["conf"], cai["conf"]
-        cai["div"], sobe["div"] = 1, 0
-        sobe["prest"] = max(sobe["prest"], l["faixas"][0][0] + 1)
-        l["divs"][0].append(sobe); l["divs"][1].append(cai)
+    for i, caem, sobem in res["trocas"]:
+        for cai, sobe in zip(caem, sobem):
+            if cai not in l["divs"][i] or sobe not in l["divs"][i + 1]:
+                continue
+            l["divs"][i].remove(cai); l["divs"][i + 1].remove(sobe)
+            cai["conf"], sobe["conf"] = sobe["conf"], cai["conf"]
+            cai["div"], sobe["div"] = i + 1, i
+            sobe["prest"] = max(sobe["prest"], l["faixas"][i][0] + 1)
+            sobe["recem"] = True
+            sobe["saldo"] += M["bonus_acesso"] * st.mean(receita_base(t) for t in l["divs"][i])
+            l["divs"][i].append(sobe); l["divs"][i + 1].append(cai)
     # elencos
     for div, times in enumerate(l["divs"]):
         fmin, fmax = l["faixas"][div]
@@ -315,7 +351,7 @@ def escada(rng, ligas, nacional, humano, stats):
         else:
             t.update(rep=max(10, min(95, rng.gauss(45, 12))), hab=0.0, humano=False, ruins=0)
     if humano and humano["time"] is None:                                # sem vaga: assume o pior time do nível mais baixo já alcançado
-        alvo = [t for t in todos if nivel_de(t) == max(1, humano["nivel_max"] - 1) and not t["humano"]]
+        alvo = [t for t in todos if nivel_de(t) == max(0, humano["nivel_max"] - 1) and not t["humano"]]
         t = min(alvo or todos, key=lambda t: t["ap"] if "ap" in t else 0.5)
         t.update(rep=45, hab=humano["hab"], humano=True, ruins=0); humano["time"] = t; humano["clubes"] += 1
 
@@ -328,10 +364,10 @@ def mundo(rng, T, humano=None, por_temporada=None):
     teto = st.mean(eg.folha(t) for t in nacional) * eg.G["teto_folga"]
     stats = dict(demissoes=0, convites=0, folha_rec=[], renovados=0, aposentados=0, contratados=0, sem_time=0, cortes_teto=0, draft={r: [] for r in range(7)})
     if humano is not None:
-        br2 = next(l for l in ligas if l["nome"] == "Brasil")["divs"][1]
+        br2 = next(l for l in ligas if l["nome"] == "Brasil")["divs"][-1]
         t0 = sorted(br2, key=forca_tit)[len(br2) // 2]
         t0.update(humano=True, hab=humano["hab"], rep=50)
-        humano.update(time=t0, clubes=1, nivel_max=1, demissoes=0)
+        humano.update(time=t0, clubes=1, nivel_max=0, demissoes=0)
     hist = {l["nome"]: [] for l in ligas}
     for ano in range(T):
         resultados = {}
@@ -348,9 +384,9 @@ def mundo(rng, T, humano=None, por_temporada=None):
         for l in ligas:
             r = resultados[l["nome"]]
             hist[l["nome"]].append(dict(camp=r["campeao"]["nome"], lider=r["campeao"] is r["melhor"], melhor=r["melhor_ap"], pior=r["pior_ap"],
-                                        jogos=r["jogos"], sobem=[t["nome"] for t in r["sobem"]], caem=[t["nome"] for t in r["caem"]],
+                                        jogos=r["jogos"], sobem=[t["nome"] for _, _, ss in r["trocas"] for t in ss], caem=[t["nome"] for _, cc, _ in r["trocas"] for t in cc],
                                         forca=st.mean(forca_tit(t) for t in l["divs"][0]),
-                                        forca2=st.mean(forca_tit(t) for t in l["divs"][1]) if len(l["divs"]) > 1 else None,
+                                        forca2=[st.mean(forca_tit(t) for t in d) for d in l["divs"][1:]] or None,
                                         imp=st.mean(sum(j["imp"] for p in TIT for j in eg.melhores(t, p, TIT[p])) for t in l["divs"][0])))
             entressafra_liga(rng, l, r, stats)
         eg.entressafra(rng, nacional, teto, stats)
@@ -367,7 +403,7 @@ def resumo_liga(nome, h, T):
     volta = [any(n in h[i + 1]["caem"] for n in h[i]["sobem"]) for i in range(len(h) - 1) if h[i]["sobem"]]
     txt = (f"  {nome:<10} {h[0]['jogos']:>2} jogos | {len(set(camp)):>2} campeões diferentes, maior vencedor com {maior} títulos | melhor campanha é campeã em {sum(x['lider'] for x in h) / T:.0%} | "
            f"aproveitamento do melhor {st.mean(x['melhor'] for x in h):.0%}, do pior {st.mean(x['pior'] for x in h):.0%} | "
-           f"Força {h[0]['forca']:.0f}→{h[-1]['forca']:.0f}" + (f" (2ª divisão {h[0]['forca2']:.0f}→{h[-1]['forca2']:.0f})" if h[0]["forca2"] else "")
+           f"Força {h[0]['forca']:.0f}→{h[-1]['forca']:.0f}" + ("".join(f" ({k + 2}ª divisão {a:.0f}→{b:.0f})" for k, (a, b) in enumerate(zip(h[0]["forca2"], h[-1]["forca2"]))) if h[0]["forca2"] else "")
            + f" | importados entre os 24 titulares: {st.mean(x['imp'] for x in h):.1f}")
     if volta:
         txt += f" | recém-promovido cai de volta em {sum(volta) / len(volta):.0%}"
@@ -383,6 +419,9 @@ def relatorio(semente, T):
     n = sum(len(d) for l in ligas for d in l["divs"])
     negativos = sum(t["saldo"] < 0 for l in ligas for d in l["divs"] for t in d)
     print(f"\nFinanças (5 ligas): folha média {st.mean(stats['folha_rec']):.0%} da receita | times com saldo acumulado negativo no fim: {negativos} de {n}")
+    les = sum(t.get("lesoes", 0) for l in ligas for d in l["divs"] for t in d)
+    jogos_tot = sum(h["jogos"] for l in ligas for h in hist[l["nome"]]) and sum(len(l["divs"][0]) * hist[l["nome"]][0]["jogos"] * T for l in ligas)
+    print(f"Lesões de titulares por time por jogo (primeiras divisões, aproximado): {les / max(1, sum(len(d) for l in ligas for d in l['divs']) * 10 * T):.2f}")
     print(f"Técnicos: {stats['demissoes'] / T / n:.0%} dos times das 5 ligas trocam de técnico por temporada | {stats['convites'] / T:.1f} técnicos sobem de liga por temporada")
 
 
@@ -408,27 +447,15 @@ def freio(T, sementes):
                 acc.setdefault(nome, []).append((max(camp.count(c) for c in set(camp)), len(set(camp))))
         print(f"  {rot:<32} " + " | ".join(f"{nome} {st.mean(x[0] for x in v):.1f} ({st.mean(x[1] for x in v):.0f})" for nome, v in acc.items()))
     M.update(base); M["ligas"] = [dict(l) for l in cfg0]
-    print("\nSuperliga Brasil: jogos na fase regular e largura da faixa de Força da D1:")
-    for extra, faixas in ((0, ((44, 56), (36, 46))), (2, ((44, 56), (36, 46))), (0, ((46, 54), (38, 46))), (2, ((46, 54), (38, 46)))):
-        M["ligas"] = [dict(l) for l in cfg0]
-        br = next(l for l in M["ligas"] if l["nome"] == "Brasil")
-        br["extra"], br["faixas"] = extra, faixas
-        ms, ps, ls = [], [], []
-        for s in sementes:
-            _, _, hist, _ = mundo(random.Random(s), T)
-            h = hist["Brasil"]
-            ms.append(st.mean(x["melhor"] for x in h)); ps.append(st.mean(x["pior"] for x in h)); ls.append(sum(x["lider"] for x in h) / T)
-        print(f"  {6 + extra} jogos, faixa {faixas[0][0]}–{faixas[0][1]}: aproveitamento do melhor {st.mean(ms):.0%}, do pior {st.mean(ps):.0%} | melhor campanha é campeã em {st.mean(ls):.0%}")
-    M["ligas"] = [dict(l) for l in cfg0]
 
 
 def carreiras(T, sementes):
-    print(f"Carreira de um técnico humano começando num time do meio da Superliga Brasil D2, {T} temporadas, {len(sementes)} carreiras por linha")
-    print("Degraus: 1 Brasil D2 · 2 Brasil D1, Áustria 2, Alemanha 2 · 3 México, Áustria · 4 Alemanha · 5 Primavera · 6 Liga Nacional\n")
-    for modo in ("fiel", "carreirista"):
+    print(f"Carreira de um técnico humano começando num time do meio da Superliga Brasil D3, {T} temporadas, {len(sementes)} carreiras por linha")
+    print("Degraus: 0 Brasil D3 · 1 Brasil D2 · 2 Brasil D1, Áustria 2, Alemanha 2 · 3 México, Áustria · 4 Alemanha · 5 Primavera · 6 Liga Nacional\n")
+    for modo in ([os.environ["MODO"]] if os.environ.get("MODO") else ("fiel", "carreirista")):
         print(f"  Modo {modo}:")
         for hab in (0.0, 0.03, 0.06):
-            chegada = {k: [] for k in (2, 3, 4, 5, 6)}
+            chegada = {k: [] for k in (1, 2, 3, 4, 5, 6)}
             tit_br, tit_nac, clubes, dems, nivel_fim = [], [], [], [], []
             for s in sementes:
                 humano = dict(hab=hab, modo=modo)
@@ -455,7 +482,7 @@ def carreiras(T, sementes):
                 nivel_fim.append(nivel_de(humano["time"]) if humano["time"] else 0)
             med = lambda xs: (f"T{st.median([x for x in xs if x]):.0f}" if any(xs) else "—")
             ok = lambda xs: f"{sum(1 for x in xs if x)}/{len(sementes)}"
-            print(f"    habilidade +{hab:.0%}: degrau 2 {ok(chegada[2])} ({med(chegada[2])}) | degrau 3 {ok(chegada[3])} ({med(chegada[3])}) | degrau 4 {ok(chegada[4])} ({med(chegada[4])}) | "
+            print(f"    habilidade +{hab:.0%}: Brasil D2 {ok(chegada[1])} ({med(chegada[1])}) | Brasil D1 ou equivalente {ok(chegada[2])} ({med(chegada[2])}) | degrau 3 {ok(chegada[3])} ({med(chegada[3])}) | degrau 4 {ok(chegada[4])} ({med(chegada[4])}) | "
                   f"degrau 5 {ok(chegada[5])} ({med(chegada[5])}) | Liga Nacional {ok(chegada[6])} ({med(chegada[6])})")
             print(f"                     campeão brasileiro {ok(tit_br)} ({med(tit_br)}) | campeão da Liga Nacional {ok(tit_nac)} ({med(tit_nac)}) | "
                   f"degrau final médio {st.mean(nivel_fim):.1f} | clubes {st.mean(clubes):.1f} | demissões {st.mean(dems):.1f}")

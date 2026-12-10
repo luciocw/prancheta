@@ -12,7 +12,7 @@ P = dict(
     chance_base=0.135,      # chances por minuto, somando os dois times
     expo_posse=2.8,
     expo_duelo=2.0,
-    gol_base=0.236,         # P(gol) quando ataque e defesa se equivalem
+    gol_base=0.2165,        # P(gol) quando ataque e defesa se equivalem
     gol_min=0.04, gol_max=0.45,
     peso_def=0.65, peso_gol=0.35,
     mando=1.055,
@@ -20,8 +20,11 @@ P = dict(
     amarelo=0.022, vermelho=0.0006,
     retranca=(1.10, 0.88), ofensiva=(0.86, 1.10),   # (DEF, ATA)
     ritmo={'retranca': 0.86, 'equilibrada': 1.0, 'ofensiva': 1.08},  # multiplica as chances dos dois times
+    # encaixe entre posturas: (minha, dele) → (setor, multiplicador). Cada postura vence uma e perde para outra.
+    encaixe={('ofensiva', 'equilibrada'): ('ATA', 1.12), ('retranca', 'ofensiva'): ('ATA', 1.35), ('equilibrada', 'retranca'): ('MEI', 1.18)},
     curva={0: 0.0, 1: 0.60, 2: 0.80, 3: 0.92, 4: 1.00, 5: 1.05, 6: 1.08},
     curva_def={0: 0.0, 1: 0.50, 2: 0.70, 3: 0.86, 4: 1.00, 5: 1.05, 6: 1.08},   # a defesa sente mais a falta de um homem
+    curva_ata={0: 0.0, 1: 0.66, 2: 0.86, 3: 0.94, 4: 1.00, 5: 1.04, 6: 1.06},   # um atacante a mais rende menos que um zagueiro a menos custa
 )
 FORMACOES = [(4, 4, 2), (4, 3, 3), (4, 5, 1), (3, 5, 2), (3, 4, 3), (5, 3, 2), (5, 4, 1), (4, 2, 4)]
 
@@ -41,7 +44,7 @@ def setores(forca, formacao, postura="equilibrada", casa=False, expulsos=0):
     fd, fa = {"retranca": P["retranca"], "ofensiva": P["ofensiva"]}.get(postura, (1.0, 1.0))
     # forca pode ser um número (time homogêneo) ou as médias por setor de um elenco real
     b = forca if isinstance(forca, dict) else dict(GOL=forca, DEF=forca, MEI=forca, ATA=forca)
-    return dict(GOL=b["GOL"] * k, DEF=b["DEF"] * P["curva_def"][d] * k * fd, MEI=b["MEI"] * c[m] * k, ATA=b["ATA"] * c[a] * k * fa)
+    return dict(GOL=b["GOL"] * k, DEF=b["DEF"] * P["curva_def"][d] * k * fd, MEI=b["MEI"] * c[m] * k, ATA=b["ATA"] * P["curva_ata"][a] * k * fa)
 
 
 def partida(rng, fa, fb, forma_a=(4, 4, 2), forma_b=(4, 4, 2), post_a="equilibrada", post_b="equilibrada", mando=True):
@@ -56,6 +59,10 @@ def partida(rng, fa, fb, forma_a=(4, 4, 2), forma_b=(4, 4, 2), post_a="equilibra
         if visto != vermelhos:                                  # só recalcula os setores quando alguém é expulso
             visto = vermelhos[:]
             s = [setores(forcas[i], formas[i], posts[i], casa=(mando and i == 0), expulsos=vermelhos[i]) for i in (0, 1)]
+            for i in (0, 1):
+                enc = P["encaixe"].get((posts[i], posts[1 - i]))
+                if enc:
+                    s[i][enc[0]] *= enc[1]
             ma, mb = s[0]["MEI"] ** P["expo_posse"], s[1]["MEI"] ** P["expo_posse"]
             tot = ma + mb
             posse = [ma / tot, mb / tot] if tot > 0 else [0.5, 0.5]

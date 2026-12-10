@@ -22,10 +22,12 @@ G = dict(
     teto_folga=1.00,                                # teto = folha média inicial da liga × folga
     draft_media1=79.0, draft_queda=2.6, draft_dp=4.5,   # Força média do calouro na 1ª rodada, queda por rodada, desvio
     nao_draftado=62,
+    draft_slot=4.0,                                 # quanto a primeira escolha de cada rodada vale mais que a última
     lesao_titular=0.0375,                           # 24 titulares × 3,75% ≈ 0,9 lesão por time por jogo
     renova_ate=0.97, renova_prob=0.85,              # renova titulares enquanto a folha couber em 97% do teto
-    tecnico_efeito=0.06,                            # ±6% nas unidades a cada 15 pontos de reputação do técnico acima ou abaixo de 50 (limite ±12%)
-    rep_inercia=0.75, rep_ganho=1.2, rep_ruido=5.0,  # reputação: volta 25% à média por ano, +1,2 por vitória acima de 8,5
+    vantagem_max=0.12,                              # limite da soma de reputação e habilidade do técnico
+    tecnico_efeito=0.09,                            # ±9% nas unidades a cada 15 pontos de reputação do técnico acima ou abaixo de 50
+    rep_inercia=0.40, rep_ganho=0.8, rep_ruido=13.0,  # reputação: volta 60% à média por ano, +0,8 por vitória acima de 8,5, acaso de ±13
     rep_novo=(45, 12),                              # técnico recém-contratado
     gestao_draft=1.5,                               # pontos de Força por unidade de qualidade da diretoria
 )
@@ -50,7 +52,8 @@ def melhores(time, pos, n, so_disponiveis=False):
 def unidades(time):
     m = lambda pos: (lambda l: sum(j["f"] for j in l) / len(l) if l else 45)(melhores(time, pos, G["titulares"][pos], so_disponiveis=True))
     qb, rb, wr, te, ol, dl, lb, db = (m(p) for p in ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"))
-    k = 1 + G["tecnico_efeito"] * max(-2, min(2, (time["rep"] - 50) / 15)) + time.get("hab", 0.0)   # reputação do técnico (50 é a média da liga) + habilidade do humano
+    k = G["tecnico_efeito"] * max(-2, min(2, (time["rep"] - 50) / 15)) + time.get("hab", 0.0)   # reputação do técnico (50 é a média da liga) + habilidade do humano
+    k = 1 + max(-G["vantagem_max"], min(G["vantagem_max"], k))            # limite da vantagem total do técnico
     return dict(PASSE=k * (0.45 * qb + 0.30 * wr + 0.05 * te + 0.20 * ol), CORRIDA=k * (0.45 * rb + 0.45 * ol + 0.10 * te),
                 DEF_PASSE=k * (0.55 * db + 0.30 * dl + 0.15 * lb), DEF_CORR=k * (0.50 * dl + 0.40 * lb + 0.10 * db), K=m("K"), P=m("P"))
 
@@ -240,7 +243,7 @@ def entressafra(rng, times, teto, stats):
     for rodada in range(7):
         for slot, t in enumerate(ordem):
             falta = max(POS, key=lambda p: (G["elenco"][p] - sum(j["pos"] == p for j in t["elenco"])) / G["elenco"][p])
-            f = rng.gauss(G["draft_media1"] - G["draft_queda"] * rodada - 1.5 * slot / 31 + t["gestao"] * G["gestao_draft"], G["draft_dp"])
+            f = rng.gauss(G["draft_media1"] - G["draft_queda"] * rodada - G["draft_slot"] * slot / 31 + t["gestao"] * G["gestao_draft"], G["draft_dp"])
             t["elenco"].append(novo(falta, f, rng.randint(21, 23), 4, calouro=True))
             stats["draft"][rodada].append(f)
     # mercado livre: quem tem mais folga no teto escolhe primeiro, preenchendo a maior carência

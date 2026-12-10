@@ -21,7 +21,7 @@ O **editor de times** permite que cada jogador renomeie tudo no próprio aparelh
 
 ## 2. Checagem obrigatória antes do lançamento
 
-Uma primeira conferência dos 432 nomes já foi feita e trocou 62 deles; o registro completo, com critérios e o roteiro da segunda conferência, está em `data/checagem-de-nomes.md`. Ela foi feita em boa parte por conhecimento, não por busca individual, então clubes pequenos podem ter escapado. Antes da Fase 6 e de novo na Fase 9:
+Uma primeira conferência dos 444 nomes já foi feita e trocou 62 deles; o registro completo, com critérios e o roteiro da segunda conferência, está em `data/checagem-de-nomes.md`. Ela foi feita em boa parte por conhecimento, não por busca individual, então clubes pequenos podem ter escapado. Antes da Fase 6 e de novo na Fase 9:
 
 1. Buscar cada nome + cidade e trocar os que coincidirem com clube, franquia ou marca esportiva ativa.
 2. Conferir os apelidos em inglês do gridiron contra franquias profissionais e universitárias dos EUA.
@@ -40,7 +40,7 @@ Colunas: `pais;divisao;nome;cidade;regiao;cor1;cor2`
 | EN, ES, IT, DE, PT, AR | 2 × 16 cada | 192 |
 | UY, CL, CO | 1 × 12 cada | 36 |
 
-### `data/futebol-americano-times.csv` (140 times)
+### `data/futebol-americano-times.csv` (152 times)
 
 Colunas: `liga;divisao;grupo;nome;cidade;cor1;cor2`
 
@@ -51,7 +51,7 @@ Colunas: `liga;divisao;grupo;nome;cidade;cor1;cor2`
 | MX | Liga Mexicana | 10 |
 | DE | Liga Alemã 1 e 2 | 14 + 16 |
 | AT | Liga Austríaca 1 e 2 | 8 + 8 |
-| BR | Superliga Brasil D1 e D2 | 28 + 16 |
+| BR | Superliga Brasil D1, D2 e D3 | 16 + 16 + 24 |
 
 ### Regras dos dois arquivos
 

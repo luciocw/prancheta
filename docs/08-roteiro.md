@@ -30,6 +30,7 @@ Branch: `feat/motor-de-liga`
 Branch: `feat/rodada-ao-vivo`
 
 - Novo jogo com sorteio do time, Escritório, Elenco com escalação e tática, botão Melhor escalação.
+- Técnicos da IA com estilo próprio (postura e formação preferidas), visível no pré-jogo, e o encaixe entre posturas (doc 02, seção 4.1).
 - **Rodada ao vivo** completa: relógio, gols, intervalo, substituições, classificação ao vivo.
 - Tabela, salvar automático e carregar.
 
@@ -63,8 +64,9 @@ Branch: `feat/ligas-e-copas`
 - Demais países com simulação rápida e escolha de país no novo jogo.
 - Copas nacionais, Supercopa, competições continentais, Taça Intercontinental.
 - Calendário completo do doc 03, premiações, convites do exterior.
+- **Modo Clássico** (doc 03, seção 7): pirâmide única com 4 ou 8 divisões de 20 times e a Grande Copa, escolhido no Novo jogo.
 
-**Pronto quando**: uma temporada inteira com todos os países e copas roda em menos de 5 segundos em simulação pura, e o jogador disputa um mata-mata com pênaltis.
+**Pronto quando**: uma temporada inteira com todos os países e copas roda em menos de 5 segundos em simulação pura, o jogador disputa um mata-mata com pênaltis e uma temporada do Modo Clássico roda com acesso, rebaixamento e copa.
 
 ## Fase 6 · Acabamento do futebol
 

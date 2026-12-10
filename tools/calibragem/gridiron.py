@@ -10,9 +10,9 @@ from collections import Counter
 P = dict(
     mando=1.02,
     expo=1.2,                 # sensibilidade da vantagem entre unidades
-    fd_base=0.72,            # P(primeira descida) com unidades equivalentes
+    fd_base=0.70,            # P(primeira descida) com unidades equivalentes
     fd_min=0.40, fd_max=0.90,
-    to_passe=0.06, to_corrida=0.03,
+    to_passe=0.047, to_corrida=0.024,
     longa_passe=0.125, longa_corrida=0.05,   # jogada longa numa série (média de 9% com 52% de passe)
     serie_seg=(42, 82),      # relógio por série
     inicio=25,                # jarda inicial após kickoff
@@ -35,10 +35,16 @@ def p_fg(dist, forca_k):
     return min(0.99, base * (0.92 + 0.16 * forca_k / 100))
 
 
-def campanha(rng, of, df, jarda, plano="equilibrado"):
-    """Devolve (resultado, pontos, segundos, jarda em que o adversário começa)."""
+def campanha(rng, of, df, jarda, plano="equilibrado", modo=0):
+    """Devolve (resultado, pontos, segundos, jarda em que o adversário começa).
+    modo: 0 normal; 1 fim de jogo em que um field goal basta (chuta assim que chega à jarda 38 do adversário);
+    2 fim de jogo em que só o touchdown serve (não chuta nem devolve a bola)."""
     seg = 0
     while True:
+        if modo == 1 and jarda >= 62:
+            if rng.random() < p_fg(100 - jarda + 17, of["K"]):
+                return "fg", 3, seg, P["inicio"]
+            return "fg_errado", 0, seg, max(20, 100 - jarda + 7)
         seg += rng.randint(*P["serie_seg"])
         passe = rng.random() < PASSE[plano]
         o = of["PASSE"] if passe else of["CORRIDA"]
@@ -54,13 +60,15 @@ def campanha(rng, of, df, jarda, plano="equilibrado"):
             jarda += rng.randint(0, 9)
             if jarda >= 100:
                 return "td", 6, seg, P["inicio"]
-            if jarda >= P["fg_limite"]:
+            if jarda >= P["fg_limite"] and modo != 2:
                 if rng.random() < p_fg(100 - jarda + 17, of["K"]):
                     return "fg", 3, seg, P["inicio"]
                 return "fg_errado", 0, seg, max(20, 100 - jarda + 7)
-            if jarda >= 50 and rng.random() < P["quarta_normal"]:
+            if modo == 2 or (jarda >= 50 and rng.random() < P["quarta_normal"]):
                 if rng.random() < 0.50 * v / 0.5:
                     jarda += rng.randint(1, 8)
+                    if jarda >= 100:
+                        return "td", 6, seg, P["inicio"]
                     continue
                 return "downs", 0, seg, 100 - jarda
             punt = rng.randint(36, 50) + int((of["P"] - 60) / 10)
@@ -80,9 +88,11 @@ def partida(rng, fa, fb, mando=True):
         posse = primeiro if metade == 0 else 1 - primeiro
         jarda = P["inicio"]
         while relogio > 0:
-            res, p, seg, prox = campanha(rng, u[posse], u[1 - posse], jarda)
+            dif = pts[posse] - pts[1 - posse]
+            modo = (1 if -3 <= dif <= 0 else (2 if dif < -3 else 0)) if (metade == 1 and relogio <= 200) else 0
+            res, p, seg, prox = campanha(rng, u[posse], u[1 - posse], jarda, modo=modo)
             relogio -= seg
-            if relogio < 0 and res in ("td", "fg") and rng.random() < 0.5:
+            if relogio < 0 and res in ("td", "fg") and modo == 0 and rng.random() < 0.5:
                 res, p = "fim", 0          # o tempo acabou antes
             stats[posse][res] += 1
             stats[posse]["campanhas"] += 1

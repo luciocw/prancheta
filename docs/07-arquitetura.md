@@ -144,6 +144,8 @@ O motor devolve o resultado e uma linha do tempo de eventos (`{ minuto, tipo, cl
 - **Unitários**: tabela e desempates, rodízio, finanças, valores de mercado, migrações de save.
 - **Propriedades**: todo calendário gerado tem cada time jogando uma vez por rodada; turno e returno espelhados.
 - **Protótipo de referência**: `tools/calibragem/` tem os scripts em Python e um núcleo em C (`nucleo.c`, com as mesmas fórmulas, só para acelerar as simulações longas): `futebol.py` e `gridiron.py` (motores de partida) e `economia_futebol.py` e `economia_gridiron.py` (várias temporadas com elenco individual), `ligas_gridiron.py` (primeira versão do formato das outras ligas), `mundo_futebol.py` (dez países, copas continentais, reputação, demissão e convites), `tatica_futebol.py`, `planos_gridiron.py` e `mundo_gridiron.py` (seis ligas, importados, finanças e escada de carreira). Rodam as fórmulas dos docs 02 e 04 e batem as metas. O motor em TypeScript deve reproduzir as mesmas faixas.
+- **Outros scripts do protótipo**: `mundo_futebol.py` e `mundo_gridiron.py` (mundo completo e carreira), `classico_futebol.py` (Modo Clássico), `tatica_futebol.py`, `intervalo_futebol.py` e `planos_gridiron.py` (valor das decisões do jogador). A lista com os comandos está no README.
+- **Dados reais de referência do gridiron**: conjunto público nflverse (`nfldata/data/games.csv` e `stats_team_reg_<ano>.csv`), usado só para calibrar; nada dele entra no jogo.
 - **Calibragem**: `npm run calibrar` simula 10.000 partidas e 50 temporadas e imprime as métricas das metas dos docs 02 e 04. Falha se alguma sair da faixa.
 - **Fluxo completo**: Playwright cria jogo, joga 3 rodadas, salva, recarrega e confere o estado.
 - Integração contínua roda lint, tipos, testes e calibragem a cada PR.

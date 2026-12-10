@@ -145,6 +145,79 @@ Regras usadas para o segundo escalão: 16 times por torneio (Brasil 4, Argentina
 2. Uruguai, Chile e Colômbia não ganharam a Taça das Américas em 50 temporadas, só o torneio de segundo escalão. Avaliar se é o desejado.
 3. Portugal ganhou a Copa dos Campeões 2 vezes em 50; Argentina, a Taça das Américas 12 vezes. Parece coerente com as faixas, mas é uma escolha de produto.
 
-## 7. Ranking e convites
+## 7. Modo Clássico: uma pirâmide só e uma grande copa
+
+O jogo tem **dois modos de futebol**, escolhidos no Novo jogo:
+
+- **Modo Mundo** (seções 1 a 6): cada país com a sua liga, copas nacionais e continentais.
+- **Modo Clássico**: uma única grande liga, com clubes de todos os países misturados em divisões, e uma grande copa. É o formato do jogo que inspira o Prancheta.
+
+Decisão do dono do projeto: **4 divisões de 20 times** como padrão, com a opção de **8 divisões** no Novo jogo.
+
+### Regras
+
+| Item | Regra |
+|---|---|
+| Divisões | 4 (80 clubes) ou 8 (160 clubes), todas com 20 times |
+| Liga | turno e returno, 38 rodadas |
+| Acesso e rebaixamento | 3 sobem e 3 caem entre divisões vizinhas |
+| Grande Copa | todos os clubes, jogo único, mando do time de divisão mais baixa; fase preliminar leva de 80 a 64 (ou de 160 a 128); final em campo neutro |
+| Calendário | 42 semanas; copa no meio de semana em 7 datas (8 com 8 divisões) |
+| Copas continentais | não existem neste modo |
+| Início clássico | sorteio de um time da última divisão |
+| Economia, mercado, carreira | as mesmas regras do Modo Mundo (doc 02) |
+
+Faixas de Força por divisão: 72–86 · 62–72 · 52–62 · 42–52 · 36–44 · 30–38 · 24–32 · 18–26. TV e prêmios da 1ª à 4ª seguem os das Séries A a D; da 5ª à 8ª, os da Série D multiplicados por 0,6 · 0,4 · 0,25 · 0,15.
+
+**Quais clubes entram** (proposta, escolhidos entre os 292 de `data/futebol-times.csv`, os de maior Força de cada país):
+
+| Divisões | BR | EN | ES | IT | DE | AR | PT | UY | CL | CO | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | 20 | 10 | 10 | 10 | 10 | 8 | 6 | 2 | 2 | 2 | 80 |
+| 8 | 40 | 20 | 20 | 20 | 20 | 16 | 12 | 4 | 4 | 4 | 160 |
+
+Os escolhidos são ordenados pela Força e cortados em divisões de 20, com a Força reescalada para a faixa de cada divisão. Assim a 1ª divisão mistura os grandes do Brasil e da Europa, e toda divisão tem times de vários países.
+
+### Simulação
+
+**Simulado em 10/12/2026** com `tools/calibragem/classico_futebol.py`, 20 temporadas, semente 1998.
+
+| Métrica | 4 divisões | 8 divisões |
+|---|---|---|
+| Força por divisão, início → fim | 78→76 · 66→69 · 56→57 · 46→48 | as quatro primeiras iguais; 39→40 · 33→35 · 27→30 · 22→25 |
+| Campeão e lanterna da 1ª divisão (de 114 pontos) | 71 e 30 | 73 e 30 |
+| Campeões diferentes em 20 temporadas | 15, o maior com 4 títulos | 14, o maior com 4 |
+| Grande Copa: campeão da 1ª divisão / da 2ª | 18 / 2 | 19 / 1 |
+| Clubes em divisão diferente da inicial ao fim | 30 de 80 | 80 de 160 |
+| Recém-promovido cai no ano seguinte | 34% | 39% |
+| Clubes com 12 ou mais semanas no vermelho | 0,1 por temporada | 0,2 por temporada |
+| Clubes que trocam de técnico por temporada | 17% | 24% (medido antes do ajuste abaixo) |
+
+Ajuste feito: com 38 rodadas em vez de 30, a confiança da diretoria caía mais vezes por temporada e a troca de técnicos subia para 27%. O ganho e a perda de confiança por rodada foram multiplicados por 30/38, e a taxa voltou a 17%.
+
+**Carreira de um humano** começando no 10º clube da última divisão, com as decisões valendo +4% (doc 02, seção 7):
+
+| Formato | Modo | Chega à 1ª divisão | Campeão da 1ª divisão | Campeão da Grande Copa | Divisão média no fim |
+|---|---|---|---|---|---|
+| 4 divisões, 20 temporadas | fiel ao clube | 1 de 20 | 1 | 0 | 3,2 |
+| 4 divisões, 20 temporadas | aceita convites | 7 de 20, temporada 11 | 3, temporada 12 | 1 | 2,8 |
+| 8 divisões, 30 temporadas | fiel ao clube | 0 de 12 | 0 | 0 | 4,6 |
+| 8 divisões, 30 temporadas | aceita convites | 9 de 12, temporada 14 | 5, temporada 20 | 6, temporada 18 | 3,2 |
+
+Sem vantagem sobre a IA (+0%), nenhuma das 40 carreiras de 4 divisões saiu das duas últimas divisões.
+
+Leitura:
+
+- **As 4 divisões funcionam como liga**: equilíbrio, campeões variados, finanças sãs, copa com zebra ocasional.
+- **As 8 divisões também funcionam** e dão uma escada bem mais longa. É uma boa opção para quem quer a campanha de 30 temporadas, e vale só aceitando convites: fiel a um clube da 8ª divisão, ninguém chegou ao topo.
+- **A subida no Clássico é mais lenta que no Modo Mundo** (7 de 20 chegam ao topo, contra 15 de 20 na escada do Brasil). Divisões de 20 com 3 acessos são mais difíceis de escalar que divisões de 16.
+
+**Pontos abertos para a segunda conferência:**
+
+1. Acelerar a subida no Clássico. **Testado e descartado**: 4 acessos por divisão em vez de 3 não mudou a carreira (6 de 20 chegam à 1ª divisão aceitando convites, 2 de 20 ficando no clube) e fez o recém-promovido cair mais (51%). Ficam os 3 acessos. Outras opções a testar: prêmio de acesso maior, ou faixas de Força mais próximas entre divisões.
+2. Conferir a lista de clubes por país da proposta acima e a reescala de Força.
+3. Rodar o relatório de 8 divisões já com o ajuste de confiança.
+
+## 8. Ranking e convites
 
 Cada clube tem um **prestígio** (0 a 100), recalculado ao fim da temporada com base nas últimas 5 campanhas. O prestígio define: patrocínio, interesse do público, força dos juvenis e que técnicos o clube convida.

@@ -4,7 +4,7 @@ Primeira conferência feita em 09/12/2026. **Falta a segunda conferência**, des
 
 ## Como foi feita a primeira conferência
 
-1. Os 432 nomes (292 do futebol, 140 do gridiron) foram revisados um a um contra o que se conhece de clubes, franquias, apelidos consagrados e times de ficção.
+1. Os 444 nomes (292 do futebol, 152 do gridiron) foram revisados um a um contra o que se conhece de clubes, franquias, apelidos consagrados e times de ficção.
 2. Os casos duvidosos de maior risco foram pesquisados na web. As buscas confirmaram quatro colisões: Guanabara (dois clubes ativos), Planalto (clube em Goiás), Cangaceiros (time histórico de futebol americano do Ceará) e Praiano (apelido de clube de Fortaleza).
 3. Foram trocados **62 nomes**: 42 no futebol e 20 no gridiron.
 
@@ -92,6 +92,27 @@ Nomes puramente geográficos (cidade, bairro, rio, região) foram mantidos mesmo
 | Arizona Scorpions | Arizona Mesas | C |
 | Los Angeles Surf | Los Angeles Swell | C |
 
+## Superliga Brasil ampliada (10/12/2026): 12 times novos
+
+A Superliga passou a ter três divisões e 56 times (doc 04, seção 2). Os 12 nomes abaixo foram criados nessa ampliação e passaram só pela primeira conferência, feita de memória, sem busca individual. **Prioridade na segunda conferência.**
+
+| Nome | Primeira conferência |
+|---|---|
+| Blumenau Lúpulos | sem conflito conhecido |
+| Cascavel Colonos | sem conflito conhecido |
+| Chapecó Desbravadores | sem conflito conhecido |
+| Uberlândia Tamanduás | trocado: a primeira ideia, "Lobos-Guará", ficava perto demais de um time real de futebol americano da cidade |
+| São José dos Campos Aviadores | sem conflito conhecido; conferir apelidos de times da cidade ligados à aviação |
+| Sorocaba Ferroviários | conferir contra clubes de futebol de origem ferroviária do interior paulista |
+| Petrolina Barqueiros | sem conflito conhecido |
+| Mossoró Salineiros | sem conflito conhecido |
+| Feira de Santana Feirantes | sem conflito conhecido |
+| Rio Branco Seringueiros | sem conflito conhecido |
+| Sinop Graneleiros | sem conflito conhecido |
+| Anápolis Cavaleiros | sem conflito conhecido |
+
+Os 44 times que já existiam foram só redistribuídos entre as divisões e conferências; os nomes não mudaram.
+
 ## Mantidos com risco baixo (rever na segunda conferência)
 
 - **Bairros e lugares associados a um clube**: Boedo, Paternal, Caballito, Floresta, Mataderos, Prado, Villa del Cerro, Kiez Hamburg, Iracema, Lanterna, Laguna.
@@ -103,9 +124,9 @@ Nomes puramente geográficos (cidade, bairro, rio, região) foram mantidos mesmo
 
 Fazer antes da Fase 6 (quando os nomes ganham escudo e aparecem em material de divulgação) e repetir na Fase 9.
 
-1. Para **cada um dos 432 nomes**, buscar `"<nome>" + cidade + esporte` e, no gridiron, também `"<apelido>" football team`.
+1. Para **cada um dos 444 nomes**, buscar `"<nome>" + cidade + esporte` e, no gridiron, também `"<apelido>" football team`.
 2. Trocar quando houver clube, franquia, time universitário ou marca esportiva **ativa** com o mesmo nome, ou apelido consagrado de clube da mesma cidade.
 3. Começar pelos 62 nomes novos das tabelas acima (nunca pesquisados) e pela lista de risco baixo.
 4. No gridiron, conferir os apelidos em inglês contra NFL, UFL, CFL, ligas universitárias (FBS e FCS), ligas indoor e ligas femininas.
-5. Registrar aqui cada nome conferido com a data e o resultado, acrescentando uma coluna "2ª conferência" às tabelas ou uma tabela nova com os 432.
+5. Registrar aqui cada nome conferido com a data e o resultado, acrescentando uma coluna "2ª conferência" às tabelas ou uma tabela nova com os 444.
 6. Depois de qualquer troca, rodar a validação dos CSV (nome único por modo, cores da paleta, contagem por divisão).

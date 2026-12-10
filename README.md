@@ -49,7 +49,7 @@ tools/         protótipo em Python que simula e calibra os motores de partida
 | Arquivo | Conteúdo |
 |---|---|
 | [`data/futebol-times.csv`](data/futebol-times.csv) | 292 times de 10 países, com cidade e cores |
-| [`data/futebol-americano-times.csv`](data/futebol-americano-times.csv) | 140 times de 6 ligas, com conferência, cidade e cores |
+| [`data/futebol-americano-times.csv`](data/futebol-americano-times.csv) | 152 times de 6 ligas, com conferência, cidade e cores |
 
 | [`data/checagem-de-nomes.md`](data/checagem-de-nomes.md) | Registro da conferência dos nomes: 62 trocas e roteiro da segunda conferência |
 
@@ -67,11 +67,15 @@ python3 economia_gridiron.py           # 30 temporadas da Liga Nacional: teto, d
 python3 ligas_gridiron.py              # primeira versão, sem elenco, do formato das outras ligas
 python3 mundo_futebol.py               # 10 países, copas continentais e carreira dos técnicos
 python3 mundo_futebol.py carreira      # carreira de um técnico humano, da Série D à elite
+python3 mundo_futebol.py condutas      # quanto rendem o rodízio do elenco e o mercado agressivo
+python3 classico_futebol.py 4          # Modo Clássico: pirâmide única com 4 (ou 8) divisões de 20
+python3 classico_futebol.py carreira 4 # carreira no Modo Clássico
+python3 intervalo_futebol.py           # quanto vale mexer na postura no intervalo
 python3 tatica_futebol.py              # quanto vale escolher bem a formação e a postura
 python3 planos_gridiron.py             # equilíbrio do plano de jogo do futebol americano
 python3 mundo_gridiron.py              # seis ligas com elenco, importados e finanças
 python3 mundo_gridiron.py freio        # compara freios de dinastia
-python3 mundo_gridiron.py carreira     # técnico humano da Superliga Brasil D2 à Liga Nacional
+python3 mundo_gridiron.py carreira     # técnico humano da Superliga Brasil D3 à Liga Nacional
 ```
 
 Os motores de partida só precisam do Python 3. As simulações longas (`mundo_*`, `tatica_*`, `planos_*`, `economia_gridiron`) usam um núcleo em C (`nucleo.c`) que se compila sozinho na primeira execução e precisa do `gcc`. Cada script imprime as métricas que os documentos 02 e 04 usam como meta. Os dois últimos aceitam semente e número de temporadas (`python3 economia_futebol.py 7 20`).

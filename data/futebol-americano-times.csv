@@ -97,45 +97,57 @@ AT;2;;Wels Malamutes;Wels;celeste;preto
 AT;2;;Vorarlberg Alpinists;Feldkirch;azul;branco
 BR;1;Sul;Curitiba Gralhas;Curitiba;verde;preto
 BR;1;Sul;Vale do Itajaí Titãs;Timbó;verde;amarelo
+BR;1;Sul;BH Mineradores;Belo Horizonte;preto;ouro
+BR;1;Sul;Rio Fragatas;Rio de Janeiro;preto;branco
+BR;1;Sul;São Paulo Garoa;São Paulo;cinza;preto
 BR;1;Sul;Itajaí Corsários;Itajaí;marinho;branco
-BR;1;Sul;Joinville Dragões;Joinville;preto;vermelho
+BR;1;Sul;Contagem Carcarás;Contagem;preto;branco
 BR;1;Sul;Porto Alegre Minuanos;Porto Alegre;azul;vermelho
-BR;1;Sul;Santa Maria Lanceiros;Santa Maria;vermelho;preto
-BR;1;Sul;Londrina Cafeeiros;Londrina;grena;ouro
-BR;1;Sudeste;BH Mineradores;Belo Horizonte;preto;ouro
-BR;1;Sudeste;Contagem Carcarás;Contagem;preto;branco
-BR;1;Sudeste;Rio Fragatas;Rio de Janeiro;preto;branco
-BR;1;Sudeste;Rio Regentes;Rio de Janeiro;vermelho;preto
-BR;1;Sudeste;São Paulo Garoa;São Paulo;cinza;preto
-BR;1;Sudeste;Guarulhos Cargueiros;Guarulhos;laranja;preto
-BR;1;Sudeste;Ribeirão Preto Rojões;Ribeirão Preto;vermelho;amarelo
-BR;1;Nordeste;Recife Arrecifes;Recife;azul;laranja
-BR;1;Nordeste;Salvador Farol;Salvador;azul;vermelho
-BR;1;Nordeste;João Pessoa Sentinelas;João Pessoa;preto;branco
-BR;1;Nordeste;Fortaleza Jandaias;Fortaleza;laranja;marrom
-BR;1;Nordeste;Natal Dunas;Natal;amarelo;azul
-BR;1;Nordeste;Caruaru Vaqueiros;Caruaru;marrom;ouro
-BR;1;Nordeste;Maceió Jangadas;Maceió;celeste;branco
-BR;1;Centro-Norte;Rondonópolis Tuiuiús;Rondonópolis;branco;vermelho
-BR;1;Centro-Norte;Cuiabá Onças;Cuiabá;amarelo;preto
-BR;1;Centro-Norte;Goiânia Sertanejos;Goiânia;verde;amarelo
-BR;1;Centro-Norte;Brasília Candangos;Brasília;amarelo;verde
-BR;1;Centro-Norte;Manaus Botos;Manaus;rosa;preto
-BR;1;Centro-Norte;Belém Guarás;Belém;vermelho;branco
-BR;1;Centro-Norte;Campo Grande Capivaras;Campo Grande;marrom;verde
+BR;1;Norte;Recife Arrecifes;Recife;azul;laranja
+BR;1;Norte;Rondonópolis Tuiuiús;Rondonópolis;branco;vermelho
+BR;1;Norte;Salvador Farol;Salvador;azul;vermelho
+BR;1;Norte;Cuiabá Onças;Cuiabá;amarelo;preto
+BR;1;Norte;João Pessoa Sentinelas;João Pessoa;preto;branco
+BR;1;Norte;Goiânia Sertanejos;Goiânia;verde;amarelo
+BR;1;Norte;Fortaleza Jandaias;Fortaleza;laranja;marrom
+BR;1;Norte;Brasília Candangos;Brasília;amarelo;verde
+BR;2;Sul;Joinville Dragões;Joinville;preto;vermelho
+BR;2;Sul;Rio Regentes;Rio de Janeiro;vermelho;preto
+BR;2;Sul;Santa Maria Lanceiros;Santa Maria;vermelho;preto
+BR;2;Sul;Guarulhos Cargueiros;Guarulhos;laranja;preto
+BR;2;Sul;Londrina Cafeeiros;Londrina;grena;ouro
+BR;2;Sul;Ribeirão Preto Rojões;Ribeirão Preto;vermelho;amarelo
 BR;2;Sul;Florianópolis Açorianos;Florianópolis;azul;branco
-BR;2;Sul;Caxias do Sul Vinhateiros;Caxias do Sul;grena;branco
-BR;2;Sul;Maringá Pioneiros;Maringá;verde;branco
-BR;2;Sul;Pelotas Charqueadores;Pelotas;vermelho;amarelo
-BR;2;Sudeste;Juiz de Fora Tropeiros;Juiz de Fora;roxo;ouro
-BR;2;Sudeste;Vitória Capixabas;Vitória;celeste;rosa
-BR;2;Sudeste;Campinas Andorinhas;Campinas;preto;branco
-BR;2;Sudeste;Niterói Araribóias;Niterói;azul;branco
-BR;2;Nordeste;Aracaju Caranguejos;Aracaju;vermelho;azul
-BR;2;Nordeste;São Luís Azulejos;São Luís;azul;branco
-BR;2;Nordeste;Teresina Solares;Teresina;amarelo;laranja
-BR;2;Nordeste;Campina Grande Forrozeiros;Campina Grande;vermelho;preto
-BR;2;Centro-Norte;Palmas Girassóis;Palmas;amarelo;azul
-BR;2;Centro-Norte;Porto Velho Maquinistas;Porto Velho;verde;amarelo
-BR;2;Centro-Norte;Macapá Equatoriais;Macapá;verde;preto
-BR;2;Centro-Norte;Boa Vista Lavradores;Boa Vista;azul;branco
+BR;2;Sul;Juiz de Fora Tropeiros;Juiz de Fora;roxo;ouro
+BR;2;Norte;Natal Dunas;Natal;amarelo;azul
+BR;2;Norte;Manaus Botos;Manaus;rosa;preto
+BR;2;Norte;Caruaru Vaqueiros;Caruaru;marrom;ouro
+BR;2;Norte;Belém Guarás;Belém;vermelho;branco
+BR;2;Norte;Maceió Jangadas;Maceió;celeste;branco
+BR;2;Norte;Campo Grande Capivaras;Campo Grande;marrom;verde
+BR;2;Norte;Aracaju Caranguejos;Aracaju;vermelho;azul
+BR;2;Norte;Palmas Girassóis;Palmas;amarelo;azul
+BR;3;Sul;Caxias do Sul Vinhateiros;Caxias do Sul;grena;branco
+BR;3;Sul;Maringá Pioneiros;Maringá;verde;branco
+BR;3;Sul;Pelotas Charqueadores;Pelotas;vermelho;amarelo
+BR;3;Sul;Blumenau Lúpulos;Blumenau;verde;ouro
+BR;3;Sul;Cascavel Colonos;Cascavel;vermelho;branco
+BR;3;Sul;Chapecó Desbravadores;Chapecó;verde;branco
+BR;3;Sudeste;Vitória Capixabas;Vitória;celeste;rosa
+BR;3;Sudeste;Campinas Andorinhas;Campinas;preto;branco
+BR;3;Sudeste;Niterói Araribóias;Niterói;azul;branco
+BR;3;Sudeste;Uberlândia Tamanduás;Uberlândia;laranja;preto
+BR;3;Sudeste;São José dos Campos Aviadores;São José dos Campos;celeste;marinho
+BR;3;Sudeste;Sorocaba Ferroviários;Sorocaba;preto;amarelo
+BR;3;Nordeste;São Luís Azulejos;São Luís;azul;branco
+BR;3;Nordeste;Teresina Solares;Teresina;amarelo;laranja
+BR;3;Nordeste;Campina Grande Forrozeiros;Campina Grande;vermelho;preto
+BR;3;Nordeste;Petrolina Barqueiros;Petrolina;azul;amarelo
+BR;3;Nordeste;Mossoró Salineiros;Mossoró;branco;celeste
+BR;3;Nordeste;Feira de Santana Feirantes;Feira de Santana;laranja;azul
+BR;3;Centro-Norte;Porto Velho Maquinistas;Porto Velho;verde;amarelo
+BR;3;Centro-Norte;Macapá Equatoriais;Macapá;verde;preto
+BR;3;Centro-Norte;Boa Vista Lavradores;Boa Vista;azul;branco
+BR;3;Centro-Norte;Rio Branco Seringueiros;Rio Branco;verde-escuro;branco
+BR;3;Centro-Norte;Sinop Graneleiros;Sinop;ouro;verde
+BR;3;Centro-Norte;Anápolis Cavaleiros;Anápolis;roxo;cinza

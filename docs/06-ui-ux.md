@@ -7,7 +7,7 @@ Primeiro o celular em pé (360–430 px de largura); depois tablet e desktop. Tu
 ```
 Abertura
  ├─ Continuar
- ├─ Novo jogo ──► modo ► país ► técnicos ► sorteio do time
+ ├─ Novo jogo ──► esporte ► modo (Mundo ou Clássico) ► país ou nº de divisões ► técnicos ► sorteio do time
  ├─ Carregar
  ├─ Editor de times
  └─ Opções
@@ -40,7 +40,7 @@ Momento de teatro: os escudos passam como bobina de caça-níquel e param no seu
 A folha de rosto da semana, em formato de jornal:
 
 - **Manchete**: resultado da última rodada ou notícia principal.
-- **Próximo jogo**: adversário, mando, posição dos dois na tabela, últimos 5 resultados (bolinhas V/E/D).
+- **Próximo jogo**: adversário, mando, posição dos dois na tabela, últimos 5 resultados (bolinhas V/E/D) e o **estilo do técnico adversário** (postura e formação preferidas, por exemplo "Retranqueiro · 5-3-2"). É a informação que orienta a escolha da postura (doc 02, seção 4.1).
 - **Recados** (no máximo 3): lesão, proposta recebida, contrato vencendo, caixa negativo. Cada recado leva direto à tela que resolve.
 - **Mini tabela**: seu time e os dois vizinhos de cima e de baixo.
 - Faixa com saldo, confiança da diretoria e semana da temporada.

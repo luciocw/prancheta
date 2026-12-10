@@ -14,7 +14,7 @@ Uma **semana** tem um jogo de liga e, em algumas semanas, um jogo de copa no mei
 
 ### Novo jogo
 
-1. Escolher o modo (Futebol) e o país.
+1. Escolher o esporte (Futebol) e o modo: **Mundo** (cada país com a sua liga; o jogador escolhe o país) ou **Clássico** (uma pirâmide única com 4 ou 8 divisões de 20 times e uma grande copa; doc 03, seção 7).
 2. Informar o nome do técnico. Até 4 técnicos humanos no mesmo aparelho.
 3. Forma de começar:
    - **Clássico** (padrão): o jogo sorteia um time da última divisão do país.
@@ -62,6 +62,7 @@ Elenco: mínimo 16, máximo 30. Elenco inicial gerado com 22 jogadores (3 G, 7 D
 - Botão **Melhor escalação**: monta o time mais forte disponível na formação escolhida. Um toque resolve.
 - Jogador fora de posição rende 70% da Força. Jogador de linha no gol rende 30%. Goleiro na linha rende 40%.
 - Até 5 substituições por jogo, feitas no intervalo ou em qualquer pausa pedida pelo técnico.
+- **Estilo do técnico adversário**: todo técnico da IA tem uma postura preferida e uma formação preferida, visíveis na tela de pré-jogo ("Retranqueiro, 5-3-2"). Ele segue o próprio estilo em 70% dos jogos; nos outros 30%, usa a regra geral da IA (favorito ataca, azarão fecha). É essa informação que dá ao jogador uma decisão tática de verdade a cada rodada (seção 4.1, "Encaixe").
 
 ## 4. Motor de partida
 
@@ -82,8 +83,9 @@ ATA = média dos A × curva(n_atacantes)
 
 | Jogadores no setor | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
-| Meio e ataque | 0,00 | 0,60 | 0,80 | 0,92 | 1,00 | 1,05 | 1,08 |
+| Meio | 0,00 | 0,60 | 0,80 | 0,92 | 1,00 | 1,05 | 1,08 |
 | Defesa | 0,00 | 0,50 | 0,70 | 0,86 | 1,00 | 1,05 | 1,08 |
+| Ataque | 0,00 | 0,66 | 0,86 | 0,94 | 1,00 | 1,04 | 1,06 |
 
 Fator de condição: `0,6 + 0,4 × condição`. Multiplicadores do time inteiro: mando de campo ×1,055; moral alta ×1,03, baixa ×0,97.
 
@@ -95,7 +97,17 @@ Postura:
 | Equilibrada | ×1,00 | ×1,00 | ×1,00 |
 | Ofensiva | ×0,86 | ×1,10 | ×1,08 |
 
-O ritmo multiplica as chances **dos dois times** (os fatores das duas posturas se multiplicam). É isso que faz a retranca servir ao time mais fraco: menos jogo, mais empate.
+O ritmo multiplica as chances **dos dois times** (os fatores das duas posturas se multiplicam).
+
+**Encaixe entre posturas** (pedra, papel e tesoura). Decisão do dono do projeto: as escolhas táticas precisam pesar, sem níveis de dificuldade. Cada postura leva vantagem sobre uma e desvantagem contra outra:
+
+| Quem leva vantagem | Contra | Bônus |
+|---|---|---|
+| Ofensiva | Equilibrada | ATA ×1,12 (pressiona quem não se fecha) |
+| Retranca | Ofensiva | ATA ×1,35 (contra-ataque nas costas da defesa adiantada) |
+| Equilibrada | Retranca | MEI ×1,18 (domina o meio de quem recua) |
+
+Consequência: nenhuma postura é a melhor sempre. A retranca só compensa contra quem ataca; contra um time equilibrado ela perde (31% de aproveitamento entre times iguais). Por isso o estilo do técnico adversário aparece no pré-jogo.
 
 ### 4.2 A cada minuto
 
@@ -108,7 +120,7 @@ Se houve chance:
   senão:
     barreira = 0,65 × DEF_B + 0,35 × GOL_B
     duelo    = ATA_A² / (ATA_A² + barreira²)
-    P(gol)   = limitar(0,236 × duelo / 0,5, 0,04, 0,45)
+    P(gol)   = limitar(0,2165 × duelo / 0,5, 0,04, 0,45)
 ```
 
 Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, multiplicado pela Força).
@@ -124,13 +136,13 @@ Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, m
 
 ### 4.4 Calibragem
 
-**Primeira simulação feita em 09/12/2026** com o protótipo `tools/calibragem/futebol.py` (10.000 jogos por cenário, semente 1998). Os valores das seções 4.1 a 4.3 já são os calibrados.
+**Simulação refeita em 10/12/2026** com o protótipo `tools/calibragem/futebol.py` (10.000 jogos por cenário, semente 1998), já com a curva própria do ataque e o encaixe entre posturas. Os valores das seções 4.1 a 4.3 são os calibrados.
 
 | Métrica | Meta | Resultado |
 |---|---|---|
-| Gols por jogo | 2,4 a 2,9 | 2,57 |
-| Vitória do mandante / empate / visitante | 45% / 27% / 28% (±3) | 45,4% / 25,3% / 29,3% |
-| Time com +10 de Força média vence (campo neutro) | 58% a 64% | 58,8% |
+| Gols por jogo | 2,4 a 2,9 | 2,56 |
+| Vitória do mandante / empate / visitante | 45% / 27% / 28% (±3) | 45,2% / 25,3% / 29,5% |
+| Time com +10 de Força média vence (campo neutro) | 58% a 64% | 58,2% |
 | Amarelos por jogo | 3,5 a 5 | 4,27 |
 | Vermelhos por jogo | 0,15 a 0,30 | 0,22 |
 | Líder da Série A acima de 90% de aproveitamento | menos de 1 em 50 temporadas | 0 em 50 |
@@ -138,18 +150,20 @@ Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, m
 
 Outros resultados da simulação:
 
-- Série A (16 times, Força 68 a 86, sem mercado): campeão com 62 pontos de 90 em média, lanterna com 22. O time mais forte foi campeão em 46% das temporadas, e o campeão saiu dos quatro mais fortes em 94%. Com mercado e evolução (seção 6), o campeão faz 58 pontos em média.
-- Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-4-3 47,4% · 3-5-2 46,1% · 4-4-2 45,7% · 4-3-3 42,9% · 4-5-1 39,5% · 5-3-2 39,4% · 5-4-1 37,2% · 4-2-4 33,5%.
-- Azarão (65) visitando favorito (75): pontua em 32,5% dos jogos com postura equilibrada, 36,2% na retranca e 29,8% na ofensiva.
+- Série A (16 times, Força 68 a 86, sem mercado): campeão com 62 pontos de 90 em média, lanterna com 22. O time mais forte foi campeão em 50% das temporadas, e o campeão saiu dos quatro mais fortes em 96%. Com mercado e evolução (seção 6), o campeão faz 58 pontos em média.
+- Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-5-2 46,3% · 4-4-2 45,7% · 3-4-3 45,6% · 4-3-3 41,0% · 4-5-1 40,8% · 5-3-2 39,4% · 5-4-1 38,6% · 4-2-4 31,3%.
+- Posturas contra um time equilibrado de mesma Força: retranca 31,4% de aproveitamento (2,0 gols por jogo), ofensiva 49,0% (3,2 gols por jogo).
+- Azarão (65) visitando favorito (75) que joga equilibrado: pontua em 33,2% dos jogos com postura equilibrada, 33,9% na ofensiva e 26,3% na retranca. A retranca passa a valer a pena quando o favorito joga na ofensiva.
 
-O que mudou em relação à primeira versão do plano: expoentes maiores na posse e no duelo (a Força pesava pouco), curva dos setores mais suave (um atacante só era punido demais), pênaltis de 8% para 2,5% das chances, vermelho direto pela metade, mando de 1,06 para 1,055 e o fator de ritmo na postura.
+O que mudou em relação à primeira versão do plano: expoentes maiores na posse e no duelo (a Força pesava pouco), curva dos setores mais suave, pênaltis de 8% para 2,5% das chances, vermelho direto pela metade, mando de 1,06 para 1,055, o fator de ritmo na postura e, na última rodada de ajustes, o encaixe entre posturas, a curva própria do ataque e a chance de gol de 0,236 para 0,2165 (para manter 2,56 gols por jogo).
 
 **Pontos abertos para a segunda conferência (na implementação em TypeScript):**
 
 1. Reproduzir as métricas acima com o motor real, que tem elencos com Forças diferentes por jogador, condição, moral e substituições. O protótipo usa uma Força única por time.
-2. As formações com três zagueiros saíram um pouco melhores que as demais e as com um atacante, um pouco piores. Avaliar se vale ajustar a curva ou se a diferença some com elencos reais (falta de zagueiros bons, por exemplo).
+2. **O 3-5-2 é a melhor formação na maioria dos jogos** (seção 7, "Quanto valem as decisões do jogador"). Conferir com elencos reais, em que nem todo time tem três bons zagueiros e cinco bons meias; se continuar dominante, baixar a curva do meio para cinco jogadores (1,05 → 1,03).
 3. Medir o efeito de lesões e expulsões no resultado, que o protótipo trata de forma simplificada.
-4. Finanças, mercado, evolução, copa, condição e lesões foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
+4. O motor não tem cansaço dentro da partida, e por isso mexer no intervalo quase não rende (seção 7). Avaliar na Fase 4 um cansaço simples no segundo tempo para dar valor às substituições.
+5. Finanças, mercado, evolução, copa, condição e lesões foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
 
 ### 4.5 Simulação rápida
 
@@ -343,21 +357,31 @@ Histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
 | Permanência média no cargo | 2 a 5 temporadas | 3,3 |
 | Convites aceitos por técnicos empregados | movimento constante | 38 por temporada |
 | Reputação média por nível | crescente com o nível | elite 85 · Série B 63 · Série C 44 · Série D 30 |
-| Efeito do técnico no rendimento | desvio de 3% a 5% | média +3,1%, desvio 3,6% |
+| Efeito do técnico no rendimento | desvio de 3% a 5% | média +3,6%, desvio 3,7% |
 
 Em 50 temporadas a reputação média sobe de 57 para 63 nas dez primeiras e estabiliza (65 na 50ª); o efeito médio no rendimento fica em +3,5%.
 
-### Quanto vale a tática
+### Quanto valem as decisões do jogador
 
-Medido com `tools/calibragem/tatica_futebol.py`: um time escolhe, para cada adversário e mando, a melhor formação e postura, contra adversários que usam a regra da IA.
+**Decisão do dono do projeto (10/12/2026): caminho A.** As decisões táticas pesam mais, e o jogo não tem modos fácil, normal ou difícil. O ajuste fino fica para depois, com o jogo na mão.
 
-| Time | Pontos com a regra da IA | Com a melhor escolha | Vale o mesmo que |
-|---|---|---|---|
-| Favorito (2º mais forte) | 55,2 | 57,4 | +1,9% de Força |
-| Meio de tabela (8º) | 42,0 | 43,9 | +1,5% de Força |
-| Ameaçado (14º) | 29,9 | 31,2 | +1,1% de Força |
+Medido com `tatica_futebol.py` (tática), `intervalo_futebol.py` (intervalo) e `mundo_futebol.py condutas` (rodízio e mercado, 15 temporadas no mundo completo):
 
-A primeira medição dava +2,4% a +3,1%, quase sempre com três zagueiros e postura ofensiva. Para tirar essa escolha dominante, a defesa ganhou uma curva própria (três zagueiros rendem 0,86 em vez de 0,92) e a postura ofensiva passou a custar mais (DEF ×0,86). As escolhas mais comuns continuam sendo 3-4-3 e 3-5-2 ofensivos, com vantagem menor.
+| Decisão | Quanto rende | Observação |
+|---|---|---|
+| Formação e postura a cada jogo, conhecendo o estilo do adversário | **+2,5% a +3,2%** de Força (+3,0 a +3,4 pontos em 30 rodadas) | favorito +3,2%, meio de tabela +2,5%, ameaçado +2,8% |
+| Rodízio do elenco (poupar titulares cansados no meio de semana) | +0,4% (+0,45 ponto) | prestígio do clube +1,1 em 15 temporadas |
+| Mercado agressivo (gastar o caixa em reforços) | +0,7% (+0,83 ponto) | prestígio +1,2, mas 20 vezes mais temporadas no vermelho |
+| Mexer na postura no intervalo conforme o placar | cerca de 0 (+0,1 ponto na melhor regra) | o motor não tem cansaço em campo |
+| **Soma** | **cerca de +4%** | |
+
+Como a tática chegou a esse valor:
+
+- Antes: +1,1% a +1,9%, quase sempre com três zagueiros e postura ofensiva.
+- Posturas mais fortes, sozinhas: +1,6% a +2,5%, ainda com uma escolha dominante.
+- **Encaixe entre posturas mais técnicos da IA com estilo próprio**: +2,5% a +3,2%, com as três posturas em uso (em 30 rodadas, o time de meio de tabela escolhe retranca 3 vezes, equilibrada 17 e ofensiva 10).
+
+Limite conhecido: o 3-5-2 foi a formação escolhida em mais de três quartos dos jogos (ponto aberto 2 da seção 4.4).
 
 ### Carreira de um humano
 
@@ -373,25 +397,22 @@ Começando no 8º clube da Série D, 20 temporadas, **20 carreiras por linha** (
 | Aceita convites | +1,5% | 5 de 20, temporada 10 | 3 | 0 | Série C e entre C e B |
 | Aceita convites | +3% | 8 de 20, temporada 10 | 6, temporada 12 | 2 | entre C e B, depois Série B |
 | Aceita convites | +6% | 18 de 20, temporada 8 | 11, temporada 13 | 8 | Série A e Série A |
+| **Fiel ao clube** | **+4%** (soma medida das decisões) | 8 de 20, temporada 13 | 2, temporada 18 | 3 | Série C e Série B |
+| **Aceita convites** | **+4%** | 15 de 20, temporada 10 | 10, temporada 15 | 5 | entre C e B, depois quase Série A |
 
 Leitura:
 
-- **A alavanca B destravou a subida**, mas só para quem rende bem acima da média.
-- **A tática sozinha vale cerca de +1,5%.** Com isso, só um quarto das carreiras chega à elite em 20 temporadas. Aumentar o efeito da reputação de 6% para 9% não mudou o quadro (5 e 6 de 20).
-- Para a subida acontecer em cerca de 10 temporadas, as decisões do jogador precisam valer +6%. Hoje tática vale 1,5%; o resto teria de vir de mercado, rodízio do elenco e substituições, que a simulação não mede.
-- Aceitar convites é o caminho rápido; ficar no mesmo clube é o desafio longo.
-
-**Ponto central para decidir antes da Fase 4.** O jogo, como está, dá pouco poder às decisões do jogador. Caminhos, do mais simples ao mais trabalhoso:
-
-- **A**: aumentar o peso das decisões táticas (posturas e formações com efeitos maiores, e adversários com pontos fracos visíveis), para a escolha certa valer 3% a 4%.
-- **B**: dar ao técnico humano um bônus fixo de início de carreira (por exemplo +3%), como "dificuldade" ajustável: fácil, normal, difícil.
-- **C**: aceitar a subida lenta e encurtar a escada, começando a carreira na Série C.
+- **Com as decisões valendo cerca de +4%, a carreira funciona**: quem aceita convites chega a uma primeira divisão de elite em 15 de 20 carreiras, por volta da 10ª temporada, e metade ganha um título de elite em 20 temporadas.
+- Ficar no mesmo clube é o desafio longo: 8 de 20 chegam à elite, na 13ª temporada.
+- Sem acertar nada acima da IA (+0%), o jogador fica entre a Série D e a C. O jogo não dá a subida de graça.
+- Aumentar o efeito da reputação de 6% para 9% não mudou o quadro; o que pesa são as decisões.
 
 **Pontos abertos para a segunda conferência:**
 
-1. Medir no jogo real quanto rendem mercado, rodízio e substituições nas mãos de um humano.
-2. 3-4-3 e 3-5-2 ofensivos ainda são a melhor escolha na maioria dos jogos. Conferir com elencos reais (quem não tem três bons zagueiros perde essa opção).
-3. A reputação média do mundo estabiliza em torno de 64, não de 50; o efeito médio do técnico é +3,5%, não zero.
+1. Reproduzir o valor de cada decisão com o motor real e um jogador de verdade. O +4% é a soma de medições separadas; elas podem não se somar por inteiro.
+2. O 3-5-2 ainda domina a escolha de formação (seção 4.4, ponto 2).
+3. A reputação média do mundo estabiliza em torno de 65, não de 50; o efeito médio do técnico é +3,6%, não zero.
+4. Substituições no intervalo não rendem nada hoje (seção 4.4, ponto 4).
 
 ### A escada do futebol
 

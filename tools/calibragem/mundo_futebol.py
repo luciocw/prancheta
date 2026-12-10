@@ -123,7 +123,7 @@ def mercado(rng, clubes, ligas, stats):
     oferta = []
     ia = [c for c in clubes if not c["politica"]]
     for c in ia:
-        limite = E["teto_folha"] * receita_sem(c)
+        limite = (0.72 if c.get("gastador") else E["teto_folha"]) * receita_sem(c)
         for _ in range(12):
             if folha(c) <= limite:
                 break
@@ -154,13 +154,13 @@ def mercado(rng, clubes, ligas, stats):
     vendidos = set()
     for c in sorted(ia, key=lambda c: -c["saldo"]):
         for _ in range(3):
-            verba = (c["saldo"] - folha(c) * 4) * 0.6
+            verba = (c["saldo"] - folha(c) * 2) * 0.9 if c.get("gastador") else (c["saldo"] - folha(c) * 4) * 0.6
             if verba <= 0 or len(c["elenco"]) >= 28:
                 break
             xi = titulares(c)
             pos = min(XI, key=lambda p: sum(j["f"] for j in xi[p]) / max(1, len(xi[p])))
             pior = min((j["f"] for j in xi[pos]), default=0)
-            folga = E["teto_folha"] * receita_sem(c) - folha(c)
+            folga = (0.72 if c.get("gastador") else E["teto_folha"]) * receita_sem(c) - folha(c)
             cands = [(j, d) for j, d in por_pos[pos] if id(j) not in vendidos and d is not c and j["f"] > pior + 1
                      and valor(j) * 1.1 <= verba and salario(j["f"]) <= folga and (d is None or j in d["elenco"])]
             if not cands:
@@ -185,11 +185,17 @@ def mercado(rng, clubes, ligas, stats):
 
 # ---------------------------------------------------------------- partidas
 
+MEIO = False            # True enquanto se jogam as partidas de meio de semana (copas)
+LIMIAR_POUPAR = 80
+
+
 def setores(c):
     xi = {}
+    poupa = MEIO and c.get("poupar")
+    chave = (lambda j: efetiva(j) - (20 if j["cond"] < LIMIAR_POUPAR else 0)) if poupa else efetiva   # rodízio: cansado não joga a copa
     for pos, n in XI.items():
         cand = [j for j in c["elenco"] if j["pos"] == pos and j["les"] == 0 and j["susp"] == 0]
-        xi[pos] = sorted(cand, key=efetiva, reverse=True)[:n]
+        xi[pos] = sorted(cand, key=chave, reverse=True)[:n]
     k = mult_tecnico(c)
     med = lambda pos: (k * sum(efetiva(j) for j in xi[pos]) / XI[pos]) if xi[pos] else 20
     return dict(GOL=med("G"), DEF=med("D"), MEI=med("M"), ATA=med("A")), xi
@@ -291,6 +297,15 @@ def recolocar_humano(rng, clubes, tecnicos, stats):
 
 def copa_nacional(rng, vivos, fase, final, liga_de):
     prox = []
+    pot = 1
+    while pot * 2 <= len(vivos):
+        pot *= 2
+    if pot != len(vivos):                                               # fase preliminar: só os de menor prestígio jogam, até sobrar uma potência de 2
+        ordenados = sorted(vivos, key=lambda c: -c["prest"])
+        folgam = len(vivos) - 2 * (len(vivos) - pot)
+        prox = ordenados[:folgam]
+        vivos = ordenados[folgam:]
+        rng.shuffle(vivos)
     for k in range(0, len(vivos) - 1, 2):
         a, b = vivos[k], vivos[k + 1]
         if fase < 2 and a["liga"]["nivel"] != b["liga"]["nivel"]:
@@ -311,6 +326,7 @@ def copa_nacional(rng, vivos, fase, final, liga_de):
         prox.append(venc)
     if len(vivos) % 2:
         prox.append(vivos[-1])
+    rng.shuffle(prox)
     return prox
 
 
@@ -326,7 +342,7 @@ def temporada(rng, ligas, clubes, tecnicos, classificados, stats):
         ordem = sorted(l["clubes"], key=lambda c: -c["prest"])
         for i, c in enumerate(ordem):
             c["obj"] = i                                                 # posição esperada pela diretoria
-        l["tabela"] = rodizio(l["n"]); l["inicio"] = 2 if l["n"] == 16 else 10
+        l["tabela"] = rodizio(l["n"]); l["inicio"] = 2 if l["n"] >= 16 else 10
     paises = sorted({l["pais"] for l in ligas})
     copas = {}
     for p in paises:
@@ -370,6 +386,8 @@ def temporada(rng, ligas, clubes, tecnicos, classificados, stats):
             c["rec"] += pat
             for j in c["elenco"]:
                 j["cond"] = min(100, j["cond"] + E["recupera"]); j["les"] = max(0, j["les"] - 1)
+        global MEIO
+        MEIO = True
         # copas nacionais
         if semana in E["copa_semanas"]:
             fase = E["copa_semanas"].index(semana)
@@ -453,6 +471,7 @@ def temporada(rng, ligas, clubes, tecnicos, classificados, stats):
             a, b = campeoes_cont["americas"], campeoes_cont["europa"]
             venc = decide(rng, a, b, jogar(rng, a, b, mando=False))
             paga(venc, W["inter_premio"]); stats["inter"].append(venc["liga"]["pais"])
+        MEIO = False
         # ligas
         for l in ligas:
             r = semana - l["inicio"]
@@ -525,52 +544,56 @@ def virada(rng, ligas, clubes, tecnicos, conts, copa_campeao, stats):
     for l in ligas:
         abaixo = next((x for x in ligas if x["pais"] == l["pais"] and x["nivel"] == l["nivel"] + 1), None)
         if abaixo:
-            caem, sobem = l["ordem"][-3:], abaixo["ordem"][:3]
+            k = W.get("sobem", 3)                                    # vagas de acesso e rebaixamento (o Modo Clássico testa 4)
+            caem, sobem = l["ordem"][-k:], abaixo["ordem"][:k]
             for c in caem:
                 l["clubes"].remove(c); abaixo["clubes"].append(c); c["liga"] = abaixo
             for c in sobem:
                 abaixo["clubes"].remove(c); l["clubes"].append(c); c["liga"] = l
                 c["prest"] = max(c["prest"], l["faixa"][0] + E["prestigio_acesso"])
-    # classificados para as copas continentais da temporada seguinte
     prox = {}
-    for nome, vagas in (("americas", W["vagas_americas"]), ("europa", W["vagas_europa"])):
-        ids = []
-        for p, v in vagas.items():
-            primeira = next(l for l in ligas if l["pais"] == p and l["nivel"] == 1)
-            cands = [c for c in primeira["ordem"] if c["liga"] is primeira]
-            if p == "BR" and copa_campeao.get(p) and copa_campeao[p]["liga"]["pais"] == "BR":
-                ids.append(copa_campeao[p]["id"]); v -= 1
-            for c in cands:
-                if v == 0:
-                    break
-                if c["id"] not in ids:
-                    ids.append(c["id"]); v -= 1
-        camp = conts[nome]["campeao"] if nome in conts else None
-        if camp and camp["id"] not in ids:
-            ids.append(camp["id"])
-        k = 0
-        todos = sorted((c for c in clubes if c["liga"]["pais"] in vagas and c["liga"]["nivel"] == 1), key=lambda c: -c["prest"])
-        while len(ids) < 16:
-            if todos[k]["id"] not in ids:
-                ids.append(todos[k]["id"])
-            k += 1
-        prox[nome] = ids[:16]
-    prox["segundo"] = {}
-    for nome, vagas, principal in (("americas2", W["vagas_americas2"], prox["americas"]), ("europa2", W["vagas_europa2"], prox["europa"])):
-        ids = []
-        for p, v in vagas.items():
-            primeira = next(l for l in ligas if l["pais"] == p and l["nivel"] == 1)
-            for c in primeira["ordem"]:
-                if v == 0:
-                    break
-                if c["liga"] is primeira and c["id"] not in principal and c["id"] not in ids:
-                    ids.append(c["id"]); v -= 1
-        resto = sorted((c for c in clubes if c["liga"]["pais"] in vagas and c["liga"]["nivel"] == 1 and c["id"] not in principal and c["id"] not in ids), key=lambda c: -c["prest"])
-        prox["segundo"][nome] = (ids + [c["id"] for c in resto])[:16]
-    prox["supercopa"] = []
-    for l in ligas:
-        if l["nivel"] == 1 and copa_campeao.get(l["pais"]):
-            prox["supercopa"].append((l["ordem"][0]["id"], copa_campeao[l["pais"]]["id"]))
+    if W.get("continental", True):
+        # classificados para as copas continentais da temporada seguinte
+        for nome, vagas in (("americas", W["vagas_americas"]), ("europa", W["vagas_europa"])):
+            ids = []
+            for p, v in vagas.items():
+                primeira = next(l for l in ligas if l["pais"] == p and l["nivel"] == 1)
+                cands = [c for c in primeira["ordem"] if c["liga"] is primeira]
+                if p == "BR" and copa_campeao.get(p) and copa_campeao[p]["liga"]["pais"] == "BR":
+                    ids.append(copa_campeao[p]["id"]); v -= 1
+                for c in cands:
+                    if v == 0:
+                        break
+                    if c["id"] not in ids:
+                        ids.append(c["id"]); v -= 1
+            camp = conts[nome]["campeao"] if nome in conts else None
+            if camp and camp["id"] not in ids:
+                ids.append(camp["id"])
+            k = 0
+            todos = sorted((c for c in clubes if c["liga"]["pais"] in vagas and c["liga"]["nivel"] == 1), key=lambda c: -c["prest"])
+            while len(ids) < 16:
+                if todos[k]["id"] not in ids:
+                    ids.append(todos[k]["id"])
+                k += 1
+            prox[nome] = ids[:16]
+        prox["segundo"] = {}
+        for nome, vagas, principal in (("americas2", W["vagas_americas2"], prox["americas"]), ("europa2", W["vagas_europa2"], prox["europa"])):
+            ids = []
+            for p, v in vagas.items():
+                primeira = next(l for l in ligas if l["pais"] == p and l["nivel"] == 1)
+                for c in primeira["ordem"]:
+                    if v == 0:
+                        break
+                    if c["liga"] is primeira and c["id"] not in principal and c["id"] not in ids:
+                        ids.append(c["id"]); v -= 1
+            resto = sorted((c for c in clubes if c["liga"]["pais"] in vagas and c["liga"]["nivel"] == 1 and c["id"] not in principal and c["id"] not in ids), key=lambda c: -c["prest"])
+            prox["segundo"][nome] = (ids + [c["id"] for c in resto])[:16]
+        prox["supercopa"] = []
+        for l in ligas:
+            if l["nivel"] == 1 and copa_campeao.get(l["pais"]):
+                prox["supercopa"].append((l["ordem"][0]["id"], copa_campeao[l["pais"]]["id"]))
+    else:
+        prox["supercopa"] = [(l["ordem"][0]["id"], copa_campeao[l["pais"]]["id"]) for l in ligas if l["nivel"] == 1 and copa_campeao.get(l["pais"])]
     # jogadores: evolução, aposentadoria, juvenis; caixa excedente
     for c in clubes:
         excedente = c["saldo"] - E["reserva_caixa"] * c["rec"]
@@ -720,6 +743,31 @@ def relatorio(semente, T):
     print(f"  efeito do técnico no rendimento: média {st.mean(mults) - 1:+.1%}, desvio {st.pstdev(mults):.1%}, de {min(mults) - 1:+.0%} a {max(mults) - 1:+.0%}")
 
 
+def experimento(flag, T, sementes):
+    """Metade dos clubes, sorteada, recebe a conduta; compara pontos por jogo e prestígio com a outra metade."""
+    ganho_pts, ganho_prest, fal_a, fal_b = [], [], 0, 0
+    for s in sementes:
+        rng = random.Random(s)
+        ligas, clubes, tecnicos = criar(rng)
+        for c in clubes:
+            c[flag] = rng.random() < 0.5
+        prest0 = {c["id"]: c["prest"] for c in clubes}
+        classificados = classificados_iniciais(ligas, clubes)
+        for t in range(T):
+            stats = novas_stats()
+            conts, copa_campeao = temporada(rng, ligas, clubes, tecnicos, classificados, stats)
+            a = [c["pts"] / (len(c["liga"]["tabela"])) for c in clubes if c[flag]]
+            b = [c["pts"] / (len(c["liga"]["tabela"])) for c in clubes if not c[flag]]
+            ganho_pts.append(st.mean(a) - st.mean(b))
+            fal_a += sum(c["neg"] >= 12 for c in clubes if c[flag]); fal_b += sum(c["neg"] >= 12 for c in clubes if not c[flag])
+            classificados = virada(rng, ligas, clubes, tecnicos, conts, copa_campeao, stats)
+        ganho_prest.append(st.mean(c["prest"] - prest0[c["id"]] for c in clubes if c[flag]) - st.mean(c["prest"] - prest0[c["id"]] for c in clubes if not c[flag]))
+    n = len(sementes) * T
+    g = st.mean(ganho_pts) * 30
+    print(f"  {flag:<9} pontos em 30 rodadas {g:+.2f} (≈ {g / 2.3 * 2:+.1f}% de Força) | prestígio após {T} temporadas {st.mean(ganho_prest):+.2f} | "
+          f"clubes-temporada com 12+ semanas no vermelho: {fal_a} com a conduta, {fal_b} sem")
+
+
 def carreiras(T, sementes, modos=("fiel", "carreirista")):
     print(f"Carreira de um técnico humano começando no 8º clube da Série D do Brasil, {T} temporadas, {len(sementes)} carreiras por linha")
     print("Habilidade = quanto as decisões do jogador (escalação, tática, mercado) rendem acima de um técnico médio da IA.")
@@ -769,7 +817,13 @@ if os.environ.get("EFEITO"):
     W["tecnico_efeito"] = float(os.environ["EFEITO"])
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "carreira":
+    if len(sys.argv) > 1 and sys.argv[1] == "condutas":
+        T = int(sys.argv[2]) if len(sys.argv) > 2 else 15
+        n = int(sys.argv[3]) if len(sys.argv) > 3 else 6
+        print(f"Condutas do humano testadas em metade dos clubes do mundo ({T} temporadas, {n} sementes):")
+        experimento("poupar", T, list(range(601, 601 + n)))
+        experimento("gastador", T, list(range(601, 601 + n)))
+    elif len(sys.argv) > 1 and sys.argv[1] == "carreira":
         T = int(sys.argv[2]) if len(sys.argv) > 2 else 20
         n = int(sys.argv[3]) if len(sys.argv) > 3 else 4
         carreiras(T, list(range(201, 201 + n)), tuple(sys.argv[4:]) or ("fiel", "carreirista"))

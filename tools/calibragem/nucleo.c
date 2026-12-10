@@ -12,8 +12,23 @@ static inline int entre(Rng *r, int a, int b) { return a + (int)(u01(r) * (b - a
 /* ------------------------------------------------------------------ futebol */
 static const double CURVA[7] = {0.0, 0.60, 0.80, 0.92, 1.00, 1.05, 1.08};
 static const double CURVA_DEF[7] = {0.0, 0.50, 0.70, 0.86, 1.00, 1.05, 1.08};
-static const double RITMO[3] = {0.86, 1.0, 1.08};          /* retranca, equilibrada, ofensiva */
-static const double POST_DEF[3] = {1.10, 1.0, 0.86}, POST_ATA[3] = {0.88, 1.0, 1.10};
+static const double CURVA_ATA[7] = {0.0, 0.66, 0.86, 0.94, 1.00, 1.04, 1.06};
+static double RITMO[3] = {0.86, 1.0, 1.08};          /* retranca, equilibrada, ofensiva */
+static double POST_DEF[3] = {1.10, 1.0, 0.86}, POST_ATA[3] = {0.88, 1.0, 1.10};
+
+/* encaixe entre posturas: ofensiva pressiona a equilibrada (ATA), retranca contra-ataca a ofensiva (ATA), equilibrada controla a retranca (MEI) */
+static double ENC_OF_EQ = 1.12, ENC_RET_OF = 1.35, ENC_EQ_RET = 1.18;
+void config_encaixe(double of_eq, double ret_of, double eq_ret) { ENC_OF_EQ = of_eq; ENC_RET_OF = ret_of; ENC_EQ_RET = eq_ret; }
+static void encaixe(double *eu, int meu, int dele) {
+    if (meu == 2 && dele == 1) eu[3] *= ENC_OF_EQ;
+    if (meu == 0 && dele == 2) eu[3] *= ENC_RET_OF;
+    if (meu == 1 && dele == 0) eu[2] *= ENC_EQ_RET;
+}
+
+/* troca os efeitos das posturas (para experimentos de calibragem) */
+void config_posturas(const double *def, const double *ata, const double *ritmo) {
+    for (int i = 0; i < 3; i++) { POST_DEF[i] = def[i]; POST_ATA[i] = ata[i]; RITMO[i] = ritmo[i]; }
+}
 
 static void setores(const double *f, const int *forma, int post, int casa, int expulsos, double *s) {
     int d = forma[0], m = forma[1], a = forma[2];
@@ -24,15 +39,31 @@ static void setores(const double *f, const int *forma, int post, int casa, int e
     s[0] = f[0] * k;
     s[1] = f[1] * CURVA_DEF[d > 6 ? 6 : d] * k * POST_DEF[post];
     s[2] = f[2] * CURVA[m > 6 ? 6 : m] * k;
-    s[3] = f[3] * CURVA[a > 6 ? 6 : a] * k * POST_ATA[post];
+    s[3] = f[3] * CURVA_ATA[a > 6 ? 6 : a] * k * POST_ATA[post];
 }
 
 /* f: GOL, DEF, MEI, ATA (médias por setor). out: gols[2], amarelos[2], vermelhos[2] */
+static void trecho_fut(Rng *rr, const double *fa, const double *fb, const int *forma_a, const int *forma_b,
+                       int post_a, int post_b, int mando, int minutos, int *out);
+
 void partida_fut(uint64_t seed, const double *fa, const double *fb, const int *forma_a, const int *forma_b,
                  int post_a, int post_b, int mando, int *out) {
     Rng r = {seed};
-    int gols[2] = {0, 0}, am[2] = {0, 0}, vm[2] = {0, 0}, visto[2] = {-1, -1};
-    int minutos = 90 + entre(&r, 1, 3) + entre(&r, 2, 6);
+    for (int i = 0; i < 6; i++) out[i] = 0;
+    trecho_fut(&r, fa, fb, forma_a, forma_b, post_a, post_b, mando, 90 + entre(&r, 1, 3) + entre(&r, 2, 6), out);
+}
+
+/* simula só um trecho (por exemplo um tempo), somando em out; vermelhos já existentes entram por out[4] e out[5] */
+void trecho_partida_fut(uint64_t seed, const double *fa, const double *fb, const int *forma_a, const int *forma_b,
+                        int post_a, int post_b, int mando, int minutos, int *out) {
+    Rng r = {seed};
+    trecho_fut(&r, fa, fb, forma_a, forma_b, post_a, post_b, mando, minutos, out);
+}
+
+static void trecho_fut(Rng *rr, const double *fa, const double *fb, const int *forma_a, const int *forma_b,
+                       int post_a, int post_b, int mando, int minutos, int *out) {
+    Rng r = *rr;
+    int gols[2] = {0, 0}, am[2] = {0, 0}, vm[2] = {out[4], out[5]}, visto[2] = {-1, -1};
     double ritmo = RITMO[post_a] * RITMO[post_b];
     double s[2][4], posse[2] = {0.5, 0.5};
     for (int t = 0; t < minutos; t++) {
@@ -40,6 +71,7 @@ void partida_fut(uint64_t seed, const double *fa, const double *fb, const int *f
             visto[0] = vm[0]; visto[1] = vm[1];
             setores(fa, forma_a, post_a, mando, vm[0], s[0]);
             setores(fb, forma_b, post_b, 0, vm[1], s[1]);
+            encaixe(s[0], post_a, post_b); encaixe(s[1], post_b, post_a);
             double ma = pow(s[0][2], 2.8), mb = pow(s[1][2], 2.8), tot = ma + mb;
             if (tot > 0) { posse[0] = ma / tot; posse[1] = mb / tot; } else { posse[0] = posse[1] = 0.5; }
         }
@@ -51,7 +83,7 @@ void partida_fut(uint64_t seed, const double *fa, const double *fb, const int *f
                 else {
                     double atq = s[i][3] * s[i][3], b = 0.65 * s[j][1] + 0.35 * s[j][0], dfs = b * b;
                     double duelo = (atq + dfs > 0) ? atq / (atq + dfs) : 0;
-                    p = 0.236 * duelo / 0.5; if (p > 0.45) p = 0.45; if (p < 0.04) p = 0.04;
+                    p = 0.2165 * duelo / 0.5; if (p > 0.45) p = 0.45; if (p < 0.04) p = 0.04;
                 }
                 if (u01(&r) < p) gols[i]++;
             }
@@ -59,7 +91,8 @@ void partida_fut(uint64_t seed, const double *fa, const double *fb, const int *f
             if (u01(&r) < 0.0006) { if (vm[i] < 4) vm[i]++; }
         }
     }
-    out[0] = gols[0]; out[1] = gols[1]; out[2] = am[0]; out[3] = am[1]; out[4] = vm[0]; out[5] = vm[1];
+    out[0] += gols[0]; out[1] += gols[1]; out[2] += am[0]; out[3] += am[1]; out[4] = vm[0]; out[5] = vm[1];
+    *rr = r;
 }
 
 /* ------------------------------------------------------------------ gridiron */
@@ -72,26 +105,34 @@ static double p_fg(double dist, double k) {
     double p = base * (0.92 + 0.16 * k / 100); return p > 0.99 ? 0.99 : p;
 }
 
-static int campanha(Rng *r, const double *of, const double *df, const double *pl_of, const double *pl_df, int jarda, int *seg, int *prox_jarda) {
+/* modo: 0 normal; 1 precisa só de field goal (empatado ou perdendo por até 3 no fim); 2 precisa de touchdown; 3 prorrogação */
+static double TO_PASSE = 0.047, TO_CORRIDA = 0.024, FD_BASE = 0.70;
+void config_grid(double to_passe, double to_corrida, double fd_base) { TO_PASSE = to_passe; TO_CORRIDA = to_corrida; FD_BASE = fd_base; }
+
+static int campanha(Rng *r, const double *of, const double *df, const double *pl_of, const double *pl_df, int jarda, int modo, int *seg, int *prox_jarda) {
     *seg = 0;
     for (;;) {
+        if ((modo == 1 || modo == 3) && jarda >= 62) {
+            if (u01(r) < p_fg(100 - jarda + 17, of[4])) { *prox_jarda = 25; return FG; }
+            int x = 100 - jarda + 7; *prox_jarda = x < 20 ? 20 : x; return FG_ERRADO;
+        }
         *seg += (int)(entre(r, 42, 82) * pl_of[2]);
         int passe = u01(r) < pl_of[0];
         double o = passe ? of[0] : of[1], d = passe ? df[2] : df[3];
         double oe = pow(o, 1.2), de = pow(d, 1.2), v = oe / (oe + de);
-        if (u01(r) < (passe ? 0.06 : 0.03) * (1.5 - v)) { int x = 100 - jarda - entre(r, -5, 15); *prox_jarda = x < 1 ? 1 : x; return TURNOVER; }
+        if (u01(r) < (passe ? TO_PASSE : TO_CORRIDA) * (1.5 - v)) { int x = 100 - jarda - entre(r, -5, 15); *prox_jarda = x < 1 ? 1 : x; return TURNOVER; }
         if (u01(r) < (passe ? 0.125 * pl_df[3] : 0.05) * (0.5 + v)) jarda += entre(r, 25, 60);   /* jogada longa: 12,5% no passe, 5% na corrida */
         else {
-            double pfd = 0.72 * v / 0.5; if (pfd > 0.90) pfd = 0.90; if (pfd < 0.40) pfd = 0.40;
+            double pfd = FD_BASE * v / 0.5; if (pfd > 0.90) pfd = 0.90; if (pfd < 0.40) pfd = 0.40;
             if (u01(r) < pfd) jarda += entre(r, 10, 18);
             else {
                 jarda += entre(r, 0, 9);
                 if (jarda >= 100) { *prox_jarda = 25; return TD; }
-                if (jarda >= 63) {
+                if (jarda >= 63 && modo != 2) {
                     if (u01(r) < p_fg(100 - jarda + 17, of[4])) { *prox_jarda = 25; return FG; }
                     int x = 100 - jarda + 7; *prox_jarda = x < 20 ? 20 : x; return FG_ERRADO;
                 }
-                if (jarda >= 50 && u01(r) < pl_of[1]) {
+                if (modo == 2 || (modo == 3 && jarda >= 40) || (jarda >= 50 && u01(r) < pl_of[1])) {
                     if (u01(r) < 0.50 * v / 0.5) { jarda += entre(r, 1, 8); if (jarda >= 100) { *prox_jarda = 25; return TD; } continue; }
                     *prox_jarda = 100 - jarda; return DOWNS;
                 }
@@ -118,9 +159,11 @@ void partida_grid(uint64_t seed, const double *ua, const double *ub, int mando, 
     for (int metade = 0; metade < 2; metade++) {
         int relogio = 1800, posse = metade == 0 ? primeiro : 1 - primeiro, jarda = 25;
         while (relogio > 0) {
-            int seg, pj, res = campanha(&r, u[posse], u[1 - posse], pl[posse], pl[1 - posse], jarda, &seg, &pj);
+            int dif = out[posse] - out[1 - posse];
+            int modo = (metade == 1 && relogio <= 200) ? ((dif <= 0 && dif >= -3) ? 1 : (dif < -3 ? 2 : 0)) : 0;
+            int seg, pj, res = campanha(&r, u[posse], u[1 - posse], pl[posse], pl[1 - posse], jarda, modo, &seg, &pj);
             relogio -= seg;
-            if (relogio < 0 && (res == TD || res == FG) && u01(&r) < 0.5) res = 0;
+            if (relogio < 0 && (res == TD || res == FG) && modo == 0 && u01(&r) < 0.5) res = 0;
             if (res == TD) out[2 + posse]++; else if (res == FG) out[4 + posse]++;
             else if (res == TURNOVER) out[6 + posse]++; else if (res == PUNT) out[8 + posse]++;
             out[10 + posse]++;
@@ -132,7 +175,7 @@ void partida_grid(uint64_t seed, const double *ua, const double *ub, int mando, 
     out[12] = 1;
     int relogio = ot == 1 ? 600 : 1 << 30, posse = entre(&r, 0, 1), jarda = 25, n = 0;
     while (relogio > 0) {
-        int seg, pj, res = campanha(&r, u[posse], u[1 - posse], pl[posse], pl[1 - posse], jarda, &seg, &pj);
+        int seg, pj, res = campanha(&r, u[posse], u[1 - posse], pl[posse], pl[1 - posse], jarda, 3, &seg, &pj);   /* prorrogação: qualquer field goal serve e arrisca-se a 4ª descida do meio-campo em diante */
         relogio -= seg;
         if (relogio < 0 && ot == 1 && (res == TD || res == FG) && u01(&r) < 0.5) res = 0;
         out[posse] += pontos(&r, res);

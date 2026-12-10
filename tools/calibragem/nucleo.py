@@ -16,6 +16,11 @@ _lib = ctypes.CDLL(_so)
 _D4, _D6, _I3, _I6, _I13 = ctypes.c_double * 4, ctypes.c_double * 6, ctypes.c_int * 3, ctypes.c_int * 6, ctypes.c_int * 13
 _lib.partida_fut.argtypes = [ctypes.c_uint64, _D4, _D4, _I3, _I3, ctypes.c_int, ctypes.c_int, ctypes.c_int, _I6]
 _lib.partida_grid.argtypes = [ctypes.c_uint64, _D6, _D6, ctypes.c_int, _D4, _D4, ctypes.c_int, _I13]
+_lib.trecho_partida_fut.argtypes = [ctypes.c_uint64, _D4, _D4, _I3, _I3, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, _I6]
+_D3 = ctypes.c_double * 3
+_lib.config_posturas.argtypes = [_D3, _D3, _D3]
+_lib.config_grid.argtypes = [ctypes.c_double] * 3
+_lib.config_encaixe.argtypes = [ctypes.c_double] * 3
 POSTURA = {"retranca": 0, "equilibrada": 1, "ofensiva": 2}
 _442 = _I3(4, 4, 2)
 PLANO_PADRAO = (0.52, 0.30, 1.0, 1.0)      # fração de passe, arriscar 4ª descida, relógio por série, jogada longa sofrida
@@ -44,3 +49,25 @@ def partida_grid(rng, a, b, mando=True, plano_a=PLANO_PADRAO, plano_b=PLANO_PADR
     out = _I13()
     _lib.partida_grid(rng.getrandbits(64), _unidades(a), _unidades(b), int(mando), _D4(*plano_a), _D4(*plano_b), ot, out)
     return [out[0], out[1]], dict(td=(out[2], out[3]), fg=(out[4], out[5]), to=(out[6], out[7]), punt=(out[8], out[9]), camp=(out[10], out[11]), ot=out[12])
+
+
+def trecho_fut(rng, a, b, minutos, estado=None, forma_a=None, forma_b=None, post_a="equilibrada", post_b="equilibrada", mando=True):
+    """Simula um trecho da partida (um tempo, por exemplo). estado é a lista de 6 inteiros devolvida pela chamada anterior."""
+    out = _I6(*(estado or [0] * 6))
+    _lib.trecho_partida_fut(rng.getrandbits(64), _setores(a), _setores(b), _I3(*forma_a) if forma_a else _442, _I3(*forma_b) if forma_b else _442,
+                            POSTURA[post_a], POSTURA[post_b], int(mando), minutos, out)
+    return list(out)
+
+
+def config_posturas(defesa, ataque, ritmo):
+    """Efeitos de (retranca, equilibrada, ofensiva) na DEF, no ATA e no ritmo."""
+    _lib.config_posturas(_D3(*defesa), _D3(*ataque), _D3(*ritmo))
+
+
+def config_grid(to_passe, to_corrida, fd_base):
+    _lib.config_grid(to_passe, to_corrida, fd_base)
+
+
+def config_encaixe(of_eq, ret_of, eq_ret):
+    """Bônus de encaixe: ofensiva sobre equilibrada (ATA), retranca sobre ofensiva (ATA), equilibrada sobre retranca (MEI)."""
+    _lib.config_encaixe(of_eq, ret_of, eq_ret)
