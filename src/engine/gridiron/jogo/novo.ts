@@ -1,3 +1,4 @@
+import { comEdicao, type PacoteDeEdicoes } from '../../../data/edicoes';
 import { TIMES_GRIDIRON } from '../../../data/gerado/gridiron-times';
 import { Rng } from '../../core/rng';
 import { tetosIniciais } from '../economia';
@@ -32,13 +33,20 @@ export const divisoesDaTemporada = (
   });
 };
 
-export type OpcoesNovoGridiron = { nomeTecnico: string; timeId: string; semente: string };
+export type OpcoesNovoGridiron = {
+  nomeTecnico: string;
+  timeId: string;
+  semente: string;
+  /** Edições do editor de times (nome, sigla, cidade e cores), aplicadas antes de gerar os elencos. */
+  edicoes?: PacoteDeEdicoes;
+};
 
 /** Carreira nova: o técnico humano assume o time escolhido (a carreira clássica começa na D3 do Brasil). */
 export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
   const rng = Rng.daSemente(o.semente);
   const ano = 1;
-  const times = criarTimesGridiron(rng.derivar('times'), TIMES_GRIDIRON, ano);
+  const dados = TIMES_GRIDIRON.map((d) => comEdicao(d, o.edicoes));
+  const times = criarTimesGridiron(rng.derivar('times'), dados, ano);
   const meu = times.find((t) => t.id === o.timeId);
   if (meu === undefined) throw new Error(`time desconhecido: ${o.timeId}`);
   meu.reputacao = REPUTACAO_INICIAL;

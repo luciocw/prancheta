@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { PACOTE_VAZIO, type PacoteDeEdicoes } from '../../src/data/edicoes';
+import { PACOTE_VAZIO, pacoteVazio, type PacoteDeEdicoes } from '../../src/data/edicoes';
+import { TIMES_GRIDIRON } from '../../src/data/gerado/gridiron-times';
 import { TIMES_FUTEBOL } from '../../src/data/gerado/futebol-times';
 import { validarPacote } from '../../src/state/persistencia';
-import { codificarPacote, decodificarPacote, extrairCodigo } from '../../src/ui/jogo/compartilhar';
+import {
+  codificarPacote,
+  decodificarPacote,
+  esporteDoCodigo,
+  extrairCodigo,
+} from '../../src/ui/jogo/compartilhar';
 
 const todos: PacoteDeEdicoes = {
   ...PACOTE_VAZIO,
@@ -35,6 +41,29 @@ describe('código de compartilhamento das edições', () => {
     const codigo = await codificarPacote(todos);
     expect(extrairCodigo(`https://exemplo/prancheta/#/editor?times=${codigo}`)).toBe(codigo);
     expect(extrairCodigo('nada aqui')).toBeNull();
+  });
+
+  it('o código do gridiron começa com G1 e volta como pacote do gridiron', async () => {
+    const id = TIMES_GRIDIRON[0]?.id ?? '';
+    const pacote: PacoteDeEdicoes = {
+      ...pacoteVazio('gridiron'),
+      times: {
+        [id]: {
+          nome: 'Capivaras do Norte',
+          sigla: 'CAP',
+          cidade: 'Manaus',
+          cores: ['verde', 'ouro'],
+          formato: 'redondo',
+          padrao: 'liso',
+        },
+      },
+    };
+    const codigo = await codificarPacote(pacote);
+    expect(codigo.startsWith('G1.')).toBe(true);
+    expect(esporteDoCodigo(codigo)).toBe('gridiron');
+    expect(extrairCodigo(`x#/editor?times=${codigo}`)).toBe(codigo);
+    const lido = validarPacote(await decodificarPacote(codigo));
+    expect(lido.ok && lido.pacote).toEqual(pacote);
   });
 
   it('código danificado não entra', async () => {

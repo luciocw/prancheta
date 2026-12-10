@@ -526,7 +526,8 @@
       "importado": "Pacote importado.",
       "importInvalido": "Arquivo inválido: não é um pacote de times do Prancheta.",
       "copiado": "Link copiado. Mande para quem quiser.",
-      "codigoInvalido": "Esse código não é um pacote de times do Prancheta, ou chegou cortado."
+      "codigoInvalido": "Esse código não é um pacote de times do Prancheta, ou chegou cortado.",
+      "outroEsporte": "Esse pacote é do outro esporte. Troque o esporte acima e importe de novo."
     },
     "compartilhar": {
       "titulo": "Compartilhar",
@@ -542,7 +543,9 @@
       "substitui": "Usar estes times troca as suas edições atuais. Elas valem para novos jogos.",
       "usar": "Usar estes times",
       "agoraNao": "Agora não"
-    }
+    },
+    "liga": "Liga",
+    "capaceteDe": "Capacete do {{nome}}"
   },
   "cor": {
     "preto": "Preto",

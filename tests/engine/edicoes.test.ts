@@ -10,7 +10,7 @@ import { TIMES_FUTEBOL } from '../../src/data/gerado/futebol-times';
 import { novoJogo } from '../../src/engine/futebol/jogo/novo';
 import { lerPreferencias } from '../../src/state/preferencias';
 
-const ids = new Set(TIMES_FUTEBOL.map((t) => t.id));
+const ids = { futebol: new Set(TIMES_FUTEBOL.map((t) => t.id)), gridiron: new Set<string>() };
 const primeiro = TIMES_FUTEBOL[0];
 const segundo = TIMES_FUTEBOL[1];
 
