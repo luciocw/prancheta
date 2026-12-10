@@ -12,3 +12,4 @@ test-results/
 *.log
 *.so
 __pycache__/
+*.tsbuildinfo

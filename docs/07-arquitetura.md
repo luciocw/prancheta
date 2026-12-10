@@ -125,7 +125,7 @@ type Save = {
 };
 ```
 
-Uniões discriminadas no lugar de campos opcionais soltos. Nada de `any` nem de `as`.
+Uniões discriminadas no lugar de campos opcionais soltos. Nada de `any` nem de `as`. No código, o jogador é uma união discriminada por esporte (`esporte: 'futebol'` com posições G, D, M, A; `esporte: 'gridiron'` com as dez posições e `importado`), em vez de um tipo só com as posições dos dois esportes.
 
 ### Evento de partida
 
@@ -160,7 +160,7 @@ O motor devolve o resultado e uma linha do tempo de eventos (`{ minuto, tipo, cl
 - **Protótipo de referência**: `tools/calibragem/` tem os scripts em Python e um núcleo em C (`nucleo.c`, com as mesmas fórmulas, só para acelerar as simulações longas): `futebol.py` e `gridiron.py` (motores de partida) e `economia_futebol.py` e `economia_gridiron.py` (várias temporadas com elenco individual), `ligas_gridiron.py` (primeira versão do formato das outras ligas), `mundo_futebol.py` (dez países, copas continentais, reputação, demissão e convites), `tatica_futebol.py`, `planos_gridiron.py` e `mundo_gridiron.py` (seis ligas, importados, finanças e escada de carreira). Rodam as fórmulas dos docs 02 e 04 e batem as metas. O motor em TypeScript deve reproduzir as mesmas faixas.
 - **Outros scripts do protótipo**: `mundo_futebol.py` e `mundo_gridiron.py` (mundo completo e carreira), `classico_futebol.py` (Modo Clássico), `tatica_futebol.py`, `intervalo_futebol.py` e `planos_gridiron.py` (valor das decisões do jogador). A lista com os comandos está no README.
 - **Dados reais de referência do gridiron**: conjunto público nflverse (`nfldata/data/games.csv` e `stats_team_reg_<ano>.csv`), usado só para calibrar; nada dele entra no jogo.
-- **Calibragem**: `npm run calibrar` simula 10.000 partidas e 50 temporadas e imprime as métricas das metas dos docs 02 e 04. Falha se alguma sair da faixa.
+- **Calibragem**: `npm run calibrar` simula 10.000 partidas e 50 temporadas e imprime as métricas das metas dos docs 02 e 04. Falha se alguma sair da faixa. As metas entram por fase: partida e liga na Fase 1, economia na Fase 3, carreira na Fase 4, mundo e Modo Clássico na Fase 5, gridiron na Fase 7.
 - **Fluxo completo**: Playwright cria jogo, joga 3 rodadas, salva, recarrega e confere o estado.
 - Integração contínua roda lint, tipos, testes e calibragem a cada PR.
 

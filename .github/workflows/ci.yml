@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dados gerados conferem com /data
+        run: npm run dados && git diff --exit-code src/data/gerado
+      - run: npm run lint
+      - run: npm run tipos
+      - run: npm test
+      - run: npm run calibrar
+      - run: npm run build
+      - name: Fluxo no navegador
+        run: npx playwright install --with-deps chromium && npm run e2e

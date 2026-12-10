@@ -108,7 +108,7 @@ Decisão do dono do projeto: nas ligas em crescimento há liberdade criativa. A 
 | Divisão | Times | Conferências | Jogos | Decisão |
 |---|---|---|---|---|
 | D1 | 16 | Norte e Sul, 8 cada | 10 (7 na conferência + 3 contra a outra) | 4 melhores de cada conferência: semifinal, final de conferência (**Bowl do Norte**, **Bowl do Sul**) e **Bowl Cruzeiro do Sul** em campo neutro |
-| D2 | 16 | Norte e Sul, 8 cada | 10 (igual à D1) | os dois melhores de cada conferência jogam a final; o vencedor sobe |
+| D2 | 16 | Norte e Sul, 8 cada | 10 (igual à D1) | em cada conferência, os dois melhores jogam a final da conferência e o vencedor sobe (2 acessos); os dois que sobem decidem o título da D2 |
 | D3 | 24 | Sul, Sudeste, Nordeste e Centro-Norte, 6 cada | 10 (turno e returno) | os 4 campeões regionais jogam duas finais; os dois vencedores sobem |
 
 - **Acesso e rebaixamento**: 2 sobem e 2 caem entre D1 e D2 e entre D2 e D3 (cai o último de cada conferência).
