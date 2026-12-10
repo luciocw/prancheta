@@ -1,7 +1,8 @@
 import { salarioPedido } from '../valores';
 import { CATEGORIAS_DO_CAIXA } from '../jogo/tipos';
 import type { CategoriaDoCaixa, FinancasClube, LinhaDoExtrato } from '../jogo/tipos';
-import { ECONOMIA, ingressoSugerido, SEMANAS_DA_TEMPORADA, tvPorJogo } from './parametros';
+import type { NivelEconomico } from '../mundo/piramide';
+import { ECONOMIA, ingressoSugerido, tvPorJogo } from './parametros';
 
 /** Folha de referência do clube: 22 × salário(prestígio − 3,5). Base do patrocínio. */
 export const folhaDeReferencia = (prestigio: number): number => 22 * salarioPedido(prestigio - 3.5);
@@ -21,27 +22,27 @@ export const capacidadePeloPrestigio = (prestigio: number): number =>
 export const receitaSemanalEstimada = (
   prestigio: number,
   capacidade: number,
-  divisao: number,
+  nivel: NivelEconomico,
 ): number => {
-  const jogo = capacidade * 0.6 * ingressoSugerido(divisao) + tvPorJogo(divisao);
-  return patrocinioSemanal(prestigio) + (jogo * 15) / SEMANAS_DA_TEMPORADA.completa;
+  const jogo = capacidade * 0.6 * ingressoSugerido(nivel) + tvPorJogo(nivel);
+  return patrocinioSemanal(prestigio) + (jogo * nivel.jogosEmCasa) / nivel.semanas;
 };
 
 export const receitaAnualEstimada = (
   prestigio: number,
   capacidade: number,
-  divisao: number,
-): number => receitaSemanalEstimada(prestigio, capacidade, divisao) * SEMANAS_DA_TEMPORADA.completa;
+  nivel: NivelEconomico,
+): number => receitaSemanalEstimada(prestigio, capacidade, nivel) * nivel.semanas;
 
 /** Finanças de um clube no começo do jogo: caixa de 4 semanas de receita. */
-export const financasIniciais = (prestigio: number, divisao: number): FinancasClube => {
+export const financasIniciais = (prestigio: number, nivel: NivelEconomico): FinancasClube => {
   const capacidade = Math.round(capacidadePeloPrestigio(prestigio));
-  const saldo = Math.round(receitaSemanalEstimada(prestigio, capacidade, divisao) * 4);
+  const saldo = Math.round(receitaSemanalEstimada(prestigio, capacidade, nivel) * 4);
   return {
     saldo,
     divida: 0,
     capacidade,
-    ingresso: ingressoSugerido(divisao),
+    ingresso: ingressoSugerido(nivel),
     estrutura: 0,
     obra: null,
     semanasNoVermelho: 0,

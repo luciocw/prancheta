@@ -1,17 +1,27 @@
 import { Rng } from '../../core/rng';
 import { melhorEscalacao } from '../escalacao';
 import { criarJogador, PLANO_ELENCO, POSICOES, XI_REFERENCIA } from '../geracao';
-import { FAIXAS_FORCA } from '../liga';
-import type { ClubeFutebol, Noticia, SaveFutebol } from '../jogo/tipos';
+import {
+  faixaDaDivisao,
+  faixaDoClube,
+  nivelDaDivisao,
+  semanasDaTemporada,
+} from '../mundo/piramide';
+import type { ClubeFutebol, Noticia, Piramide, SaveFutebol } from '../jogo/tipos';
 import type { JogadorFutebol, PosicaoFutebol } from '../tipos';
 import { forcaPelaOrdem, salarioPedido } from '../valores';
 import { capacidadePeloPrestigio, lancarAvulso } from './financas';
 import { ehHumano } from './mercado';
-import { ECONOMIA, premioDoCampeao, SEMANAS_DA_TEMPORADA } from './parametros';
+import { ECONOMIA, premioDoCampeao } from './parametros';
 import { fecharSemanas } from './semana';
 
 /** Classificação final de cada divisão, já com quem sobe e quem cai. */
-export type Classificacao = { divisao: number; ordem: string[]; sobem: string[] };
+export type Classificacao = {
+  piramide: Piramide;
+  divisao: number;
+  ordem: string[];
+  sobem: string[];
+};
 
 /** Variação de Força por idade (doc 02, seção 2, "Evolução"). */
 export const evoluir = (rng: Rng, j: JogadorFutebol, titular: boolean): number => {
@@ -62,21 +72,26 @@ export const viradaEconomica = (
   for (const c of classificacao) {
     const n = c.ordem.length;
     c.ordem.forEach((id, i) => {
-      let premio = premioDoCampeao(c.divisao) * (1 - (0.85 * i) / Math.max(1, n - 1));
-      if (c.sobem.includes(id)) premio += premioDoCampeao(c.divisao - 1) * ECONOMIA.bonusAcesso;
+      let premio =
+        premioDoCampeao(nivelDaDivisao(save.modo, c.piramide, c.divisao)) *
+        (1 - (0.85 * i) / Math.max(1, n - 1));
+      if (c.sobem.includes(id))
+        premio +=
+          premioDoCampeao(nivelDaDivisao(save.modo, c.piramide, c.divisao - 1)) *
+          ECONOMIA.bonusAcesso;
       premios.set(id, { premios: Math.round(premio * escala) });
     });
   }
-  const pago = fecharSemanas(save, SEMANAS_DA_TEMPORADA[save.duracao], premios);
-  const faixas = FAIXAS_FORCA[save.modo.pais];
+  const pago = fecharSemanas(save, semanasDaTemporada(save.modo, save.duracao), premios);
   const clubes: Record<string, ClubeFutebol> = {};
   const jogadores: Record<string, JogadorFutebol> = { ...pago.jogadores };
   const noticias: Noticia[] = [];
   let contador = pago.contador;
-  const metadeDosJogos = (pago.calendario.length || 30) / 2;
+  const metadeDosJogos =
+    Math.max(1, ...Object.values(pago.competicoes).map((l) => l.rodadas.length)) / 2;
 
   for (const c of classificacao) {
-    const faixa = faixas[c.divisao - 1] ?? [40, 50];
+    const faixa = faixaDaDivisao(c.piramide, c.divisao);
     c.ordem.forEach((id, i) => {
       const clube = pago.clubes[id];
       if (clube === undefined) return;
@@ -86,7 +101,7 @@ export const viradaEconomica = (
         ECONOMIA.prestigioVelocidade * desempenho;
       const divisao = novaDivisao.get(id) ?? clube.divisao;
       if (divisao < clube.divisao) {
-        const piso = faixas[divisao - 1]?.[0] ?? prestigio;
+        const piso = faixaDaDivisao(c.piramide, divisao)[0];
         prestigio = Math.max(prestigio, piso + ECONOMIA.prestigioAcesso);
       }
       clubes[id] = { ...clube, prestigio, divisao };
@@ -171,14 +186,14 @@ export const viradaEconomica = (
     }
 
     // Juvenis e reposição mínima por posição.
-    const faixa = faixas[c.divisao - 1] ?? [40, 50];
+    const faixa = faixaDoClube(save, c);
     const alvo = ((faixa[0] + faixa[1]) / 2) * 0.5 + c.prestigio * 0.5;
     const novo = (posicao: PosicaoFutebol, forca: number, idade: number): JogadorFutebol => {
       contador += 1;
       const j = criarJogador({
         rng,
         id: `j${contador}`,
-        pais: save.modo.pais,
+        pais: c.pais,
         posicao,
         forca,
         idade,
@@ -211,6 +226,20 @@ export const viradaEconomica = (
     }
     for (const p of POSICOES) {
       while (contar(p) < XI_REFERENCIA[p] + 1) novo(p, rng.gauss(alvo - 8, 3), rng.inteiro(22, 29));
+    }
+    // A IA não renova com os veteranos mais fracos quando o elenco passa de 28.
+    while (!humano && elenco.length > ECONOMIA.elencoMaximoIA + 2) {
+      const js = elenco
+        .map((x) => jogadores[x])
+        .filter((j): j is JogadorFutebol => j !== undefined);
+      const veteranos = js.filter((j) => j.idade >= 29);
+      const alvo = (veteranos.length > 0 ? veteranos : js).reduce<JogadorFutebol | undefined>(
+        (a, j) => (a === undefined || j.forca < a.forca ? j : a),
+        undefined,
+      );
+      if (alvo === undefined) break;
+      elenco.splice(elenco.indexOf(alvo.id), 1);
+      Reflect.deleteProperty(jogadores, alvo.id);
     }
     const minimo = humano ? ECONOMIA.elencoMinimo : ECONOMIA.elencoMinimoIA;
     while (elenco.length < minimo)

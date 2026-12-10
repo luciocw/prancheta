@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { comoV3, sem } from './ajuda';
 import {
   aceitarConvite,
   bonusDoTecnico,
@@ -15,7 +16,7 @@ import type { ClubeFutebol, SaveFutebol } from '../../src/engine/futebol/jogo/ti
 const inicial = novoJogo({
   semente: 31,
   tecnicos: [{ nome: 'Ana', inicio: { tipo: 'sorteio' } }],
-  pais: 'BR',
+  modo: { tipo: 'mundo', pais: 'BR' },
   duracao: 'completa',
 });
 const meu = (s: SaveFutebol): ClubeFutebol => {
@@ -85,7 +86,7 @@ describe('demissão e convites', () => {
     // O técnico da IA que saiu fica sem clube; o jogo segue.
     const deposto = esperou.clubes[convite.clubeId]?.tecnicoId ?? '';
     expect(novo.tecnicos[deposto]?.clubeId).toBeNull();
-    expect(simularDataInteira(novo).dataAtual).toBe(novo.dataAtual + 1);
+    expect(simularDataInteira(novo).dataAtual).toBeGreaterThan(novo.dataAtual);
   });
 
   it('12 semanas com o caixa no vermelho demitem', () => {
@@ -127,7 +128,7 @@ describe('vários técnicos no mesmo aparelho', () => {
       { nome: 'Ana', inicio: { tipo: 'sorteio' } },
       { nome: 'Bia', inicio: { tipo: 'sorteio' } },
     ],
-    pais: 'BR',
+    modo: { tipo: 'mundo', pais: 'BR' },
     duracao: 'curta',
   });
 
@@ -144,10 +145,8 @@ describe('vários técnicos no mesmo aparelho', () => {
 
 describe('save: migração da versão 2 para a 3', () => {
   it('um save v2 ganha diretoria, demissões e a vez do técnico', () => {
-    const sem = (o: object, chaves: string[]): Record<string, unknown> =>
-      Object.fromEntries(Object.entries(o).filter(([k]) => !chaves.includes(k)));
     const v2 = {
-      ...sem(inicial, ['convites', 'vez', 'carreira']),
+      ...sem(comoV3(inicial), ['convites', 'vez', 'carreira']),
       versao: 2,
       tecnicos: Object.fromEntries(
         Object.entries(inicial.tecnicos).map(([id, t]) => [id, sem(t, ['demissoes'])]),
@@ -170,10 +169,10 @@ describe('save: migração da versão 2 para a 3', () => {
     const lido = lerSave(JSON.parse(JSON.stringify(v2)));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(3);
+    expect(lido.valor.versao).toBe(4);
     expect(lido.valor.vez).toBe(ID_HUMANO);
     expect(meu(lido.valor).diretoria.confianca).toBe(50);
     expect(lido.valor.historico[0]?.desfecho).toBe('acesso');
-    expect(simularDataInteira(lido.valor).dataAtual).toBe(1);
+    expect(simularDataInteira(lido.valor).dataAtual).toBeGreaterThan(0);
   });
 });

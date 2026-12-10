@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { comoV3, sem } from './ajuda';
 import {
   aceitarProposta,
   ampliarEstadio,
@@ -13,6 +14,7 @@ import {
   salarioParaAssinar,
   venderParaExterior,
 } from '../../src/engine/futebol/economia/acoes';
+import { escalaDoMundo } from '../../src/engine/futebol/economia/mercado';
 import { bilheteriaDoJogo } from '../../src/engine/futebol/economia/semana';
 import { clubeDoTecnico } from '../../src/engine/futebol/jogo/consultas';
 import { ID_HUMANO, novoJogo } from '../../src/engine/futebol/jogo/novo';
@@ -24,7 +26,7 @@ import type { ClubeFutebol, SaveFutebol } from '../../src/engine/futebol/jogo/ti
 const inicial = novoJogo({
   semente: 9,
   tecnicos: [{ nome: 'T', inicio: { tipo: 'sorteio' } }],
-  pais: 'BR',
+  modo: { tipo: 'mundo', pais: 'BR' },
   duracao: 'completa',
 });
 const meu = (s: SaveFutebol): ClubeFutebol => {
@@ -39,10 +41,9 @@ const ok = (r: { ok: true; save: SaveFutebol } | { ok: false; motivo: string }):
 
 describe('save: migração da versão 1', () => {
   it('um save v1 é lido, ganha finanças e mercado e chega à versão atual', () => {
-    const sem = (o: object, chaves: string[]): Record<string, unknown> =>
-      Object.fromEntries(Object.entries(o).filter(([k]) => !chaves.includes(k)));
+    const v3 = comoV3(inicial);
     const v1 = {
-      ...sem(inicial, ['semanaPaga', 'mercado', 'propostas', 'noticias']),
+      ...sem(v3, ['semanaPaga', 'mercado', 'propostas', 'noticias']),
       versao: 1,
       clubes: Object.fromEntries(
         Object.entries(inicial.clubes).map(([id, c]) => [id, sem(c, ['financas'])]),
@@ -57,7 +58,7 @@ describe('save: migração da versão 1', () => {
     const lido = lerSave(JSON.parse(JSON.stringify(v1)));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(3);
+    expect(lido.valor.versao).toBe(4);
     expect(meu(lido.valor).financas.capacidade).toBeGreaterThan(1000);
     expect(
       Object.values(lido.valor.jogadores).every((j) => j.aVenda === null && j.jogos === 0),
@@ -111,11 +112,12 @@ describe('mercado do técnico humano', () => {
       },
     },
   };
-  const salario = salarioParaAssinar(rico, jogador, meu(rico).divisao);
+  const salario = salarioParaAssinar(rico, jogador, meu(rico));
 
-  it('a lista tem de 30 a 60 jogadores', () => {
-    expect(inicial.mercado.length).toBeGreaterThanOrEqual(30);
-    expect(inicial.mercado.length).toBeLessThanOrEqual(60);
+  it('a lista tem de 30 a 60 jogadores a cada 64 clubes do mundo', () => {
+    const e = escalaDoMundo(inicial);
+    expect(inicial.mercado.length).toBeGreaterThanOrEqual(Math.round(30 * e));
+    expect(inicial.mercado.length).toBeLessThanOrEqual(Math.round(60 * e));
   });
 
   it('oferta baixa é recusada, perto do preço vira contraproposta, no preço fecha', () => {
@@ -196,7 +198,7 @@ describe('mercado do técnico humano', () => {
 describe('banco, estádio e estrutura', () => {
   it('empréstimo respeita o limite', () => {
     const c = meu(inicial);
-    const limite = limiteDeEmprestimo(c);
+    const limite = limiteDeEmprestimo(inicial, c);
     expect(pegarEmprestimo(inicial, c.id, limite + 1)).toEqual({
       ok: false,
       motivo: 'foraDoLimite',
@@ -216,7 +218,7 @@ describe('banco, estádio e estrutura', () => {
     };
     let s = ok(ampliarEstadio(rico, c.id));
     expect(ampliarEstadio(s, c.id)).toEqual({ ok: false, motivo: 'obraEmAndamento' });
-    for (let k = 0; k < 6; k++) s = simularDataInteira(s);
+    while (s.semanaPaga < 8) s = simularDataInteira(s);
     expect(meu(s).financas.obra).toBeNull();
     expect(meu(s).financas.capacidade).toBeGreaterThan(c.financas.capacidade);
   });
@@ -241,7 +243,9 @@ describe('virada de temporada', () => {
     expect(juvenis.filter((j) => j !== undefined && j.idade <= 19)).toHaveLength(2);
     const veterano = antes.elenco.find((id) => depois.elenco.includes(id)) ?? '';
     expect(nova.jogadores[veterano]?.idade).toBe((s.jogadores[veterano]?.idade ?? 0) + 1);
-    expect(depois.financas.extrato.at(-1)?.lancamentos.premios).toBeGreaterThan(0);
+    expect(
+      depois.financas.extrato.some((l) => l.temporada === 1 && (l.lancamentos.premios ?? 0) > 0),
+    ).toBe(true);
     expect(nova.noticias.some((n) => n.chave === 'recado.juvenil')).toBe(true);
   });
 });

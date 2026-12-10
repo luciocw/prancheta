@@ -8,6 +8,7 @@ import type {
   EventoDeCarreira,
   SaveFutebol,
   TecnicoFutebol,
+  TipoDeCopa,
 } from '../jogo/tipos';
 import type { JogadorFutebol } from '../tipos';
 
@@ -27,6 +28,14 @@ export const CARREIRA = {
   repAcesso: 5,
   repQueda: -6,
   repDemissao: -5,
+  /** Copa Nacional ou Grande Copa. */
+  repCopa: 4,
+  /** Taça das Américas ou Copa dos Campeões. */
+  repContinental: 8,
+  /** Segundo escalão continental. */
+  repSegundo: 4,
+  /** No Modo Clássico (38 rodadas), a confiança anda 30/38 por rodada. */
+  confiancaClassico: 30 / 38,
   repAncora: 0.1,
   repSemClube: -2,
   trocaFim: 0.15,
@@ -236,16 +245,15 @@ export const carreiraDepoisDaData = (
   // Convites da virada valem até a primeira rodada; os de demissão se renovam a cada data.
   m.convites = [];
   const demitidos: [string, EventoDeCarreira['tipo']][] = [];
+  const ganho =
+    CARREIRA.confiancaGanho * (save.modo.tipo === 'classico' ? CARREIRA.confiancaClassico : 1);
   for (const c of Object.values(save.clubes)) {
     const p = pontos.get(c.id);
     let d = c.diretoria;
     if (p !== undefined) {
       const { indice, n } = posicaoEsperada(save, c.id);
       const esperado = 2 - (1.3 * indice) / Math.max(1, n - 1);
-      const confianca = Math.max(
-        0,
-        Math.min(100, d.confianca + CARREIRA.confiancaGanho * (p.pontos - esperado)),
-      );
+      const confianca = Math.max(0, Math.min(100, d.confianca + ganho * (p.pontos - esperado)));
       d = {
         confianca,
         jogos: d.jogos + 1,
@@ -285,9 +293,20 @@ export type FimDeLiga = {
 };
 
 /** Variação da reputação de cada técnico empregado pela campanha (antes da âncora). */
+/** Quanto cada copa vale na reputação de quem a ganha. */
+const repDaCopa = (copa: TipoDeCopa): number =>
+  copa === 'nacional' || copa === 'grande'
+    ? CARREIRA.repCopa
+    : copa === 'americas' || copa === 'campeoes'
+      ? CARREIRA.repContinental
+      : copa === 'sulamericana' || copa === 'europa'
+        ? CARREIRA.repSegundo
+        : 0;
+
 export const variacaoDaTemporada = (
   save: SaveFutebol,
   fim: readonly FimDeLiga[],
+  copas: ReadonlyMap<string, readonly TipoDeCopa[]> = new Map(),
 ): Map<string, number> => {
   const d = new Map<string, number>();
   for (const f of fim) {
@@ -300,6 +319,7 @@ export const variacaoDaTemporada = (
       if (pos === 0) v += CARREIRA.repTitulo;
       if (f.temAcima && f.sobem.includes(clubeId)) v += CARREIRA.repAcesso;
       if (f.caem.includes(clubeId)) v += CARREIRA.repQueda;
+      for (const copa of copas.get(clubeId) ?? []) v += repDaCopa(copa);
       d.set(c.tecnicoId, v);
     });
   }
@@ -309,8 +329,12 @@ export const variacaoDaTemporada = (
 const limitar = (r: number): number => Math.max(1, Math.min(99, r));
 
 /** Aplica a variação da campanha (chamada antes da virada econômica, com o prestígio antigo). */
-export const reputacaoDaTemporada = (save: SaveFutebol, fim: readonly FimDeLiga[]): SaveFutebol => {
-  const variacao = variacaoDaTemporada(save, fim);
+export const reputacaoDaTemporada = (
+  save: SaveFutebol,
+  fim: readonly FimDeLiga[],
+  copas: ReadonlyMap<string, readonly TipoDeCopa[]> = new Map(),
+): SaveFutebol => {
+  const variacao = variacaoDaTemporada(save, fim, copas);
   const tecnicos = { ...save.tecnicos };
   for (const [id, v] of variacao) {
     const t = tecnicos[id];

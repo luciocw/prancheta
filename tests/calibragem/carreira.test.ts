@@ -26,7 +26,7 @@ describe('carreira dos técnicos em 10 temporadas (doc 02, seção 7)', () => {
       novoJogo({
         semente: 77,
         tecnicos: [{ nome: 'IA', inicio: { tipo: 'sorteio' } }],
-        pais: 'BR',
+        modo: { tipo: 'mundo', pais: 'BR' },
         duracao: 'completa',
       }),
     );

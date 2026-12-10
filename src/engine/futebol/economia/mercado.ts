@@ -1,7 +1,8 @@
 import { Rng } from '../../core/rng';
 import { melhorEscalacao } from '../escalacao';
 import { criarJogador, POSICOES, XI_REFERENCIA } from '../geracao';
-import { FAIXAS_FORCA } from '../liga';
+import { PAISES_FUTEBOL, type PaisFutebol } from '../../../data/tipos';
+import { FAIXAS_CLASSICO, faixaDoClube, faixasDaPiramide, nivelDoClube } from '../mundo/piramide';
 import type { ClubeFutebol, ItemDoMercado, Noticia, Proposta, SaveFutebol } from '../jogo/tipos';
 import type { JogadorFutebol, PosicaoFutebol } from '../tipos';
 import { salarioPedido, valorDeMercado } from '../valores';
@@ -50,8 +51,8 @@ const elencoDo = (r: Rascunho, c: ClubeFutebol): JogadorFutebol[] =>
 const folha = (r: Rascunho, c: ClubeFutebol): number =>
   folhaDoClube({ ...r.save, jogadores: r.jogadores }, c);
 
-const receitaSemanal = (c: ClubeFutebol): number =>
-  receitaSemanalEstimada(c.prestigio, c.financas.capacidade, c.divisao);
+const receitaSemanal = (r: Rascunho, c: ClubeFutebol): number =>
+  receitaSemanalEstimada(c.prestigio, c.financas.capacidade, nivelDoClube(r.save, c));
 
 /** Os 11 de referência por posição, do mais forte ao mais fraco. */
 const titularesPorPosicao = (
@@ -172,6 +173,7 @@ const mover = (
 const novoJogadorDeFora = (
   r: Rascunho,
   rng: Rng,
+  pais: PaisFutebol,
   posicao: PosicaoFutebol,
   forca: number,
   idade: number,
@@ -180,7 +182,7 @@ const novoJogadorDeFora = (
   const j = criarJogador({
     rng,
     id: `j${r.contador}`,
-    pais: r.save.modo.pais,
+    pais,
     posicao,
     forca,
     idade,
@@ -191,6 +193,10 @@ const novoJogadorDeFora = (
   return j;
 };
 
+/** A lista de transferências cresce com o número de clubes (os números de base são para 64). */
+export const escalaDoMundo = (save: SaveFutebol): number =>
+  Math.max(1, Object.keys(save.clubes).length / 64);
+
 const POSICOES_DE_FORA: readonly PosicaoFutebol[] = ['G', 'D', 'D', 'D', 'M', 'M', 'M', 'A', 'A'];
 
 /** Acrescenta jogadores de fora em todas as faixas, no mínimo `porFaixa` por divisão, até a lista ter 30. */
@@ -200,13 +206,21 @@ const completarComDeFora = (
   lista: ItemDoMercado[],
   porFaixa: number,
 ): void => {
-  const faixas = FAIXAS_FORCA[r.save.modo.pais];
-  const deFora = Math.max(ECONOMIA.listaMinima - lista.length, faixas.length * porFaixa);
+  const modo = r.save.modo;
+  // No Mundo, as faixas do Brasil cobrem da Série D ao topo; no Clássico, as divisões em jogo.
+  const faixas =
+    modo.tipo === 'classico' ? FAIXAS_CLASSICO.slice(0, modo.divisoes) : faixasDaPiramide('BR');
+  const e = escalaDoMundo(r.save);
+  const deFora = Math.max(
+    Math.round(ECONOMIA.listaMinima * e) - lista.length,
+    Math.round(faixas.length * porFaixa * e),
+  );
   for (let k = 0; k < deFora; k++) {
     const [min, max] = faixas[k % faixas.length] ?? [40, 50];
     const j = novoJogadorDeFora(
       r,
       rng,
+      modo.tipo === 'mundo' ? modo.pais : rng.escolher(PAISES_FUTEBOL),
       rng.escolher(POSICOES_DE_FORA),
       min - 2 + rng.proximo() * (max - min + 2),
       rng.inteiro(21, 30),
@@ -252,7 +266,7 @@ const montarLista = (r: Rascunho, rng: Rng): ItemDoMercado[] => {
     }
   }
   completarComDeFora(r, rng, lista, ECONOMIA.estrangeirosPorDivisao);
-  return lista.slice(0, ECONOMIA.listaMaxima);
+  return lista.slice(0, Math.round(ECONOMIA.listaMaxima * escalaDoMundo(r.save)));
 };
 
 /** Sessão de mercado da IA (começo e meio da temporada), como em `economia_futebol.py`. */
@@ -268,7 +282,7 @@ const sessaoDaIA = (
     for (let k = 0; k < 12; k++) {
       const c = r.clubes[c0.id];
       if (c === undefined) break;
-      const limite = ECONOMIA.tetoFolha * receitaSemanal(c);
+      const limite = ECONOMIA.tetoFolha * receitaSemanal(r, c);
       if (folha(r, c) <= limite) break;
       const elenco = elencoDo(r, c);
       const tit = titularesIds(elenco);
@@ -283,10 +297,11 @@ const sessaoDaIA = (
       venderParaFora(r, c.id, caro.id);
       lista = lista.filter((m) => m.jogadorId !== caro.id);
       if (!cheio) {
-        const [min, max] = FAIXAS_FORCA[r.save.modo.pais][c.divisao - 1] ?? [40, 50];
+        const [min, max] = faixaDoClube(r.save, c);
         const novo = novoJogadorDeFora(
           r,
           rng,
+          c.pais,
           caro.posicao,
           rng.gauss((min + max) / 2 - 8, 3),
           rng.inteiro(22, 29),
@@ -304,7 +319,7 @@ const sessaoDaIA = (
       const verba = (c.financas.saldo - folha(r, c) * 4) * 0.6;
       if (verba <= 0 || c.elenco.length >= 28) break;
       const { posicao, pior } = carencia(elencoDo(r, c));
-      const folga = ECONOMIA.tetoFolha * receitaSemanal(c) - folha(r, c);
+      const folga = ECONOMIA.tetoFolha * receitaSemanal(r, c) - folha(r, c);
       const candidatos = lista.filter((m) => {
         const j = r.jogadores[m.jogadorId];
         return (
@@ -487,5 +502,8 @@ export const mercadoDoInicio = (save: SaveFutebol): SaveFutebol => {
   lista = sessaoDaIA(r, rng, lista, propostas);
   // A IA comprou da lista: o técnico humano ainda encontra pelo menos 30 nomes.
   completarComDeFora(r, rng, lista, 0);
-  return fechar(r, { mercado: lista.slice(0, ECONOMIA.listaMaxima), propostas });
+  return fechar(r, {
+    mercado: lista.slice(0, Math.round(ECONOMIA.listaMaxima * escalaDoMundo(r.save))),
+    propostas,
+  });
 };

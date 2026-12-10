@@ -10,6 +10,7 @@ import {
   type Acao,
 } from '../../../engine/futebol/economia/acoes';
 import { ECONOMIA, ingressoSugerido } from '../../../engine/futebol/economia/parametros';
+import { nivelDoClube } from '../../../engine/futebol/mundo/piramide';
 import { proximaAmpliacao } from '../../../engine/futebol/economia/virada';
 import { objetivoDoClube } from '../../../engine/futebol/jogo/consultas';
 import { CATEGORIAS_DO_CAIXA } from '../../../engine/futebol/jogo/tipos';
@@ -102,7 +103,7 @@ export const Banco = () => {
     <section className={`${comum.cartao} ${comum.pilha}`}>
       <h2 className={comum.rotulo}>{t('clube.banco')}</h2>
       <p className={comum.numero}>
-        {t('clube.limite', { valor: dinheiro(limiteDeEmprestimo(clube)) })}
+        {t('clube.limite', { valor: dinheiro(limiteDeEmprestimo(save, clube)) })}
       </p>
       <p className={comum.numero}>{t('clube.divida', { valor: dinheiro(f.divida) })}</p>
       <p className={comum.numero}>{t('clube.juros', { valor: dinheiro(juros) })}</p>
@@ -159,7 +160,7 @@ export const Estadio = () => {
         <label className={comum.campo}>
           <span className={comum.rotulo}>
             {t('clube.ingresso')} ·{' '}
-            {t('clube.sugerido', { valor: dinheiro(ingressoSugerido(clube.divisao)) })}
+            {t('clube.sugerido', { valor: dinheiro(ingressoSugerido(nivelDoClube(save, clube))) })}
           </span>
           <input
             inputMode="numeric"

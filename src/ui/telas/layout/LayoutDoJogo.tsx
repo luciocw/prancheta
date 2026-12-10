@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { piramideDoClube } from '../../../engine/futebol/mundo/piramide';
 import { Link, NavLink, Outlet } from 'react-router';
 import { proximoNaFila } from '../../../engine/futebol/carreira/carreira';
 import { escalacaoValida } from '../../../engine/futebol/jogo/rodada';
@@ -29,7 +30,7 @@ export const LayoutDoJogo = () => {
         <div className={estilos.identidade}>
           <strong className={estilos.nomeClube}>{clube.nome}</strong>
           <span className={comum.suave}>
-            <NomeDaDivisao pais={clube.pais} divisao={clube.divisao} /> ·{' '}
+            <NomeDaDivisao piramide={piramideDoClube(save.modo, clube)} divisao={clube.divisao} /> ·{' '}
             {t('layout.temporada', { n: save.temporada })}
           </span>
         </div>

@@ -130,10 +130,16 @@ export type JogoDisputado = {
   golsVisitante: number;
 };
 
+/** Pirâmide de ligas: um país no Modo Mundo, ou a pirâmide única do Modo Clássico. */
+export type Piramide = PaisFutebol | 'CLASSICO';
+
+export type ModoFutebol =
+  { tipo: 'mundo'; pais: PaisFutebol } | { tipo: 'classico'; divisoes: 4 | 8 };
+
 export type CompeticaoLiga = {
   id: string;
   tipo: 'liga';
-  pais: PaisFutebol;
+  piramide: Piramide;
   divisao: number;
   clubes: string[];
   rodadas: Rodada[];
@@ -144,8 +150,83 @@ export type CompeticaoLiga = {
   caem: number;
 };
 
+/** Copas (doc 03, seções 2, 3 e 7). */
+export const TIPOS_DE_COPA = [
+  'nacional',
+  'supercopa',
+  'grande',
+  'americas',
+  'campeoes',
+  'sulamericana',
+  'europa',
+  'intercontinental',
+] as const;
+export type TipoDeCopa = (typeof TIPOS_DE_COPA)[number];
+
+/** Um confronto de mata-mata: jogo único ou ida e volta (o mandante joga a ida em casa). */
+export type Confronto = {
+  mandante: string;
+  visitante: string;
+  /** Placar de cada jogo, do ponto de vista do confronto: [gols do mandante, gols do visitante]. */
+  placares: (readonly [number, number])[];
+  /** Disputa de pênaltis, no mesmo ponto de vista. */
+  penaltis: readonly [number, number] | null;
+  vencedor: string | null;
+};
+
+export type FaseDeCopa = {
+  /** Quantos clubes disputam a fase (2 = final). */
+  clubes: number;
+  preliminar: boolean;
+  idaEVolta: boolean;
+  /** Final em campo neutro, com a bilheteria dividida. */
+  neutro: boolean;
+  /** Clubes que entram direto nesta fase. */
+  entram: string[];
+  /** Vazio até o sorteio, que acontece quando a fase anterior termina. */
+  confrontos: Confronto[];
+};
+
+export type GrupoDeCopa = { clubes: string[]; rodadas: Rodada[]; jogos: JogoDisputado[] };
+
+/** Uma data da copa: uma rodada da fase de grupos ou um jogo (ida ou volta) de uma fase. */
+export type EtapaDaCopa = { semana: number; meio: boolean } & (
+  { tipo: 'grupo'; rodada: number } | { tipo: 'fase'; fase: number; jogo: 0 | 1 }
+);
+
+export type PremiosDaCopa = {
+  /** Para cada participante, no primeiro jogo. */
+  entrada: number;
+  /** Para os classificados da fase de grupos. */
+  grupos: number;
+  /** Para quem vence a fase de índice i (exceto a final). */
+  vencerFase: number[];
+  /** Para os dois finalistas. */
+  final: number;
+  campeao: number;
+};
+
+export type CompeticaoCopa = {
+  id: string;
+  tipo: 'copa';
+  copa: TipoDeCopa;
+  /** País da copa nacional e da Supercopa; nulo nas continentais e na Grande Copa. */
+  pais: PaisFutebol | null;
+  grupos: GrupoDeCopa[];
+  fases: FaseDeCopa[];
+  etapas: EtapaDaCopa[];
+  premios: PremiosDaCopa;
+  artilharia: Record<string, number>;
+  campeao: string | null;
+};
+
 export type CompromissoDaData = { competicaoId: string; rodada: number };
-export type DataDoCalendario = { semana: number; compromissos: CompromissoDaData[] };
+export type DataDoCalendario = {
+  semana: number;
+  /** Meio de semana (copas) ou fim de semana. */
+  meio: boolean;
+  compromissos: CompromissoDaData[];
+};
 
 export type Marcador = { jogadorId: string; minuto: number; lado: 0 | 1; penalti: boolean };
 
@@ -156,6 +237,7 @@ export type ResumoDoJogo = {
   mandante: string;
   visitante: string;
   gols: readonly [number, number];
+  penaltis: readonly [number, number] | null;
   marcadores: Marcador[];
 };
 
@@ -171,12 +253,14 @@ export type RegistroTemporada = {
   /** Reputação do técnico depois da virada. */
   reputacao: number;
   artilheiro: { nome: string; gols: number } | null;
+  /** Copas que o clube ganhou na temporada. */
+  copas: TipoDeCopa[];
 };
 
 export type SaveFutebol = {
-  versao: 3;
+  versao: 4;
   esporte: 'futebol';
-  modo: { tipo: 'mundo'; pais: PaisFutebol };
+  modo: ModoFutebol;
   duracao: 'completa' | 'curta';
   rng: EstadoRng;
   contador: number;
@@ -188,6 +272,7 @@ export type SaveFutebol = {
   clubes: Record<string, ClubeFutebol>;
   jogadores: Record<string, JogadorFutebol>;
   competicoes: Record<string, CompeticaoLiga>;
+  copas: Record<string, CompeticaoCopa>;
   ultimosJogos: Record<string, ResumoDoJogo>;
   historico: RegistroTemporada[];
   /** Última semana da temporada cujas contas já foram pagas. */

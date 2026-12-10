@@ -164,7 +164,7 @@ export const Mercado = () => {
                           : (save.clubes[item.clubeId]?.nome ?? '')}{' '}
                         ·{' '}
                         {t('mercado.pedeSalario', {
-                          valor: dinheiro(salarioParaAssinar(save, j, clube.divisao)),
+                          valor: dinheiro(salarioParaAssinar(save, j, clube)),
                         })}
                       </small>
                     </span>
@@ -275,7 +275,7 @@ const FolhaDeProposta = ({ linha, aoFechar }: { linha: Linha; aoFechar: () => vo
   const { t } = useTranslation();
   const { save, clube } = useMeuJogo();
   const definir = useJogo((s) => s.definir);
-  const pedido = salarioParaAssinar(save, linha.j, clube.divisao);
+  const pedido = salarioParaAssinar(save, linha.j, clube);
   const [valor, setValor] = useState(String(linha.item.preco));
   const [salario, setSalario] = useState(String(pedido));
   const [resposta, setResposta] = useState<string | null>(null);

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { piramideDoClube, piramideDoClubeId } from '../../../engine/futebol/mundo/piramide';
 import { aceitarConvite, recusarConvite } from '../../../engine/futebol/carreira/carreira';
+import { pularDatasSemHumanos } from '../../../engine/futebol/jogo/rodada';
 import { useJogo } from '../../../state/jogo';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
@@ -34,14 +36,15 @@ export const Carreira = () => {
               return (
                 <li key={c.clubeId} className={comum.pilha}>
                   <span>
-                    <strong>{clube.nome}</strong> · {nomeDaDivisao(clube.pais, clube.divisao)}
+                    <strong>{clube.nome}</strong> ·{' '}
+                    {nomeDaDivisao(piramideDoClube(save.modo, clube), clube.divisao)}
                   </span>
                   <div className={comum.acoes}>
                     <button
                       type="button"
                       className={comum.secundario}
                       onClick={() => {
-                        definir(aceitarConvite(save, tecnico.id, c.clubeId));
+                        definir(pularDatasSemHumanos(aceitarConvite(save, tecnico.id, c.clubeId)));
                       }}
                     >
                       {t('semClube.aceitar')}
@@ -77,7 +80,7 @@ export const Carreira = () => {
               <li key={`t${String(h.temporada)}`}>
                 🏆{' '}
                 {t('carreira.titulo', {
-                  divisao: nomeDaDivisao(save.modo.pais, h.divisao),
+                  divisao: nomeDaDivisao(piramideDoClubeId(save, h.clubeId), h.divisao),
                   temporada: h.temporada,
                   clube: nome(h.clubeId),
                 })}
@@ -104,7 +107,7 @@ export const Carreira = () => {
                 {t('clube.linhaHistorico', {
                   temporada: h.temporada,
                   clube: nome(h.clubeId),
-                  divisao: nomeDaDivisao(save.modo.pais, h.divisao),
+                  divisao: nomeDaDivisao(piramideDoClubeId(save, h.clubeId), h.divisao),
                   posicao: h.posicao,
                 })}
                 {h.artilheiro !== null &&
