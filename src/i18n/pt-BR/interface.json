@@ -130,7 +130,12 @@
     "explicaCompleta": "Turno e returno: 30 rodadas.",
     "explicaCurta": "Turno único: 15 rodadas.",
     "comecar": "Começar",
-    "avisoAutomatico": "O jogo novo ocupa o salvamento automático. Para guardar o atual, salve num espaço na aba Clube antes."
+    "avisoAutomatico": "O jogo novo ocupa o salvamento automático. Para guardar o atual, salve num espaço na aba Clube antes.",
+    "adicionarTecnico": "+ Outro técnico no mesmo aparelho",
+    "explicaVarios": "Os técnicos se revezam no aparelho a cada rodada. A rodada ao vivo é uma só.",
+    "nomeDoTecnicoN": "Nome do técnico {{n}}",
+    "removerTecnico": "Remover este técnico",
+    "tecnicoN": "Técnico {{n}}"
   },
   "sorteio": {
     "chamada": "Sorteando o seu clube…",
@@ -152,7 +157,8 @@
     "recados": "Recados",
     "tabela": "Tabela ›",
     "tecnico": "Técnico: {{nome}}",
-    "saldo": "Caixa {{valor}}"
+    "saldo": "Caixa {{valor}}",
+    "confianca": "Confiança {{n}}"
   },
   "elenco": {
     "formacao": "Formação",
@@ -199,7 +205,9 @@
     "resumo": "Resumo do jogo",
     "posse": "Posse de bola: {{casa}}% a {{fora}}%",
     "concluir": "Concluir rodada",
-    "bilheteria": "Público {{publico}} · Renda {{renda}}"
+    "bilheteria": "Público {{publico}} · Renda {{renda}}",
+    "proximoTecnico": "Próximo técnico",
+    "vezDe": "vez de {{nome}}"
   },
   "mercado": {
     "disponiveis": "Disponíveis",
@@ -286,7 +294,8 @@
     "explicaEstrutura": "CT e base. Cada nível dá mais Força aos garotos que sobem da base. Perde um pouco por ano sem investimento.",
     "investir": "Investir",
     "diretoria": "Diretoria",
-    "feito": "Feito."
+    "feito": "Feito.",
+    "confianca": "Confiança da diretoria: {{n}}"
   },
   "carregar": {
     "automatico": "Salvamento automático",
@@ -304,7 +313,10 @@
     "sobem": "Sobem: {{nomes}}",
     "caem": "Caem: {{nomes}}",
     "virarPagina": "Virar a página",
-    "proximaTemporada": "Começar a próxima temporada"
+    "proximaTemporada": "Começar a próxima temporada",
+    "carreira": "Carreira",
+    "reputacao": "Reputação {{antes}} → {{depois}}",
+    "explicaConvites": "Convites de outros clubes chegam no começo da próxima temporada, na aba Clube."
   },
   "motivo": {
     "semCaixa": "Falta dinheiro no caixa.",
@@ -337,5 +349,37 @@
     "cancelar": "Cancelar",
     "naoEhSeu": "Este jogador não é do seu elenco.",
     "abrir": "Ficha de {{nome}}"
+  },
+  "carreira": {
+    "convites": "Convites",
+    "explicaConvites": "Aceitar troca de clube agora. O clube atual contrata outro técnico.",
+    "trofeus": "Sala de troféus",
+    "semTrofeus": "A prateleira está vazia. Por enquanto.",
+    "titulo": "Campeão da {{divisao}} na temporada {{temporada}} ({{clube}})",
+    "acesso": "Acesso na temporada {{temporada}} ({{clube}})",
+    "historico": "Histórico",
+    "artilheiro": "artilheiro {{nome}}, {{gols}} gols",
+    "evento": {
+      "demitidoPorResultado": "Temporada {{temporada}}: demitido do {{clube}} pelos resultados",
+      "demitidoPorCaixa": "Temporada {{temporada}}: demitido do {{clube}} pelo caixa no vermelho",
+      "contratado": "Temporada {{temporada}}: assumiu o {{clube}}"
+    }
+  },
+  "passe": {
+    "chamada": "Passe o aparelho para",
+    "semEspiar": "Quem acabou de jogar não espia a escalação do outro.",
+    "souEu": "Sou {{nome}}, continuar"
+  },
+  "semClube": {
+    "titulo": "Sem clube",
+    "convites": "Convites",
+    "nenhum": "Nenhum convite por enquanto. Espere a próxima rodada.",
+    "aceitar": "Aceitar",
+    "recusar": "Recusar",
+    "esperar": "Esperar a próxima rodada",
+    "explica": "Sem clube, a reputação cai um pouco por temporada. A cada rodada podem chegar convites novos.",
+    "demitidoPorResultado": "Demitido do {{clube}} pelos resultados.",
+    "demitidoPorCaixa": "Demitido do {{clube}}: o caixa ficou 12 semanas no vermelho.",
+    "contratado": ""
   }
 }

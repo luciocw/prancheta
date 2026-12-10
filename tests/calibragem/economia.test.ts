@@ -45,9 +45,8 @@ describe('economia em 10 temporadas (Pronto quando da Fase 3)', () => {
     let s = soIA(
       novoJogo({
         semente: 2026,
-        nomeTecnico: 'IA',
+        tecnicos: [{ nome: 'IA', inicio: { tipo: 'sorteio' } }],
         pais: 'BR',
-        inicio: { tipo: 'sorteio' },
         duracao: 'completa',
       }),
     );

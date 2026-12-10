@@ -1,3 +1,4 @@
+import { diretoriaInicial, reputacaoPedida } from '../carreira/carreira';
 import { mercadoDoInicio } from '../economia/mercado';
 import { financasIniciais } from '../economia/financas';
 import { TIMES_FUTEBOL } from '../../../data/gerado/futebol-times';
@@ -14,21 +15,21 @@ import type { ClubeFutebol, CompeticaoLiga, SaveFutebol, TecnicoFutebol } from '
 
 export type InicioDeCarreira = { tipo: 'sorteio' } | { tipo: 'livre'; clubeId: string };
 
+export type TecnicoNovo = { nome: string; inicio: InicioDeCarreira };
+
 export type OpcoesNovoJogo = {
   semente: number;
-  nomeTecnico: string;
+  /** De 1 a 4 técnicos humanos, na ordem de cadastro (doc 02, seção 8). */
+  tecnicos: readonly TecnicoNovo[];
   pais: PaisFutebol;
-  inicio: InicioDeCarreira;
   duracao: SaveFutebol['duracao'];
 };
 
-/** Reputação que o clube "pede" do técnico: (prestígio − 40) × 2 + 5, entre 5 e 97 (doc 02, seção 7). */
-export const reputacaoPedida = (prestigio: number): number =>
-  Math.max(5, Math.min(97, (prestigio - 40) * 2 + 5));
-
 export const ID_HUMANO = 'humano-1';
+export const MAX_HUMANOS = 4;
+export const idDoHumano = (i: number): string => `humano-${String(i + 1)}`;
 
-/** Cria o mundo de um país com elencos, técnicos da IA, ligas e calendário, e põe o humano num clube. */
+/** Cria o mundo de um país com elencos, técnicos da IA, ligas e calendário, e põe os humanos nos clubes. */
 export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
   const rng = Rng.daSemente(o.semente);
   let contador = 0;
@@ -63,6 +64,7 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
       ),
       estilo: sortearEstilo(rng),
       clubeId: d.id,
+      demissoes: 0,
     };
     clubes[d.id] = {
       id: d.id,
@@ -79,32 +81,43 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
       moral: 'normal',
       escalacao: null,
       financas: financasIniciais(prestigio, d.divisao),
+      diretoria: diretoriaInicial(),
     };
   }
 
   const ultima = faixas.length;
-  const candidatos = Object.values(clubes).filter((c) => c.divisao === ultima);
-  const escolhido = o.inicio.tipo === 'livre' ? clubes[o.inicio.clubeId] : rng.escolher(candidatos);
-  if (escolhido === undefined) throw new Error('clube inicial não encontrado');
-
-  const anterior = tecnicos[escolhido.tecnicoId];
-  if (anterior !== undefined) tecnicos[anterior.id] = { ...anterior, clubeId: null };
-  tecnicos[ID_HUMANO] = {
-    id: ID_HUMANO,
-    nome: o.nomeTecnico.trim() === '' ? 'Professor' : o.nomeTecnico.trim(),
-    controle: { tipo: 'humano', inicio: o.inicio.tipo },
-    reputacao: Math.max(0, reputacaoPedida(escolhido.prestigio) - 5),
-    estilo: { postura: 'equilibrada', formacao: '4-4-2' },
-    clubeId: escolhido.id,
-  };
-  const elencoHumano = escolhido.elenco
-    .map((id) => jogadores[id])
-    .filter((j): j is JogadorFutebol => j !== undefined);
-  clubes[escolhido.id] = {
-    ...escolhido,
-    tecnicoId: ID_HUMANO,
-    escalacao: melhorEscalacao(elencoHumano, '4-4-2', 'equilibrada'),
-  };
+  const humanos = o.tecnicos.slice(0, MAX_HUMANOS);
+  if (humanos.length === 0) throw new Error('novo jogo sem técnico');
+  humanos.forEach((h, i) => {
+    const id = idDoHumano(i);
+    const livres = Object.values(clubes).filter(
+      (c) => c.divisao === ultima && tecnicos[c.tecnicoId]?.controle.tipo === 'ia',
+    );
+    const pedido = h.inicio.tipo === 'livre' ? clubes[h.inicio.clubeId] : undefined;
+    const escolhido =
+      pedido !== undefined && tecnicos[pedido.tecnicoId]?.controle.tipo === 'ia'
+        ? pedido
+        : rng.escolher(livres);
+    const anterior = tecnicos[escolhido.tecnicoId];
+    if (anterior !== undefined) tecnicos[anterior.id] = { ...anterior, clubeId: null };
+    tecnicos[id] = {
+      id,
+      nome: h.nome.trim() === '' ? 'Professor' : h.nome.trim(),
+      controle: { tipo: 'humano', inicio: h.inicio.tipo },
+      reputacao: Math.max(0, reputacaoPedida(escolhido.prestigio) - 5),
+      estilo: { postura: 'equilibrada', formacao: '4-4-2' },
+      clubeId: escolhido.id,
+      demissoes: 0,
+    };
+    const elencoHumano = escolhido.elenco
+      .map((jid) => jogadores[jid])
+      .filter((j): j is JogadorFutebol => j !== undefined);
+    clubes[escolhido.id] = {
+      ...escolhido,
+      tecnicoId: id,
+      escalacao: melhorEscalacao(elencoHumano, '4-4-2', 'equilibrada'),
+    };
+  });
 
   const competicoes: Record<string, CompeticaoLiga> = {};
   for (let divisao = 1; divisao <= ultima; divisao++) {
@@ -116,7 +129,7 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
   }
 
   return mercadoDoInicio({
-    versao: 2,
+    versao: 3,
     esporte: 'futebol',
     modo: { tipo: 'mundo', pais: o.pais },
     duracao: o.duracao,
@@ -136,5 +149,8 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
     mercado: [],
     propostas: [],
     noticias: [],
+    convites: [],
+    vez: ID_HUMANO,
+    carreira: [],
   });
 };

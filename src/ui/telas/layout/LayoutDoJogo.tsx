@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router';
+import { proximoNaFila } from '../../../engine/futebol/carreira/carreira';
 import { escalacaoValida } from '../../../engine/futebol/jogo/rodada';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
@@ -47,7 +48,11 @@ export const LayoutDoJogo = () => {
             {t('layout.fimDeTemporada')}
           </Link>
         ) : pronta ? (
-          <Link to="/rodada" className={comum.principal}>
+          // Com vários técnicos, o JOGAR passa o aparelho para o próximo; o último começa a rodada.
+          <Link
+            to={proximoNaFila(save) === null ? '/rodada' : '/passe'}
+            className={comum.principal}
+          >
             {t('botao.jogar')}
           </Link>
         ) : (

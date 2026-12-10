@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
+import { humanosEmOrdem } from '../../../engine/futebol/carreira/carreira';
+import { objetivoDoClube } from '../../../engine/futebol/jogo/consultas';
 import {
   desfechoDoClube,
   fimDasLigas,
   iniciarNovaTemporada,
+  objetivoCumprido,
+  previaDaReputacao,
 } from '../../../engine/futebol/jogo/temporada';
 import { frase } from '../../../i18n/frases';
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
-import { useMeuJogo } from '../../jogo/contexto';
+import { useSave } from '../../jogo/contexto';
 import { useNomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import estilos from './FimDeTemporada.module.css';
 
@@ -26,52 +30,106 @@ export const FimDeTemporada = () => {
   const { t } = useTranslation();
   const navegar = useNavigate();
   const nomeDaDivisao = useNomeDaDivisao();
-  const { save, clube } = useMeuJogo();
+  const save = useSave();
   const definir = useJogo((s) => s.definir);
   const [folha, setFolha] = useState(0);
   if (save.situacao !== 'fimDeTemporada') return <Navigate to="/jogo" replace />;
 
   const fim = fimDasLigas(save);
-  const minhaLiga = fim.find((f) => f.liga.clubes.includes(clube.id));
-  const desfecho = desfechoDoClube(fim, clube.id);
-  const posicao = (minhaLiga?.tabela.findIndex((l) => l.clubeId === clube.id) ?? 0) + 1;
-  const divisaoNova =
-    desfecho === 'campeao' || desfecho === 'acesso'
-      ? clube.divisao - (minhaLiga?.sobem.includes(clube.id) === true ? 1 : 0)
-      : desfecho === 'rebaixado'
-        ? clube.divisao + 1
-        : clube.divisao;
+  const previa = previaDaReputacao(save);
   const semente = `${save.temporada}`;
+  const humanos = humanosEmOrdem(save);
 
   const proximaTemporada = (): void => {
     definir(iniciarNovaTemporada(save));
     void navegar('/jogo');
   };
 
-  const folhas = [
-    <section
-      key="eu"
-      className={desfecho === 'campeao' ? `${estilos.folha} ${estilos.festa}` : estilos.folha}
-    >
-      <p className={comum.rotulo}>{t('fim.temporada', { n: save.temporada })}</p>
-      <Escudo sigla={clube.sigla} cores={clube.cores} tamanho={72} />
-      <h1 className={estilos.manchete}>
-        {desfecho === 'meio' && posicao <= 12
-          ? frase('fim_de_temporada.meio', semente)
-          : frase(`manchete.${MANCHETE[desfecho]}`, semente, {
-              time: clube.nome,
-              divisao: nomeDaDivisao(clube.pais, divisaoNova),
-            })}
-      </h1>
-      <p className={comum.numero}>
-        {t('fim.posicao', {
-          posicao,
-          divisao: nomeDaDivisao(clube.pais, clube.divisao),
-          pontos: minhaLiga?.tabela[posicao - 1]?.pontos ?? 0,
+  const folhaDoClube = (tecnicoId: string) => {
+    const tecnico = save.tecnicos[tecnicoId];
+    const clube = tecnico?.clubeId == null ? undefined : save.clubes[tecnico.clubeId];
+    if (tecnico === undefined || clube === undefined) return null;
+    const minhaLiga = fim.find((f) => f.liga.clubes.includes(clube.id));
+    const desfecho = desfechoDoClube(fim, clube.id);
+    const posicao = (minhaLiga?.tabela.findIndex((l) => l.clubeId === clube.id) ?? 0) + 1;
+    const divisaoNova =
+      desfecho === 'campeao' || desfecho === 'acesso'
+        ? clube.divisao - (minhaLiga?.sobem.includes(clube.id) === true ? 1 : 0)
+        : desfecho === 'rebaixado'
+          ? clube.divisao + 1
+          : clube.divisao;
+    return (
+      <section
+        key={tecnicoId}
+        className={desfecho === 'campeao' ? `${estilos.folha} ${estilos.festa}` : estilos.folha}
+      >
+        <p className={comum.rotulo}>
+          {t('fim.temporada', { n: save.temporada })}
+          {humanos.length > 1 && ` · ${tecnico.nome}`}
+        </p>
+        <Escudo sigla={clube.sigla} cores={clube.cores} tamanho={72} />
+        <h1 className={estilos.manchete}>
+          {desfecho === 'meio' && posicao <= 12
+            ? frase('fim_de_temporada.meio', semente)
+            : frase(`manchete.${MANCHETE[desfecho]}`, semente, {
+                time: clube.nome,
+                divisao: nomeDaDivisao(clube.pais, divisaoNova),
+              })}
+        </h1>
+        <p className={comum.numero}>
+          {t('fim.posicao', {
+            posicao,
+            divisao: nomeDaDivisao(clube.pais, clube.divisao),
+            pontos: minhaLiga?.tabela[posicao - 1]?.pontos ?? 0,
+          })}
+        </p>
+        <p>{frase(`fim_de_temporada.${desfecho}`, semente)}</p>
+      </section>
+    );
+  };
+
+  const carreira = (
+    <section key="carreira" className={estilos.folha}>
+      <p className={comum.rotulo}>{t('fim.carreira')}</p>
+      <ul className={estilos.divisoes}>
+        {humanos.map((h) => {
+          const clube = h.clubeId === null ? undefined : save.clubes[h.clubeId];
+          const liga = fim.find((f) => clube !== undefined && f.liga.clubes.includes(clube.id));
+          const posicao =
+            clube === undefined
+              ? 0
+              : (liga?.tabela.findIndex((l) => l.clubeId === clube.id) ?? 0) + 1;
+          const cumpriu =
+            clube !== undefined &&
+            objetivoCumprido(
+              objetivoDoClube(save, clube),
+              posicao,
+              liga?.tabela.length ?? 1,
+              desfechoDoClube(fim, clube.id),
+            );
+          const nova = Math.round(Math.max(1, Math.min(99, h.reputacao + (previa.get(h.id) ?? 0))));
+          return (
+            <li key={h.id}>
+              <strong>{h.nome}</strong>
+              <span className={comum.numero}>
+                {t('fim.reputacao', { antes: Math.round(h.reputacao), depois: nova })}
+              </span>
+              {clube !== undefined && (
+                <span>
+                  {frase(cumpriu ? 'diretoria.renovacao' : 'diretoria.confianca_baixa', semente)}
+                </span>
+              )}
+            </li>
+          );
         })}
-      </p>
-      <p>{frase(`fim_de_temporada.${desfecho}`, semente)}</p>
-    </section>,
+      </ul>
+      <p className={comum.suave}>{t('fim.explicaConvites')}</p>
+    </section>
+  );
+
+  const folhas = [
+    ...humanos.map((h) => folhaDoClube(h.id)).filter((f) => f !== null),
+    carreira,
     <section key="todas" className={estilos.folha}>
       <p className={comum.rotulo}>{t('fim.resumoDoPais')}</p>
       <ul className={estilos.divisoes}>

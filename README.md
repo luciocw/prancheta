@@ -17,7 +17,7 @@ Todos os times, jogadores e competições são fictícios, e o jogo traz um edit
 
 ## Situação do projeto
 
-**Fase 3 (gestão do clube) concluída.** Dá para jogar o futebol no Brasil: novo jogo com sorteio ou escolha livre do clube, Escritório com recados, Elenco com formação, postura, trocas e **ficha do jogador** (renovar, pôr à venda, vender para fora, dispensar), **rodada ao vivo** com público e renda no fim, Tabela com artilharia, **Mercado** (disponíveis com filtros, meus à venda, propostas e folha de proposta), **Clube** (caixa com extrato, banco, estádio e ingresso, estrutura, diretoria), fim de temporada com evolução, aposentadorias e juvenis, salvamento automático e três espaços manuais. A carreira do técnico chega na Fase 4 do [roteiro](docs/08-roteiro.md). O Laboratório do motor continua na abertura.
+**Fase 4 (carreira do técnico) concluída.** Dá para jogar o futebol no Brasil, sozinho ou com **até 4 técnicos no mesmo aparelho** (cada um escala na sua vez, a rodada ao vivo é uma só e o intervalo passa por todos). Além de Escritório, Elenco com ficha do jogador, rodada ao vivo, Tabela, Mercado e Clube com caixa, banco, estádio e estrutura, agora há **reputação** que mexe no rendimento do time, **confiança da diretoria** com demissão, **convites** de outros clubes, tela de técnico sem clube, sala de troféus e histórico, e a folha de carreira no fim da temporada. Outros países e as copas chegam na Fase 5 do [roteiro](docs/08-roteiro.md). O Laboratório do motor continua na abertura.
 
 Endereço publicado: **https://luciocw.github.io/prancheta/**
 

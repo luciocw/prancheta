@@ -1,3 +1,11 @@
+import {
+  ordemDaData,
+  reputacaoDaTemporada,
+  rodaDosTecnicos,
+  variacaoDaTemporada,
+  type FimDeLiga,
+} from '../carreira/carreira';
+import type { JogadorFutebol } from '../tipos';
 import { zerarParaTemporada } from './jogadores';
 import { Rng } from '../../core/rng';
 import type { LinhaTabela } from '../../core/tabela';
@@ -43,6 +51,20 @@ export const desfechoDoClube = (
   return 'meio';
 };
 
+/** A classificação final no formato que a carreira usa. */
+export const fimParaCarreira = (fim: readonly FimDaLiga[]): FimDeLiga[] =>
+  fim.map((f) => ({
+    divisao: f.liga.divisao,
+    ordem: f.tabela.map((l) => l.clubeId),
+    sobem: f.sobem,
+    caem: f.caem,
+    temAcima: f.liga.divisao > 1,
+  }));
+
+/** Quanto a reputação de cada técnico vai mudar pela campanha (para a tela de fim de temporada). */
+export const previaDaReputacao = (save: SaveFutebol): Map<string, number> =>
+  variacaoDaTemporada(save, fimParaCarreira(fimDasLigas(save)));
+
 /** Aplica acessos e rebaixamentos, guarda o histórico e monta a temporada seguinte. */
 export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
   if (save.situacao !== 'fimDeTemporada') return save;
@@ -54,11 +76,19 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     for (const id of f.sobem) novaDivisao.set(id, f.liga.divisao - 1);
     for (const id of f.caem) novaDivisao.set(id, f.liga.divisao + 1);
   }
+  const comReputacao = reputacaoDaTemporada(save, fimParaCarreira(fim));
   const historico: RegistroTemporada[] = [...save.historico];
   for (const f of fim) {
     f.tabela.forEach((linha, i) => {
       const c = save.clubes[linha.clubeId];
-      if (c === undefined || save.tecnicos[c.tecnicoId]?.controle.tipo !== 'humano') return;
+      const t = c === undefined ? undefined : comReputacao.tecnicos[c.tecnicoId];
+      if (c === undefined || t?.controle.tipo !== 'humano') return;
+      const artilheiro = c.elenco
+        .map((id) => save.jogadores[id])
+        .reduce<JogadorFutebol | undefined>(
+          (a, j) => (j !== undefined && j.gols > 0 && (a === undefined || j.gols > a.gols) ? j : a),
+          undefined,
+        );
       historico.push({
         temporada: save.temporada,
         clubeId: c.id,
@@ -67,11 +97,15 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
         posicao: i + 1,
         pontos: linha.pontos,
         campeaoDaDivisao: f.tabela[0]?.clubeId ?? '',
+        desfecho: desfechoDoClube(fim, c.id),
+        reputacao: Math.round(t.reputacao),
+        artilheiro:
+          artilheiro === undefined ? null : { nome: artilheiro.nome, gols: artilheiro.gols },
       });
     });
   }
   const virada = viradaEconomica(
-    save,
+    comReputacao,
     fim.map((f) => ({
       divisao: f.liga.divisao,
       ordem: f.tabela.map((l) => l.clubeId),
@@ -109,5 +143,19 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     ultimosJogos: {},
     historico,
   };
-  return mercadoDoInicio(nova);
+  const comTecnicos = rodaDosTecnicos(nova);
+  return mercadoDoInicio({ ...comTecnicos, vez: ordemDaData(comTecnicos)[0] ?? save.vez });
+};
+
+/** A diretoria julga a temporada pelo objetivo do início (doc 02, seção 7). */
+export const objetivoCumprido = (
+  objetivo: 'titulo' | 'acesso' | 'meio' | 'permanencia',
+  posicao: number,
+  n: number,
+  desfecho: DesfechoDaTemporada,
+): boolean => {
+  if (objetivo === 'titulo') return desfecho === 'campeao';
+  if (objetivo === 'acesso') return desfecho === 'campeao' || desfecho === 'acesso';
+  if (objetivo === 'meio') return desfecho !== 'rebaixado' && posicao <= Math.ceil(n / 2) + 2;
+  return desfecho !== 'rebaixado';
 };

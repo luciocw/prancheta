@@ -409,6 +409,7 @@ const vendaForcada = (r: Rascunho, noticias: Noticia[]): void => {
     const alvo = elenco.reduce((a, j) => (valorDoJogador(j) > valorDoJogador(a) ? j : a));
     const valor = venderParaFora(r, c.id, alvo.id);
     noticias.push({
+      tecnicoId: c.tecnicoId,
       chave: 'recado.venda_forcada',
       vars: { jogador: alvo.nome, valor },
       para: '/jogo/clube',
@@ -430,6 +431,7 @@ const recados = (
       const comprador = r.clubes[p.clubeId];
       if (j === undefined || comprador === undefined || !c.elenco.includes(j.id)) continue;
       noticias.push({
+        tecnicoId: c.tecnicoId,
         chave: 'recado.proposta',
         vars: { jogador: j.nome, adversario: comprador.nome, valor: p.valor },
         para: '/jogo/mercado',
@@ -437,6 +439,7 @@ const recados = (
     }
     if (c.financas.saldo < 0) {
       noticias.push({
+        tecnicoId: c.tecnicoId,
         chave: 'recado.caixa_negativo',
         vars: { semanas: c.financas.semanasNoVermelho },
         para: '/jogo/clube',

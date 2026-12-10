@@ -352,3 +352,8 @@
   margin: 0;
   font-family: var(--fonte-numero);
 }
+
+.outroHumano {
+  font-weight: 700;
+  background: var(--gramado);
+}

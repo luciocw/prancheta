@@ -1,4 +1,3 @@
-import { ID_HUMANO } from '../../engine/futebol/jogo/novo';
 import { clubeDoTecnico, ligaDoClube } from '../../engine/futebol/jogo/consultas';
 import type {
   ClubeFutebol,
@@ -17,8 +16,9 @@ export type MeuJogo = {
 
 export const meuJogoDe = (save: SaveFutebol | null): MeuJogo | null => {
   if (save === null) return null;
-  const tecnico = save.tecnicos[ID_HUMANO];
-  const clube = clubeDoTecnico(save, ID_HUMANO);
+  // O técnico com o aparelho na mão (vários técnicos se revezam no mesmo aparelho).
+  const tecnico = save.tecnicos[save.vez];
+  const clube = clubeDoTecnico(save, save.vez);
   if (tecnico === undefined || clube === undefined) return null;
   const liga = ligaDoClube(save, clube);
   if (liga === undefined) return null;
@@ -31,4 +31,11 @@ export const useMeuJogo = (): MeuJogo => {
   const meu = meuJogoDe(save);
   if (meu === null) throw new Error('Tela do jogo aberta sem jogo carregado.');
   return meu;
+};
+
+/** Para telas que funcionam também com o técnico da vez sem clube (convites, passe o aparelho). */
+export const useSave = (): SaveFutebol => {
+  const save = useJogo((s) => s.save);
+  if (save === null) throw new Error('Tela do jogo aberta sem jogo carregado.');
+  return save;
 };

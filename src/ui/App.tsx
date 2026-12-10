@@ -11,7 +11,9 @@ import { FimDeTemporada } from './telas/fim/FimDeTemporada';
 import { LayoutDoJogo } from './telas/layout/LayoutDoJogo';
 import { Mercado } from './telas/mercado/Mercado';
 import { NovoJogo } from './telas/novo/NovoJogo';
+import { Passe } from './telas/passe/Passe';
 import { RodadaAoVivo } from './telas/rodada/RodadaAoVivo';
+import { SemClube } from './telas/semclube/SemClube';
 import { Sorteio } from './telas/sorteio/Sorteio';
 import { Tabela } from './telas/tabela/Tabela';
 
@@ -27,6 +29,8 @@ const roteador = createHashRouter([
       { path: '/sorteio', element: <Sorteio /> },
       { path: '/rodada', element: <RodadaAoVivo /> },
       { path: '/fim', element: <FimDeTemporada /> },
+      { path: '/passe', element: <Passe /> },
+      { path: '/sem-clube', element: <SemClube /> },
       {
         path: '/jogo',
         element: <LayoutDoJogo />,

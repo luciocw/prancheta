@@ -1,3 +1,9 @@
+import {
+  bonusDoTecnico,
+  carreiraDepoisDaData,
+  ordemDaData,
+  type PontosDaData,
+} from '../carreira/carreira';
 import { Rng, type EstadoRng } from '../../core/rng';
 import { escalacaoDaIA, melhorEscalacao } from '../escalacao';
 import { forcaDoTime } from '../geracao';
@@ -89,7 +95,7 @@ const montarTime = (
     jogadores: new Map(elenco.map((j): [string, JogadorFutebol] => [j.id, j])),
     escalacao,
     moral: clube.moral,
-    bonus: 1,
+    bonus: bonusDoTecnico(save, clube),
     ia: !humano,
   };
 };
@@ -145,6 +151,7 @@ export const concluirRodada = (
   const jogadores = { ...save.jogadores };
   const rng = new Rng(save.rng).derivar(`efeitos:${save.temporada}:${save.dataAtual}`);
   const renda = new Map<string, Partial<Record<CategoriaDoCaixa, number>>>();
+  const pontos: PontosDaData = new Map();
   const publico = new Map<string, number>();
   for (const { partida, resultado } of jogadas) {
     const b = bilheteriaDoJogo(save, partida.mandante, partida.visitante);
@@ -178,6 +185,18 @@ export const concluirRodada = (
       });
     }
     competicoes[comp.id] = { ...comp, jogos: [...comp.jogos, jogo], artilharia };
+    const [gm, gv] = resultado.gols;
+    const rodadas = comp.rodadas.length;
+    pontos.set(partida.mandante, {
+      pontos: gm > gv ? 3 : gm === gv ? 1 : 0,
+      rodada: partida.rodada,
+      rodadas,
+    });
+    pontos.set(partida.visitante, {
+      pontos: gv > gm ? 3 : gm === gv ? 1 : 0,
+      rodada: partida.rodada,
+      rodadas,
+    });
     for (const clubeId of [partida.mandante, partida.visitante]) {
       const tecnicoId = save.clubes[clubeId]?.tecnicoId;
       if (tecnicoId !== undefined && save.tecnicos[tecnicoId]?.controle.tipo === 'humano') {
@@ -208,12 +227,14 @@ export const concluirRodada = (
   const clubes: Record<string, ClubeFutebol> = {};
   for (const [id, c] of Object.entries(jogado.clubes))
     clubes[id] = { ...c, moral: moralDoClube(jogado, c) };
-  return depoisDaSemana({
-    ...jogado,
-    clubes,
+  const comCarreira = carreiraDepoisDaData({ ...jogado, clubes }, pontos, save);
+  const depois = depoisDaSemana({
+    ...comCarreira,
     dataAtual,
     situacao: dataAtual >= save.calendario.length ? 'fimDeTemporada' : 'emAndamento',
   });
+  // A próxima data começa com o primeiro da fila dos técnicos humanos.
+  return { ...depois, vez: ordemDaData(depois)[0] ?? save.vez };
 };
 
 /** Joga a data atual inteira sem interface (IA e humano com a escalação salva). */

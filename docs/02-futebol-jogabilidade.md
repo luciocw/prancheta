@@ -420,6 +420,26 @@ Histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
 
 Em 50 temporadas a reputação média sobe de 57 para 63 nas dez primeiras e estabiliza (65 na 50ª); o efeito médio no rendimento fica em +3,5%.
 
+### Calibragem da carreira no motor do jogo (Fase 4)
+
+**Medida em 10/12/2026** com `npm run calibrar` (`tests/calibragem/carreira.test.ts`): o motor em TypeScript, 64 clubes do Brasil, 10 temporadas, todos com a IA, com reputação, confiança, demissões, trocas de fim de temporada e convites.
+
+| Métrica | Meta | Resultado (semente 77; outras duas sementes entre parênteses) |
+|---|---|---|
+| Clubes que trocam de técnico por temporada | 10% a 20% | 18% (20%, 23%) |
+| Permanência média no cargo, estimada como 1 ÷ taxa de troca | 2 a 5 temporadas | 5,7 (4,9; 4,4). O protótipo mede só os períodos já terminados, que puxam a média para baixo; as duas medidas não se comparam direto |
+| Reputação média por divisão | crescente | A 82 · B 62 · C 48 · D 29 (protótipo: 85 · 63 · 44 · 30) |
+| Efeito do técnico no rendimento | desvio de 3% a 5% | média +3,7%, desvio 5,0% |
+
+O que mudou em relação ao protótipo: a chance de um clube grande ir atrás de um técnico em destaque num clube menor caiu de **35% para 20%** por temporada. Com 35%, num país só, a troca passava de 24% dos clubes por temporada. A calibragem será refeita na Fase 5, com os dez países.
+
+Outras regras que o protótipo não detalhava e o jogo precisou definir:
+
+- **Demissão por caixa**: acontece quando o caixa cruza as 12 semanas no vermelho (uma data pode fechar mais de uma semana).
+- **Convites ao humano empregado**: chegam na virada da temporada e valem até a primeira rodada; aceitar abre vaga no clube antigo, que contrata um técnico da IA na hora.
+- **Humano demitido**: recebe até 3 convites dos clubes mais fortes que aceitam a reputação dele; recusando ou esperando, a rodada corre sem ele e chegam convites novos.
+- **Veredito da diretoria no fim da temporada**: objetivo de título exige ser campeão; acesso exige subir; meio de tabela exige terminar até 2 posições abaixo da metade sem cair; permanência exige não cair.
+
 ### Quanto valem as decisões do jogador
 
 **Decisão do dono do projeto (10/12/2026): caminho A.** As decisões táticas pesam mais, e o jogo não tem modos fácil, normal ou difícil. O ajuste fino fica para depois, com o jogo na mão.
@@ -512,6 +532,14 @@ Regras para os casos que geram dúvida:
 | Um humano desiste | O time passa para um técnico da IA; o save continua |
 | Modo Clássico e gridiron | Mesmas regras. No gridiron, a passagem acontece também antes do draft, na ordem das escolhas |
 | Convites | Dois humanos nunca recebem convite do mesmo clube na mesma virada de temporada |
+
+**Como ficou no jogo (Fase 4)**:
+
+- A fila de quem escala gira a cada data: quem começou passa para o fim. Técnicos sem clube vêm por último, para decidir os convites.
+- O JOGAR de cada técnico passa o aparelho para o próximo ("Passe o aparelho para Fulano"); o último começa a rodada ao vivo.
+- Na rodada ao vivo, o jogo em destaque é o do primeiro da fila; os jogos dos outros técnicos humanos aparecem no alto da lista, destacados, mesmo de outras divisões. **Simplificação**: não há troca automática de aba quando sai gol no jogo de outro humano; a lista já mostra todos.
+- No intervalo e na pausa, cada técnico mexe no próprio time, um de cada vez ("vez de Fulano").
+- Recados da semana e convites são de cada técnico; o mercado mostra a cada um os próprios jogadores à venda e propostas.
 
 ## 9. Fim de temporada
 

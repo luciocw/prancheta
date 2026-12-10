@@ -14,6 +14,34 @@ export type TecnicoFutebol = {
   reputacao: number;
   estilo: EstiloFutebol;
   clubeId: string | null;
+  demissoes: number;
+};
+
+/** Confiança da diretoria no técnico atual (doc 02, seção 7). */
+export type Diretoria = {
+  /** 0 a 100; começa em 50 a cada temporada e a cada técnico novo. */
+  confianca: number;
+  /** Rodadas seguidas com a confiança abaixo de 15. */
+  baixa: number;
+  /** Jogos de liga do técnico atual nesta temporada. */
+  jogos: number;
+};
+
+/** Convite de um clube a um técnico humano, que decide se aceita. */
+export type Convite = {
+  tecnicoId: string;
+  clubeId: string;
+  motivo: 'demissao' | 'temporada';
+};
+
+/** Fato da carreira de um técnico humano, para o histórico da tela Clube. */
+export type EventoDeCarreira = {
+  temporada: number;
+  /** Data do calendário em que aconteceu (0 = antes da primeira rodada). */
+  data: number;
+  tecnicoId: string;
+  clubeId: string;
+  tipo: 'demitidoPorResultado' | 'demitidoPorCaixa' | 'contratado';
 };
 
 export type ClubeFutebol = {
@@ -34,6 +62,7 @@ export type ClubeFutebol = {
   /** Escalação escolhida pelo técnico humano; a IA escala a cada jogo. */
   escalacao: Escalacao | null;
   financas: FinancasClube;
+  diretoria: Diretoria;
 };
 
 /** Categorias do extrato do caixa (doc 06, Clube). Positivo entra, negativo sai. */
@@ -138,10 +167,14 @@ export type RegistroTemporada = {
   posicao: number;
   pontos: number;
   campeaoDaDivisao: string;
+  desfecho: 'campeao' | 'acesso' | 'meio' | 'rebaixado';
+  /** Reputação do técnico depois da virada. */
+  reputacao: number;
+  artilheiro: { nome: string; gols: number } | null;
 };
 
 export type SaveFutebol = {
-  versao: 2;
+  versao: 3;
   esporte: 'futebol';
   modo: { tipo: 'mundo'; pais: PaisFutebol };
   duracao: 'completa' | 'curta';
@@ -163,6 +196,16 @@ export type SaveFutebol = {
   propostas: Proposta[];
   /** Recados da semana para o técnico humano (lesão, venda, juvenil…), já com o texto escolhido. */
   noticias: Noticia[];
+  convites: Convite[];
+  /** Técnico humano com o aparelho na mão (vários técnicos no mesmo aparelho). */
+  vez: string;
+  carreira: EventoDeCarreira[];
 };
 
-export type Noticia = { chave: string; vars: Record<string, string | number>; para: string };
+export type Noticia = {
+  /** Técnico humano a quem o recado se destina. */
+  tecnicoId: string;
+  chave: string;
+  vars: Record<string, string | number>;
+  para: string;
+};
