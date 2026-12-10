@@ -44,7 +44,8 @@ describe('jogo do futebol: uma temporada da Série D', () => {
     expect(clube?.escalacao?.titulares).toHaveLength(11);
     expect(Object.keys(inicial.competicoes)).toHaveLength(4);
     expect(inicial.calendario).toHaveLength(30);
-    expect(Object.keys(inicial.jogadores)).toHaveLength(64 * 22);
+    for (const c of Object.values(inicial.clubes))
+      expect(c.elenco.length).toBeGreaterThanOrEqual(20);
   });
 
   it('a escolha livre põe o humano no clube pedido', () => {

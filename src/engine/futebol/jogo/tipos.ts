@@ -77,13 +77,21 @@ export type FinancasClube = {
   investiuNaTemporada: boolean;
   /** Últimas 10 datas. */
   extrato: LinhaDoExtrato[];
+  /** Compras, vendas e obras desde a última linha do extrato (já estão no saldo). */
+  pendentes: Partial<Record<CategoriaDoCaixa, number>>;
 };
 
 /** Jogador na lista de transferências; sem clube é um jogador de fora. */
 export type ItemDoMercado = { jogadorId: string; clubeId: string | null; preco: number };
 
 /** Proposta de um clube da IA por um jogador do técnico humano. */
-export type Proposta = { id: string; jogadorId: string; clubeId: string; valor: number; semana: number };
+export type Proposta = {
+  id: string;
+  jogadorId: string;
+  clubeId: string;
+  valor: number;
+  semana: number;
+};
 
 export type JogoDisputado = {
   rodada: number;

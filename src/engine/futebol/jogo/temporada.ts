@@ -3,7 +3,9 @@ import { Rng } from '../../core/rng';
 import type { LinhaTabela } from '../../core/tabela';
 import { criarCompeticaoLiga, montarCalendario } from './calendario';
 import { tabelaDaLiga } from './consultas';
-import type { ClubeFutebol, CompeticaoLiga, RegistroTemporada, SaveFutebol } from './tipos';
+import { mercadoDoInicio } from '../economia/mercado';
+import { viradaEconomica } from '../economia/virada';
+import type { CompeticaoLiga, RegistroTemporada, SaveFutebol } from './tipos';
 
 export type DesfechoDaTemporada = 'campeao' | 'acesso' | 'meio' | 'rebaixado';
 
@@ -46,16 +48,11 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
   if (save.situacao !== 'fimDeTemporada') return save;
   const fim = fimDasLigas(save);
   const rng = new Rng(save.rng);
-  const clubes: Record<string, ClubeFutebol> = { ...save.clubes };
   const novaDivisao = new Map<string, number>();
   for (const f of fim) {
     for (const id of f.liga.clubes) novaDivisao.set(id, f.liga.divisao);
     for (const id of f.sobem) novaDivisao.set(id, f.liga.divisao - 1);
     for (const id of f.caem) novaDivisao.set(id, f.liga.divisao + 1);
-  }
-  for (const [id, divisao] of novaDivisao) {
-    const c = clubes[id];
-    if (c !== undefined) clubes[id] = { ...c, divisao };
   }
   const historico: RegistroTemporada[] = [...save.historico];
   for (const f of fim) {
@@ -73,10 +70,19 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
       });
     });
   }
+  const virada = viradaEconomica(
+    save,
+    fim.map((f) => ({
+      divisao: f.liga.divisao,
+      ordem: f.tabela.map((l) => l.clubeId),
+      sobem: f.sobem,
+    })),
+    novaDivisao,
+  );
   const ultima = Math.max(...fim.map((f) => f.liga.divisao));
   const competicoes: Record<string, CompeticaoLiga> = {};
   for (let divisao = 1; divisao <= ultima; divisao++) {
-    const ids = Object.values(clubes)
+    const ids = Object.values(virada.clubes)
       .filter((c) => c.pais === save.modo.pais && c.divisao === divisao)
       .map((c) => c.id);
     const liga = criarCompeticaoLiga(
@@ -89,19 +95,19 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     );
     competicoes[liga.id] = liga;
   }
-  return {
-    ...save,
+  const nova: SaveFutebol = {
+    ...virada,
     rng: rng.estado(),
     temporada: save.temporada + 1,
     dataAtual: 0,
     situacao: 'emAndamento',
-    clubes,
     competicoes,
-    calendario: montarCalendario(Object.values(competicoes)),
+    calendario: montarCalendario(Object.values(competicoes), save.duracao),
     jogadores: Object.fromEntries(
-      Object.entries(save.jogadores).map(([id, j]) => [id, zerarParaTemporada(j)]),
+      Object.entries(virada.jogadores).map(([id, j]) => [id, zerarParaTemporada(j)]),
     ),
     ultimosJogos: {},
     historico,
   };
+  return mercadoDoInicio(nova);
 };

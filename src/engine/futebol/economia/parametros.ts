@@ -64,4 +64,5 @@ const daDivisao = (tabela: readonly number[], divisao: number): number =>
 
 export const ingressoSugerido = (divisao: number): number => daDivisao(ECONOMIA.ingresso, divisao);
 export const tvPorJogo = (divisao: number): number => daDivisao(ECONOMIA.tvPorJogo, divisao);
-export const premioDoCampeao = (divisao: number): number => daDivisao(ECONOMIA.premioCampeao, divisao);
+export const premioDoCampeao = (divisao: number): number =>
+  daDivisao(ECONOMIA.premioCampeao, divisao);

@@ -1,3 +1,5 @@
+import { mercadoDoInicio } from '../economia/mercado';
+import { financasIniciais } from '../economia/financas';
 import { TIMES_FUTEBOL } from '../../../data/gerado/futebol-times';
 import type { PaisFutebol } from '../../../data/tipos';
 import { gerarNome } from '../../core/nomes';
@@ -76,6 +78,7 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
       tecnicoId,
       moral: 'normal',
       escalacao: null,
+      financas: financasIniciais(prestigio, d.divisao),
     };
   }
 
@@ -112,8 +115,8 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
     competicoes[liga.id] = liga;
   }
 
-  return {
-    versao: 1,
+  return mercadoDoInicio({
+    versao: 2,
     esporte: 'futebol',
     modo: { tipo: 'mundo', pais: o.pais },
     duracao: o.duracao,
@@ -122,12 +125,16 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
     temporada: 1,
     dataAtual: 0,
     situacao: 'emAndamento',
-    calendario: montarCalendario(Object.values(competicoes)),
+    calendario: montarCalendario(Object.values(competicoes), o.duracao),
     tecnicos,
     clubes,
     jogadores,
     competicoes,
     ultimosJogos: {},
     historico: [],
-  };
+    semanaPaga: 0,
+    mercado: [],
+    propostas: [],
+    noticias: [],
+  });
 };

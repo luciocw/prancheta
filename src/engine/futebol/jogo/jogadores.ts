@@ -39,10 +39,15 @@ export const efeitosDaPartida = (
     }
     for (const id of resultado.participantes[lado]) {
       const perda = rng.inteiro(DESGASTE.minimo, DESGASTE.maximo);
-      mudar(jogadores, id, (j) => ({ ...j, condicao: Math.max(0, j.condicao - perda) }));
+      mudar(jogadores, id, (j) => ({
+        ...j,
+        condicao: Math.max(0, j.condicao - perda),
+        jogos: j.jogos + 1,
+      }));
     }
   }
   for (const e of resultado.eventos) {
+    if (e.tipo === 'gol') mudar(jogadores, e.jogadorId, (j) => ({ ...j, gols: j.gols + 1 }));
     if (e.tipo === 'amarelo') {
       mudar(jogadores, e.jogadorId, (j) => {
         const amarelos = j.amarelos + 1;
@@ -88,4 +93,6 @@ export const zerarParaTemporada = (j: JogadorFutebol): JogadorFutebol => ({
   ...j,
   condicao: 100,
   amarelos: 0,
+  jogos: 0,
+  gols: 0,
 });
