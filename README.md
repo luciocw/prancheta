@@ -64,12 +64,17 @@ python3 gridiron.py             # motor de partida do futebol americano
 python3 economia_futebol.py            # 20 temporadas: finanças, mercado, evolução, copa, lesões
 python3 economia_futebol.py humano     # técnico humano tentando explorar a economia
 python3 economia_gridiron.py           # 30 temporadas da Liga Nacional: teto, draft, playoffs
-python3 ligas_gridiron.py              # formato e equilíbrio das outras cinco ligas
+python3 ligas_gridiron.py              # primeira versão, sem elenco, do formato das outras ligas
 python3 mundo_futebol.py               # 10 países, copas continentais e carreira dos técnicos
 python3 mundo_futebol.py carreira      # carreira de um técnico humano, da Série D à elite
+python3 tatica_futebol.py              # quanto vale escolher bem a formação e a postura
+python3 planos_gridiron.py             # equilíbrio do plano de jogo do futebol americano
+python3 mundo_gridiron.py              # seis ligas com elenco, importados e finanças
+python3 mundo_gridiron.py freio        # compara freios de dinastia
+python3 mundo_gridiron.py carreira     # técnico humano da Superliga Brasil D2 à Liga Nacional
 ```
 
-Não precisa instalar nada além do Python 3. Cada script imprime as métricas que os documentos 02 e 04 usam como meta. Os dois últimos aceitam semente e número de temporadas (`python3 economia_futebol.py 7 20`).
+Os motores de partida só precisam do Python 3. As simulações longas (`mundo_*`, `tatica_*`, `planos_*`, `economia_gridiron`) usam um núcleo em C (`nucleo.c`) que se compila sozinho na primeira execução e precisa do `gcc`. Cada script imprime as métricas que os documentos 02 e 04 usam como meta. Os dois últimos aceitam semente e número de temporadas (`python3 economia_futebol.py 7 20`).
 
 ## Como começar a executar
 

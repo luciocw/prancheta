@@ -13,7 +13,7 @@ P = dict(
     fd_base=0.72,            # P(primeira descida) com unidades equivalentes
     fd_min=0.40, fd_max=0.90,
     to_passe=0.06, to_corrida=0.03,
-    longa=0.09,              # jogada longa numa série
+    longa_passe=0.125, longa_corrida=0.05,   # jogada longa numa série (média de 9% com 52% de passe)
     serie_seg=(42, 82),      # relógio por série
     inicio=25,                # jarda inicial após kickoff
     fg_limite=63,             # tenta FG a partir da jarda 37 do adversário
@@ -46,7 +46,7 @@ def campanha(rng, of, df, jarda, plano="equilibrado"):
         v = o ** P["expo"] / (o ** P["expo"] + d ** P["expo"])
         if rng.random() < (P["to_passe"] if passe else P["to_corrida"]) * (1.5 - v):
             return "turnover", 0, seg, max(1, 100 - jarda - rng.randint(-5, 15))
-        if rng.random() < P["longa"] * (0.5 + v):
+        if rng.random() < (P["longa_passe"] if passe else P["longa_corrida"]) * (0.5 + v):
             jarda += rng.randint(25, 60)
         elif rng.random() < min(P["fd_max"], max(P["fd_min"], P["fd_base"] * v / 0.5)):
             jarda += rng.randint(10, 18)

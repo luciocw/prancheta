@@ -18,9 +18,10 @@ P = dict(
     mando=1.055,
     penalti_frac=0.025, penalti_conv=0.76,
     amarelo=0.022, vermelho=0.0006,
-    retranca=(1.10, 0.88), ofensiva=(0.90, 1.10),   # (DEF, ATA)
+    retranca=(1.10, 0.88), ofensiva=(0.86, 1.10),   # (DEF, ATA)
     ritmo={'retranca': 0.86, 'equilibrada': 1.0, 'ofensiva': 1.08},  # multiplica as chances dos dois times
     curva={0: 0.0, 1: 0.60, 2: 0.80, 3: 0.92, 4: 1.00, 5: 1.05, 6: 1.08},
+    curva_def={0: 0.0, 1: 0.50, 2: 0.70, 3: 0.86, 4: 1.00, 5: 1.05, 6: 1.08},   # a defesa sente mais a falta de um homem
 )
 FORMACOES = [(4, 4, 2), (4, 3, 3), (4, 5, 1), (3, 5, 2), (3, 4, 3), (5, 3, 2), (5, 4, 1), (4, 2, 4)]
 
@@ -40,7 +41,7 @@ def setores(forca, formacao, postura="equilibrada", casa=False, expulsos=0):
     fd, fa = {"retranca": P["retranca"], "ofensiva": P["ofensiva"]}.get(postura, (1.0, 1.0))
     # forca pode ser um número (time homogêneo) ou as médias por setor de um elenco real
     b = forca if isinstance(forca, dict) else dict(GOL=forca, DEF=forca, MEI=forca, ATA=forca)
-    return dict(GOL=b["GOL"] * k, DEF=b["DEF"] * c[d] * k * fd, MEI=b["MEI"] * c[m] * k, ATA=b["ATA"] * c[a] * k * fa)
+    return dict(GOL=b["GOL"] * k, DEF=b["DEF"] * P["curva_def"][d] * k * fd, MEI=b["MEI"] * c[m] * k, ATA=b["ATA"] * c[a] * k * fa)
 
 
 def partida(rng, fa, fb, forma_a=(4, 4, 2), forma_b=(4, 4, 2), post_a="equilibrada", post_b="equilibrada", mando=True):

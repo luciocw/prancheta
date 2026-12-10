@@ -82,7 +82,8 @@ ATA = média dos A × curva(n_atacantes)
 
 | Jogadores no setor | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
-| Multiplicador | 0,00 | 0,60 | 0,80 | 0,92 | 1,00 | 1,05 | 1,08 |
+| Meio e ataque | 0,00 | 0,60 | 0,80 | 0,92 | 1,00 | 1,05 | 1,08 |
+| Defesa | 0,00 | 0,50 | 0,70 | 0,86 | 1,00 | 1,05 | 1,08 |
 
 Fator de condição: `0,6 + 0,4 × condição`. Multiplicadores do time inteiro: mando de campo ×1,055; moral alta ×1,03, baixa ×0,97.
 
@@ -92,7 +93,7 @@ Postura:
 |---|---|---|---|
 | Retranca | ×1,10 | ×0,88 | ×0,86 |
 | Equilibrada | ×1,00 | ×1,00 | ×1,00 |
-| Ofensiva | ×0,90 | ×1,10 | ×1,08 |
+| Ofensiva | ×0,86 | ×1,10 | ×1,08 |
 
 O ritmo multiplica as chances **dos dois times** (os fatores das duas posturas se multiplicam). É isso que faz a retranca servir ao time mais fraco: menos jogo, mais empate.
 
@@ -138,8 +139,8 @@ Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, m
 Outros resultados da simulação:
 
 - Série A (16 times, Força 68 a 86, sem mercado): campeão com 62 pontos de 90 em média, lanterna com 22. O time mais forte foi campeão em 46% das temporadas, e o campeão saiu dos quatro mais fortes em 94%. Com mercado e evolução (seção 6), o campeão faz 58 pontos em média.
-- Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-4-3 48,5% · 3-5-2 47,5% · 4-4-2 45,7% · 4-3-3 43,0% · 4-5-1 39,5% · 5-3-2 39,4% · 5-4-1 37,2% · 4-2-4 33,6%.
-- Azarão (65) visitando favorito (75): pontua em 32,5% dos jogos com postura equilibrada, 36,2% na retranca e 31,0% na ofensiva.
+- Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-4-3 47,4% · 3-5-2 46,1% · 4-4-2 45,7% · 4-3-3 42,9% · 4-5-1 39,5% · 5-3-2 39,4% · 5-4-1 37,2% · 4-2-4 33,5%.
+- Azarão (65) visitando favorito (75): pontua em 32,5% dos jogos com postura equilibrada, 36,2% na retranca e 29,8% na ofensiva.
 
 O que mudou em relação à primeira versão do plano: expoentes maiores na posse e no duelo (a Força pesava pouco), curva dos setores mais suave (um atacante só era punido demais), pênaltis de 8% para 2,5% das chances, vermelho direto pela metade, mando de 1,06 para 1,055 e o fator de ritmo na postura.
 
@@ -334,40 +335,63 @@ Histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
 
 ### Calibragem da carreira
 
-**Simulada em 10/12/2026** com `tools/calibragem/mundo_futebol.py`: 292 clubes de 10 países, 20 temporadas, com todas as regras acima.
+**Simulada em 10/12/2026** com `tools/calibragem/mundo_futebol.py`: 292 clubes de 10 países, com todas as regras acima.
 
-| Métrica do mundo (só IA) | Meta | Resultado |
+| Métrica do mundo (só IA, 20 temporadas) | Meta | Resultado |
 |---|---|---|
 | Clubes que trocam de técnico por temporada | 10% a 20% | 17% |
 | Permanência média no cargo | 2 a 5 temporadas | 3,3 |
-| Convites aceitos por técnicos empregados | movimento constante | 35 por temporada |
-| Reputação média por nível | crescente com o nível | elite 87 · Série B 62 · Série C 46 · Série D 30 |
-| Efeito do técnico no rendimento | desvio de 3% a 5% | média +3,4%, desvio 3,6% |
+| Convites aceitos por técnicos empregados | movimento constante | 38 por temporada |
+| Reputação média por nível | crescente com o nível | elite 85 · Série B 63 · Série C 44 · Série D 30 |
+| Efeito do técnico no rendimento | desvio de 3% a 5% | média +3,1%, desvio 3,6% |
 
-**Carreira de um humano** começando no 8º clube da Série D, 20 temporadas, 5 carreiras por linha (`python3 mundo_futebol.py carreira 20 5`). "Habilidade" é quanto as decisões do jogador rendem acima de um técnico médio da IA; o humano negocia no mercado como a IA.
+Em 50 temporadas a reputação média sobe de 57 para 63 nas dez primeiras e estabiliza (65 na 50ª); o efeito médio no rendimento fica em +3,5%.
 
-| Modo | Habilidade | Chega a uma primeira divisão de elite | Título de liga de elite | Nível do clube após 10 e 20 temporadas |
-|---|---|---|---|---|
-| Fiel ao clube | +0% | 0 de 5 | 0 de 5 | Série D e Série D |
-| Fiel ao clube | +3% | 2 de 5, na temporada 14 | 0 de 5 | Série C e Série C |
-| Fiel ao clube | +6% | 5 de 5, na temporada 15 | 3 de 5, na temporada 17 | entre C e B, depois Série A |
-| Aceita convites | +0% | 0 de 5 | 0 de 5 | Série D e Série D |
-| Aceita convites | +3% | 3 de 5, na temporada 9 | 3 de 5, na temporada 12 | Série B e Série B |
-| Aceita convites | +6% | 5 de 5, na temporada 10 | 4 de 5, na temporada 12 | Série A e Série A |
+### Quanto vale a tática
+
+Medido com `tools/calibragem/tatica_futebol.py`: um time escolhe, para cada adversário e mando, a melhor formação e postura, contra adversários que usam a regra da IA.
+
+| Time | Pontos com a regra da IA | Com a melhor escolha | Vale o mesmo que |
+|---|---|---|---|
+| Favorito (2º mais forte) | 55,2 | 57,4 | +1,9% de Força |
+| Meio de tabela (8º) | 42,0 | 43,9 | +1,5% de Força |
+| Ameaçado (14º) | 29,9 | 31,2 | +1,1% de Força |
+
+A primeira medição dava +2,4% a +3,1%, quase sempre com três zagueiros e postura ofensiva. Para tirar essa escolha dominante, a defesa ganhou uma curva própria (três zagueiros rendem 0,86 em vez de 0,92) e a postura ofensiva passou a custar mais (DEF ×0,86). As escolhas mais comuns continuam sendo 3-4-3 e 3-5-2 ofensivos, com vantagem menor.
+
+### Carreira de um humano
+
+Começando no 8º clube da Série D, 20 temporadas, **20 carreiras por linha** (`python3 mundo_futebol.py carreira 20 20`). "Habilidade" é quanto as decisões do jogador rendem acima de um técnico médio da IA; o humano negocia no mercado como a IA.
+
+| Modo | Habilidade | Chega a uma primeira divisão de elite | Título de liga de elite | Título continental | Nível do clube após 10 e 20 temporadas |
+|---|---|---|---|---|---|
+| Fiel ao clube | +0% | 0 de 20 | 0 | 0 | Série D e entre D e C |
+| Fiel ao clube | +1,5% | 3 de 20 | 1 | 1 | entre D e C, depois Série C |
+| Fiel ao clube | +3% | 7 de 20, temporada 17 | 2 | 0 | Série C e Série B |
+| Fiel ao clube | +6% | 17 de 20, temporada 11 | 8, temporada 18 | 5 | Série B e quase Série A |
+| Aceita convites | +0% | 4 de 20, temporada 16 | 1 | 1 | Série D e entre C e B |
+| Aceita convites | +1,5% | 5 de 20, temporada 10 | 3 | 0 | Série C e entre C e B |
+| Aceita convites | +3% | 8 de 20, temporada 10 | 6, temporada 12 | 2 | entre C e B, depois Série B |
+| Aceita convites | +6% | 18 de 20, temporada 8 | 11, temporada 13 | 8 | Série A e Série A |
 
 Leitura:
 
-- **A alavanca B destravou a subida.** Antes dela, nenhuma estratégia chegava à Série A em 15 temporadas.
-- **Jogar na média não sobe**: sem vantagem nas decisões, a carreira fica na Série D. O jogo premia quem joga bem.
-- **Aceitar convites é o caminho rápido** (elite em cerca de 10 temporadas); **ficar no mesmo clube é o desafio longo** (cerca de 15), e só para quem joga muito bem.
-- Demissões por carreira: menos de uma para quem fica, quase duas para quem troca de clube.
+- **A alavanca B destravou a subida**, mas só para quem rende bem acima da média.
+- **A tática sozinha vale cerca de +1,5%.** Com isso, só um quarto das carreiras chega à elite em 20 temporadas. Aumentar o efeito da reputação de 6% para 9% não mudou o quadro (5 e 6 de 20).
+- Para a subida acontecer em cerca de 10 temporadas, as decisões do jogador precisam valer +6%. Hoje tática vale 1,5%; o resto teria de vir de mercado, rodízio do elenco e substituições, que a simulação não mede.
+- Aceitar convites é o caminho rápido; ficar no mesmo clube é o desafio longo.
+
+**Ponto central para decidir antes da Fase 4.** O jogo, como está, dá pouco poder às decisões do jogador. Caminhos, do mais simples ao mais trabalhoso:
+
+- **A**: aumentar o peso das decisões táticas (posturas e formações com efeitos maiores, e adversários com pontos fracos visíveis), para a escolha certa valer 3% a 4%.
+- **B**: dar ao técnico humano um bônus fixo de início de carreira (por exemplo +3%), como "dificuldade" ajustável: fácil, normal, difícil.
+- **C**: aceitar a subida lenta e encurtar a escada, começando a carreira na Série C.
 
 **Pontos abertos para a segunda conferência:**
 
-1. **Quanto vale a habilidade de um jogador de verdade?** A simulação supõe +3% e +6%. É preciso medir no jogo real quanto rendem a escolha de formação, a postura por adversário e o mercado. Se um bom jogador render menos de 3%, a subida fica lenta demais e o efeito da reputação precisa subir; se render mais de 6%, fica fácil.
-2. Dez temporadas até a elite pode ser longo para o celular. Avaliar com o dono do projeto se o alvo é esse ou algo como 6 a 8.
-3. A reputação média do mundo sobe um pouco com o tempo (efeito médio de +3,4% em vez de zero). Conferir se estabiliza em 50 temporadas.
-4. Com 5 carreiras por linha, os números têm margem larga. Repetir com 30 ou mais.
+1. Medir no jogo real quanto rendem mercado, rodízio e substituições nas mãos de um humano.
+2. 3-4-3 e 3-5-2 ofensivos ainda são a melhor escolha na maioria dos jogos. Conferir com elencos reais (quem não tem três bons zagueiros perde essa opção).
+3. A reputação média do mundo estabiliza em torno de 64, não de 50; o efeito médio do técnico é +3,5%, não zero.
 
 ### A escada do futebol
 

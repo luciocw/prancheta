@@ -9,6 +9,7 @@ import statistics as st
 import sys
 
 import gridiron as motor
+import nucleo
 
 G = dict(
     faixa=(78, 90),
@@ -21,6 +22,7 @@ G = dict(
     teto_folga=1.00,                                # teto = folha média inicial da liga × folga
     draft_media1=79.0, draft_queda=2.6, draft_dp=4.5,   # Força média do calouro na 1ª rodada, queda por rodada, desvio
     nao_draftado=62,
+    lesao_titular=0.0375,                           # 24 titulares × 3,75% ≈ 0,9 lesão por time por jogo
     renova_ate=0.97, renova_prob=0.85,              # renova titulares enquanto a folha couber em 97% do teto
     tecnico_efeito=0.06,                            # ±6% nas unidades a cada 15 pontos de reputação do técnico acima ou abaixo de 50 (limite ±12%)
     rep_inercia=0.75, rep_ganho=1.2, rep_ruido=5.0,  # reputação: volta 25% à média por ano, +1,2 por vitória acima de 8,5
@@ -41,14 +43,14 @@ def novo(pos, f, idade, anos, calouro=False):
     return j
 
 
-def melhores(time, pos, n):
-    return sorted((j for j in time["elenco"] if j["pos"] == pos), key=lambda j: -j["f"])[:n]
+def melhores(time, pos, n, so_disponiveis=False):
+    return sorted((j for j in time["elenco"] if j["pos"] == pos and not (so_disponiveis and j.get("fora", 0) > 0)), key=lambda j: -j["f"])[:n]
 
 
 def unidades(time):
-    m = lambda pos: (lambda l: sum(j["f"] for j in l) / len(l) if l else 45)(melhores(time, pos, G["titulares"][pos]))
+    m = lambda pos: (lambda l: sum(j["f"] for j in l) / len(l) if l else 45)(melhores(time, pos, G["titulares"][pos], so_disponiveis=True))
     qb, rb, wr, te, ol, dl, lb, db = (m(p) for p in ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"))
-    k = 1 + G["tecnico_efeito"] * max(-2, min(2, (time["rep"] - 50) / 15))   # reputação do técnico (0 a 100; 50 é a média da liga)
+    k = 1 + G["tecnico_efeito"] * max(-2, min(2, (time["rep"] - 50) / 15)) + time.get("hab", 0.0)   # reputação do técnico (50 é a média da liga) + habilidade do humano
     return dict(PASSE=k * (0.45 * qb + 0.30 * wr + 0.05 * te + 0.20 * ol), CORRIDA=k * (0.45 * rb + 0.45 * ol + 0.10 * te),
                 DEF_PASSE=k * (0.55 * db + 0.30 * dl + 0.15 * lb), DEF_CORR=k * (0.50 * dl + 0.40 * lb + 0.10 * db), K=m("K"), P=m("P"))
 
@@ -125,21 +127,31 @@ def tabela(times, ano):
 def temporada(rng, times, ano):
     for t in times:
         t.update(v=0, e=0, pf=0, pc=0)
-    uni = {t["id"]: unidades(t) for t in times}
     jogos = tabela(times, ano)
     cont = {t["id"]: 0 for t in times}
     empates = 0
+    for t in times:
+        for j in t["elenco"]:
+            j["fora"] = 0
     for a, b in jogos:
         cont[a["id"]] += 1; cont[b["id"]] += 1
-        pts, _ = motor.partida(rng, uni[a["id"]], uni[b["id"]])
-        if pts[0] == pts[1]:                                              # prorrogação resumida: 15% terminam empatados
-            if rng.random() < 0.15:
-                a["e"] += 1; b["e"] += 1; empates += 1
-                continue
-            pts[rng.random() < 0.5] += 3
+        pts, extra = nucleo.partida_grid(rng, unidades(a), unidades(b), ot=1)   # prorrogação da NFL: 10 minutos, posse para os dois
+        for t in (a, b):                                                  # lesões: cada titular tem 3,75% de chance por jogo
+            for j in t["elenco"]:
+                if j.get("fora", 0) > 0:
+                    j["fora"] -= 1
+            for pos, n in G["titulares"].items():
+                for j in melhores(t, pos, n, so_disponiveis=True):
+                    if rng.random() < G["lesao_titular"]:
+                        x = rng.random()
+                        j["fora"] = rng.randint(1, 2) if x < 0.70 else (rng.randint(3, 6) if x < 0.90 else 17)
+                        t["lesoes"] = t.get("lesoes", 0) + 1
+        a["pf"] += pts[0]; a["pc"] += pts[1]; b["pf"] += pts[1]; b["pc"] += pts[0]
+        if pts[0] == pts[1]:
+            a["e"] += 1; b["e"] += 1; empates += 1
+            continue
         venc = a if pts[0] > pts[1] else b
         venc["v"] += 1
-        a["pf"] += pts[0]; a["pc"] += pts[1]; b["pf"] += pts[1]; b["pc"] += pts[0]
     assert all(n == 17 for n in cont.values()), cont
     for c in (0, 1):
         for dv in range(4):
@@ -157,9 +169,7 @@ def playoffs(rng, times):
         t["elim"] = 0
 
     def duelo(a, b, neutro=False):
-        pts, _ = motor.partida(rng, uni[a["id"]], uni[b["id"]], mando=not neutro)
-        while pts[0] == pts[1]:
-            pts[rng.random() < 0.5] += 3
+        pts, _ = nucleo.partida_grid(rng, uni[a["id"]], uni[b["id"]], mando=not neutro, ot=2)   # até haver vencedor
         return (a, b) if pts[0] > pts[1] else (b, a)
 
     finalistas, cabeca = [], {}
@@ -190,8 +200,10 @@ def entressafra(rng, times, teto, stats):
     for t in times:
         t["gestao"] = max(-2, min(2, t["gestao"] * 0.85 + rng.gauss(0, 0.5)))   # qualidade da diretoria, muda devagar
         t["ruins"] = t["ruins"] + 1 if t["v"] < 6 else 0
-        if t["ruins"] >= 2 or rng.random() < 0.04:                        # duas temporadas ruins (ou saída espontânea): técnico novo
-            t["rep"], t["ruins"] = max(10, min(95, rng.gauss(*G["rep_novo"]))), 0
+        t["vaga"] = False
+        if (t["ruins"] >= 2 or rng.random() < 0.04) and not t.get("protegido"):   # duas temporadas ruins (ou saída espontânea): técnico novo
+            t["rep"], t["ruins"], t["vaga"] = max(10, min(95, rng.gauss(*G["rep_novo"]))), 0, True
+            t["hab"] = 0.0
             stats["demissoes"] += 1
         else:
             vit = t["v"] + t["e"] / 2
@@ -276,9 +288,10 @@ def main():
     print(f"Teto salarial: ${teto:.0f}M (folha média inicial × {G['teto_folga']})")
     hist, vit_ant, pares, melhor, pior, dps, forcas, usos = [], None, [], [], [], [], [], []
     stats = dict(demissoes=0, renovados=0, aposentados=0, contratados=0, sem_time=0, cortes_teto=0, draft={r: [] for r in range(7)})
-    ganho_top5, campeoes, seeds_camp = [], [], []
+    ganho_top5, campeoes, seeds_camp, emps = [], [], [], []
     for ano in range(T):
         n, emp = temporada(rng, times, ano)
+        emps.append(emp)
         campeao, seed = playoffs(rng, times)
         campeoes.append(campeao["id"]); seeds_camp.append(seed)
         v = {t["id"]: t["v"] + t["e"] / 2 for t in times}
@@ -307,6 +320,7 @@ def main():
     maior = max(campeoes.count(i) for i in set(campeoes))
     print(f"  playoffs: {len(set(campeoes))} campeões diferentes em {T} temporadas, {bis} bicampeonatos seguidos, maior vencedor com {maior} títulos | "
           f"cabeça de chave 1 campeão em {seeds_camp.count(1) / T:.0%}, wild card (5 a 7) campeão em {sum(x >= 5 for x in seeds_camp) / T:.0%}")
+    print(f"  empates por temporada: {st.mean(emps):.1f} em 272 jogos | lesões de titulares por time por jogo: {sum(t.get('lesoes', 0) for t in times) / (32 * 17 * T):.2f}")
     print(f"  Força dos titulares: {st.mean(forcas[:q]):.1f} no começo, {st.mean(forcas[-q:]):.1f} no fim")
     print(f"  folha média: {st.mean(usos):.0%} do teto | nenhum time acima do teto em nenhuma temporada")
     print("  Força média do calouro por rodada do draft: " + " ".join(f"{r + 1}ª {st.mean(stats['draft'][r]):.0f}" for r in range(7)))
@@ -314,5 +328,31 @@ def main():
           f"{stats['cortes_teto'] / T:.0f} dispensas por teto, {stats['sem_time'] / T:.0f} jogadores livres sem time, {stats['demissoes'] / T:.1f} trocas de técnico")
 
 
+def teste_humano(T, sementes):
+    """Um técnico humano fixo num time mediano da Liga Nacional: ele domina?"""
+    print(f"Técnico humano num time da Liga Nacional, {T} temporadas, {len(sementes)} carreiras por linha (não é demitido, para medir o teto)")
+    for hab in (0.0, 0.03, 0.06):
+        vit, tit, po, reps, melhor = [], [], [], [], []
+        for s in sementes:
+            rng = random.Random(s)
+            times = criar(rng)
+            teto = st.mean(folha(t) for t in times) * G["teto_folga"]
+            eu = sorted(times, key=forca_tit)[16]
+            eu.update(hab=hab, protegido=True, rep=50)
+            stats = dict(demissoes=0, renovados=0, aposentados=0, contratados=0, sem_time=0, cortes_teto=0, draft={r: [] for r in range(7)})
+            v, t_, p = [], 0, 0
+            for ano in range(T):
+                temporada(rng, times, ano)
+                camp, _ = playoffs(rng, times)
+                v.append(eu["v"] + eu["e"] / 2); t_ += camp is eu; p += eu["elim"] > 0
+                entressafra(rng, times, teto, stats)
+            vit.append(st.mean(v)); tit.append(t_); po.append(p / T); reps.append(eu["rep"]); melhor.append(max(v))
+        print(f"  habilidade +{hab:.0%}: {st.mean(vit):.1f} vitórias por temporada | playoffs em {st.mean(po):.0%} das temporadas | "
+              f"{st.mean(tit):.1f} títulos em {T} temporadas (máximo {max(tit)}) | reputação final {st.mean(reps):.0f}")
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "humano":
+        teste_humano(int(sys.argv[2]) if len(sys.argv) > 2 else 30, list(range(301, 301 + (int(sys.argv[3]) if len(sys.argv) > 3 else 6))))
+    else:
+        main()
