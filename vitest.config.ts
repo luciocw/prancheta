@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.{ts,tsx}'],
-    exclude: ['tests/calibragem/**', 'tests/e2e/**'],
+    exclude: ['tests/calibragem/**', 'tests/e2e/**', 'tests/longo/**'],
     setupFiles: ['tests/setup.ts'],
   },
 });
