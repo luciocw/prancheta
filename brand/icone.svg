@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ícone do Prancheta">
+<title>Ícone do Prancheta</title>
+<rect width="512" height="512" rx="96" fill="#1F6B3A"/><g transform="translate(111.6 66.0)" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="4.6" y="25.8" width="279.7" height="349.6" rx="33.4" fill="#B07A45" stroke="#1B1B1F" stroke-width="9.1"/>
+  <rect x="31.9" y="68.4" width="225.0" height="282.7" rx="9.1" fill="#FBF6E6" stroke="#1B1B1F" stroke-width="6.1"/>
+  <rect x="88.2" y="4.6" width="112.5" height="60.8" rx="15.2" fill="#8C939B" stroke="#1B1B1F" stroke-width="9.1"/>
+  <circle cx="144.4" cy="31.9" r="10.6" fill="#F2EAD3" stroke="#1B1B1F" stroke-width="6.1"/>
+  <g stroke="#D23B2A" stroke-width="19.8"><line x1="65.4" y1="266.0" x2="114.0" y2="314.6"/><line x1="114.0" y1="266.0" x2="65.4" y2="314.6"/></g>
+  <circle cx="199.1" cy="138.3" r="28.9" fill="none" stroke="#2A4FA8" stroke-width="19.8"/>
+  <path d="M114.0 250.8 C 126.2 196.1, 144.4 174.8, 168.7 165.7" fill="none" stroke="#1B1B1F" stroke-width="10.6" stroke-dasharray="4.6 22.8"/>
+  <path d="M149.0 162.6 L171.8 162.6 L161.1 182.4" fill="none" stroke="#1B1B1F" stroke-width="10.6"/>
+</g>
+</svg>

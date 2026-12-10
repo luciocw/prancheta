@@ -28,7 +28,7 @@ Formatos baseados na estrutura real de 2026–2027, simplificados.
 
 ### Liga Nacional (EUA) — 32 times
 
-**Regra fixa do projeto: esta liga reproduz o formato atual da NFL, sem simplificação.** Só os nomes mudam (times, conferências e final são fictícios). Se a NFL alterar o formato, o jogo acompanha.
+**Regra fixa do projeto: esta liga reproduz o formato atual da NFL, sem simplificação.** Reconferido em 10/12/2026: a temporada de 2026 manteve 17 jogos em 18 semanas (272 jogos), 14 times nos playoffs com os campeões de divisão nas quatro primeiras chaves, e prorrogação com posse garantida para os dois times. Em discussão na liga, sem data: temporada de 18 jogos e reordenação das chaves pela campanha. Só os nomes mudam (times, conferências e final são fictícios). Se a NFL alterar o formato, o jogo acompanha.
 
 **Estrutura**
 
@@ -113,7 +113,7 @@ Decisão do dono do projeto: nas ligas em crescimento há liberdade criativa. A 
 
 - **Acesso e rebaixamento**: 2 sobem e 2 caem entre D1 e D2 e entre D2 e D3 (cai o último de cada conferência).
 - Faixas de Força, com sobreposição entre divisões vizinhas: D1 48–56, D2 44–52, D3 38–46. Importados: 3 na D1, 1 na D2 e 1 na D3.
-- **Prêmio de acesso**: 25% da receita média da divisão de cima. O técnico não é demitido na temporada seguinte ao acesso.
+- **Reforço de acesso**: quem sobe recebe 25% da receita média da divisão de cima e pode inscrever **2 importados a mais** na primeira temporada. O técnico não é demitido na temporada seguinte ao acesso. Vale para as três ligas com acesso (Brasil, Alemanha, Áustria).
 - Dos 56 times, 44 já existiam e 12 são novos (Blumenau, Cascavel, Chapecó, Uberlândia, São José dos Campos, Sorocaba, Petrolina, Mossoró, Feira de Santana, Rio Branco, Sinop e Anápolis). Os 12 nomes novos **ainda não passaram pela checagem**: estão listados em `data/checagem-de-nomes.md`.
 
 ## 3. Jogador
@@ -145,7 +145,7 @@ A tela de escalação mostra os 24 titulares por grupo. **Melhor escalação** r
 | Ataque | Terrestre · Equilibrado · Aéreo | 35%, 52% ou 68% das séries são de passe |
 | Ritmo | Gastar relógio · Normal · Acelerado | cada série gasta ×1,25, ×1,00 ou ×0,80 do tempo |
 | 4ª descida | Conservador · Normal · Agressivo | arrisca em 10%, 30% ou 60% das vezes entre o meio-campo e a jarda 37 |
-| Defesa | Fechar a corrida · Equilibrada · Fechar o passe · Blitz | ×1,08 no setor priorizado e ×0,92 no outro; blitz: passe ×1,12, corrida ×0,97 e 35% mais jogadas longas sofridas no passe |
+| Defesa | Fechar a corrida · Equilibrada · Fechar o passe · Blitz | ×1,14 no setor priorizado e ×0,88 no outro; blitz: passe ×1,12, corrida ×0,97 e 35% mais jogadas longas sofridas no passe |
 
 Ajustes permitidos antes do jogo e no intervalo. Trocar um titular lesionado é automático, com aviso.
 
@@ -162,14 +162,28 @@ Ajustes permitidos antes do jogo e no intervalo. Trocar um titular lesionado é 
 | Defesa | Contra ataque equilibrado | Contra terrestre | Contra aéreo |
 |---|---|---|---|
 | Equilibrada | 50,0% | 50,9% | 48,6% |
-| Fechar a corrida | 49,3% | **53,4%** | 45,8% |
-| Fechar o passe | 49,9% | 48,4% | **51,4%** |
+| Fechar a corrida | 49,9% | **55,7%** | 44,6% |
+| Fechar o passe | 50,7% | 47,2% | **53,9%** |
 | Blitz | 50,0% | 50,2% | 50,0% |
 
 - **4ª descida**: conservador 49,3%, normal 50,0%, agressivo 51,2%.
 - **Ritmo**: quase neutro entre times iguais. O time 4 pontos mais forte vence 59,7% gastando relógio e 60,9% acelerando; o mais fraco, 39,3% e 38,3%. Ou seja, o favorito quer mais posses e o azarão, menos.
 
-(Tabelas refeitas depois da recalibragem do motor; as conclusões não mudaram.)
+(Tabelas refeitas depois da recalibragem do motor. O efeito de fechar um setor subiu de ×1,08/×0,92 para ×1,14/×0,88, para a leitura do adversário pesar mais.)
+
+### Quanto vale o plano de jogo
+
+**Simulado em 10/12/2026** com `tools/calibragem/decisoes_gridiron.py`: um time escolhe o melhor plano (ataque, defesa e 4ª descida) para cada adversário, conhecendo o elenco e o estilo dele, contra a regra da IA (ataque pelo ponto forte do próprio elenco, defesa pelo ponto forte do adversário, seguida em 70% dos jogos).
+
+| Time | Regra da IA vence | Melhor plano vence | Vale o mesmo que |
+|---|---|---|---|
+| Mediano | 51,6% | 55,0% | +1,6% de Força |
+| 4 pontos mais forte | 60,8% | 63,4% | +1,4% |
+| 4 pontos mais fraco | 40,8% | 43,1% | +1,1% |
+
+Com o efeito antigo da defesa (×1,08) eram +0,7% a +1,3%. **No gridiron o plano de jogo vale cerca de +1,5%**, menos que a tática do futebol (+2,3% a +3,0%), porque a regra da IA já lê bem o adversário. O resto da vantagem do jogador vem do draft, do teto e do elenco, que não foram medidos em separado. Nas tabelas de carreira (seção 8), a linha realista para um bom jogador fica entre +0% e +3%.
+
+Limite conhecido: a 4ª descida agressiva entrou em quase todos os melhores planos.
 
 Nenhuma opção domina: cada uma rende quando combina com o elenco ou com o que o adversário faz. Para chegar aqui, o passe ganhou mais jogadas longas (12,5% contra 5% da corrida; antes eram 9% iguais, e o jogo terrestre vencia sempre) e a blitz ficou menos arriscada.
 
@@ -268,7 +282,16 @@ Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar
 - **Peneira** (demais ligas): 5 calouros locais por temporada, como os juvenis do futebol.
 - **Lesões**: mais frequentes que no futebol (0,9 por time por jogo, a maioria de 1–2 semanas).
 - **Calendário**: um jogo por semana, uma semana de folga por time nas ligas com 12 jogos ou mais.
-- **Finanças**: mesmo módulo. Nas ligas de fora dos EUA os orçamentos são pequenos, o público é de 500 a 8.000 pessoas e o patrocínio pesa mais que a bilheteria.
+- **Finanças**: mesmo módulo do futebol, com caixa semanal. A receita da temporada (seção 8: folha padrão do prestígio com 15% de folga, dividida por 0,62) se divide assim:
+
+  | Fonte | Liga Nacional e Primavera | Demais ligas | Quando entra |
+  |---|---|---|---|
+  | TV e cota da liga | 55% | 10% | parcelas iguais, toda semana da temporada |
+  | Patrocínio | 20% | 50% | parcelas iguais, toda semana |
+  | Bilheteria | 20% | 30% | só em jogo em casa; varia ±25% com a fase do time e o adversário |
+  | Prêmios e playoffs | 5% | 10% | ao fim de cada fase |
+
+  Salários saem toda semana da temporada (folha anual ÷ semanas). Custos operacionais: 30% da receita, em parcelas semanais. Fora dos EUA o público é de 500 a 8.000 pessoas. A divisão é uma proposta: o total por temporada é o que foi simulado; o detalhe semanal ainda não.
 - **Entressafra**: aposentadorias → evolução → renovações → draft ou peneira → mercado livre → convites para o técnico.
 
 ## 7. Reaproveitamento do motor
@@ -360,7 +383,7 @@ Finanças: folha média de 65% da receita e nenhum dos 120 times com saldo acumu
 
 **Lesões nas cinco ligas: simuladas.** Mesma regra da Liga Nacional (3,75% por titular por jogo), cerca de 1 lesão de titular por time por jogo. O efeito apareceu onde se esperava: mais campeões diferentes (Alemanha de 13 para 15, Áustria de 8 para 10, Brasil de 13 para 17) e menos vezes em que a melhor campanha leva o título. Nenhuma liga se desorganizou.
 
-**Superliga Brasil com três divisões.** O problema antigo (o melhor time vencia 89% dos jogos e o pior, 6%) vinha das conferências de sete times com Forças muito distantes. Com 16 times em duas conferências, faixa mais estreita e 10 jogos, ficou em 83% e 15%, igual às outras ligas. Ponto fraco que sobrou: o recém-promovido cai de volta em cerca de metade das vezes (48%, 48%, 59% e 48% em quatro sementes; 24% na Alemanha, 7% a 24% na Áustria).
+**Superliga Brasil com três divisões.** O problema antigo (o melhor time vencia 89% dos jogos e o pior, 6%) vinha das conferências de sete times com Forças muito distantes. Com 16 times em duas conferências, faixa mais estreita e 10 jogos, ficou em 83% e 15%, igual às outras ligas. O recém-promovido caía de volta em metade das vezes (48%, 48%, 59% e 48% em quatro sementes); com os **2 importados extras no primeiro ano**, cai em 38%, 31%, 45% e 34% (Alemanha: 10% a 28%).
 
 **Freios de dinastia** (títulos do maior vencedor em 30 temporadas, média de 4 sementes):
 
@@ -402,6 +425,8 @@ Regras: no fim da temporada, as vagas são preenchidas de cima para baixo. Com 8
 | Prêmio de acesso de 100% da receita (era 25%) | 16 de 20, temporada 11 | 8 | ajuda um pouco |
 | **Faixas com sobreposição 48–56 / 44–52 / 38–46 (adotado)** | **16 de 20, temporada 8** | **9** | melhor opção |
 | As três juntas | 15 de 20, temporada 11 | 8 | não soma |
+| **Faixas com sobreposição + 2 importados extras para quem sobe (adotado)** | **19 de 20, temporada 7** | **11** | melhor resultado |
+| Técnico leva mais reputação ao subir de liga (aceitando convites) | — | — | não acelera: Liga Nacional em 8 de 20, temporada 16 |
 | Convite de até 3 degraus acima (aceitando convites) | — | — | não acelera: Liga Nacional em 10 de 20, temporada 17 |
 
 Leitura:
@@ -413,8 +438,8 @@ Leitura:
 
 **Pontos abertos para a segunda conferência:**
 
-1. **Recém-promovido no Brasil ainda cai em metade das vezes.** Próximo teste: prêmio de acesso em Força (dois importados extras no primeiro ano), em vez de dinheiro.
-2. **A Liga Nacional chega tarde** (temporada 17 a 20). Convite de três degraus não resolveu. Falta testar: a reputação não voltar a 45 a cada mudança de liga, ou reduzir a escada a quatro degraus.
-3. **Quanto valem as decisões do jogador no gridiron**: no futebol foi medido (+3,5% a +4%); aqui só o equilíbrio do plano de jogo foi medido, não a soma. As linhas de +3% e +6% são hipóteses.
-4. Bilheteria e patrocínio do gridiron estão resumidos numa receita única por prestígio; falta o detalhe semanal que o futebol tem.
-5. Conferir os 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).
+1. **A Liga Nacional chega tarde** (temporada 16 a 20) e só para cerca de metade das boas carreiras. Convite de três degraus e reputação levada de uma liga à outra não resolveram. Resta decidir: aceitar (é o fim de uma escada de seis ligas) ou reduzir a escada a quatro degraus.
+2. Recém-promovido no Brasil ainda cai em cerca de um terço das vezes.
+3. As tabelas de carreira acima foram rodadas antes do reforço de 2 importados (exceto a linha indicada) e antes do efeito maior da defesa.
+4. Valor do draft e do teto nas mãos do jogador: não medido.
+5. Busca individual dos 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).

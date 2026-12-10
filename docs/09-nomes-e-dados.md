@@ -53,6 +53,16 @@ Colunas: `liga;divisao;grupo;nome;cidade;cor1;cor2`
 | AT | Liga Austríaca 1 e 2 | 8 + 8 |
 | BR | Superliga Brasil D1, D2 e D3 | 16 + 16 + 24 |
 
+### `data/futebol-classico.csv` (160 times)
+
+Clubes do Modo Clássico, gerados por `tools/dados/gerar_classico.py` a partir de `futebol-times.csv` (cota por país do doc 03, seção 7). Colunas: `divisao;ordem;nome;cidade;pais;cor1;cor2`. O jogo de 4 divisões usa as divisões 1 a 4; o de 8, todas. Não editar à mão: mudar o CSV de origem ou a cota e gerar de novo.
+
+Composição atual: 1ª a 3ª divisão bem misturadas (Brasil 3 a 4, Inglaterra, Espanha, Itália e Alemanha 3 a 4 cada, Argentina e Portugal 1 a 2); a 4ª tem 10 brasileiros e os times de Uruguai, Chile e Colômbia; a 8ª tem 18 brasileiros. Se a mistura das divisões de baixo incomodar, ajustar a cota.
+
+### `data/textos/pt-BR.json`
+
+Textos-semente do jogo: manchetes, relato da rodada (futebol e gridiron), recados do auxiliar, frases da diretoria, estados vazios, confirmações e rótulos. Cada chave tem uma lista de variações com marcadores (`{time}`, `{jogador}`, `{placar}`…). Na Fase 2 vira `src/i18n/pt-BR`.
+
 ### Regras dos dois arquivos
 
 - Separador ponto e vírgula, UTF-8, uma linha por time.
@@ -77,7 +87,20 @@ O elenco é gerado em volta dessa média, com desvio de ±6 e um ou dois jogador
 - Listas necessárias (mínimo de 150 prenomes e 250 sobrenomes cada): brasileiro, português, espanhol/hispano-americano, inglês/norte-americano, italiano, alemão/austríaco, e uma lista menor para tcheco, húngaro e eslovaco.
 - No Brasil, 35% dos jogadores usam **apelido** de uma lista própria (uma palavra, ao estilo "Dudu", "Tico", "Chicão"), sem repetir no mesmo clube.
 - Nacionalidade: 85% do país da liga, 15% de países vizinhos ou com tradição de exportar jogadores. No gridiron fora dos EUA, os importados são norte-americanos.
-- Arquivos: `data/nomes/<nacionalidade>-prenomes.txt` e `-sobrenomes.txt`, um nome por linha. Criar na Fase 1.
+- Arquivos: `data/nomes/<nacionalidade>-prenomes.txt` e `-sobrenomes.txt`, um nome por linha. **Criados em 10/12/2026**:
+
+  | Lista | Prenomes | Sobrenomes |
+  |---|---|---|
+  | brasileiro | 180 | 271 (mais 136 apelidos em `brasileiro-apelidos.txt`) |
+  | portugues | 153 | 251 |
+  | espanhol (hispano-americano) | 169 | 255 |
+  | ingles (inglês e norte-americano) | 212 | 280 |
+  | italiano | 162 | 256 |
+  | alemao (alemão e austríaco) | 170 | 254 |
+  | centro-europeu (tcheco, húngaro, eslovaco) | 77 | 85 |
+
+- **Combinações bloqueadas**: `data/nomes/bloqueados.txt` lista pares de prenome e sobrenome que coincidem com atletas conhecidos. O gerador sorteia de novo quando cai num deles. A lista inicial foi feita de memória e deve crescer na segunda conferência. Apelidos e prenomes muito ligados a um atleta específico ficaram fora das listas.
+- Os nomes são só masculinos, como os elencos do jogo.
 
 ## 5. Nomes das competições
 

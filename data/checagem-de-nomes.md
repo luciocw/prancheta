@@ -94,22 +94,24 @@ Nomes puramente geográficos (cidade, bairro, rio, região) foram mantidos mesmo
 
 ## Superliga Brasil ampliada (10/12/2026): 12 times novos
 
-A Superliga passou a ter três divisões e 56 times (doc 04, seção 2). Os 12 nomes abaixo foram criados nessa ampliação e passaram só pela primeira conferência, feita de memória, sem busca individual. **Prioridade na segunda conferência.**
+A Superliga passou a ter três divisões e 56 times (doc 04, seção 2). Os 12 nomes abaixo foram criados nessa ampliação e já passaram por uma busca na web por cidade (abaixo). Falta a busca individual.
 
-| Nome | Primeira conferência |
+| Nome | Conferência (10/12/2026, com busca na web) |
 |---|---|
-| Blumenau Lúpulos | sem conflito conhecido |
-| Cascavel Colonos | sem conflito conhecido |
-| Chapecó Desbravadores | sem conflito conhecido |
-| Uberlândia Tamanduás | trocado: a primeira ideia, "Lobos-Guará", ficava perto demais de um time real de futebol americano da cidade |
-| São José dos Campos Aviadores | sem conflito conhecido; conferir apelidos de times da cidade ligados à aviação |
-| Sorocaba Ferroviários | conferir contra clubes de futebol de origem ferroviária do interior paulista |
-| Petrolina Barqueiros | sem conflito conhecido |
-| Mossoró Salineiros | sem conflito conhecido |
-| Feira de Santana Feirantes | sem conflito conhecido |
-| Rio Branco Seringueiros | sem conflito conhecido |
-| Sinop Graneleiros | sem conflito conhecido |
-| Anápolis Cavaleiros | sem conflito conhecido |
+| Blumenau Lúpulos | sem conflito encontrado |
+| Cascavel Colonos | sem conflito; o time real da cidade usa outro apelido |
+| Chapecó Desbravadores | sem conflito encontrado |
+| Uberlândia Tamanduás | trocado: a primeira ideia, "Lobos-Guará", colidia com o time real da cidade, confirmado na busca |
+| São José dos Campos Aviadores | sem conflito encontrado; reconferir apelidos ligados à aviação |
+| Sorocaba Ferroviários | sem conflito; o time real da cidade usa outro apelido. Reconferir contra clubes de futebol de origem ferroviária |
+| Petrolina Barqueiros | sem conflito; o time real da cidade usa outro apelido |
+| Mossoró Salineiros | sem conflito; o time real da cidade usa outro apelido |
+| Feira de Santana Feirantes | sem conflito; o time real da cidade usa outro apelido |
+| Rio Branco Seringueiros | sem conflito encontrado |
+| Sinop Graneleiros | sem conflito; o time real da cidade usa outro apelido |
+| Anápolis Pequis | trocado: "Cavaleiros" ficava perto do nome de um time real de Feira de Santana |
+
+A busca foi por cidade, em duas consultas amplas, não nome a nome. A busca individual continua no roteiro da segunda conferência.
 
 Os 44 times que já existiam foram só redistribuídos entre as divisões e conferências; os nomes não mudaram.
 

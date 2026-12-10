@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250" role="img" aria-label="Prancheta">
+<title>Prancheta</title>
+<g transform="translate(30.0 0.0)" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3.0" y="17.0" width="184.0" height="230.0" rx="22.0" fill="none" stroke="#1B1B1F" stroke-width="6.0"/>
+  <rect x="21.0" y="45.0" width="148.0" height="186.0" rx="6.0" fill="none" stroke="#1B1B1F" stroke-width="4.0"/>
+  <rect x="58.0" y="3.0" width="74.0" height="40.0" rx="10.0" fill="none" stroke="#1B1B1F" stroke-width="6.0"/>
+  <circle cx="95.0" cy="21.0" r="7.0" fill="none" stroke="#1B1B1F" stroke-width="4.0"/>
+  <g stroke="#1B1B1F" stroke-width="13.0"><line x1="43.0" y1="175.0" x2="75.0" y2="207.0"/><line x1="75.0" y1="175.0" x2="43.0" y2="207.0"/></g>
+  <circle cx="131.0" cy="91.0" r="19.0" fill="none" stroke="#1B1B1F" stroke-width="13.0"/>
+  <path d="M75.0 165.0 C 83.0 129.0, 95.0 115.0, 111.0 109.0" fill="none" stroke="#1B1B1F" stroke-width="7.0" stroke-dasharray="3.0 15.0"/>
+  <path d="M98.0 107.0 L113.0 107.0 L106.0 120.0" fill="none" stroke="#1B1B1F" stroke-width="7.0"/>
+</g>
+</svg>

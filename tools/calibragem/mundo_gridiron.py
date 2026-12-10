@@ -22,6 +22,9 @@ PESO = eg.G["peso_sal"]
 FAIXAS_BR = [tuple(int(x) for x in f.split("-")) for f in os.environ.get("FAIXAS_BR", "48-56,44-52,38-46").split(",")]
 ACESSOS_D3 = int(os.environ.get("ACESSOS_D3", "2"))           # times que sobem da D3 para a D2 do Brasil
 CONVITE_DEGRAUS = int(os.environ.get("CONVITE_DEGRAUS", "2"))  # de quantos degraus abaixo pode vir o técnico convidado
+IMP_ACESSO = int(os.environ.get("IMP_ACESSO", "2"))             # importados extras para o recém-promovido no primeiro ano (adotado: 2)
+REP_LEVA = float(os.environ.get("REP_LEVA", "0.3"))             # fração da reputação acima de 58 que o técnico leva ao subir de liga
+REP_BASE = float(os.environ.get("REP_BASE", "45"))              # reputação de chegada na liga nova
 HABS = tuple(float(x) for x in os.environ.get("HABS", "0,0.03,0.06").split(","))
 
 M = dict(
@@ -94,7 +97,8 @@ def contratar_importados(rng, t):
     liga, div = t["liga"], t["div"]
     t["elenco"] = [j for j in t["elenco"] if not j["imp"]]
     impacto = {"QB": 3.0, "OL": 1.0, "DL": 1.2, "WR": 1.0, "DB": 1.1, "LB": 0.8, "RB": 0.8, "TE": 0.4}
-    for _ in range(liga["imp"] if div == 0 else (max(1, liga["imp"] // 2) if div == 1 else 1)):
+    extra = IMP_ACESSO if t.get("recem") else 0                       # reforço de acesso: importados extras no primeiro ano na divisão
+    for _ in range((liga["imp"] if div == 0 else (max(1, liga["imp"] // 2) if div == 1 else 1)) + extra):
         melhor, quem = 0.0, None
         for pos, w in impacto.items():
             cand = gerar_importado(rng, liga, div, pos)
@@ -353,7 +357,7 @@ def escada(rng, ligas, nacional, humano, stats):
             continue
         if cands and rng.random() < M["convite_prob"]:
             c = max(cands, key=lambda c: c["rep"])
-            t.update(rep=45 + (c["rep"] - M["convite_rep"]) * 0.3, hab=c["hab"], humano=c["humano"], ruins=0)
+            t.update(rep=REP_BASE + (c["rep"] - M["convite_rep"]) * REP_LEVA, hab=c["hab"], humano=c["humano"], ruins=0)
             if c["humano"]:
                 humano["time"] = t; humano["clubes"] += 1; humano["nivel_max"] = max(humano["nivel_max"], nv)
             c.update(hab=0.0, humano=False, vaga=True, rep=50)

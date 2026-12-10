@@ -132,6 +132,7 @@ Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, m
 - **Lesão**: 0,0010 por minuto por time, mais chance com condição abaixo de 60%. Fora de 1 a 8 semanas.
 - **Suspensão**: vermelho dá 1 jogo; a cada 3 amarelos na competição, 1 jogo.
 - **Condição**: quem joga perde 10–14 pontos; todos recuperam 11 por semana (seção 6).
+- **Cansaço em campo**: a partir dos 60 minutos, cada titular que continua em campo rende 10% menos. Quem entra rende 100% da própria Força. É o que dá valor às substituições e ao banco (simulação abaixo).
 - **Prorrogação e pênaltis**: só em mata-mata. Disputa de pênaltis com 5 cobranças e alternadas, 76% de conversão ajustada pela Força do batedor e do goleiro.
 
 ### 4.4 Calibragem
@@ -162,8 +163,20 @@ O que mudou em relação à primeira versão do plano: expoentes maiores na poss
 1. Reproduzir as métricas acima com o motor real, que tem elencos com Forças diferentes por jogador, condição, moral e substituições. O protótipo usa uma Força única por time.
 2. **Domínio do 3-5-2: corrigido.** O meio-campo de cinco passou a render 1,02 em vez de 1,05 (e o de seis, 1,04). A escolha de formação agora se divide entre 3-4-3, 4-4-2 e 3-5-2. Conferir com elencos reais, em que nem todo time tem três bons zagueiros.
 3. Medir o efeito de lesões e expulsões no resultado, que o protótipo trata de forma simplificada.
-4. O motor não tem cansaço dentro da partida, e por isso mexer no intervalo quase não rende (seção 7). Avaliar na Fase 4 um cansaço simples no segundo tempo para dar valor às substituições.
+4. **Cansaço em campo: definido e simulado** (seção 4.4b). Falta reproduzir no motor real, com Força e condição por jogador.
 5. Finanças, mercado, evolução, copa, condição e lesões foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
+
+### 4.4b Cansaço e substituições
+
+**Simulado em 10/12/2026** com `tools/calibragem/cansaco_futebol.py` (80.000 jogos por célula; o adversário faz 3 trocas aos 60 minutos com reservas 4 pontos mais fracos). Diferença em pontos numa temporada de 30 rodadas, contra fazer 3 trocas:
+
+| Banco | Sem trocas | 5 trocas |
+|---|---|---|
+| Forte (reservas 2 pontos abaixo dos titulares) | −1,2 | +0,9 |
+| Médio (4 abaixo) | −0,5 | +0,3 |
+| Fraco (8 abaixo) | −0,2 | −0,5 |
+
+Com cansaço de 6% o efeito some (menos de 0,7 ponto em qualquer caso); com 10% a troca certa vale de 0,3 a 1,2 ponto por temporada e **depende do banco**: quem tem reservas boas deve trocar cinco, quem tem banco fraco deve trocar pouco. Era o que faltava para o intervalo ter uma decisão de verdade. A IA troca os 3 titulares de menor condição aos 60 minutos.
 
 ### 4.5 Simulação rápida
 
@@ -372,7 +385,8 @@ Medido com `tatica_futebol.py` (tática), `intervalo_futebol.py` (intervalo) e `
 | Formação e postura a cada jogo, conhecendo o estilo do adversário | **+2,3% a +3,0%** de Força (+2,6 a +3,1 pontos em 30 rodadas) | favorito +3,0%, meio de tabela +2,3%, ameaçado +2,6% |
 | Rodízio do elenco (poupar titulares cansados no meio de semana) | +0,4% (+0,45 ponto) | prestígio do clube +1,1 em 15 temporadas |
 | Mercado agressivo (gastar o caixa em reforços) | +0,7% (+0,83 ponto) | prestígio +1,2, mas 20 vezes mais temporadas no vermelho |
-| Mexer na postura no intervalo conforme o placar | cerca de 0 (+0,1 ponto na melhor regra) | o motor não tem cansaço em campo |
+| Mexer na postura no intervalo conforme o placar | cerca de 0 (+0,1 ponto na melhor regra) | a postura certa não depende do placar |
+| Substituições, com a regra de cansaço (seção 4.4b) | +0,3% a +1% (0,3 a 1,2 ponto) | depende da qualidade do banco |
 | **Soma** | **+3,5% a +4%** | |
 
 Como a tática chegou a esse valor:
@@ -397,22 +411,22 @@ Começando no 8º clube da Série D, 20 temporadas, **20 carreiras por linha** (
 | Aceita convites | +1,5% | 5 de 20, temporada 10 | 3 | 0 | Série C e entre C e B |
 | Aceita convites | +3% | 8 de 20, temporada 10 | 6, temporada 12 | 2 | entre C e B, depois Série B |
 | Aceita convites | +6% | 18 de 20, temporada 8 | 11, temporada 13 | 8 | Série A e Série A |
-| **Fiel ao clube** | **+4%** (soma medida das decisões) | 8 de 20, temporada 13 | 2, temporada 18 | 3 | Série C e Série B |
-| **Aceita convites** | **+4%** | 15 de 20, temporada 10 | 10, temporada 15 | 5 | entre C e B, depois quase Série A |
+| **Fiel ao clube** | **+4%** (soma medida das decisões) | 10 de 20, temporada 15 | 1 | 1 | Série C e Série B |
+| **Aceita convites** | **+4%** | 15 de 20, temporada 10 | 7, temporada 12 | 3 | Série B e entre B e A |
 
 Leitura:
 
-- **Com as decisões valendo cerca de +4%, a carreira funciona**: quem aceita convites chega a uma primeira divisão de elite em 15 de 20 carreiras, por volta da 10ª temporada, e metade ganha um título de elite em 20 temporadas.
-- Ficar no mesmo clube é o desafio longo: 8 de 20 chegam à elite, na 13ª temporada.
+- **Com as decisões valendo cerca de +4%, a carreira funciona**: quem aceita convites chega a uma primeira divisão de elite em 15 de 20 carreiras, por volta da 10ª temporada, e um terço ganha um título de elite em 20 temporadas. (Linhas de +4% refeitas com a tática final.)
+- Ficar no mesmo clube é o desafio longo: 10 de 20 chegam à elite, na 15ª temporada.
 - Sem acertar nada acima da IA (+0%), o jogador fica entre a Série D e a C. O jogo não dá a subida de graça.
 - Aumentar o efeito da reputação de 6% para 9% não mudou o quadro; o que pesa são as decisões.
 
 **Pontos abertos para a segunda conferência:**
 
 1. Reproduzir o valor de cada decisão com o motor real e um jogador de verdade. O +4% é a soma de medições separadas; elas podem não se somar por inteiro.
-2. As carreiras com +4% foram simuladas antes do último ajuste da tática; a soma medida agora é +3,5% a +4%.
+2. As linhas de +0% a +6% (sem negrito) foram simuladas antes do último ajuste da tática; as de +4% já usam os valores finais.
 3. A reputação média do mundo estabiliza em torno de 65, não de 50; o efeito médio do técnico é +3,6%, não zero.
-4. Substituições no intervalo não rendem nada hoje (seção 4.4, ponto 4).
+4. Substituições: regra de cansaço definida (seção 4.4b); medir no motor real.
 
 ### A escada do futebol
 
@@ -438,6 +452,21 @@ Quem começa em outro país entra na última divisão daquele país, no degrau c
 ## 8. Vários técnicos no mesmo aparelho
 
 Até 4 humanos. Antes de cada rodada, o jogo passa por cada técnico para a escalação ("Passe o aparelho para Fulano"). A rodada ao vivo é uma só, com os jogos de todos destacados. No intervalo, cada um ajusta o seu.
+
+Regras para os casos que geram dúvida:
+
+| Situação | Regra |
+|---|---|
+| Ordem | Fixa durante a temporada, na ordem de cadastro. A cada rodada, quem começou passa para o fim da fila |
+| Dois humanos se enfrentam | Cada um escala sem ver a escalação do outro; o estilo do adversário aparece como "Técnico humano" |
+| Humanos em divisões diferentes | A rodada ao vivo mostra uma divisão por vez, começando pela mais baixa; o relógio é o mesmo |
+| Copa no meio de semana | Só passam pela escalação os técnicos que ainda estão na copa |
+| Pausa durante a rodada | Qualquer técnico pode pedir; só ele mexe no time, os outros esperam |
+| Mercado | Propostas entre humanos são resolvidas na vez de quem recebe; leilão não existe |
+| Um humano é demitido | Recebe as ofertas de clubes na própria vez; se recusar todas, fica uma rodada sem time e escolhe de novo |
+| Um humano desiste | O time passa para um técnico da IA; o save continua |
+| Modo Clássico e gridiron | Mesmas regras. No gridiron, a passagem acontece também antes do draft, na ordem das escolhas |
+| Convites | Dois humanos nunca recebem convite do mesmo clube na mesma virada de temporada |
 
 ## 9. Fim de temporada
 

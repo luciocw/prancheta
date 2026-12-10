@@ -3,6 +3,7 @@
 Uso: python3 planos_gridiron.py [semente]
 Cada linha: time A com a opção indicada contra time B no plano padrão, campo neutro, 100.000 jogos.
 """
+import os
 import random
 import sys
 
@@ -10,6 +11,8 @@ import nucleo
 
 N = 100_000
 EQUIL = dict(PASSE=80, CORRIDA=80, DEF_PASSE=80, DEF_CORR=80, K=80, P=80)
+# efeito de fechar um setor: (setor priorizado, o outro). Variável de ambiente FECHA="1.14,0.88" para testar
+FECHA = tuple(float(x) for x in os.environ.get("FECHA", "1.14,0.88").split(","))
 PADRAO = nucleo.PLANO_PADRAO          # passe 52%, arrisca 4ª em 30%, relógio 1,0, longa sofrida 1,0
 
 
@@ -23,8 +26,8 @@ def vence(rng, ua, ub, pa=PADRAO, pb=PADRAO):
 
 def defesa(u, modo):
     u = dict(u)
-    if modo == "corrida": u["DEF_CORR"] *= 1.08; u["DEF_PASSE"] *= 0.92
-    if modo == "passe": u["DEF_PASSE"] *= 1.08; u["DEF_CORR"] *= 0.92
+    if modo == "corrida": u["DEF_CORR"] *= FECHA[0]; u["DEF_PASSE"] *= FECHA[1]
+    if modo == "passe": u["DEF_PASSE"] *= FECHA[0]; u["DEF_CORR"] *= FECHA[1]
     if modo == "blitz": u["DEF_PASSE"] *= 1.12; u["DEF_CORR"] *= 0.97
     return u
 

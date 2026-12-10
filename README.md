@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/logo-conceito.svg" alt="Prancheta" width="560">
+  <img src="brand/banner-readme.svg" alt="Prancheta: você escala, a rodada decide" width="100%">
 </p>
 
 # Prancheta
@@ -51,6 +51,10 @@ tools/         protótipo em Python que simula e calibra os motores de partida
 | [`data/futebol-times.csv`](data/futebol-times.csv) | 292 times de 10 países, com cidade e cores |
 | [`data/futebol-americano-times.csv`](data/futebol-americano-times.csv) | 152 times de 6 ligas, com conferência, cidade e cores |
 
+| [`data/futebol-classico.csv`](data/futebol-classico.csv) | 160 clubes do Modo Clássico em 8 divisões de 20 (gerado) |
+| [`data/nomes/`](data/nomes) | Listas de prenomes e sobrenomes por nacionalidade, apelidos e combinações bloqueadas |
+| [`data/textos/pt-BR.json`](data/textos/pt-BR.json) | Textos-semente: manchetes, relato da rodada, recados e frases da diretoria |
+| [`brand/`](brand) | Logo, ícone, banner e demais peças em SVG (geradas por `tools/marca/gerar_marca.py`) |
 | [`data/checagem-de-nomes.md`](data/checagem-de-nomes.md) | Registro da conferência dos nomes: 62 trocas e roteiro da segunda conferência |
 
 Dentro de cada divisão, a ordem das linhas é a ordem de força.
@@ -73,6 +77,8 @@ python3 classico_futebol.py carreira 4 # carreira no Modo Clássico
 python3 intervalo_futebol.py           # quanto vale mexer na postura no intervalo
 python3 tatica_futebol.py              # quanto vale escolher bem a formação e a postura
 python3 planos_gridiron.py             # equilíbrio do plano de jogo do futebol americano
+python3 decisoes_gridiron.py           # quanto vale escolher bem o plano de jogo
+python3 cansaco_futebol.py             # cansaço em campo e valor das substituições
 python3 mundo_gridiron.py              # seis ligas com elenco, importados e finanças
 python3 mundo_gridiron.py freio        # compara freios de dinastia
 python3 mundo_gridiron.py carreira     # técnico humano da Superliga Brasil D3 à Liga Nacional
