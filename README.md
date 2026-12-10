@@ -17,7 +17,7 @@ Todos os times, jogadores e competições são fictícios, e o jogo traz um edit
 
 ## Situação do projeto
 
-**Fase 1 (motor de liga) concluída.** O motor de partida e de liga do futebol está calibrado (`npm run calibrar`), e o Laboratório do motor, na abertura, simula uma temporada das quatro divisões do Brasil. O jogo jogável chega na Fase 2 do [roteiro](docs/08-roteiro.md).
+**Fase 2 (jogo jogável) concluída.** Dá para jogar o futebol no Brasil: novo jogo com sorteio ou escolha livre do clube, Escritório, Elenco com formação, postura e trocas, **rodada ao vivo** com relógio, velocidades, intervalo com substituições, pausa e classificação ao vivo, Tabela com artilharia, fim de temporada com acesso e rebaixamento, salvamento automático e três espaços manuais. Mercado, finanças e estádio chegam na Fase 3 do [roteiro](docs/08-roteiro.md). O Laboratório do motor continua na abertura.
 
 Endereço publicado: **https://luciocw.github.io/prancheta/**
 

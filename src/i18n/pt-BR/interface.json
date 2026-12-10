@@ -11,7 +11,8 @@
     "editor": "Editor de times",
     "opcoes": "Opções",
     "emBreve": "Em breve",
-    "laboratorio": "Laboratório do motor"
+    "laboratorio": "Laboratório do motor",
+    "saveInvalido": "Não deu para abrir este jogo salvo: o arquivo está danificado."
   },
   "divisao": {
     "BR": {
@@ -19,7 +20,8 @@
       "2": "Série B",
       "3": "Série C",
       "4": "Série D"
-    }
+    },
+    "generica": "Divisão {{n}}"
   },
   "tabela": {
     "posicao": "Pos.",
@@ -34,7 +36,14 @@
     "forca": "Força",
     "acesso": "Acesso",
     "rebaixamento": "Rebaixamento",
-    "legendaForca": "Força média dos titulares no início da temporada"
+    "legendaForca": "Força média dos titulares no início da temporada",
+    "aba": {
+      "liga": "Liga",
+      "artilharia": "Artilharia",
+      "outras": "Outras divisões"
+    },
+    "divisoes": "Divisões",
+    "semGols": "Ninguém marcou ainda."
   },
   "laboratorio": {
     "titulo": "Laboratório do motor",
@@ -46,5 +55,181 @@
     "golsPorJogo": "{{gols}} gols por jogo",
     "tempo": "Temporada simulada em {{ms}} ms",
     "divisao": "Divisão"
+  },
+  "comum": {
+    "voltar": "Voltar",
+    "carregando": "Carregando…"
+  },
+  "botao": {
+    "jogar": "JOGAR",
+    "melhorEscalacao": "Melhor escalação",
+    "segundoTempo": "Segundo tempo"
+  },
+  "pais": {
+    "BR": "Brasil"
+  },
+  "posicao": {
+    "G": "G",
+    "D": "D",
+    "M": "M",
+    "A": "A"
+  },
+  "postura": {
+    "retranca": "Retranca",
+    "equilibrada": "Equilibrada",
+    "ofensiva": "Ofensiva"
+  },
+  "objetivo": {
+    "titulo": "Objetivo: título",
+    "acesso": "Objetivo: acesso",
+    "meio": "Objetivo: meio da tabela",
+    "permanencia": "Objetivo: não cair"
+  },
+  "resultado": {
+    "V": "vitória",
+    "E": "empate",
+    "D": "derrota",
+    "letraV": "V",
+    "letraE": "E",
+    "letraD": "D"
+  },
+  "abas": {
+    "rotulo": "Seções do jogo",
+    "escritorio": "Escritório",
+    "elenco": "Elenco",
+    "tabela": "Tabela",
+    "mercado": "Mercado",
+    "clube": "Clube"
+  },
+  "layout": {
+    "temporada": "Temporada {{n}}",
+    "semana": "Sem {{n}}",
+    "fimDeTemporada": "Fim de temporada",
+    "escalacaoInvalida": "Tem jogador indisponível na escalação. Toque aqui para acertar o time."
+  },
+  "novo": {
+    "titulo": "Novo jogo",
+    "esporte": "Esporte",
+    "futebol": "Futebol",
+    "gridiron": "Futebol americano",
+    "modo": "Modo",
+    "mundo": "Mundo",
+    "classico": "Clássico",
+    "pais": "País",
+    "outrosPaises": "Outros países",
+    "nomeDoTecnico": "Seu nome de técnico",
+    "inicio": "Como começar",
+    "sorteio": "Sorteio",
+    "livre": "Escolha livre",
+    "explicaSorteio": "A sorte escolhe um clube da Série D. O caminho para cima é com você.",
+    "explicaLivre": "Você escolhe qualquer clube. A diretoria cobra de acordo com o tamanho dele.",
+    "escolhaOClube": "Escolha o clube",
+    "duracao": "Temporada",
+    "completa": "Completa",
+    "curta": "Curta",
+    "explicaCompleta": "Turno e returno: 30 rodadas.",
+    "explicaCurta": "Turno único: 15 rodadas.",
+    "comecar": "Começar",
+    "avisoAutomatico": "O jogo novo ocupa o salvamento automático. Para guardar o atual, salve num espaço na aba Clube antes."
+  },
+  "sorteio": {
+    "chamada": "Sorteando o seu clube…",
+    "chamadaLivre": "Seu novo clube",
+    "forca": "Força média: {{forca}}",
+    "diretoria": "Recado da diretoria",
+    "assumir": "Assumir o cargo"
+  },
+  "escritorio": {
+    "manchete": "Manchete",
+    "placar": "{{pro}} a {{contra}}",
+    "proximoJogo": "Próximo jogo",
+    "emCasa": "em casa",
+    "fora": "fora",
+    "posicao": "{{n}}º",
+    "forca": "Força {{n}}",
+    "semJogos": "Sem jogos ainda",
+    "tecnicoAdversario": "Técnico {{nome}}:",
+    "recados": "Recados",
+    "tabela": "Tabela ›",
+    "tecnico": "Técnico: {{nome}}"
+  },
+  "elenco": {
+    "formacao": "Formação",
+    "postura": "Postura",
+    "titulares": "Titulares",
+    "banco": "Banco ({{n}} de {{max}})",
+    "fora": "Fora da lista",
+    "campo": "Time em campo",
+    "condicao": "Condição {{valor}}%",
+    "idade": "{{n}}a",
+    "lesionado": "lesionado, {{n}} sem.",
+    "suspenso": "suspenso",
+    "pendurado": "pendurado",
+    "foraDePosicao": "(é {{posicao}})",
+    "dicaTroca": "Toque num jogador e depois em outro para trocar os dois.",
+    "dicaTrocaSegundo": "Agora toque em quem vai trocar de lugar com ele.",
+    "avisoIndisponiveis": "Não pode jogar: {{nomes}}. Troque antes de jogar.",
+    "avisoIncompleta": "A escalação está incompleta. Use Melhor escalação."
+  },
+  "rodada": {
+    "rodada": "Rodada {{n}}",
+    "velocidade": "Velocidade",
+    "pular": "Pular",
+    "pausa": "Pausa",
+    "intervalo": "Intervalo",
+    "fim": "Fim",
+    "fimDeJogo": "Fim de jogo",
+    "seuJogo": "Seu jogo",
+    "outrosJogos": "Outros jogos da divisão",
+    "classificacaoAoVivo": "Classificação ao vivo",
+    "anuncioGol": "Gol de {{nome}} aos {{minuto}}. {{casa}} a {{fora}}.",
+    "penalti": "pênalti",
+    "amarelo": "cartão amarelo",
+    "vermelho": "cartão vermelho",
+    "amarelado": "já tem amarelo",
+    "troca": "entra {{entra}}, sai {{sai}}",
+    "postura": "Postura",
+    "substituicoes": "Substituições: restam {{restantes}} de {{max}}",
+    "dicaSai": "Toque em quem sai.",
+    "dicaEntra": "Sai {{nome}}. Agora toque em quem entra.",
+    "emCampo": "Em campo",
+    "reservas": "Reservas",
+    "voltarAoJogo": "Voltar ao jogo",
+    "resumo": "Resumo do jogo",
+    "posse": "Posse de bola: {{casa}}% a {{fora}}%",
+    "concluir": "Concluir rodada"
+  },
+  "mercado": {
+    "emBreve": "O mercado abre na próxima versão: comprar, vender e propostas."
+  },
+  "clube": {
+    "carreira": "Carreira",
+    "reputacao": "reputação {{n}}",
+    "semHistorico": "Sua história começa nesta temporada.",
+    "linhaHistorico": "Temporada {{temporada}}: {{clube}}, {{posicao}}º na {{divisao}}",
+    "salvar": "Salvar jogo",
+    "explicaSalvar": "O jogo salva sozinho a cada rodada. Use um espaço para guardar uma cópia.",
+    "espaco": "Espaço {{n}}",
+    "salvoEm": "Salvo no espaço {{n}}.",
+    "emBreve": "Caixa, banco, estádio e estrutura chegam na próxima versão.",
+    "sair": "Sair para a abertura"
+  },
+  "carregar": {
+    "automatico": "Salvamento automático",
+    "espaco": "Espaço {{n}}",
+    "detalhe": "{{tecnico}} · temporada {{temporada}}, semana {{semana}}",
+    "abrir": "Abrir",
+    "apagar": "Apagar",
+    "confirmarApagar": "Sim, apagar"
+  },
+  "fim": {
+    "temporada": "Fim da temporada {{n}}",
+    "posicao": "{{posicao}}º lugar na {{divisao}}, {{pontos}} pontos",
+    "resumoDoPais": "Como ficou o país",
+    "campeao": "Campeão: {{nome}}",
+    "sobem": "Sobem: {{nomes}}",
+    "caem": "Caem: {{nomes}}",
+    "virarPagina": "Virar a página",
+    "proximaTemporada": "Começar a próxima temporada"
   }
 }

@@ -1,0 +1,107 @@
+.tela {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--gramado-escuro);
+  color: var(--papel);
+  padding: calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);
+}
+
+.conteudo {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.chamada {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.janela {
+  width: 120px;
+  overflow: hidden;
+  border: 3px solid var(--papel);
+  border-radius: var(--raio);
+  background: var(--gramado);
+  box-shadow: var(--sombra-impressa);
+}
+
+.bobina {
+  animation: girar 3.2s cubic-bezier(0.12, 0.6, 0.18, 1) forwards;
+}
+
+@keyframes girar {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--fim));
+  }
+}
+
+.casa {
+  display: grid;
+  place-items: center;
+}
+
+.escondida {
+  visibility: hidden;
+}
+
+.ficha {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  animation: surgir 0.4s ease-out;
+}
+
+.ficha p {
+  margin: 0;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.objetivo {
+  margin: 12px 0 16px;
+  padding: 12px;
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--tinta);
+  font-style: italic;
+  text-align: left;
+}
+
+.rotulo {
+  display: block;
+  font-family: var(--fonte-titulo);
+  font-style: normal;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  color: var(--tinta-suave);
+}

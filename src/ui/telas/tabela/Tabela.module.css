@@ -1,0 +1,27 @@
+.tela {
+  display: grid;
+  gap: 10px;
+}
+
+.artilharia {
+  margin: 0;
+  padding-left: 2.4em;
+}
+
+.artilharia li {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--divisoria);
+}
+
+.artilharia li {
+  display: list-item;
+}
+
+.artilharia li > span:first-child {
+  display: inline-block;
+  width: calc(100% - 3ch);
+}
+
+.eu {
+  font-weight: 700;
+}

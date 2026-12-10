@@ -1,0 +1,108 @@
+.jornal {
+  display: grid;
+  gap: 14px;
+}
+
+.manchete {
+  padding: 4px 0 10px;
+  border-bottom: 3px double var(--texto);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.875rem;
+  line-height: 1.05;
+}
+
+.confronto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.lado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.estilo {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--divisoria);
+  font-size: 0.9375rem;
+}
+
+.recados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recado {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--toque-minimo);
+  color: var(--texto);
+  text-decoration: none;
+  border-bottom: 1px solid var(--divisoria);
+}
+
+.miniTabela {
+  margin: 0;
+  padding-left: 2.2em;
+  font-size: 0.9375rem;
+}
+
+.miniTabela li {
+  padding: 2px 0;
+}
+
+.miniTabela li > span {
+  display: inline-flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.miniTabela li {
+  position: relative;
+}
+
+.miniTabela li span:first-child {
+  width: auto;
+}
+
+.miniTabela li span:last-child {
+  position: absolute;
+  right: 0;
+  width: auto;
+}
+
+.eu {
+  font-weight: 700;
+  background: var(--papel-claro);
+}
+
+.faixa {
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 1024px) {
+  .jornal {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .manchete,
+  .faixa {
+    grid-column: 1 / -1;
+  }
+}
