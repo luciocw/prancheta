@@ -83,26 +83,35 @@ O jogador dirige um time de um país. As ligas dos outros países rodam em simul
 
 ## 4. Calendário
 
-Temporada completa com 16 times por divisão: 30 rodadas de liga. As copas ocupam datas de meio de semana, intercaladas.
+Temporada completa com 16 times por divisão: 30 rodadas de liga, em 34 semanas. As copas ocupam datas de meio de semana. É o calendário usado nas simulações.
 
 | Semana | Fim de semana | Meio de semana |
 |---|---|---|
 | 1 | Supercopa | — |
-| 2–5 | Liga 1–4 | Copa Nacional fase 1 (sem. 3) |
-| 6–11 | Liga 5–10 | Continental grupos 1–3; Copa fase 2 |
-| 12–17 | Liga 11–16 | Continental grupos 4–6; Copa fase 3 |
-| 18–23 | Liga 17–22 | Continental quartas; Copa quartas |
-| 24–29 | Liga 23–28 | Continental semifinais; Copa semifinal |
-| 30–31 | Liga 29–30 | Final da Copa Nacional |
-| 32 | — | Final continental |
-| 33 | Taça Intercontinental | — |
-| 34 | Fim de temporada | — |
+| 2 | livre (pré-temporada) | — |
+| 3–32 | Liga, rodadas 1 a 30 | ver abaixo |
+| 33 | — | Final da Taça das Américas e da Copa dos Campeões |
+| 34 | Taça Intercontinental e fim de temporada | — |
+
+| Competição de meio de semana | Semanas |
+|---|---|
+| Copa Nacional (6 fases no Brasil; países com menos times entram nas fases seguintes) | 4, 9, 15, 21, 27 e final na 32 |
+| Continental principal, fase de grupos (6 rodadas) | 6, 8, 11, 13, 16, 18 |
+| Continental principal, quartas (ida e volta) | 20 e 23 |
+| Continental principal, semifinais (ida e volta) | 25 e 28 |
+| Continental principal, final | 33 |
+| Segundo escalão, oitavas (ida e volta) | 7 e 10 |
+| Segundo escalão, quartas | 12 e 14 |
+| Segundo escalão, semifinais | 17 e 19 |
+| Segundo escalão, final | 30 |
+
+Nenhum clube joga duas competições de meio de semana na mesma data: quem está na continental principal não está no segundo escalão, e as datas da Copa Nacional não coincidem com as continentais.
 
 Regras do gerador de calendário:
 
 - Algoritmo de rodízio (método do círculo) para turno e returno, com alternância de mando.
 - Nenhum time joga mais de duas vezes seguidas em casa ou fora, quando possível.
-- Ligas com 12 times (22 rodadas) começam na semana 10 para terminar junto, na semana 31.
+- Ligas com 12 times (22 rodadas) começam na semana 11 para terminar junto, na semana 32.
 - O calendário é o mesmo para todos os países, o que simplifica a simulação em paralelo.
 
 ## 5. Premiação (ordem de grandeza)
@@ -161,26 +170,26 @@ Decisão do dono do projeto: **4 divisões de 20 times** como padrão, com a op�
 | Divisões | 4 (80 clubes) ou 8 (160 clubes), todas com 20 times |
 | Liga | turno e returno, 38 rodadas |
 | Acesso e rebaixamento | 3 sobem e 3 caem entre divisões vizinhas |
-| Grande Copa | todos os clubes, jogo único, mando do time de divisão mais baixa; fase preliminar leva de 80 a 64 (ou de 160 a 128); final em campo neutro |
+| Grande Copa | todos os clubes, jogo único; mando do time de divisão mais baixa nas duas primeiras fases e sorteio depois, como na Copa Nacional; fase preliminar leva de 80 a 64 (ou de 160 a 128); final em campo neutro |
 | Calendário | 42 semanas; copa no meio de semana em 7 datas (8 com 8 divisões) |
 | Copas continentais | não existem neste modo |
-| Início clássico | sorteio de um time da última divisão |
+| Início padrão | sorteio de um time da última divisão |
 | Economia, mercado, carreira | as mesmas regras do Modo Mundo (doc 02) |
 
 Calendário do Modo Clássico (42 semanas):
 
-| Semanas | Fim de semana | Meio de semana (4 divisões) |
+| Semana | Fim de semana | Meio de semana |
 |---|---|---|
-| 1–38 | Liga, rodadas 1 a 38 | Grande Copa nas semanas 3 (preliminar), 8, 13, 18, 24 (quartas) e 30 (semifinais) |
-| 36 | Liga | Final da Grande Copa |
-| 39–41 | livres (datas de reserva) | — |
+| 1–2 | livres (pré-temporada) | — |
+| 3–40 | Liga, rodadas 1 a 38 | Grande Copa |
+| 41 | livre | — |
 | 42 | Fim de temporada | — |
 
-Com 8 divisões a copa tem uma fase a mais: semanas 2, 6, 10, 15, 20, 25, 31 e final na 37.
+Datas da Grande Copa com 4 divisões: semana 4 (preliminar, de 80 para 64), 9, 14, 19 (oitavas), 25 (quartas), 31 (semifinais) e 37 (final). Com 8 divisões há uma fase a mais: 3 (preliminar, de 160 para 128), 7, 11, 16, 21 (oitavas), 26 (quartas), 32 (semifinais) e 38 (final).
 
 Faixas de Força por divisão, **com sobreposição entre vizinhas**: 70–86 · 62–76 · 54–68 · 46–60 · 40–52 · 34–46 · 28–40 · 22–34. (A primeira versão tinha faixas separadas, 72–86 · 62–72 · 52–62 · 42–52; a subida ficava lenta demais. Ver "Opções testadas".) TV e prêmios da 1ª à 4ª seguem os das Séries A a D; da 5ª à 8ª, os da Série D multiplicados por 0,6 · 0,4 · 0,25 · 0,15.
 
-**Quais clubes entram** (proposta, escolhidos entre os 292 de `data/futebol-times.csv`, os de maior Força de cada país):
+**Quais clubes entram** (escolhidos entre os 292 de `data/futebol-times.csv`, os de maior Força de cada país; a lista pronta está em `data/futebol-classico.csv`):
 
 | Divisões | BR | EN | ES | IT | DE | AR | PT | UY | CL | CO | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -236,10 +245,10 @@ Leitura:
 
 **Pontos abertos para a segunda conferência:**
 
-1. Conferir a lista de clubes por país da proposta acima e a reescala de Força para as faixas novas.
+1. Conferir a mistura de países por divisão em `data/futebol-classico.csv` (a 4ª divisão tem 10 brasileiros e a 8ª, 18) e a reescala de Força para as faixas.
 2. Com 8 divisões, 0,5 clube por temporada passa 12 semanas no vermelho (0,1 com 4): rever TV e prêmios das divisões 5 a 8.
-3. Grande Copa de 4 divisões sem zebra em 20 temporadas: avaliar mando sempre do time de divisão mais baixa em todas as fases.
+3. Grande Copa de 4 divisões sem zebra em 20 temporadas: avaliar dar o mando ao time de divisão mais baixa em todas as fases, e não só nas duas primeiras.
 
 ## 8. Ranking e convites
 
-Cada clube tem um **prestígio** (0 a 100), recalculado ao fim da temporada com base nas últimas 5 campanhas. O prestígio define: patrocínio, interesse do público, força dos juvenis e que técnicos o clube convida.
+Cada clube tem um **prestígio**, na mesma escala da Força, que anda 30% por temporada em direção ao desempenho (doc 02, seção 6). O prestígio define: patrocínio, interesse do público, força dos juvenis e que técnicos o clube convida.

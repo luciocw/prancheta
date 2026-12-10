@@ -222,15 +222,15 @@ Mantidos com apelido que existe em faculdades pequenas de outros estados: Jackso
 - **Bairros e lugares associados a um clube**: Boedo, Paternal, Caballito, Floresta, Mataderos, Prado, Villa del Cerro, Kiez Hamburg, Iracema, Lanterna, Laguna.
 - **Gentílicos e regiões que também são apelido de torcida**: Bracara, Sado, Friuli, Salento, Brianza, Fuggerstadt, Regios, Tapatíos.
 - **Descritivos de cor**: Alviverde Paulista, Rubro Gaúcho, Avellaneda Rojo, Avellaneda Académico, Milano Rossa, Milano Azzurra, Roma Celeste, Lisboa Encarnada, Lisboa Verde, Invicta Azul.
-- **Apelidos comuns em vários esportes**: Köln Gladiators, Braunschweig Lancers, Hannover Mustangs, Kiel Corsairs, Tampa Bay Corsairs, Itajaí Corsários, Budapest Hussars, Telfs Minutemen.
+- **Apelidos comuns em vários esportes**: Braunschweig Lancers, Hannover Mustangs, Kiel Corsairs, Itajaí Corsários, Budapest Hussars.
 
-## Segunda conferência (para quem for executar)
+## O que ainda falta (para quem for executar)
 
 Fazer antes da Fase 6 (quando os nomes ganham escudo e aparecem em material de divulgação) e repetir na Fase 9.
 
-1. Para **cada um dos 444 nomes**, buscar `"<nome>" + cidade + esporte` e, no gridiron, também `"<apelido>" football team`.
-2. Trocar quando houver clube, franquia, time universitário ou marca esportiva **ativa** com o mesmo nome, ou apelido consagrado de clube da mesma cidade.
-3. Começar pelos 62 nomes novos das tabelas acima (nunca pesquisados) e pela lista de risco baixo.
-4. No gridiron, conferir os apelidos em inglês contra NFL, UFL, CFL, ligas universitárias (FBS e FCS), ligas indoor e ligas femininas.
-5. Registrar aqui cada nome conferido com a data e o resultado, acrescentando uma coluna "2ª conferência" às tabelas ou uma tabela nova com os 444.
-6. Depois de qualquer troca, rodar a validação dos CSV (nome único por modo, cores da paleta, contagem por divisão).
+1. Repetir a comparação onde a lista de clubes reais veio incompleta: clubes de São Paulo, Portugal, Argentina, Chile, apelidos universitários dos EUA (segunda metade da lista) e times atuais da liga de primavera dos EUA.
+2. Conferir os nomes contra clubes pequenos que não têm página na Wikipédia, buscando `"<nome>" + cidade + esporte` para os nomes da lista de risco baixo acima.
+3. Trocar quando houver clube, franquia, time universitário ou marca esportiva **ativa** com o mesmo nome, ou apelido consagrado de clube da mesma cidade.
+4. Consulta de marcas (INPI, EUIPO, USPTO) para "Prancheta" e para os nomes de ligas e torneios (doc 09, seção 5).
+5. Registrar aqui cada troca com a data e o motivo.
+6. Depois de qualquer troca, rodar a validação dos CSV (nome único por modo, cores da paleta, contagem por divisão) e gerar de novo `data/futebol-classico.csv` e as peças de `brand/loja/`.

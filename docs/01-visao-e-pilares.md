@@ -22,7 +22,7 @@ Tem dois modos que compartilham o mesmo motor de ligas, finanças e carreira:
 | Modos do futebol | **Mundo** (cada país com a sua liga) e **Clássico** (pirâmide única com 4 ou 8 divisões de 20 times e uma Grande Copa) |
 | Dificuldade | Não existem modos fácil, normal ou difícil. O peso das decisões vem da tática (encaixe entre posturas e estilo visível do adversário) |
 | Países de elite | Brasil, Inglaterra, Espanha, Itália e Alemanha têm o mesmo nível; nenhum país é maior |
-| Rendimento e carreira | O rendimento do time depende da reputação do técnico; a vantagem total do técnico tem limite de ±12% |
+| Rendimento e carreira | O rendimento do time depende da reputação do técnico; esse bônus tem limite de ±12% |
 | Liga Nacional (gridiron) | Segue o formato atual da NFL, sem simplificação. Inegociável |
 | Demais ligas do gridiron | Liberdade criativa: a Superliga Brasil tem três divisões e 56 times, e a carreira clássica começa na D3 |
 
