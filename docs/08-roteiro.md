@@ -125,7 +125,7 @@ Branch: `chore/revisao-geral`
 | Receita semanal do gridiron | **Simulada** e ajustada (doc 04, seção 6) |
 | Cansaço em campo | **Definido e simulado** (doc 02, seção 4.4b) |
 | Vários técnicos humanos | **Feito**: doc 02, seção 8 |
-| Formato vigente da NFL | **Reconferido** em 10/12/2026 (doc 04, seção 2). Repetir antes da Fase 7 |
+| Formato vigente da NFL | **Reconferido** em 10/12/2026, de novo no início da Fase 7 com os dados do nflverse (doc 04, seção 5.3) |
 | Segunda conferência dos 444 nomes | **Feita contra listas de clubes reais** (57 trocas no total nesta etapa; ver `data/checagem-de-nomes.md`). Falta a consulta de marcas antes de publicar em loja |
 
 ## Depois do MVP (ideias, sem compromisso)

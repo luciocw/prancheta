@@ -273,6 +273,27 @@ Pontuadores: o TD é atribuído por sorteio ponderado (passe: QB lança, WR/TE r
 
 O que mudou nesta recalibragem: turnovers por série de 0,060/0,030 para 0,047/0,024 (o motor dava 1,40 por time; o real é 1,09), primeira descida de 0,72 para 0,70 e a regra de fim de jogo, que levou os jogos decididos por 3 pontos de 7% para 14% e a prorrogação de 3,5% para 5,6%.
 
+**Motor em TypeScript (Fase 7, 10/12/2026).** Os dados do nflverse foram baixados de novo (`games.csv` e `stats_team_reg_2025.csv`) e a tabela acima se repetiu igual: 22,5 pontos por time, 54,1% de vitórias do mandante, 6,1% de prorrogação, 0,8 empate por temporada, 14,6% e 7,7% de jogos decididos por 3 e por 7 pontos; em 2025, 2,43 TDs, 1,71 field goal e 1,09 turnover por time. O formato também foi reconferido: a tabela de 2026 tem 272 jogos em 18 semanas, e os playoffs de 2025 tiveram 6 + 4 + 2 + 1 jogos (14 times). O motor do jogo (`src/engine/gridiron/`, `npm run calibrar`, `tests/calibragem/gridiron.test.ts`) dá:
+
+| Métrica | NFL real | Motor do jogo |
+|---|---|---|
+| Pontos por time | 22,5 | 22,5 |
+| Touchdowns / field goals / turnovers por time | 2,43 / 1,71 / 1,09 | 2,47 / 1,78 / 1,12 |
+| Vitória do mandante | 54,1% | 54,2% |
+| Prorrogação / empates por temporada | 6,1% / 0,8 | 5,7% / 1,1 |
+| Decididos por 3 / por 7 pontos | 14,6% / 7,7% | 14,7% / 6,8% |
+| +8 / +4 de Força vence (campo neutro) | — | 70,9% / 61,0% |
+| Liga Nacional, primeira temporada (média de 30): melhor e pior campanha, desvio | 13,8 · 2,8 · 3,12 | 15,0 · 2,1 · 3,25 |
+
+Ajustes feitos na implementação:
+
+- **Field goal a partir da jarda 35 do adversário** (era a 37). Os field goals caíram de 1,83 para 1,78 por time sem mexer nos pontos (ponto aberto 3). A margem de 7 pontos continua um pouco abaixo do real (6,8% contra 7,7%); nenhum ajuste simples mexeu nela, e fica como está.
+- **Reputação inicial dos técnicos da Liga Nacional com desvio de 12** (15 nas outras ligas). Com 15, a primeira temporada saía espalhada demais (desvio das vitórias de 3,30). A melhor campanha média segue cerca de 1 vitória acima do real, como no protótipo (seção 8).
+- O equilíbrio do plano de jogo se repetiu no motor real (tabelas da seção 4, diferenças de até 1 ponto).
+- Na Liga Nacional, os desempates seguem a ordem oficial resumida, aplicada uma vez ao bloco de empatados (a NFL reaplica o critério a cada time eliminado; a diferença só aparece em empates de três ou mais times).
+
+O que ficou para a Fase 8: teto salarial, draft, peneira, evolução e reputação entre temporadas. Na Fase 7, a reputação e os elencos ficam fixos de um ano para o outro.
+
 **Fantasy Intel como fonte**: os dados do Fantasy Intel vêm do Sleeper e descrevem jogadores e ligas de fantasy, não resultados e estatísticas de times. Para calibrar o motor, a fonte certa é o nflverse. O Fantasy Intel pode servir mais adiante para a distribuição de produção individual (jardas e TDs por posição), se o jogo ganhar estatísticas de jogador mais ricas.
 
 **Pontos abertos para a segunda conferência (na implementação em TypeScript):**

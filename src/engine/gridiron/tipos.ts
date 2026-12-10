@@ -1,0 +1,85 @@
+import type { CorUniforme } from '../../data/paleta';
+import type { Escudo, LigaGridiron } from '../../data/tipos';
+import type { PaisOrigem } from '../core/tipos';
+
+export const POSICOES_GRIDIRON = [
+  'QB',
+  'RB',
+  'WR',
+  'TE',
+  'OL',
+  'DL',
+  'LB',
+  'DB',
+  'K',
+  'P',
+] as const;
+export type PosicaoGridiron = (typeof POSICOES_GRIDIRON)[number];
+
+export type JogadorGridiron = {
+  id: string;
+  esporte: 'gridiron';
+  nome: string;
+  nacionalidade: PaisOrigem;
+  idade: number;
+  posicao: PosicaoGridiron;
+  /** 1 a 99. */
+  forca: number;
+  /** Importado (ligas fora dos EUA): mais forte e mais caro, com limite por elenco. */
+  importado: boolean;
+  /** Semanas fora por lesão (0 = disponível). */
+  lesao: number;
+  /** Salário por temporada, em milhões. */
+  salario: number;
+  /** Última temporada do contrato. */
+  contratoAte: number;
+};
+
+export type TimeGridiron = {
+  id: string;
+  nome: string;
+  sigla: string;
+  cidade: string;
+  cores: readonly [CorUniforme, CorUniforme];
+  escudo: Escudo;
+  liga: LigaGridiron;
+  /** 1 = primeira divisão da liga. */
+  divisao: number;
+  /** Conferência, divisão da NFL ou região (ex.: "Americana Leste", "Norte"); null em tabela única. */
+  grupo: string | null;
+  elenco: JogadorGridiron[];
+  /** Reputação do técnico dentro da liga, 0 a 100 (média 50). */
+  reputacao: number;
+};
+
+export const ATAQUES = ['terrestre', 'equilibrado', 'aereo'] as const;
+export const RITMOS = ['gastar', 'normal', 'acelerado'] as const;
+export const QUARTAS = ['conservador', 'normal', 'agressivo'] as const;
+export const DEFESAS = ['equilibrada', 'fecharCorrida', 'fecharPasse', 'blitz'] as const;
+
+export type PlanoDeJogo = {
+  ataque: (typeof ATAQUES)[number];
+  ritmo: (typeof RITMOS)[number];
+  quarta: (typeof QUARTAS)[number];
+  defesa: (typeof DEFESAS)[number];
+};
+
+export const PLANO_PADRAO: PlanoDeJogo = {
+  ataque: 'equilibrado',
+  ritmo: 'normal',
+  quarta: 'normal',
+  defesa: 'equilibrada',
+};
+
+/** As quatro unidades do doc 04, seção 5.1, mais a Força do chutador e do punter. */
+export type Unidades = {
+  passe: number;
+  corrida: number;
+  defPasse: number;
+  defCorrida: number;
+  k: number;
+  p: number;
+};
+
+/** Regra de prorrogação: empate direto, a da temporada regular da NFL (10 min, pode empatar) ou até haver vencedor. */
+export type Prorrogacao = 'nenhuma' | 'nflRegular' | 'ateVencer';
