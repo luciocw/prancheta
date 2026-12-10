@@ -50,11 +50,14 @@ def partida(rng, fa, fb, forma_a=(4, 4, 2), forma_b=(4, 4, 2), post_a="equilibra
     minutos = 90 + rng.randint(1, 3) + rng.randint(2, 6)
     forcas, formas, posts = (fa, fb), (forma_a, forma_b), (post_a, post_b)
     ritmo = P['ritmo'][post_a] * P['ritmo'][post_b]
+    visto = None
     for _ in range(minutos):
-        s = [setores(forcas[i], formas[i], posts[i], casa=(mando and i == 0), expulsos=vermelhos[i]) for i in (0, 1)]
-        ma, mb = s[0]["MEI"] ** P["expo_posse"], s[1]["MEI"] ** P["expo_posse"]
-        tot = ma + mb
-        posse = [ma / tot, mb / tot] if tot > 0 else [0.5, 0.5]
+        if visto != vermelhos:                                  # só recalcula os setores quando alguém é expulso
+            visto = vermelhos[:]
+            s = [setores(forcas[i], formas[i], posts[i], casa=(mando and i == 0), expulsos=vermelhos[i]) for i in (0, 1)]
+            ma, mb = s[0]["MEI"] ** P["expo_posse"], s[1]["MEI"] ** P["expo_posse"]
+            tot = ma + mb
+            posse = [ma / tot, mb / tot] if tot > 0 else [0.5, 0.5]
         for i in (0, 1):
             j = 1 - i
             if rng.random() < P["chance_base"] * ritmo * posse[i]:

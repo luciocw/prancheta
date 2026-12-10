@@ -252,7 +252,7 @@ Só com teto, draft e mercado livre, a simulação mostrou todos os times da Lig
 - Vale para as seis ligas. A reputação é medida dentro da liga: ao subir de liga por convite, o técnico recomeça perto de 50 nela.
 - Não cria tela nova: aparece como uma barra na tela Carreira.
 
-O futebol **não** usa esse multiplicador por enquanto (ver doc 02, seção 6, alavanca B).
+O futebol usa a mesma ideia, com uma escala mundial de reputação em vez de uma por liga (doc 02, seção 7).
 
 ### Liga Nacional: resultado da simulação
 

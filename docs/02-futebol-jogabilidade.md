@@ -281,28 +281,93 @@ Duas conclusões:
 1. **A economia não quebra.** Nenhuma estratégia gerou dinheiro infinito nem domínio. O formador lucra cerca de 8% da receita por ano vendendo à IA, o que é saudável.
 2. **Subir com o mesmo clube é lento demais.** Nem a melhor estratégia chegou à Série A em 15 temporadas. A receita do clube depende do prestígio, que anda 30% por temporada, e a folha não pode passar da receita; então cada degrau custa vários anos. Testes com passes mais baratos e prestígio mais rápido não mudaram o quadro.
 
-Isso **não trava a carreira**: o técnico sobe por convite (seção 7), que é o caminho clássico do gênero. Mas "levar o time pequeno até o título" hoje é um feito de 20 ou mais temporadas. É uma decisão de produto em aberto, com três alavancas possíveis:
-
-- **A**: aceitar. A jornada com o clube é o desafio longo; a carreira por convite é o caminho normal.
-- **B**: dar ao técnico humano um bônus de rendimento pela reputação, como no gridiron (doc 04, seção 8). Com +6% a +12%, um bom técnico vence acima do orçamento.
-- **C**: acelerar o dinheiro de quem sobe: prêmios e TV com degraus menores entre divisões, para o recém-promovido se reforçar.
+**Decisão tomada pelo dono do projeto: alavanca B.** O rendimento do time passa a depender da reputação do técnico, como no gridiron. As regras e o resultado da nova simulação estão na seção 7.
 
 **Pontos abertos para a segunda conferência:**
 
-1. Decidir entre A, B e C acima e simular de novo.
-2. As estratégias de teste só mexem no mercado. Um humano de verdade também escolhe formação e postura a cada jogo; medir quanto isso rende.
-3. Reputação, confiança da diretoria, demissão e convites (seção 7) **não foram simulados**.
-4. Copas continentais e os outros países também não. A Copa Nacional foi simulada só no Brasil.
-5. Renovação de contrato com pedido de aumento não existe no protótipo: os salários seguem a Força a cada temporada.
-6. A Força da Série B subiu 2,4 pontos em 20 temporadas, no limite da meta. Conferir no motor real.
+1. As estratégias de teste só mexem no mercado. Um humano de verdade também escolhe formação e postura a cada jogo; medir quanto isso rende (ver seção 7, "habilidade").
+2. Renovação de contrato com pedido de aumento não existe no protótipo: os salários seguem a Força a cada temporada.
+3. A estratégia "formador" agressiva, que gasta o caixa em salários, leva à falência e à demissão quando a regra das 12 semanas no vermelho está ligada. É o comportamento desejado, mas vale conferir a experiência no jogo real.
 
 ## 7. Carreira do técnico
 
-- **Reputação** de 0 a 100. Sobe com títulos, acessos e campanhas acima do esperado. Cai com rebaixamento e demissão.
-- **Confiança da diretoria** de 0 a 100, por clube. Cada clube tem um objetivo de temporada (título, acesso, meio de tabela, não cair). Resultados mexem na confiança toda rodada.
-- **Demissão**: confiança abaixo de 15 por 3 rodadas, ou falência. O técnico demitido recebe proposta de um clube mais fraco ou fica desempregado, simulando rodadas até surgir vaga.
-- **Convites**: no fim da temporada e, mais raramente, no meio dela, clubes cujo prestígio combina com a reputação do técnico fazem proposta. Aceitar é trocar de time na hora.
-- **Outros países**: com reputação alta, chegam convites do exterior.
+### Reputação e rendimento (alavanca B)
+
+- Todo técnico, humano ou da IA, tem **reputação de 0 a 100**, numa escala única para o mundo todo.
+- Cada clube "pede" uma reputação conforme o seu prestígio: `(prestígio − 40) × 2 + 5`, entre 5 e 97. Um clube do meio da Série D pede cerca de 15; um grande da elite, mais de 90.
+- **O time rende +6% a cada 15 pontos que o técnico tem acima do que o clube pede**, e −6% a cada 15 abaixo, com limite de ±12%. Um técnico bom demais para o clube faz o time jogar acima do orçamento; é assim que se sobe.
+- Quando o clube cresce, passa a pedir mais, e a vantagem diminui sozinha.
+
+### Como a reputação muda (fim de temporada)
+
+| Evento | Efeito |
+|---|---|
+| Posição final contra a esperada | até ±25, proporcional à diferença |
+| Título da liga | +6 |
+| Acesso | +5 |
+| Copa Nacional | +4 |
+| Título continental | +8 |
+| Rebaixamento | −6 |
+| Demissão | −5 |
+| Âncora | 10% de volta em direção ao nível do clube atual |
+| Sem clube | −2 por temporada |
+
+A posição esperada é a ordem de prestígio do clube dentro da divisão no início da temporada.
+
+### Confiança da diretoria e demissão
+
+- Confiança de 0 a 100, começa em 50 a cada temporada.
+- A cada jogo de liga: `confiança += 3 × (pontos ganhos − pontos esperados)`, com `pontos esperados = 2,0 − 1,3 × posição esperada`, da posição 0 (favorito) a 1 (último).
+- **Demissão**: confiança abaixo de 15 por 3 rodadas seguidas, depois da 8ª rodada e até 4 rodadas antes do fim. Ou 12 semanas com o caixa no vermelho.
+- No fim da temporada, o clube da IA cujo técnico está 8 pontos ou mais abaixo do nível pedido troca de técnico com 15% de chance.
+
+### Convites
+
+- Clube com vaga procura o técnico de maior reputação entre os sem clube e os empregados em clubes ao menos 5 pontos menores, desde que ele tenha no mínimo o nível pedido menos 8 (empregado) ou menos 12 (sem clube).
+- Clubes grandes com técnico abaixo do nível também vão atrás de quem se destaca em clube menor.
+- O convite aceito abre vaga no clube antigo, e a roda gira.
+- O humano escolhe aceitar ou não. Demitido, recebe proposta do clube mais forte que aceite a sua reputação.
+
+### Sala de troféus
+
+Histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
+
+### Calibragem da carreira
+
+**Simulada em 10/12/2026** com `tools/calibragem/mundo_futebol.py`: 292 clubes de 10 países, 20 temporadas, com todas as regras acima.
+
+| Métrica do mundo (só IA) | Meta | Resultado |
+|---|---|---|
+| Clubes que trocam de técnico por temporada | 10% a 20% | 17% |
+| Permanência média no cargo | 2 a 5 temporadas | 3,3 |
+| Convites aceitos por técnicos empregados | movimento constante | 35 por temporada |
+| Reputação média por nível | crescente com o nível | elite 87 · Série B 62 · Série C 46 · Série D 30 |
+| Efeito do técnico no rendimento | desvio de 3% a 5% | média +3,4%, desvio 3,6% |
+
+**Carreira de um humano** começando no 8º clube da Série D, 20 temporadas, 5 carreiras por linha (`python3 mundo_futebol.py carreira 20 5`). "Habilidade" é quanto as decisões do jogador rendem acima de um técnico médio da IA; o humano negocia no mercado como a IA.
+
+| Modo | Habilidade | Chega a uma primeira divisão de elite | Título de liga de elite | Nível do clube após 10 e 20 temporadas |
+|---|---|---|---|---|
+| Fiel ao clube | +0% | 0 de 5 | 0 de 5 | Série D e Série D |
+| Fiel ao clube | +3% | 2 de 5, na temporada 14 | 0 de 5 | Série C e Série C |
+| Fiel ao clube | +6% | 5 de 5, na temporada 15 | 3 de 5, na temporada 17 | entre C e B, depois Série A |
+| Aceita convites | +0% | 0 de 5 | 0 de 5 | Série D e Série D |
+| Aceita convites | +3% | 3 de 5, na temporada 9 | 3 de 5, na temporada 12 | Série B e Série B |
+| Aceita convites | +6% | 5 de 5, na temporada 10 | 4 de 5, na temporada 12 | Série A e Série A |
+
+Leitura:
+
+- **A alavanca B destravou a subida.** Antes dela, nenhuma estratégia chegava à Série A em 15 temporadas.
+- **Jogar na média não sobe**: sem vantagem nas decisões, a carreira fica na Série D. O jogo premia quem joga bem.
+- **Aceitar convites é o caminho rápido** (elite em cerca de 10 temporadas); **ficar no mesmo clube é o desafio longo** (cerca de 15), e só para quem joga muito bem.
+- Demissões por carreira: menos de uma para quem fica, quase duas para quem troca de clube.
+
+**Pontos abertos para a segunda conferência:**
+
+1. **Quanto vale a habilidade de um jogador de verdade?** A simulação supõe +3% e +6%. É preciso medir no jogo real quanto rendem a escolha de formação, a postura por adversário e o mercado. Se um bom jogador render menos de 3%, a subida fica lenta demais e o efeito da reputação precisa subir; se render mais de 6%, fica fácil.
+2. Dez temporadas até a elite pode ser longo para o celular. Avaliar com o dono do projeto se o alvo é esse ou algo como 6 a 8.
+3. A reputação média do mundo sobe um pouco com o tempo (efeito médio de +3,4% em vez de zero). Conferir se estabiliza em 50 temporadas.
+4. Com 5 carreiras por linha, os números têm margem larga. Repetir com 30 ou mais.
 
 ### A escada do futebol
 

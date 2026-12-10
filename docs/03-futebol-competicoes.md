@@ -21,20 +21,20 @@ Todos os nomes de competições são fictícios e editáveis. A lista completa d
 
 Faixa de Força média dos titulares, do time mais fraco ao mais forte de cada divisão:
 
-| País | 1ª divisão | 2ª divisão | Fator de riqueza |
-|---|---|---|---|
-| Brasil | 68–86 (Série A) | 58–68 (B) · 50–59 (C) · 42–51 (D) | 1,0 |
-| Inglaterra | 70–87 | 58–70 | 1,2 |
-| Espanha | 68–87 | 56–68 | 1,0 |
-| Itália | 68–86 | 56–68 | 1,0 |
-| Alemanha | 68–86 | 56–68 | 1,0 |
-| Portugal | 60–82 | 50–60 | 0,6 |
-| Argentina | 62–82 | 52–62 | 0,6 |
-| Colômbia, Chile, Uruguai | 54–72 | — | 0,35 |
+| País | 1ª divisão | 2ª divisão | Riqueza da 1ª | Riqueza da 2ª |
+|---|---|---|---|---|
+| Brasil | 68–86 (Série A) | 58–68 (B) · 50–59 (C) · 42–51 (D) | 1,0 | 1,0 |
+| Inglaterra | 70–87 | 58–70 | 1,2 | 0,85 |
+| Espanha | 68–87 | 56–68 | 1,0 | 0,6 |
+| Itália | 68–86 | 56–68 | 1,0 | 0,6 |
+| Alemanha | 68–86 | 56–68 | 1,0 | 0,6 |
+| Portugal | 60–82 | 50–60 | 0,6 | 0,7 (sobre a Série C) |
+| Argentina | 62–82 | 52–62 | 0,6 | 0,8 (sobre a Série C) |
+| Colômbia, Chile, Uruguai | 54–72 | — | 1,0 (sobre a Série B) | — |
+
+A riqueza multiplica a cota de TV e os prêmios da divisão brasileira de referência (Série A para as primeiras divisões, Série B para as segundas, salvo indicação); o ingresso sugerido usa a raiz quadrada do fator. O patrocínio segue o prestígio do clube, igual em todo lugar.
 
 **Regra de projeto: a Série A do Brasil está no mesmo patamar das quatro grandes ligas europeias.** Os melhores times brasileiros têm a mesma Força, o mesmo prestígio e o mesmo poder de compra dos grandes europeus; não existe um degrau "só Europa" acima deles. A única diferença é a Inglaterra, um pouco mais rica e mais forte no meio de tabela.
-
-O fator de riqueza multiplica TV, patrocínio e prêmios em relação aos valores do Brasil (doc 02, seção 6).
 
 Regras comuns:
 
@@ -118,6 +118,31 @@ Regras do gerador de calendário:
 
 Para os demais países, os valores seguem o fator de riqueza da tabela da seção 1. Os prêmios da Taça das Américas e da Copa dos Campeões da Europa são iguais.
 
-## 6. Ranking e convites
+## 6. Simulação do mundo
+
+**Simulada em 10/12/2026** com `tools/calibragem/mundo_futebol.py`: 292 clubes, 19 ligas, mercado único entre todos os países, copas nacionais em todos eles, Taça das Américas, Copa dos Campeões da Europa e Taça Intercontinental, 20 temporadas, duas sementes.
+
+| Métrica | Resultado |
+|---|---|
+| Força das primeiras divisões em 20 temporadas | estável: BR 76→75 · EN 77→77 · ES 76→75 · IT 76→77 · DE 76→75 · PT 70→70 · AR 71→70 |
+| Força das segundas divisões | sobe 3 a 5 pontos e para na metade de cima da faixa: BR 62→67 · EN 63→68 · ES 61→66 |
+| Taça das Américas | Brasil 15 títulos, Argentina 5 |
+| Copa dos Campeões da Europa | Espanha 7, Alemanha 5, Inglaterra 5, Itália 3 |
+| **Taça Intercontinental** | **América do Sul 12 × 8 Europa**; o Brasil venceu 10 (11 × 9 na outra semente) |
+| Os 20 times mais fortes do mundo | Inglaterra 7 a 10, Espanha 3 a 5, Itália 3, Alemanha 3, Brasil 1 a 3 |
+| Compras por temporada | cerca de 250, um quarto delas entre países |
+| Clubes com 12 ou mais semanas no vermelho | 0,1 por temporada |
+
+A regra de projeto se confirma no topo: o campeão brasileiro enfrenta o campeão europeu de igual para igual. Mas a Inglaterra, com riqueza 1,2, concentra metade dos 20 times mais fortes, e o Brasil tem menos clubes nesse grupo do que Espanha, Itália e Alemanha, apesar da mesma faixa e da mesma riqueza.
+
+**Pontos abertos para a segunda conferência:**
+
+1. Decidir se a Inglaterra fica em 1,2 ou desce para 1,0. Com 1,2, ela domina a lista dos mais fortes.
+2. Entender por que o Brasil tem menos clubes entre os 20 mais fortes que os europeus de mesma riqueza. Suspeita: 20% das vagas da Taça das Américas vão para ligas mais fracas, então o prêmio continental se concentra em menos clubes brasileiros.
+3. As segundas divisões terminam 3 a 5 pontos acima do início. Ou as faixas sobem, ou a riqueza delas desce mais um pouco.
+4. Os torneios continentais de segundo escalão e a Supercopa não foram simulados.
+5. Uruguai, Chile e Colômbia não ganharam a Taça das Américas em 20 temporadas (uma vez na outra semente). Avaliar se é o desejado.
+
+## 7. Ranking e convites
 
 Cada clube tem um **prestígio** (0 a 100), recalculado ao fim da temporada com base nas últimas 5 campanhas. O prestígio define: patrocínio, interesse do público, força dos juvenis e que técnicos o clube convida.

@@ -65,6 +65,8 @@ python3 economia_futebol.py            # 20 temporadas: finanças, mercado, evol
 python3 economia_futebol.py humano     # técnico humano tentando explorar a economia
 python3 economia_gridiron.py           # 30 temporadas da Liga Nacional: teto, draft, playoffs
 python3 ligas_gridiron.py              # formato e equilíbrio das outras cinco ligas
+python3 mundo_futebol.py               # 10 países, copas continentais e carreira dos técnicos
+python3 mundo_futebol.py carreira      # carreira de um técnico humano, da Série D à elite
 ```
 
 Não precisa instalar nada além do Python 3. Cada script imprime as métricas que os documentos 02 e 04 usam como meta. Os dois últimos aceitam semente e número de temporadas (`python3 economia_futebol.py 7 20`).
