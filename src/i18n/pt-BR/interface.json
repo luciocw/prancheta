@@ -180,15 +180,29 @@
     "emCasa": "em casa",
     "fora": "fora",
     "posicao": "{{n}}º",
-    "forca": "Força {{n}}",
     "semJogos": "Sem jogos ainda",
     "tecnicoAdversario": "Técnico {{nome}}:",
     "recados": "Recados",
-    "tabela": "Tabela ›",
-    "tecnico": "Técnico: {{nome}}",
     "saldo": "Caixa {{valor}}",
     "confianca": "Confiança {{n}}",
-    "neutro": "Campo neutro"
+    "neutro": "Campo neutro",
+    "colocacao": "Posição",
+    "pontos": "{{n}} pts",
+    "estadio": "Estádio",
+    "lugares": "{{n}} lugares",
+    "forcaRotulo": "Força",
+    "tecnicoRotulo": "Técnico",
+    "divisao": "Divisão",
+    "semProximo": "Sem jogo marcado.",
+    "folha": "Folha {{valor}}/sem",
+    "elenco": "Elenco ({{n}}) ›",
+    "colPos": "Pos",
+    "colNome": "Nome",
+    "colNac": "Nac",
+    "colForca": "F",
+    "colSalario": "Salário",
+    "colGols": "Gols",
+    "forca": "Força {{n}}"
   },
   "elenco": {
     "formacao": "Formação",
@@ -207,18 +221,16 @@
     "dicaTroca": "Toque num jogador e depois em outro para trocar os dois.",
     "dicaTrocaSegundo": "Agora toque em quem vai trocar de lugar com ele.",
     "avisoIndisponiveis": "Não pode jogar: {{nomes}}. Troque antes de jogar.",
-    "avisoIncompleta": "A escalação está incompleta. Use Melhor escalação."
+    "avisoIncompleta": "A escalação está incompleta. Use Melhor escalação.",
+    "verCampo": "Ver o time em campo"
   },
   "rodada": {
     "rodada": "Rodada {{n}}",
     "velocidade": "Velocidade",
     "pular": "Pular",
-    "pausa": "Pausa",
     "intervalo": "Intervalo",
     "fim": "Fim",
     "fimDeJogo": "Fim de jogo",
-    "seuJogo": "Seu jogo",
-    "outrosJogos": "Outros jogos",
     "classificacaoAoVivo": "Classificação ao vivo",
     "anuncioGol": "Gol de {{nome}} aos {{minuto}}. {{casa}} a {{fora}}.",
     "penalti": "pênalti",
@@ -232,7 +244,6 @@
     "dicaEntra": "Sai {{nome}}. Agora toque em quem entra.",
     "emCampo": "Em campo",
     "reservas": "Reservas",
-    "voltarAoJogo": "Voltar ao jogo",
     "resumo": "Resumo do jogo",
     "posse": "Posse de bola: {{casa}}% a {{fora}}%",
     "concluir": "Concluir rodada",
@@ -552,5 +563,16 @@
       "faixaCentral": "Faixa central",
       "bordaGrossa": "Borda grossa"
     }
+  },
+  "teclado": {
+    "titulo": "Atalhos de teclado",
+    "fechar": "Fechar",
+    "espaco": "Espaço",
+    "opcoes": "Opções",
+    "lista": "Andar pela lista",
+    "velocidade": "Velocidade {{n}}×",
+    "pular": "Pular para o intervalo ou o fim",
+    "seguir": "Concluir a rodada",
+    "dica": "Tecle ? para ver os atalhos"
   }
 }

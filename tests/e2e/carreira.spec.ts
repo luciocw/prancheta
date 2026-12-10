@@ -59,12 +59,12 @@ test('dois técnicos jogam uma rodada passando o aparelho', async ({ page }) => 
   await page.getByRole('button', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
   await expect(page.getByText('Bia', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
-  await expect(page.getByText('Técnico: Ana')).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^Ana$/ })).toBeVisible();
 
   await page.getByRole('link', { name: 'JOGAR', exact: true }).click();
   await expect(page.getByText('Passe o aparelho para')).toBeVisible();
   await page.getByRole('button', { name: 'Sou Bia, continuar' }).click();
-  await expect(page.getByText('Técnico: Bia')).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^Bia$/ })).toBeVisible();
   await page.getByRole('link', { name: 'JOGAR', exact: true }).click();
 
   await page.getByRole('button', { name: 'Pular' }).click();
@@ -77,5 +77,5 @@ test('dois técnicos jogam uma rodada passando o aparelho', async ({ page }) => 
   await page.getByRole('button', { name: 'Concluir rodada' }).click();
 
   // Na rodada seguinte, quem começou passa para o fim da fila.
-  await expect(page.getByText('Técnico: Bia')).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: /^Bia$/ })).toBeVisible();
 });

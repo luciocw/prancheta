@@ -96,13 +96,74 @@
   font-size: 0.875rem;
 }
 
-@media (min-width: 1024px) {
-  .jornal {
-    grid-template-columns: 1fr 1fr;
-  }
+/* Quadro geral: dois cartões lado a lado (meu clube e o próximo adversário). */
+.painel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+}
 
-  .manchete,
-  .faixa {
-    grid-column: 1 / -1;
-  }
+.cabeca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.cabeca p {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 0 0 6px;
+  font-size: 0.875rem;
+}
+
+.dados dt {
+  color: var(--texto-suave);
+}
+
+.dados dd {
+  margin: 0;
+}
+
+.faixa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.elenco {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.elenco th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--texto-suave);
+  border-bottom: 1px solid var(--divisoria);
+  padding: 2px 4px;
+}
+
+.elenco td {
+  padding: 1px 4px;
+  border-bottom: 1px solid var(--divisoria);
+}
+
+.elenco a {
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.elenco .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

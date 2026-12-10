@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 const INTERATIVOS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A']);
 
@@ -36,4 +36,33 @@ export const useTeclado = (jogar: (() => void) | null): void => {
       window.removeEventListener('keydown', aoTeclar);
     };
   }, [jogar]);
+};
+
+const DIGITANDO = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
+
+/**
+ * Atalhos de uma letra ou número para quem joga no desktop. Não valem enquanto se digita num
+ * campo, nem com Ctrl, Alt ou Cmd (para não brigar com os atalhos do navegador).
+ */
+export const useAtalhos = (mapa: Readonly<Record<string, (() => void) | null>>): void => {
+  // O mapa muda a cada desenho; o ouvinte fica um só e lê sempre o mapa mais recente.
+  const atual = useRef(mapa);
+  useEffect(() => {
+    atual.current = mapa;
+  });
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent): void => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      const alvo = e.target instanceof HTMLElement ? e.target : null;
+      if (alvo !== null && (DIGITANDO.has(alvo.tagName) || alvo.isContentEditable)) return;
+      const acao = atual.current[e.key.toLowerCase()];
+      if (acao === undefined || acao === null) return;
+      e.preventDefault();
+      acao();
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => {
+      window.removeEventListener('keydown', aoTeclar);
+    };
+  }, []);
 };

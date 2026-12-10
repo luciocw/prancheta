@@ -7,15 +7,17 @@ import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
-import { useTeclado } from '../../jogo/teclado';
+import { useState } from 'react';
+import { useAtalhos, useTeclado } from '../../jogo/teclado';
+import { AjudaDoTeclado } from '../../componentes/AjudaDoTeclado';
 import estilos from './LayoutDoJogo.module.css';
 
 const ABAS = [
-  { para: '/jogo', chave: 'abas.escritorio', icone: '▤', fim: true },
-  { para: '/jogo/elenco', chave: 'abas.elenco', icone: '◫', fim: false },
-  { para: '/jogo/tabela', chave: 'abas.tabela', icone: '☰', fim: false },
-  { para: '/jogo/mercado', chave: 'abas.mercado', icone: '⇄', fim: false },
-  { para: '/jogo/clube', chave: 'abas.clube', icone: '⌂', fim: false },
+  { para: '/jogo', chave: 'abas.escritorio', icone: '▤', fim: true, tecla: 'q' },
+  { para: '/jogo/elenco', chave: 'abas.elenco', icone: '◫', fim: false, tecla: 'e' },
+  { para: '/jogo/tabela', chave: 'abas.tabela', icone: '☰', fim: false, tecla: 't' },
+  { para: '/jogo/mercado', chave: 'abas.mercado', icone: '⇄', fim: false, tecla: 'm' },
+  { para: '/jogo/clube', chave: 'abas.clube', icone: '⌂', fim: false, tecla: 'c' },
 ] as const;
 
 /** Barra com as 5 abas (lateral no desktop) e o botão JOGAR sempre visível. */
@@ -35,8 +37,41 @@ export const LayoutDoJogo = () => {
         }
       : null,
   );
+  // Atalhos de teclado (doc 06, seção 5): uma letra por aba, J joga, O abre as opções, ? mostra a lista.
+  const [ajuda, setAjuda] = useState(false);
+  const jogar = fimDeTemporada ? '/fim' : pronta ? destinoDoJogar : null;
+  const ir = (para: string) => () => {
+    setAjuda(false);
+    void navegar(para);
+  };
+  useAtalhos({
+    ...Object.fromEntries(ABAS.map((a) => [a.tecla, ir(a.para)])),
+    j: jogar === null ? null : ir(jogar),
+    o: ir('/opcoes'),
+    '?': () => {
+      setAjuda((v) => !v);
+    },
+    escape: () => {
+      setAjuda(false);
+    },
+  });
   return (
     <div className={estilos.moldura}>
+      {ajuda && (
+        <AjudaDoTeclado
+          aoFechar={() => {
+            setAjuda(false);
+          }}
+          atalhos={[
+            ...ABAS.map((a) => ({ tecla: a.tecla.toUpperCase(), texto: t(a.chave) })),
+            { tecla: 'J', texto: t('botao.jogar') },
+            { tecla: t('teclado.espaco'), texto: t('botao.jogar') },
+            { tecla: 'O', texto: t('teclado.opcoes') },
+            { tecla: '↑ ↓', texto: t('teclado.lista') },
+            { tecla: '?', texto: t('teclado.titulo') },
+          ]}
+        />
+      )}
       <header className={estilos.cabecalho}>
         <Escudo sigla={clube.sigla} cores={clube.cores} escudo={clube.escudo} tamanho={34} />
         <div className={estilos.identidade}>
@@ -92,6 +127,7 @@ export const LayoutDoJogo = () => {
             key={a.para}
             to={a.para}
             end={a.fim}
+            aria-keyshortcuts={a.tecla.toUpperCase()}
             className={({ isActive }) =>
               isActive ? `${estilos.aba} ${estilos.ativa}` : estilos.aba
             }
@@ -100,6 +136,9 @@ export const LayoutDoJogo = () => {
               {a.icone}
             </span>
             {t(a.chave)}
+            <kbd className={estilos.tecla} aria-hidden="true">
+              {a.tecla.toUpperCase()}
+            </kbd>
           </NavLink>
         ))}
       </nav>

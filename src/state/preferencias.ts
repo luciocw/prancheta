@@ -15,7 +15,7 @@ export type Preferencias = {
   menosMovimento: boolean;
 };
 
-const PADRAO: Preferencias = { tema: 'auto', som: false, velocidade: 1, menosMovimento: false };
+const PADRAO: Preferencias = { tema: 'auto', som: false, velocidade: 4, menosMovimento: false };
 const CHAVE = 'prancheta:preferencias';
 
 const ehTema = (x: unknown): x is Tema => TEMAS.some((t) => t === x);

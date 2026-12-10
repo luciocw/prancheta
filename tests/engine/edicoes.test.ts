@@ -83,7 +83,7 @@ describe('preferências', () => {
     expect(lerPreferencias({ tema: 'roxo', som: 'sim', velocidade: 3 })).toEqual({
       tema: 'auto',
       som: false,
-      velocidade: 1,
+      velocidade: 4,
       menosMovimento: false,
     });
     expect(

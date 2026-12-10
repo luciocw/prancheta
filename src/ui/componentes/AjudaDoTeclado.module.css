@@ -1,0 +1,36 @@
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--tinta) 55%, transparent);
+}
+
+.lista {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  min-width: 240px;
+}
+
+.lista > div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+}
+
+.lista dd {
+  margin: 0;
+}
+
+.lista kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 6px;
+  border: var(--borda);
+  border-radius: var(--raio);
+  font-family: var(--fonte-numero);
+  text-align: center;
+}

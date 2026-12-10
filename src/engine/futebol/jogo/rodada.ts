@@ -125,11 +125,17 @@ export const clubesHumanos = (save: SaveFutebol): Set<string> =>
       .map((t) => t.clubeId ?? ''),
   );
 
-/** Competições em que joga algum clube de humano: essas vão pelo motor completo. */
+/**
+ * Competições que vão pelo motor completo: as que têm clube de humano e todas as divisões
+ * do mesmo país (a rodada ao vivo mostra a pirâmide inteira, com gols e expulsões).
+ */
 const competicoesHumanas = (save: SaveFutebol, humanos: ReadonlySet<string>): Set<string> => {
   const ids = new Set<string>();
-  for (const l of Object.values(save.competicoes))
-    if (l.clubes.some((c) => humanos.has(c))) ids.add(l.id);
+  const ligas = Object.values(save.competicoes);
+  const piramides = new Set(
+    ligas.filter((l) => l.clubes.some((c) => humanos.has(c))).map((l) => l.piramide),
+  );
+  for (const l of ligas) if (piramides.has(l.piramide)) ids.add(l.id);
   for (const c of Object.values(save.copas))
     if (clubesDaCopa(c).some((id) => humanos.has(id))) ids.add(c.id);
   return ids;

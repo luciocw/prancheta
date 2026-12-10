@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { ClubeFutebol } from '../../../engine/futebol/jogo/tipos';
 import { useNomeDaCompeticao } from '../../jogo/NomeDaCompeticao';
+import { useNomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import { Link } from 'react-router';
 import {
   elencoDe,
@@ -26,27 +27,39 @@ const AUXILIAR = ['boas_vindas', 'escalacao', 'adversario', 'jogar'] as const;
 
 type Recado = { texto: string; para: string; icone: string; aoTocar?: () => void };
 
-/** A folha de rosto da semana, em formato de jornal (doc 06, Escritório). */
+const ORDEM = { G: 0, D: 1, M: 2, A: 3 } as const;
+
+/** Quadro geral da semana: meu clube, o próximo adversário, dinheiro, recados e o elenco numa lista só. */
 export const Escritorio = () => {
   const { t } = useTranslation();
   const meu = useMeuJogo();
   const vistas = useDicas((d) => d.vistas);
   const avancar = useDicas((d) => d.avancar);
-  const { save, clube, liga, tecnico } = meu;
+  const { save, clube, tecnico } = meu;
   const semente = `${save.temporada}:${save.dataAtual}`;
-  const tabela = tabelaDaLiga(save, liga);
-  const minhaPosicao = posicaoNaTabela(tabela, clube.id);
   const proximo = proximoJogo(save, clube.id);
   const nomeDaCompeticao = useNomeDaCompeticao();
+  const nomeDaDivisao = useNomeDaDivisao();
   const adversario =
     proximo === null
       ? undefined
       : save.clubes[proximo.mandante === clube.id ? proximo.visitante : proximo.mandante];
   // O adversário de copa pode ser de outra divisão ou de outro país: posição na liga dele.
-  const posicaoNaLiga = (c: ClubeFutebol): number => {
+  const naLiga = (c: ClubeFutebol): { posicao: number; pontos: number; divisao: string } => {
     const l = ligaDoClube(save, c);
-    return l === undefined ? 0 : posicaoNaTabela(tabelaDaLiga(save, l), c.id);
+    if (l === undefined) return { posicao: 0, pontos: 0, divisao: '' };
+    const tab = tabelaDaLiga(save, l);
+    return {
+      posicao: posicaoNaTabela(tab, c.id),
+      pontos: tab.find((x) => x.clubeId === c.id)?.pontos ?? 0,
+      divisao: nomeDaDivisao(l.piramide, l.divisao),
+    };
   };
+  const elenco = elencoDe(save, clube).sort(
+    (a, b) => ORDEM[a.posicao] - ORDEM[b.posicao] || b.forca - a.forca,
+  );
+  const folha = elenco.reduce((soma, j) => soma + j.salario, 0);
+  const meuLugar = naLiga(clube);
   const tecnicoAdversario =
     adversario === undefined ? undefined : save.tecnicos[adversario.tecnicoId];
 
@@ -87,7 +100,7 @@ export const Escritorio = () => {
       icone: n.chave === 'recado.proposta' || n.chave === 'recado.venda_forcada' ? '$' : '✎',
     });
   }
-  for (const j of elencoDe(save, clube)) {
+  for (const j of elenco) {
     if (j.situacao.tipo === 'lesionado') {
       recados.push({
         texto: frase('recado.lesao', j.id, { jogador: j.nome, semanas: j.situacao.semanas }),
@@ -104,8 +117,7 @@ export const Escritorio = () => {
     }
   }
 
-  const inicio = Math.max(0, Math.min(minhaPosicao - 3, tabela.length - 5));
-  const vizinhos = tabela.slice(inicio, inicio + 5);
+  const lugarDele = adversario === undefined ? undefined : naLiga(adversario);
 
   return (
     <div className={estilos.jornal}>
@@ -116,49 +128,96 @@ export const Escritorio = () => {
         </h2>
       </section>
 
-      {proximo !== null && adversario !== undefined && (
-        <section className={comum.cartao}>
-          <p className={comum.rotulo}>
-            {t('escritorio.proximoJogo')} ·{' '}
-            {proximo.copa?.neutro === true
-              ? t('escritorio.neutro')
-              : proximo.mandante === clube.id
-                ? t('escritorio.emCasa')
-                : t('escritorio.fora')}
-          </p>
-          <p className={estilos.estilo}>
-            {nomeDaCompeticao(save, proximo.competicaoId, proximo.rodada)}
-          </p>
-          <div className={estilos.confronto}>
-            {[clube, adversario].map((c) => (
-              <div key={c.id} className={estilos.lado}>
-                <Escudo sigla={c.sigla} cores={c.cores} escudo={c.escudo} tamanho={40} />
-                <strong>{c.nome}</strong>
-                <span className={comum.numero}>
-                  {t('escritorio.posicao', { n: posicaoNaLiga(c) })} ·{' '}
-                  {t('escritorio.forca', { n: Math.round(forcaDoClube(save, c)) })}
-                </span>
-                <Bolinhas resultados={ultimosResultados(save, c.id)} />
-              </div>
-            ))}
+      <div className={estilos.painel}>
+        <section className={comum.cartao} aria-label={clube.nome}>
+          <div className={estilos.cabeca}>
+            <Escudo sigla={clube.sigla} cores={clube.cores} escudo={clube.escudo} tamanho={36} />
+            <div>
+              <strong>{clube.nome}</strong>
+              <p className={comum.suave}>{meuLugar.divisao}</p>
+            </div>
           </div>
-          {tecnicoAdversario !== undefined && (
-            <p className={estilos.estilo}>
-              {t('escritorio.tecnicoAdversario', { nome: tecnicoAdversario.nome })}{' '}
-              <strong>
-                {frase(`estilo_tecnico.${tecnicoAdversario.estilo.postura}`, '0')} ·{' '}
-                {tecnicoAdversario.estilo.formacao}
-              </strong>
-            </p>
-          )}
+          <dl className={estilos.dados}>
+            <dt>{t('escritorio.colocacao')}</dt>
+            <dd className={comum.numero}>
+              {t('escritorio.posicao', { n: meuLugar.posicao })} ·{' '}
+              {t('escritorio.pontos', { n: meuLugar.pontos })}
+            </dd>
+            <dt>{t('escritorio.estadio')}</dt>
+            <dd className={comum.numero}>
+              {t('escritorio.lugares', { n: clube.financas.capacidade.toLocaleString('pt-BR') })}
+            </dd>
+            <dt>{t('escritorio.forcaRotulo')}</dt>
+            <dd className={comum.numero}>{Math.round(forcaDoClube(save, clube))}</dd>
+            <dt>{t('escritorio.tecnicoRotulo')}</dt>
+            <dd>{tecnico.nome}</dd>
+          </dl>
+          <Bolinhas resultados={ultimosResultados(save, clube.id)} />
         </section>
-      )}
 
-      <section className={comum.cartao}>
-        <p className={comum.rotulo}>{t('escritorio.recados')}</p>
-        {recados.length === 0 ? (
-          <p className={comum.suave}>{frase('recado.sem_recados', semente)}</p>
+        {proximo !== null && adversario !== undefined && lugarDele !== undefined ? (
+          <section className={comum.cartao} aria-label={t('escritorio.proximoJogo')}>
+            <p className={comum.rotulo}>
+              {t('escritorio.proximoJogo')} ·{' '}
+              {proximo.copa?.neutro === true
+                ? t('escritorio.neutro')
+                : proximo.mandante === clube.id
+                  ? t('escritorio.emCasa')
+                  : t('escritorio.fora')}
+            </p>
+            <div className={estilos.cabeca}>
+              <Escudo
+                sigla={adversario.sigla}
+                cores={adversario.cores}
+                escudo={adversario.escudo}
+                tamanho={36}
+              />
+              <div>
+                <strong>{adversario.nome}</strong>
+                <p className={comum.suave}>
+                  {nomeDaCompeticao(save, proximo.competicaoId, proximo.rodada)}
+                </p>
+              </div>
+            </div>
+            <dl className={estilos.dados}>
+              <dt>{t('escritorio.colocacao')}</dt>
+              <dd className={comum.numero}>
+                {t('escritorio.posicao', { n: lugarDele.posicao })} ·{' '}
+                {t('escritorio.pontos', { n: lugarDele.pontos })}
+              </dd>
+              <dt>{t('escritorio.divisao')}</dt>
+              <dd>{lugarDele.divisao}</dd>
+              <dt>{t('escritorio.forcaRotulo')}</dt>
+              <dd className={comum.numero}>{Math.round(forcaDoClube(save, adversario))}</dd>
+              {tecnicoAdversario !== undefined && (
+                <>
+                  <dt>{t('escritorio.tecnicoRotulo')}</dt>
+                  <dd>
+                    {tecnicoAdversario.nome} ·{' '}
+                    {frase(`estilo_tecnico.${tecnicoAdversario.estilo.postura}`, '0')}{' '}
+                    {tecnicoAdversario.estilo.formacao}
+                  </dd>
+                </>
+              )}
+            </dl>
+            <Bolinhas resultados={ultimosResultados(save, adversario.id)} />
+          </section>
         ) : (
+          <section className={comum.cartao}>
+            <p className={comum.suave}>{t('escritorio.semProximo')}</p>
+          </section>
+        )}
+      </div>
+
+      <p className={`${estilos.faixa} ${comum.numero}`}>
+        <span>{t('escritorio.saldo', { valor: dinheiro(clube.financas.saldo) })}</span>
+        <span>{t('escritorio.folha', { valor: dinheiro(folha) })}</span>
+        <span>{t('escritorio.confianca', { n: Math.round(clube.diretoria.confianca) })}</span>
+        <span>{t(`objetivo.${objetivoDoClube(save, clube)}`)}</span>
+      </p>
+
+      {recados.length > 0 && (
+        <section aria-label={t('escritorio.recados')}>
           <ul className={estilos.recados}>
             {recados.slice(0, 3).map((r) => (
               <li key={r.texto}>
@@ -170,32 +229,48 @@ export const Escritorio = () => {
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section className={comum.cartao}>
-        <p className={comum.rotulo}>
-          <Link to="/jogo/tabela">{t('escritorio.tabela')}</Link>
-        </p>
-        <ol className={estilos.miniTabela} start={inicio + 1}>
-          {vizinhos.map((l) => {
-            const c = save.clubes[l.clubeId];
-            return (
-              <li key={l.clubeId} className={l.clubeId === clube.id ? estilos.eu : undefined}>
-                <span>{c?.nome}</span>
-                <span className={comum.numero}>{l.pontos}</span>
-              </li>
-            );
-          })}
-        </ol>
+      <section aria-labelledby="quadro-elenco">
+        <h2 id="quadro-elenco" className={comum.rotulo}>
+          <Link to="/jogo/elenco">{t('escritorio.elenco', { n: elenco.length })}</Link>
+        </h2>
+        <table className={estilos.elenco}>
+          <thead>
+            <tr>
+              <th scope="col">{t('escritorio.colPos')}</th>
+              <th scope="col">{t('escritorio.colNome')}</th>
+              <th scope="col">{t('escritorio.colNac')}</th>
+              <th scope="col" className={estilos.num}>
+                {t('escritorio.colForca')}
+              </th>
+              <th scope="col" className={estilos.num}>
+                {t('escritorio.colSalario')}
+              </th>
+              <th scope="col" className={estilos.num}>
+                {t('escritorio.colGols')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {elenco.map((j) => (
+              <tr key={j.id}>
+                <td>{t(`posicao.${j.posicao}`)}</td>
+                <td>
+                  <Link to={`/jogo/jogador/${j.id}`}>{j.nome}</Link>
+                  {j.situacao.tipo === 'lesionado' && <span className={comum.aviso}> ✚</span>}
+                  {j.situacao.tipo === 'suspenso' && <span className={comum.aviso}> ▮</span>}
+                </td>
+                <td>{j.nacionalidade}</td>
+                <td className={estilos.num}>{j.forca}</td>
+                <td className={estilos.num}>{dinheiro(j.salario)}</td>
+                <td className={estilos.num}>{j.gols}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
-
-      <p className={`${estilos.faixa} ${comum.suave}`}>
-        {t(`objetivo.${objetivoDoClube(save, clube)}`)} ·{' '}
-        {t('escritorio.saldo', { valor: dinheiro(clube.financas.saldo) })} ·{' '}
-        {t('escritorio.confianca', { n: Math.round(clube.diretoria.confianca) })} ·{' '}
-        {t('escritorio.tecnico', { nome: tecnico.nome })}
-      </p>
     </div>
   );
 };

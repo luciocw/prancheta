@@ -30,7 +30,7 @@ const ehFormacao = (v: string): v is Formacao => FORMACOES.some((f) => f === v);
 
 const ORDEM = { G: 0, D: 1, M: 2, A: 3 } as const;
 
-/** Escalação e tática: formação, postura, campo com toque para trocar e a lista do elenco. */
+/** Escalação e tática: formação, postura e o elenco em lista enxuta, uma linha por jogador (o campo fica recolhido). */
 export const Elenco = () => {
   const { t } = useTranslation();
   const { save, clube } = useMeuJogo();
@@ -165,13 +165,6 @@ export const Elenco = () => {
         {selecionado === null ? t('elenco.dicaTroca') : t('elenco.dicaTrocaSegundo')}
       </p>
 
-      <CampoEmMiniatura
-        escalacao={escalacao}
-        jogadores={porId}
-        selecionado={selecionado}
-        aoTocar={tocar}
-      />
-
       <section>
         <h2 className={comum.rotulo}>{t('elenco.titulares')}</h2>
         <ul className={estilos.lista}>
@@ -196,6 +189,16 @@ export const Elenco = () => {
           <ul className={estilos.lista}>{fora.map((j) => linha(j))}</ul>
         )}
       </section>
+
+      <details className={estilos.verCampo}>
+        <summary className={comum.rotulo}>{t('elenco.verCampo')}</summary>
+        <CampoEmMiniatura
+          escalacao={escalacao}
+          jogadores={porId}
+          selecionado={selecionado}
+          aoTocar={tocar}
+        />
+      </details>
     </div>
   );
 };

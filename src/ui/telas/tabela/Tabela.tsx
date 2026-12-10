@@ -14,14 +14,13 @@ import estilos from './Tabela.module.css';
 
 type Aba = 'liga' | 'copas' | 'artilharia' | 'outras';
 
-/** Tabela: Liga, Copas, Artilharia e as outras divisões (de todos os países no Modo Mundo). */
+/** Tabela: todas as divisões do país lado a lado, Copas, Artilharia e os outros países (Modo Mundo). */
 export const Tabela = () => {
   const { t } = useTranslation();
   const nomeDaDivisao = useNomeDaDivisao();
   const nomeDaCopa = useNomeDaCopa();
   const { save, clube, liga } = useMeuJogo();
   const [aba, setAba] = useState<Aba>('liga');
-  const [outraId, setOutraId] = useState(liga.id);
   const [piramideVista, setPiramide] = useState<Piramide>(liga.piramide);
   // As copas do meu clube primeiro; depois as outras.
   const copas = Object.values(save.copas).sort(
@@ -34,7 +33,9 @@ export const Tabela = () => {
   const ligas = Object.values(save.competicoes)
     .filter((l) => l.piramide === piramideVista)
     .sort((a, b) => a.divisao - b.divisao);
-  const vista = aba === 'outras' ? (save.competicoes[outraId] ?? liga) : liga;
+  const minhasLigas = Object.values(save.competicoes)
+    .filter((l) => l.piramide === liga.piramide)
+    .sort((a, b) => a.divisao - b.divisao);
 
   const artilheiros = Object.entries(liga.artilharia)
     .sort((a, b) => b[1] - a[1])
@@ -69,31 +70,9 @@ export const Tabela = () => {
               aria-selected={piramideVista === p}
               onClick={() => {
                 setPiramide(p);
-                const primeira = Object.values(save.competicoes).find(
-                  (l) => l.piramide === p && l.divisao === 1,
-                );
-                if (primeira !== undefined) setOutraId(primeira.id);
               }}
             >
               {p === 'CLASSICO' ? t('novo.classico') : t(`pais.${p}`)}
-            </button>
-          ))}
-        </div>
-      )}
-      {aba === 'outras' && (
-        <div className={comum.abas} role="tablist" aria-label={t('tabela.divisoes')}>
-          {ligas.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              role="tab"
-              className={comum.secundario}
-              aria-selected={vista.id === l.id}
-              onClick={() => {
-                setOutraId(l.id);
-              }}
-            >
-              {nomeDaDivisao(l.piramide, l.divisao)}
             </button>
           ))}
         </div>
@@ -143,15 +122,21 @@ export const Tabela = () => {
           </ol>
         ))}
       {(aba === 'liga' || aba === 'outras') && (
-        <>
-          <h2 className={comum.rotulo}>{nomeDaDivisao(vista.piramide, vista.divisao)}</h2>
-          <TabelaLiga
-            linhas={linhasComNomes(save, tabelaDaLiga(save, vista))}
-            sobem={vista.sobem}
-            caem={vista.caem}
-            destaque={clube.id}
-          />
-        </>
+        // Todas as divisões do país lado a lado, numa tela só.
+        <div className={estilos.quadro}>
+          {(aba === 'liga' ? minhasLigas : ligas).map((l) => (
+            <section key={l.id} aria-label={nomeDaDivisao(l.piramide, l.divisao)}>
+              <h2 className={comum.rotulo}>{nomeDaDivisao(l.piramide, l.divisao)}</h2>
+              <TabelaLiga
+                compacta
+                linhas={linhasComNomes(save, tabelaDaLiga(save, l))}
+                sobem={l.sobem}
+                caem={l.caem}
+                destaque={clube.id}
+              />
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );

@@ -1,5 +1,7 @@
 .moldura {
   min-height: 100dvh;
+  /* Espaço da barra de abas, que fica fixa embaixo no celular. */
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
   display: grid;
   grid-template-rows: auto 1fr auto auto;
   grid-template-areas: 'cabecalho' 'conteudo' 'acao' 'abas';
@@ -71,9 +73,11 @@
 
 .abas {
   grid-area: abas;
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: 0;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   min-height: 60px;
@@ -109,6 +113,7 @@
 
 @media (min-width: 1024px) {
   .moldura {
+    padding-bottom: 0;
     grid-template-columns: 200px 1fr;
     grid-template-rows: auto 1fr auto;
     grid-template-areas: 'abas cabecalho' 'abas conteudo' 'abas acao';
@@ -146,5 +151,23 @@
   from {
     opacity: 0;
     transform: translateX(16px);
+  }
+}
+
+/* A letra do atalho aparece só no desktop, ao lado do nome da aba. */
+.tecla {
+  display: none;
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--divisoria);
+  border-radius: var(--raio);
+  font-family: var(--fonte-numero);
+  font-size: 0.6875rem;
+  color: var(--texto-suave);
+}
+
+@media (hover: hover) and (min-width: 900px) {
+  .tecla {
+    display: inline-block;
   }
 }
