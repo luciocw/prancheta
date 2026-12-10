@@ -17,6 +17,25 @@ Todos os nomes de competições são fictícios e editáveis. A lista completa d
 | Chile | CL | 1 | 12 | — |
 | Colômbia | CO | 1 | 12 | — |
 
+### Nível de cada liga
+
+Faixa de Força média dos titulares, do time mais fraco ao mais forte de cada divisão:
+
+| País | 1ª divisão | 2ª divisão | Fator de riqueza |
+|---|---|---|---|
+| Brasil | 68–86 (Série A) | 58–68 (B) · 50–59 (C) · 42–51 (D) | 1,0 |
+| Inglaterra | 70–87 | 58–70 | 1,2 |
+| Espanha | 68–87 | 56–68 | 1,0 |
+| Itália | 68–86 | 56–68 | 1,0 |
+| Alemanha | 68–86 | 56–68 | 1,0 |
+| Portugal | 60–82 | 50–60 | 0,6 |
+| Argentina | 62–82 | 52–62 | 0,6 |
+| Colômbia, Chile, Uruguai | 54–72 | — | 0,35 |
+
+**Regra de projeto: a Série A do Brasil está no mesmo patamar das quatro grandes ligas europeias.** Os melhores times brasileiros têm a mesma Força, o mesmo prestígio e o mesmo poder de compra dos grandes europeus; não existe um degrau "só Europa" acima deles. A única diferença é a Inglaterra, um pouco mais rica e mais forte no meio de tabela.
+
+O fator de riqueza multiplica TV, patrocínio e prêmios em relação aos valores do Brasil (doc 02, seção 6).
+
 Regras comuns:
 
 - Pontos corridos, turno e returno. Vitória 3, empate 1.
@@ -97,7 +116,7 @@ Regras do gerador de calendário:
 | Segundo escalão continental | 6M | — |
 | Taça Intercontinental | 5M | — |
 
-Para os demais países, os valores seguem um fator de riqueza da liga: EN 1,6 · ES 1,3 · DE 1,3 · IT 1,2 · BR 1,0 · PT 0,7 · AR 0,7 · CO 0,4 · CL 0,4 · UY 0,35.
+Para os demais países, os valores seguem o fator de riqueza da tabela da seção 1. Os prêmios da Taça das Américas e da Copa dos Campeões da Europa são iguais.
 
 ## 6. Ranking e convites
 

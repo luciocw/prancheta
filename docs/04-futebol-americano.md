@@ -207,7 +207,7 @@ O que mudou em relação à primeira versão do plano: a vantagem entre unidades
 2. Conferir que cada opção de plano de jogo tem custo e benefício, sem uma opção dominante.
 3. Implementar e medir a prorrogação da Liga Nacional (taxa de empates finais esperada: abaixo de 1% dos jogos).
 4. Simular uma temporada completa da Liga Nacional e conferir a distribuição de campanhas (melhor time perto de 13–4, pior perto de 4–13).
-5. Teto salarial, draft e finanças **ainda não foram simulados**.
+5. Teto salarial e draft foram simulados depois: ver seção 8. As finanças dos clubes de gridiron (bilheteria, patrocínio) ainda não.
 
 ### 5.4 Rodada ao vivo
 
@@ -215,8 +215,11 @@ Mesma tela do futebol, com o relógio em quartos ("Q2 08:41"). O feed mostra só
 
 ## 6. O que muda na gestão
 
-- **Teto salarial** (Liga Nacional e da Primavera): a folha não pode passar do teto. O jogo bloqueia a contratação e mostra quanto falta.
-- **Draft** (só Liga Nacional): 7 rodadas, na ordem descrita na seção 2. Calouros de 21–23 anos com Força visível em faixa ("70–78"), revelada depois da primeira temporada.
+- **Teto salarial** (Liga Nacional e da Primavera): a folha não pode passar do teto. O jogo bloqueia a contratação e mostra quanto falta. O teto é a folha média da liga no início do save.
+- **Salário por temporada** (em milhões): `peso da posição × 1,11^(Força − 75)`, com mínimo de 0,8. Pesos: QB 3,0 · WR 1,2 · DL 1,2 · OL 1,1 · DB 1,0 · LB 0,9 · RB 0,7 · TE 0,7 · K 0,3 · P 0,25. A partir dos 30 anos o pedido cai 20%, e dos 32, 45%.
+- **Contratos**: calouro assina por 4 anos a 45% do valor de mercado; veterano, por 2 a 4 anos pelo valor de mercado. O salário fica fixo até o fim do contrato.
+- **Draft** (só Liga Nacional): 7 rodadas, na ordem descrita na seção 2. Calouros de 21–23 anos com Força visível em faixa ("70–78"), revelada depois da primeira temporada. Força média do calouro: 79 na 1ª rodada, caindo 2,6 por rodada (desvio de 4,5).
+- **Evolução**: até 24 anos, 0 a +4 por temporada; 25–28, −1 a +2; 29–31, −3 a +1; 32 ou mais, −5 a −1. QB, K e P envelhecem 3 anos mais devagar. Aposentadoria: 35% de chance por ano a partir dos 33.
 - **Peneira** (demais ligas): 5 calouros locais por temporada, como os juvenis do futebol.
 - **Lesões**: mais frequentes que no futebol (0,9 por time por jogo, a maioria de 1–2 semanas).
 - **Calendário**: um jogo por semana, uma semana de folga por time nas ligas com 12 jogos ou mais.
@@ -234,3 +237,43 @@ Mesma tela do futebol, com o relógio em quartos ("Q2 08:41"). O feed mostra só
 | Geração de jogadores | Sim | Posições e distribuição |
 | Partida | Interface comum (`simularPartida`) | Motor por esporte |
 | Rodada ao vivo, telas | Estrutura comum | Relógio e feed por esporte |
+
+## 8. Calibragem do teto salarial e do draft
+
+**Simulada em 09/12/2026** com `tools/calibragem/economia_gridiron.py`: os 32 times da Liga Nacional, elencos de 53, tabela pela fórmula oficial (272 jogos), 30 temporadas.
+
+| Métrica | Referência (NFL) | Resultado |
+|---|---|---|
+| Melhor campanha da temporada | cerca de 13,5 vitórias | 13,7 |
+| Pior campanha | cerca de 3,5 vitórias | 3,5 |
+| Desvio-padrão das vitórias | cerca de 3,0 | 2,55 |
+| Correlação das vitórias de um ano para o outro | 0,3 a 0,4 | 0,30 |
+| Os 5 piores times no ano seguinte | melhoram | +2,6 vitórias |
+| Força média dos titulares em 30 temporadas | estável | 83,4 → 83,5 |
+| Times acima do teto | nenhum | nenhum |
+| Folha média | perto do teto | 87% do teto |
+
+Por temporada: 224 calouros, cerca de 200 renovações, 80 contratações no mercado livre e 64 aposentadorias. Força média do calouro por rodada: 78, 76, 73, 71, 68, 65, 63.
+
+### Achado importante: teto e draft sozinhos igualam tudo
+
+Na primeira rodada da simulação, com só teto, draft e mercado livre, todos os times convergiram para a mesma Força em cinco temporadas. O resultado da liga virou sorte pura: desvio de 2,1 vitórias e correlação de 0,02 entre um ano e o seguinte. Não existiam times bons nem ruins, nem dinastias.
+
+Para corrigir, a simulação ganhou dois elementos, que **são proposta e dependem de aprovação do dono do projeto**:
+
+1. **Renovação de contratos**: cada time segura seus titulares enquanto couber no teto (85% de chance por jogador). Sozinha, não resolveu.
+2. **Qualidade da comissão técnica**: cada time da IA tem uma nota escondida que multiplica as unidades em até ±6% por desvio-padrão. Ela muda devagar e é sorteada de novo quando o time faz duas temporadas seguidas com menos de 6 vitórias (a "demissão" do técnico). Foi isso que trouxe a liga para os números da tabela.
+
+Como fica para o jogador humano é a decisão em aberto. Três caminhos:
+
+- **A**: a comissão técnica é um investimento do clube (custo semanal, três ou quatro níveis). Simples e dá uma decisão a mais.
+- **B**: ela nasce da reputação do técnico. Quem é bom de carreira tem time que rende mais.
+- **C**: não existe para ninguém, e o motor de partida passa a pesar mais a diferença de Força só nesta liga. Mantém o jogo mais puro, mas muda a calibragem da seção 5.
+
+**Pontos abertos para a segunda conferência:**
+
+1. Decidir entre A, B e C e refazer a tabela acima com a escolha.
+2. O desvio das vitórias (2,55) ainda fica abaixo do real (3,0). Lesões de titulares, que a simulação não tem, devem aproximar.
+3. Playoffs e a ordem do draft por fase de eliminação não foram simulados; o protótipo ordena o draft só pela campanha.
+4. Sobram cerca de 170 jogadores livres sem time por temporada: conferir se o mercado livre fica interessante ou inchado.
+5. Repetir o estudo nas outras cinco ligas, que não têm draft e, fora a da Primavera, não têm teto.

@@ -25,6 +25,8 @@ PASSE = {"terrestre": 0.35, "equilibrado": 0.52, "aereo": 0.68}
 
 def unidades(f, casa=False):
     k = P["mando"] if casa else 1.0
+    if isinstance(f, dict):      # unidades de um elenco real
+        return {**{n: f[n] * k for n in ("PASSE", "CORRIDA", "DEF_PASSE", "DEF_CORR")}, "K": f["K"], "P": f["P"]}
     return dict(PASSE=f * k, CORRIDA=f * k, DEF_PASSE=f * k, DEF_CORR=f * k, K=f, P=f)
 
 

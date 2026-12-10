@@ -58,11 +58,14 @@ Dentro de cada divisão, a ordem das linhas é a ordem de força.
 ### A simulação
 
 ```
-python3 tools/calibragem/futebol.py     # motor do futebol
-python3 tools/calibragem/gridiron.py    # motor do futebol americano
+cd tools/calibragem
+python3 futebol.py              # motor de partida do futebol
+python3 gridiron.py             # motor de partida do futebol americano
+python3 economia_futebol.py     # 20 temporadas: finanças, mercado e evolução
+python3 economia_gridiron.py    # 30 temporadas: teto salarial e draft
 ```
 
-Não precisa instalar nada além do Python 3. Cada script imprime as métricas que os documentos 02 e 04 usam como meta.
+Não precisa instalar nada além do Python 3. Cada script imprime as métricas que os documentos 02 e 04 usam como meta. Os dois últimos aceitam semente e número de temporadas (`python3 economia_futebol.py 7 20`).
 
 ## Como começar a executar
 

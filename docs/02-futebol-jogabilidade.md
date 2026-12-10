@@ -35,17 +35,24 @@ Uma **semana** tem um jogo de liga e, em algumas semanas, um jogo de copa no mei
 | Situação | Disponível, lesionado (N semanas), suspenso (N jogos), à venda |
 | Estrela | Marca visual para os 3 melhores do elenco; atraem público |
 
-Faixas de Força média do elenco titular por divisão (Brasil): A 68–82, B 58–68, C 50–59, D 42–51. A ordem dos times em `data/futebol-times.csv` define quem é mais forte dentro da divisão.
+Faixas de Força média do elenco titular por divisão (Brasil): A 68–86, B 58–68, C 50–59, D 42–51. As faixas dos outros países estão no doc 03. A ordem dos times em `data/futebol-times.csv` define quem é mais forte dentro da divisão.
 
 Elenco: mínimo 16, máximo 30. Elenco inicial gerado com 22 jogadores (3 G, 7 D, 7 M, 5 A).
 
 ### Evolução (no fim da temporada)
 
-- Até 23 anos: +1 a +4 de Força, com bônus se jogou mais da metade das partidas.
-- 24 a 29: −1 a +2.
-- 30 a 33: −3 a 0.
-- 34 ou mais: −5 a −1, e 25% de chance de se aposentar por ano (100% aos 40).
-- Todo clube recebe 2 juvenis de 17–19 anos por temporada, com Força entre 60% e 85% da média do elenco.
+| Idade | Variação de Força por temporada |
+|---|---|
+| até 21 | +1 a +4, e mais +1 (50% de chance) se foi titular |
+| 22 a 23 | 0 a +3 |
+| 24 a 27 | −1 a +2 |
+| 28 a 30 | −2 a +1 |
+| 31 a 33 | −3 a 0 |
+| 34 ou mais | −5 a −1 |
+
+- Aposentadoria: 25% de chance por ano a partir dos 35, certa aos 40.
+- Todo clube recebe 2 juvenis de 17–19 anos por temporada, com Força 15 pontos abaixo do nível do clube (desvio de 4). Chegam ao nível de titular por volta dos 23.
+- Valores calibrados por simulação de 20 temporadas (seção 6): a Força média das divisões não infla nem cai.
 
 ## 3. Escalação e tática
 
@@ -130,7 +137,7 @@ Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, m
 
 Outros resultados da simulação:
 
-- Série A (16 times, Força 68 a 82): campeão com 60 pontos de 90 em média, lanterna com 23. O time mais forte foi campeão em 30% das temporadas, e o campeão saiu dos quatro mais fortes em 82%.
+- Série A (16 times, Força 68 a 86, sem mercado): campeão com 62 pontos de 90 em média, lanterna com 22. O time mais forte foi campeão em 46% das temporadas, e o campeão saiu dos quatro mais fortes em 94%. Com mercado e evolução (seção 6), o campeão faz 58 pontos em média.
 - Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-4-3 48,5% · 3-5-2 47,5% · 4-4-2 45,7% · 4-3-3 43,0% · 4-5-1 39,5% · 5-3-2 39,4% · 5-4-1 37,2% · 4-2-4 33,6%.
 - Azarão (65) visitando favorito (75): pontua em 32,5% dos jogos com postura equilibrada, 36,2% na retranca e 31,0% na ofensiva.
 
@@ -141,7 +148,7 @@ O que mudou em relação à primeira versão do plano: expoentes maiores na poss
 1. Reproduzir as métricas acima com o motor real, que tem elencos com Forças diferentes por jogador, condição, moral e substituições. O protótipo usa uma Força única por time.
 2. As formações com três zagueiros saíram um pouco melhores que as demais e as com um atacante, um pouco piores. Avaliar se vale ajustar a curva ou se a diferença some com elencos reais (falta de zagueiros bons, por exemplo).
 3. Medir o efeito de lesões e expulsões no resultado, que o protótipo trata de forma simplificada.
-4. Calibrar finanças, mercado e evolução de jogadores em 10 temporadas seguidas. **Essa parte ainda não foi simulada.**
+4. Finanças, mercado e evolução foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
 
 ### 4.5 Simulação rápida
 
@@ -153,7 +160,9 @@ Jogos de outros países (que o jogador não está vendo) usam um modelo resumido
 - **Comprar**: fazer uma oferta. O clube aceita se a oferta for igual ou maior que o valor pedido (valor de mercado × 0,9 a 1,3). O jogador aceita se o salário for igual ou maior que o que ele pede, que depende da Força e da divisão do comprador.
 - **Vender**: colocar à venda com preço. A cada semana há chance de proposta, maior quanto mais perto do valor de mercado.
 - **Dispensar**: paga 4 semanas de salário como multa.
-- **Valor de mercado**: cresce exponencialmente com a Força, com fator de idade (pico aos 24–27) e de posição.
+- **Salário semanal pedido**: `1.300 × 1,12^(Força − 40)`. Exemplos: Força 45 ≈ 2,3k; 55 ≈ 7k; 65 ≈ 22k; 75 ≈ 69k; 85 ≈ 213k.
+- **Valor de mercado**: `salário semanal × 90 × fator de idade`. Fator: até 21 anos 1,25 · 22–23 1,15 · 24–27 1,00 · 28–29 0,80 · 30–31 0,55 · 32–33 0,30 · 34+ 0,12.
+- **Venda de emergência**: qualquer jogador pode ser vendido "para o exterior" na hora por 60% do valor. É a válvula que impede espiral de dívida.
 - **Janelas**: não existem. O mercado fica aberto a temporada toda, como no original.
 - **Renovação**: contrato de 1 a 4 temporadas. No fim do contrato o jogador pede aumento; sem acordo, sai de graça.
 
@@ -178,14 +187,15 @@ Moeda fictícia **$**, exibida em mil (k) e milhão (M).
 | Fonte | Regra |
 |---|---|
 | Salários | Soma do elenco, paga toda semana |
-| Manutenção do estádio | Proporcional à capacidade |
+| Manutenção do estádio | $1,2 por lugar por semana |
+| Custos operacionais | 30% da receita semanal estimada (comissão técnica, base, viagens, impostos) |
 | Juros | Sobre o saldo devedor do empréstimo, toda semana |
 | Compras e multas | Quando acontecem |
 
 ### Banco
 
 - Empréstimo de até 50% da receita anual estimada do clube.
-- Juros de 1,5% por semana sobre o saldo devedor.
+- Juros de 0,4% por semana sobre o saldo devedor (cerca de 15% por temporada). A primeira versão do plano previa 1,5%, que na simulação gerava dívidas impagáveis.
 - Saldo negativo por 6 semanas seguidas: a diretoria vende o melhor jogador pela melhor oferta.
 - Saldo negativo por 12 semanas seguidas: técnico demitido.
 
@@ -195,16 +205,49 @@ Moeda fictícia **$**, exibida em mil (k) e milhão (M).
 - Obra leva 8 semanas; a capacidade atual continua valendo durante a obra.
 - Capacidade inicial por divisão (Brasil): A 30–70 mil, B 15–35 mil, C 8–18 mil, D 3–10 mil.
 
-### Ordem de grandeza inicial
+### Receitas em números
 
-| Divisão | Folha semanal | Patrocínio semanal | Ingresso sugerido |
-|---|---|---|---|
-| A | 900k a 3M | 400k a 1,5M | $60 |
-| B | 250k a 700k | 120k a 350k | $40 |
-| C | 80k a 200k | 40k a 100k | $25 |
-| D | 25k a 70k | 12k a 35k | $15 |
+| | Série A | Série B | Série C | Série D |
+|---|---|---|---|---|
+| Ingresso sugerido | $60 | $40 | $25 | $15 |
+| Cota de TV por jogo em casa | 1,2M | 230k | 80k | 42k |
+| Prêmio do campeão | 12M | 3M | 900k | 300k |
 
-Meta de calibragem: um clube controlado pela IA com gestão neutra termina a temporada entre −10% e +15% do orçamento anual.
+- **Prêmio por posição**: do campeão ao último, cai em linha reta até 15% do prêmio do campeão. Acesso paga um bônus de 50% do prêmio do campeão da divisão.
+- **Patrocínio semanal**: 55% da folha de referência do clube, que é `22 × salário(prestígio − 3,5)`. O prestígio é medido na mesma escala da Força e anda 30% por temporada em direção ao desempenho.
+- **Capacidade do estádio** de partida: `3.000 × 1,08^(prestígio − 40)`, com teto de 75 mil.
+- **Interesse do público**: `30% + 40% × posição do mandante + 15% × posição do visitante`, mais um acaso de −5 a +10 pontos; posição vai de 1 (líder) a 0 (lanterna). Fica entre 15% e 100%.
+- **Gestão da IA**: mantém a folha em até 65% da receita semanal estimada, vendendo reservas caros quando passa disso; compra quando tem caixa acima de 4 semanas de folha.
+
+### Calibragem da economia
+
+**Simulada em 09/12/2026** com `tools/calibragem/economia_futebol.py`: 64 clubes do Brasil, elencos individuais, 20 temporadas, duas sementes. Todos os clubes dirigidos pela IA.
+
+| Métrica | Meta | Resultado |
+|---|---|---|
+| Resultado financeiro mediano do clube na temporada | −10% a +15% da receita | A +13,6% · B +11,2% · C +7,8% · D +3,2% |
+| Clubes com 12 ou mais semanas no vermelho | menos de 5% por temporada | 0 de 64 |
+| Variação da Força média dos titulares em 20 temporadas | até ±2 pontos | A +0,2 · B +1,8 · C +0,7 · D +0,6 |
+| Idade média dos elencos | estável entre 25 e 27 | 26,0 |
+| Tamanho médio do elenco | 20 a 26 | 24,4 |
+
+| Média por clube | Série A | Série B | Série C | Série D |
+|---|---|---|---|---|
+| Receita por temporada | 79,8M | 18,9M | 6,2M | 2,5M |
+| Folha sobre a receita | 55% | 54% | 56% | 58% |
+| Bilheteria / TV / patrocínio / prêmios | 37 / 26 / 28 / 9% | 40 / 21 / 28 / 10% | 38 / 22 / 31 / 9% | 32 / 27 / 32 / 8% |
+| Pontos do campeão e do lanterna (de 90) | 58 e 21 | 61 e 21 | 59 e 21 | 59 e 25 |
+
+Movimento por temporada: cerca de 50 compras entre clubes, 150 vendas para ajustar folha e 45 aposentadorias.
+
+O que a simulação corrigiu: os juros (de 1,5% para 0,4% por semana), a evolução dos jovens (inflava a Força em 3 a 4 pontos por década), os juvenis (de "60 a 85% da média" para "nível do clube − 15"), a escala salarial, e a criação dos custos operacionais (sem eles os clubes lucravam 25% ao ano) e da venda de emergência.
+
+**Pontos abertos para a segunda conferência:**
+
+1. **Acúmulo de caixa**: o clube mais rico termina 20 temporadas com cerca de 630M, oito vezes a receita anual. Falta um destino para o dinheiro da IA (ampliar estádio, por exemplo) ou um teto de caixa.
+2. A simulação não tem técnico humano. Conferir que um jogador esperto não quebra a economia comprando barato e vendendo caro para a IA.
+3. Ficaram de fora desta simulação: copas, condição física, lesões e suspensões, renovação de contrato com pedido de aumento, e os outros países.
+4. O mercado roda em dois momentos da temporada no protótipo; no jogo ele fica aberto o tempo todo.
 
 ## 7. Carreira do técnico
 
@@ -226,12 +269,13 @@ A subida tem dois eixos, e o técnico pode avançar por qualquer um:
 | 1 | Série D do Brasil (início clássico) | 0 a 15 |
 | 2 | Série C | 15 a 30 |
 | 3 | Série B; primeira divisão de Uruguai, Chile e Colômbia | 30 a 45 |
-| 4 | Série A (meio de tabela); segunda divisão europeia; Argentina | 45 a 60 |
-| 5 | Grandes do Brasil e da Argentina; Portugal | 60 a 75 |
-| 6 | Primeira divisão de Itália, Alemanha e Espanha | 75 a 88 |
-| 7 | Gigantes europeus e Inglaterra | 88 a 100 |
+| 4 | Segunda divisão das ligas europeias; times menores da Série A e da Argentina | 45 a 60 |
+| 5 | Meio de tabela da Série A e das grandes ligas europeias; grandes da Argentina e de Portugal | 60 a 78 |
+| 6 | **Elite mundial**: os grandes da Série A do Brasil e os grandes de Inglaterra, Espanha, Itália e Alemanha | 78 a 100 |
 
-O topo da carreira é ganhar a Copa dos Campeões da Europa e a Taça Intercontinental. Quem começa em outro país entra na última divisão daquele país, no degrau correspondente.
+A **elite mundial** não é só europeia: os grandes da Série A do Brasil têm o mesmo status, a mesma faixa de Força e o mesmo prestígio dos grandes da Europa (doc 03, seção 1). Dá para fazer a carreira inteira no Brasil e chegar ao topo, e a Taça Intercontinental é um confronto de iguais.
+
+Quem começa em outro país entra na última divisão daquele país, no degrau correspondente.
 - **Sala de troféus**: histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
 
 ## 8. Vários técnicos no mesmo aparelho

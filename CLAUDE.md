@@ -35,7 +35,8 @@ O plano completo está em `docs/`. **Leia os nove documentos antes de escrever c
 
 O plano já passou por uma primeira conferência de nomes e de números. A segunda é sua:
 
-- **Números**: rode `python3 tools/calibragem/futebol.py` e `gridiron.py`, confira com as tabelas dos docs 02 e 04 e, ao implementar o motor em TypeScript, reproduza as mesmas faixas. Trate os "pontos abertos" desses documentos. Finanças, mercado, evolução, teto salarial e draft ainda não foram simulados.
+- **Números**: rode `python3 futebol.py` e `gridiron.py` dentro de `tools/calibragem/`, confira com as tabelas dos docs 02 e 04 e, ao implementar o motor em TypeScript, reproduza as mesmas faixas. Trate os "pontos abertos" desses documentos.
+- **Economia**: `economia_futebol.py` (finanças, mercado e evolução em 20 temporadas) e `economia_gridiron.py` (teto salarial e draft em 30 temporadas) também já rodam e batem as metas. Reproduza os resultados com o motor real. No gridiron há uma decisão de produto em aberto (doc 04, seção 8) que precisa do dono do projeto antes da Fase 7.
 - **Nomes**: siga o roteiro de `data/checagem-de-nomes.md` (busca individual dos 432 nomes) antes da Fase 6.
 - **Liga Nacional do gridiron**: segue o formato atual da NFL sem simplificação. Isso é inegociável para o dono do projeto. Reconfira o formato vigente antes da Fase 7.
 

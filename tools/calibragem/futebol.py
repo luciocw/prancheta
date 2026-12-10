@@ -38,7 +38,9 @@ def setores(forca, formacao, postura="equilibrada", casa=False, expulsos=0):
     c = P["curva"]
     k = P["mando"] if casa else 1.0
     fd, fa = {"retranca": P["retranca"], "ofensiva": P["ofensiva"]}.get(postura, (1.0, 1.0))
-    return dict(GOL=forca * k, DEF=forca * c[d] * k * fd, MEI=forca * c[m] * k, ATA=forca * c[a] * k * fa)
+    # forca pode ser um número (time homogêneo) ou as médias por setor de um elenco real
+    b = forca if isinstance(forca, dict) else dict(GOL=forca, DEF=forca, MEI=forca, ATA=forca)
+    return dict(GOL=b["GOL"] * k, DEF=b["DEF"] * c[d] * k * fd, MEI=b["MEI"] * c[m] * k, ATA=b["ATA"] * c[a] * k * fa)
 
 
 def partida(rng, fa, fb, forma_a=(4, 4, 2), forma_b=(4, 4, 2), post_a="equilibrada", post_b="equilibrada", mando=True):
@@ -123,7 +125,7 @@ def main():
     for p in ("equilibrada", "retranca", "ofensiva"):
         r = lote(rng, 5000, fa=75, fb=65, post_b=p)
         print(f"  {p}: azarão pontua em {r['e'] + r['d']:.1%}, aproveitamento {(3 * r['d'] + r['e']) / 3:.1%}")
-    forcas = [forca_media(i, 16, 68, 82) for i in range(16)]
+    forcas = [forca_media(i, 16, 68, 86) for i in range(16)]
     campeoes, acima90, pts_camp, pts_ult = [], 0, 0, 0
     T = 50
     for _ in range(T):
