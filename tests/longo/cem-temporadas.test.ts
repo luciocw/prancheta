@@ -56,6 +56,7 @@ const futebol = (modo: ModoFutebol, piramide: string, divisoes: number) => {
   const inicio = forcaPorDivisao(s, piramide, divisoes);
   const campeoes = new Map<string, number>();
   let quebrados = 0;
+  let somaQuebrados = 0;
   const linhas: string[] = [];
   for (let t = 1; t <= TEMPORADAS; t++) {
     while (s.situacao === 'emAndamento') s = simularDataInteira(s);
@@ -66,10 +67,11 @@ const futebol = (modo: ModoFutebol, piramide: string, divisoes: number) => {
       const campeao = tabelaDaLiga(s, primeira)[0]?.clubeId ?? '';
       campeoes.set(campeao, (campeoes.get(campeao) ?? 0) + 1);
     }
-    quebrados = Math.max(
-      quebrados,
-      Object.values(s.clubes).filter((c) => c.financas.semanasNoVermelho >= 12).length,
-    );
+    const noVermelho = Object.values(s.clubes).filter(
+      (c) => c.financas.semanasNoVermelho >= 12,
+    ).length;
+    quebrados = Math.max(quebrados, noVermelho);
+    somaQuebrados += noVermelho;
     s = iniciarNovaTemporada(s);
     if (t % 20 === 0)
       linhas.push(
@@ -78,7 +80,14 @@ const futebol = (modo: ModoFutebol, piramide: string, divisoes: number) => {
           .join(' · ')}`,
       );
   }
-  return { inicio, fim: forcaPorDivisao(s, piramide, divisoes), campeoes, quebrados, linhas };
+  return {
+    inicio,
+    fim: forcaPorDivisao(s, piramide, divisoes),
+    campeoes,
+    quebrados,
+    somaQuebrados,
+    linhas,
+  };
 };
 
 describe('100 temporadas de cada modo (Fase 9)', () => {
@@ -90,6 +99,7 @@ describe('100 temporadas de cada modo (Fase 9)', () => {
     );
     for (const l of r.linhas) console.log(l);
     console.log('pior caso de clubes com 12+ semanas no vermelho:', r.quebrados);
+    console.log('média por temporada:', (r.somaQuebrados / TEMPORADAS).toFixed(2));
     console.log('campeões diferentes da Série A em 100 anos:', r.campeoes.size);
     r.fim.forEach((f, i) => {
       expect(Math.abs(f - (r.inicio[i] ?? 0))).toBeLessThan(8);
@@ -104,6 +114,7 @@ describe('100 temporadas de cada modo (Fase 9)', () => {
     );
     for (const l of r.linhas) console.log(l);
     console.log('pior caso de clubes com 12+ semanas no vermelho:', r.quebrados);
+    console.log('média por temporada:', (r.somaQuebrados / TEMPORADAS).toFixed(2));
     console.log('campeões diferentes da 1ª divisão em 100 anos:', r.campeoes.size);
     r.fim.forEach((f, i) => {
       expect(Math.abs(f - (r.inicio[i] ?? 0))).toBeLessThan(8);

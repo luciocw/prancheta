@@ -113,6 +113,8 @@ Branch: `chore/revisao-geral`
 
 **Pronto quando**: nenhuma falha grave aberta e o dono do projeto jogou uma temporada inteira de cada modo no celular e no Mac.
 
+**Feito (branch `chore/revisao-geral`):** 100 temporadas de cada modo sem deriva de Força (números no doc 02, seção 6, e no doc 04, seção 6; `npm run longo`, cerca de 10 minutos). A revisão de código achou e corrigiu: técnico demitido no gridiron recebia convite da Liga Nacional (agora só do mesmo degrau ou abaixo, nunca do clube que o demitiu, com teste); Espaço num botão do intervalo disparava o atalho em vez do botão; uma aba antiga aberta podia travar a atualização do banco; uma classe de estilo inexistente na rodada. Lista de melhorias em `docs/10-melhorias.md`. Falta a consulta manual de marcas e o dono do projeto jogar uma temporada de cada modo no celular e no Mac.
+
 ## Lacunas do plano: situação em 10/12/2026
 
 | Lacuna | Situação |

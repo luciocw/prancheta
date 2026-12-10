@@ -69,6 +69,25 @@ describe('carreira no gridiron', () => {
       expect(time.elenco.filter((j) => j.importado).length).toBeLessThanOrEqual(def.importados + 2);
     }
   });
+
+  it('técnico demitido só recebe convite do mesmo degrau ou abaixo, e nunca do clube que o demitiu', () => {
+    const t = timesDaCarreiraClassica()[0];
+    if (t === undefined) throw new Error('sem D3');
+    let save = novoJogoGridiron({ nomeTecnico: 'D', timeId: t.id, semente: 'dem' });
+    for (let ano = 0; ano < 6 && save.tecnico.timeId !== null; ano++) {
+      const meu = meuTime(save);
+      if (meu !== undefined) for (const j of meu.elenco) j.forca = 20;
+      save = virarTemporada(jogarTemporada(save));
+    }
+    expect(save.tecnico.timeId).toBeNull();
+    const degrauAntigo = definicaoDe(t.liga, t.divisao).degrau;
+    for (const c of save.tecnico.convites) {
+      expect(c.timeId).not.toBe(t.id);
+      const destino = save.times.find((x) => x.id === c.timeId);
+      if (destino === undefined) throw new Error('convite sem time');
+      expect(definicaoDe(destino.liga, destino.divisao).degrau).toBeLessThanOrEqual(degrauAntigo);
+    }
+  });
 });
 
 describe('save do gridiron', () => {

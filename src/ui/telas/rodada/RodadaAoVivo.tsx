@@ -231,9 +231,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
       </div>
 
       {liga !== undefined && (
-        <section
-          className={tabelaAberta ? `${estilos.gaveta} ${estilos.gavetaAberta}` : estilos.gaveta}
-        >
+        <section className={estilos.gaveta}>
           <button
             type="button"
             className={estilos.puxador}

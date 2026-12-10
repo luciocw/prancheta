@@ -348,6 +348,8 @@ Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar
 - **Draft, renovações, mercado livre, peneira e importados são automáticos**: o auxiliar faz pelo técnico, com as mesmas regras da IA (teto ou limite de folha da liga respeitado). O resumo aparece no fim da temporada e na primeira semana ("calouros, importados, aposentados"). As telas interativas de draft, mercado livre e peneira do doc 06 ficam para depois do MVP.
 - **Titulares escolhidos sozinhos**: os melhores disponíveis de cada posição; lesionado sai do time até voltar.
 
+**Fase 9: 100 temporadas, só com a IA** (`npm run longo`). A Força média de cada liga fica estável, sem ajuste: Liga Nacional 83,7 → 82,2, Liga de Acesso 71,9 → 72,1, Liga Alemã 63,7 → 63,3, Grande Liga Brasileira D1 / D2 / D3 52,6 / 48,7 / 42,7 → 53,4 / 49,1 / 43,8. A Liga Nacional teve 28 campeões diferentes em 100 anos e nenhum time acima do teto. No pior ano, 13 times de todas as ligas fecharam com caixa negativo (as finanças são anuais e o auxiliar corta folha no ano seguinte).
+
 ## 7. Reaproveitamento do motor
 
 | Módulo | Compartilhado | Específico |

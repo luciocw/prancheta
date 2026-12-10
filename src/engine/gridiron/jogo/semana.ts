@@ -221,9 +221,10 @@ export const virarTemporada = (atual: SaveGridiron): SaveGridiron => {
     tecnico.reputacao = meu.reputacao;
     tecnico.ruins = meu.ruins;
   }
+  const anterior = tecnico.timeId;
   if (relatorio.demitido) tecnico.timeId = null;
   const campeoes = resumos.flatMap((r) => (r.campeao === null ? [] : [r.campeao]));
-  tecnico.convites = preencherVagas(rng, mundo, vagas, campeoes, tecnico);
+  tecnico.convites = preencherVagas(rng, mundo, vagas, campeoes, tecnico, anterior);
   save.ano = mundo.ano;
   save.semana = 0;
   save.fase = 'temporada';
