@@ -143,7 +143,7 @@ O motor devolve o resultado e uma linha do tempo de eventos (`{ minuto, tipo, cl
 
 - **Unitários**: tabela e desempates, rodízio, finanças, valores de mercado, migrações de save.
 - **Propriedades**: todo calendário gerado tem cada time jogando uma vez por rodada; turno e returno espelhados.
-- **Protótipo de referência**: `tools/calibragem/` tem quatro scripts em Python, sem dependências: `futebol.py` e `gridiron.py` (motores de partida) e `economia_futebol.py` e `economia_gridiron.py` (várias temporadas com elenco individual). Rodam as fórmulas dos docs 02 e 04 e batem as metas. O motor em TypeScript deve reproduzir as mesmas faixas.
+- **Protótipo de referência**: `tools/calibragem/` tem cinco scripts em Python, sem dependências: `futebol.py` e `gridiron.py` (motores de partida) e `economia_futebol.py` e `economia_gridiron.py` (várias temporadas com elenco individual) e `ligas_gridiron.py` (formato das outras ligas). Rodam as fórmulas dos docs 02 e 04 e batem as metas. O motor em TypeScript deve reproduzir as mesmas faixas.
 - **Calibragem**: `npm run calibrar` simula 10.000 partidas e 50 temporadas e imprime as métricas das metas dos docs 02 e 04. Falha se alguma sair da faixa.
 - **Fluxo completo**: Playwright cria jogo, joga 3 rodadas, salva, recarrega e confere o estado.
 - Integração contínua roda lint, tipos, testes e calibragem a cada PR.

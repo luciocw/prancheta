@@ -90,6 +90,7 @@ Subtelas em lista:
 - **Caixa**: saldo, gráfico de barras das últimas 10 semanas, extrato por categoria.
 - **Banco**: limite, saldo devedor, juros da semana, botões pegar e pagar.
 - **Estádio**: capacidade, preço do ingresso (com sugerido), último público, botão ampliar com custo e prazo.
+- **Estrutura**: nível do centro de treinamento e da base, efeito nos juvenis, botão investir.
 - **Diretoria**: objetivo, barra de confiança, frase de humor da diretoria.
 - **Carreira**: reputação, histórico de clubes, sala de troféus.
 

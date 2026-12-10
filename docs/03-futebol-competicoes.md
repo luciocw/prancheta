@@ -110,7 +110,7 @@ Regras do gerador de calendário:
 | Competição | Campeão | Observação |
 |---|---|---|
 | Série A | 12M | Escala linear até o 16º |
-| Série B / C / D | 3M / 900k / 300k | Bônus de acesso igual a 50% do prêmio do campeão |
+| Série B / C / D | 3M / 900k / 300k | Bônus de acesso igual ao prêmio do campeão da divisão de cima |
 | Copa Nacional | 6M | Cada fase avançada paga uma fração crescente |
 | Taça das Américas / Copa dos Campeões | 20M | Paga por fase desde os grupos |
 | Segundo escalão continental | 6M | — |

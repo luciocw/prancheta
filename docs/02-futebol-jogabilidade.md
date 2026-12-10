@@ -118,7 +118,7 @@ Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, m
 - **Vermelho direto**: 0,0006 por minuto por time. Time com um a menos perde um jogador do setor mais povoado e a curva recalcula.
 - **Lesão**: 0,0010 por minuto por time, mais chance com condição abaixo de 60%. Fora de 1 a 8 semanas.
 - **Suspensão**: vermelho dá 1 jogo; a cada 3 amarelos na competição, 1 jogo.
-- **Condição**: titular perde 10–14 pontos por jogo; quem não joga recupera 12 por semana.
+- **Condição**: quem joga perde 10–14 pontos; todos recuperam 11 por semana (seção 6).
 - **Prorrogação e pênaltis**: só em mata-mata. Disputa de pênaltis com 5 cobranças e alternadas, 76% de conversão ajustada pela Força do batedor e do goleiro.
 
 ### 4.4 Calibragem
@@ -148,7 +148,7 @@ O que mudou em relação à primeira versão do plano: expoentes maiores na poss
 1. Reproduzir as métricas acima com o motor real, que tem elencos com Forças diferentes por jogador, condição, moral e substituições. O protótipo usa uma Força única por time.
 2. As formações com três zagueiros saíram um pouco melhores que as demais e as com um atacante, um pouco piores. Avaliar se vale ajustar a curva ou se a diferença some com elencos reais (falta de zagueiros bons, por exemplo).
 3. Medir o efeito de lesões e expulsões no resultado, que o protótipo trata de forma simplificada.
-4. Finanças, mercado e evolução foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
+4. Finanças, mercado, evolução, copa, condição e lesões foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
 
 ### 4.5 Simulação rápida
 
@@ -213,41 +213,88 @@ Moeda fictícia **$**, exibida em mil (k) e milhão (M).
 | Cota de TV por jogo em casa | 1,2M | 230k | 80k | 42k |
 | Prêmio do campeão | 12M | 3M | 900k | 300k |
 
-- **Prêmio por posição**: do campeão ao último, cai em linha reta até 15% do prêmio do campeão. Acesso paga um bônus de 50% do prêmio do campeão da divisão.
+- **Prêmio por posição**: do campeão ao último, cai em linha reta até 15% do prêmio do campeão. Acesso paga um bônus igual ao prêmio do campeão da divisão de cima (D→C 900k, C→B 3M, B→A 12M).
 - **Patrocínio semanal**: 55% da folha de referência do clube, que é `22 × salário(prestígio − 3,5)`. O prestígio é medido na mesma escala da Força e anda 30% por temporada em direção ao desempenho.
 - **Capacidade do estádio** de partida: `3.000 × 1,08^(prestígio − 40)`, com teto de 75 mil.
 - **Interesse do público**: `30% + 40% × posição do mandante + 15% × posição do visitante`, mais um acaso de −5 a +10 pontos; posição vai de 1 (líder) a 0 (lanterna). Fica entre 15% e 100%.
 - **Gestão da IA**: mantém a folha em até 65% da receita semanal estimada, vendendo reservas caros quando passa disso; compra quando tem caixa acima de 4 semanas de folha.
 
+### Destino do caixa excedente
+
+No fim da temporada, o que o clube tem acima de **meia receita anual** em caixa é investido. Sem isso, o clube mais rico acumulava oito vezes a receita anual em 20 temporadas.
+
+1. **Estádio**: amplia em blocos de 10% da capacidade (mínimo de mil lugares), até 25% acima do que o prestígio pede e no máximo 75 mil. Custo por lugar: `$1.500 × (1 + capacidade / 40.000)`.
+2. **Estrutura** (centro de treinamento e base): 60% do que sobrar vira nível de estrutura, que soma até +4 pontos na Força dos juvenis e perde 10% por temporada sem investimento.
+
+A IA faz isso sozinha. Para o técnico humano, estádio e estrutura são botões na tela Clube: ele decide quanto e quando, e é onde o dinheiro parado vira vantagem de longo prazo.
+
+### Condição, lesões e suspensões em números
+
+- Todo jogador recupera **11 pontos de condição por semana**; quem joga perde 10 a 14. A primeira versão do plano só recuperava quem não jogava, o que levaria os titulares a zero.
+- Rendimento em campo: `Força × (0,6 + 0,4 × condição)`. A IA escala pelo rendimento, então o rodízio aparece sozinho em semana com copa.
+- Cartões por titular por jogo: amarelo 19%, vermelho 1,1%. Lesão: 9,7% por time por jogo, dobrando conforme a parcela de titulares abaixo de 60% de condição.
+
+### Copa Nacional em números
+
+Jogo único no meio da semana, nas semanas 4, 9, 15, 21, 27 e 32. Pagamento por fase alcançada: 120k, 240k, 480k, 900k, 1,8M para os finalistas e mais 6M para o campeão. Bilheteria do mandante com ingresso 20% mais caro; final com renda dividida.
+
 ### Calibragem da economia
 
-**Simulada em 09/12/2026** com `tools/calibragem/economia_futebol.py`: 64 clubes do Brasil, elencos individuais, 20 temporadas, duas sementes. Todos os clubes dirigidos pela IA.
+**Simulada em 10/12/2026** com `tools/calibragem/economia_futebol.py`: 64 clubes do Brasil, elencos individuais, 20 temporadas, com liga, Copa Nacional, condição, lesões, suspensões e destino do caixa. Todos os clubes dirigidos pela IA.
 
 | Métrica | Meta | Resultado |
 |---|---|---|
-| Resultado financeiro mediano do clube na temporada | −10% a +15% da receita | A +13,6% · B +11,2% · C +7,8% · D +3,2% |
+| Resultado mediano do clube antes dos investimentos | −10% a +20% da receita | A +16% · B +14% · C +12% · D +8% |
+| Caixa no fim de 20 temporadas | até 1× a receita anual | máximo 0,8× · mediana 0,6× |
 | Clubes com 12 ou mais semanas no vermelho | menos de 5% por temporada | 0 de 64 |
-| Variação da Força média dos titulares em 20 temporadas | até ±2 pontos | A +0,2 · B +1,8 · C +0,7 · D +0,6 |
-| Idade média dos elencos | estável entre 25 e 27 | 26,0 |
-| Tamanho médio do elenco | 20 a 26 | 24,4 |
+| Variação da Força média dos titulares em 20 temporadas | até ±2,5 pontos | A +0,5 · B +2,4 · C +1,1 · D +1,2 |
+| Idade média e tamanho dos elencos | 25 a 27 anos · 20 a 26 jogadores | 25,9 anos · 24,2 |
+| Condição média dos titulares no apito inicial | 80% a 92% | 86% |
+| Desfalques do time ideal por jogo (lesão, suspensão ou cansaço) | 1 a 2 | 1,35 |
+| Lesões por clube por temporada | 3 a 5 | 3,5 |
 
 | Média por clube | Série A | Série B | Série C | Série D |
 |---|---|---|---|---|
-| Receita por temporada | 79,8M | 18,9M | 6,2M | 2,5M |
-| Folha sobre a receita | 55% | 54% | 56% | 58% |
-| Bilheteria / TV / patrocínio / prêmios | 37 / 26 / 28 / 9% | 40 / 21 / 28 / 10% | 38 / 22 / 31 / 9% | 32 / 27 / 32 / 8% |
-| Pontos do campeão e do lanterna (de 90) | 58 e 21 | 61 e 21 | 59 e 21 | 59 e 25 |
+| Receita por temporada | 84,4M | 23,7M | 7,6M | 2,7M |
+| Folha sobre a receita | 52% | 48% | 50% | 52% |
+| Bilheteria / TV / patrocínio / prêmios / copa | 36 / 24 / 27 / 8 / 4% | 39 / 18 / 26 / 13 / 4% | 35 / 19 / 29 / 11 / 5% | 28 / 26 / 31 / 10 / 4% |
+| Pontos do campeão e do lanterna (de 90) | 57 e 21 | 59 e 24 | 60 e 24 | 59 e 25 |
 
-Movimento por temporada: cerca de 50 compras entre clubes, 150 vendas para ajustar folha e 45 aposentadorias.
+Obras e estrutura absorvem cerca de 20% da receita total da liga por temporada.
 
-O que a simulação corrigiu: os juros (de 1,5% para 0,4% por semana), a evolução dos jovens (inflava a Força em 3 a 4 pontos por década), os juvenis (de "60 a 85% da média" para "nível do clube − 15"), a escala salarial, e a criação dos custos operacionais (sem eles os clubes lucravam 25% ao ano) e da venda de emergência.
+**Copa Nacional em 20 temporadas**: 19 títulos da Série A e 1 da Série B. Semifinalistas: 84% da A, 11% da B, 5% da C. Quando um time da Série D recebe um da Série A, elimina em 6% das vezes.
+
+O que a simulação corrigiu: os juros (de 1,5% para 0,4% por semana), a evolução dos jovens (inflava a Força em 3 a 4 pontos por década), os juvenis, a escala salarial, a recuperação da condição, e a criação dos custos operacionais, da venda de emergência e do destino do caixa. O bônus de acesso subiu de 50% do prêmio do campeão da própria divisão para 100% do prêmio do campeão da divisão de cima, e o prestígio do clube que sobe passa a valer no mínimo o piso da nova divisão mais 1.
+
+### Técnico humano contra a economia
+
+Teste com um clube do meio da Série D dirigido por duas estratégias "espertas", 15 temporadas, 6 carreiras cada (`python3 economia_futebol.py humano 15 6`):
+
+| Estratégia | Divisão média após 3 / 6 / 15 temporadas | Chegou à Série A | Caixa final |
+|---|---|---|---|
+| IA comum (referência) | D / D / entre C e D | 0 de 6 | 0,6× a receita |
+| Veteranos: compra o mais forte e mais barato, folha no limite | D / entre C e D / entre C e D | 0 de 6 | −0,6× |
+| Formador: compra jovens, vende aos 29 | entre C e D / entre C e D / entre B e C | 0 de 6 | −0,2× |
+
+Duas conclusões:
+
+1. **A economia não quebra.** Nenhuma estratégia gerou dinheiro infinito nem domínio. O formador lucra cerca de 8% da receita por ano vendendo à IA, o que é saudável.
+2. **Subir com o mesmo clube é lento demais.** Nem a melhor estratégia chegou à Série A em 15 temporadas. A receita do clube depende do prestígio, que anda 30% por temporada, e a folha não pode passar da receita; então cada degrau custa vários anos. Testes com passes mais baratos e prestígio mais rápido não mudaram o quadro.
+
+Isso **não trava a carreira**: o técnico sobe por convite (seção 7), que é o caminho clássico do gênero. Mas "levar o time pequeno até o título" hoje é um feito de 20 ou mais temporadas. É uma decisão de produto em aberto, com três alavancas possíveis:
+
+- **A**: aceitar. A jornada com o clube é o desafio longo; a carreira por convite é o caminho normal.
+- **B**: dar ao técnico humano um bônus de rendimento pela reputação, como no gridiron (doc 04, seção 8). Com +6% a +12%, um bom técnico vence acima do orçamento.
+- **C**: acelerar o dinheiro de quem sobe: prêmios e TV com degraus menores entre divisões, para o recém-promovido se reforçar.
 
 **Pontos abertos para a segunda conferência:**
 
-1. **Acúmulo de caixa**: o clube mais rico termina 20 temporadas com cerca de 630M, oito vezes a receita anual. Falta um destino para o dinheiro da IA (ampliar estádio, por exemplo) ou um teto de caixa.
-2. A simulação não tem técnico humano. Conferir que um jogador esperto não quebra a economia comprando barato e vendendo caro para a IA.
-3. Ficaram de fora desta simulação: copas, condição física, lesões e suspensões, renovação de contrato com pedido de aumento, e os outros países.
-4. O mercado roda em dois momentos da temporada no protótipo; no jogo ele fica aberto o tempo todo.
+1. Decidir entre A, B e C acima e simular de novo.
+2. As estratégias de teste só mexem no mercado. Um humano de verdade também escolhe formação e postura a cada jogo; medir quanto isso rende.
+3. Reputação, confiança da diretoria, demissão e convites (seção 7) **não foram simulados**.
+4. Copas continentais e os outros países também não. A Copa Nacional foi simulada só no Brasil.
+5. Renovação de contrato com pedido de aumento não existe no protótipo: os salários seguem a Força a cada temporada.
+6. A Força da Série B subiu 2,4 pontos em 20 temporadas, no limite da meta. Conferir no motor real.
 
 ## 7. Carreira do técnico
 

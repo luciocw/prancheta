@@ -205,9 +205,10 @@ O que mudou em relação à primeira versão do plano: a vantagem entre unidades
 
 1. Reproduzir as métricas com o motor real: unidades diferentes para passe e corrida, plano de jogo, blitz, ritmo e lesões. O protótipo usa uma Força única por time e sempre o plano equilibrado.
 2. Conferir que cada opção de plano de jogo tem custo e benefício, sem uma opção dominante.
-3. Implementar e medir a prorrogação da Liga Nacional (taxa de empates finais esperada: abaixo de 1% dos jogos).
+3. Aplicar o multiplicador da reputação do técnico (seção 8) sobre as unidades.
+3b. Implementar e medir a prorrogação da Liga Nacional (taxa de empates finais esperada: abaixo de 1% dos jogos).
 4. Simular uma temporada completa da Liga Nacional e conferir a distribuição de campanhas (melhor time perto de 13–4, pior perto de 4–13).
-5. Teto salarial e draft foram simulados depois: ver seção 8. As finanças dos clubes de gridiron (bilheteria, patrocínio) ainda não.
+5. Teto salarial, draft, playoffs e as outras ligas foram simulados depois: ver seção 8.
 
 ### 5.4 Rodada ao vivo
 
@@ -238,42 +239,69 @@ Mesma tela do futebol, com o relógio em quartos ("Q2 08:41"). O feed mostra só
 | Partida | Interface comum (`simularPartida`) | Motor por esporte |
 | Rodada ao vivo, telas | Estrutura comum | Relógio e feed por esporte |
 
-## 8. Calibragem do teto salarial e do draft
+## 8. Reputação do técnico, teto salarial, draft e playoffs
 
-**Simulada em 09/12/2026** com `tools/calibragem/economia_gridiron.py`: os 32 times da Liga Nacional, elencos de 53, tabela pela fórmula oficial (272 jogos), 30 temporadas.
+### Decisão tomada: o rendimento do time vem da reputação do técnico
+
+Só com teto, draft e mercado livre, a simulação mostrou todos os times da Liga Nacional convergindo para a mesma Força em cinco temporadas: a liga virava sorte pura, sem times bons, ruins nem dinastias. A solução aprovada pelo dono do projeto liga o rendimento à carreira:
+
+- Todo técnico, humano ou da IA, tem **reputação de 0 a 100**. A média de cada liga é 50.
+- As unidades do time rendem **+6% a cada 15 pontos de reputação acima de 50**, e −6% a cada 15 abaixo, com limite de ±12%.
+- A reputação muda a cada temporada: volta 25% em direção a 50, soma 1,2 ponto por vitória acima de 8,5 (na Liga Nacional; nas outras ligas, proporcional ao aproveitamento) e tem um acaso de ±5.
+- Duas temporadas seguidas com menos de 6 vitórias demitem o técnico da IA. O substituto chega com reputação em torno de 45.
+- Vale para as seis ligas. A reputação é medida dentro da liga: ao subir de liga por convite, o técnico recomeça perto de 50 nela.
+- Não cria tela nova: aparece como uma barra na tela Carreira.
+
+O futebol **não** usa esse multiplicador por enquanto (ver doc 02, seção 6, alavanca B).
+
+### Liga Nacional: resultado da simulação
+
+**Simulada em 10/12/2026** com `tools/calibragem/economia_gridiron.py`: 32 times, elencos de 53, tabela pela fórmula oficial (272 jogos), playoffs com 14 times, draft ordenado pela fase de eliminação, 30 temporadas, duas sementes.
 
 | Métrica | Referência (NFL) | Resultado |
 |---|---|---|
-| Melhor campanha da temporada | cerca de 13,5 vitórias | 13,7 |
-| Pior campanha | cerca de 3,5 vitórias | 3,5 |
-| Desvio-padrão das vitórias | cerca de 3,0 | 2,55 |
-| Correlação das vitórias de um ano para o outro | 0,3 a 0,4 | 0,30 |
+| Melhor campanha da temporada | cerca de 13,5 vitórias | 13,9 |
+| Pior campanha | cerca de 3,5 vitórias | 3,7 |
+| Desvio-padrão das vitórias | cerca de 3,0 | 2,5 |
+| Correlação das vitórias de um ano para o outro | 0,3 a 0,4 | 0,34 (0,42 na outra semente) |
 | Os 5 piores times no ano seguinte | melhoram | +2,6 vitórias |
-| Força média dos titulares em 30 temporadas | estável | 83,4 → 83,5 |
+| Campeões diferentes em 30 temporadas | muitos, com algumas dinastias | 17, o maior com 4 títulos |
+| Bicampeonatos seguidos | raros | 3 em 30 |
+| Cabeça de chave 1 campeão | 30% a 45% | 40% |
+| Campeão vindo de wild card | 10% a 20% | 17% |
+| Força média dos titulares em 30 temporadas | estável | 83,3 → 84,0 |
 | Times acima do teto | nenhum | nenhum |
-| Folha média | perto do teto | 87% do teto |
+| Folha média | perto do teto | 86% do teto |
 
-Por temporada: 224 calouros, cerca de 200 renovações, 80 contratações no mercado livre e 64 aposentadorias. Força média do calouro por rodada: 78, 76, 73, 71, 68, 65, 63.
+Por temporada: 224 calouros, cerca de 200 renovações (cada time segura seus titulares enquanto couber no teto, com 85% de chance por jogador), 80 contratações no mercado livre, 64 aposentadorias e 1,5 troca de técnico. Força média do calouro por rodada: 78, 76, 73, 71, 68, 65, 63.
 
-### Achado importante: teto e draft sozinhos igualam tudo
+As colunas de referência da NFL vêm de memória e servem como ordem de grandeza; conferir com dados reais na segunda conferência.
 
-Na primeira rodada da simulação, com só teto, draft e mercado livre, todos os times convergiram para a mesma Força em cinco temporadas. O resultado da liga virou sorte pura: desvio de 2,1 vitórias e correlação de 0,02 entre um ano e o seguinte. Não existiam times bons nem ruins, nem dinastias.
+### As outras cinco ligas: formato e equilíbrio
 
-Para corrigir, a simulação ganhou dois elementos, que **são proposta e dependem de aprovação do dono do projeto**:
+**Simuladas em 10/12/2026** com `tools/calibragem/ligas_gridiron.py`, 30 temporadas cada. Aqui cada time é uma Força única que acompanha o orçamento do clube, mais a reputação do técnico; não há elenco individual nem finanças.
 
-1. **Renovação de contratos**: cada time segura seus titulares enquanto couber no teto (85% de chance por jogador). Sozinha, não resolveu.
-2. **Qualidade da comissão técnica**: cada time da IA tem uma nota escondida que multiplica as unidades em até ±6% por desvio-padrão. Ela muda devagar e é sorteada de novo quando o time faz duas temporadas seguidas com menos de 6 vitórias (a "demissão" do técnico). Foi isso que trouxe a liga para os números da tabela.
+| Liga | Jogos | Campeões diferentes | Maior vencedor | Melhor campanha é campeã | Recém-promovido cai no ano seguinte |
+|---|---|---|---|---|---|
+| Primavera (8 times, teto) | 10 | 7 | 7 títulos | 40% | — |
+| México (10 times) | 9 | 4 | 16 títulos | 53% | — |
+| Alemanha (14 + 16) | 12 | 7 | 10 títulos | 50% | 22% |
+| Áustria (8 + 8) | 10 | 6 | 15 títulos | 50% | 38% |
+| Brasil (28 + 16) | 6 | 13 | 8 títulos | 23% | 35% |
 
-Como fica para o jogador humano é a decisão em aberto. Três caminhos:
+Os formatos fecham: todo time joga o número certo de partidas, os playoffs e o acesso e rebaixamento funcionam.
 
-- **A**: a comissão técnica é um investimento do clube (custo semanal, três ou quatro níveis). Simples e dá uma decisão a mais.
-- **B**: ela nasce da reputação do técnico. Quem é bom de carreira tem time que rende mais.
-- **C**: não existe para ninguém, e o motor de partida passa a pesar mais a diferença de Força só nesta liga. Mantém o jogo mais puro, mas muda a calibragem da seção 5.
+O que os números dizem:
+
+- **Sem teto salarial, as ligas pequenas viram dinastia.** No México e na Áustria, um clube leva metade dos títulos em 30 anos. Isso existe na vida real (a liga austríaca tem um campeão histórico dominante), mas no México é exagero.
+- **No Brasil, com só 6 jogos, o melhor time termina invicto quase sempre** e o pior quase sem vitórias. A fase regular decide pouco; o mata-mata é que distribui os títulos.
+- A Liga da Primavera, com teto igual para todos, é a mais equilibrada.
 
 **Pontos abertos para a segunda conferência:**
 
-1. Decidir entre A, B e C e refazer a tabela acima com a escolha.
-2. O desvio das vitórias (2,55) ainda fica abaixo do real (3,0). Lesões de titulares, que a simulação não tem, devem aproximar.
-3. Playoffs e a ordem do draft por fase de eliminação não foram simulados; o protótipo ordena o draft só pela campanha.
-4. Sobram cerca de 170 jogadores livres sem time por temporada: conferir se o mercado livre fica interessante ou inchado.
-5. Repetir o estudo nas outras cinco ligas, que não têm draft e, fora a da Primavera, não têm teto.
+1. Decidir se México e Áustria precisam de um freio para dinastias (teto de importados mais apertado, ou orçamento que reage menos aos títulos).
+2. Avaliar a Superliga Brasil com 8 jogos na fase regular em vez de 6, se a liga real permitir.
+3. Simular as cinco ligas com elenco individual, importados, peneira e finanças, como foi feito na Liga Nacional.
+4. Na Liga Nacional: lesões de titulares (devem levar o desvio das vitórias de 2,5 para perto de 3,0) e a prorrogação exata da NFL, que o protótipo resume.
+5. Testar um técnico humano na Liga Nacional: com reputação alta ele rende +12%, e é preciso conferir se isso não vira domínio permanente.
+6. Finanças dos clubes de gridiron (bilheteria, patrocínio) ainda não foram simuladas.

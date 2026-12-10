@@ -1,8 +1,8 @@
 """Simulação de várias temporadas da Liga Nacional (formato NFL) com elenco individual:
-teto salarial, draft de 7 rodadas, mercado livre, evolução e aposentadoria (docs/04).
+teto salarial, draft de 7 rodadas, mercado livre, evolução, aposentadoria, reputação do técnico e playoffs (docs/04).
 
 Uso: python3 economia_gridiron.py [semente] [temporadas]
-Tabela pela fórmula oficial de 17 jogos. Playoffs não são simulados aqui: a ordem do draft usa só a campanha.
+Tabela pela fórmula oficial de 17 jogos; playoffs com 14 times; ordem do draft pela fase de eliminação.
 """
 import random
 import statistics as st
@@ -22,7 +22,9 @@ G = dict(
     draft_media1=79.0, draft_queda=2.6, draft_dp=4.5,   # Força média do calouro na 1ª rodada, queda por rodada, desvio
     nao_draftado=62,
     renova_ate=0.97, renova_prob=0.85,              # renova titulares enquanto a folha couber em 97% do teto
-    comissao_efeito=0.06,                           # ±6% nas unidades por desvio-padrão de qualidade da comissão técnica
+    tecnico_efeito=0.06,                            # ±6% nas unidades a cada 15 pontos de reputação do técnico acima ou abaixo de 50 (limite ±12%)
+    rep_inercia=0.75, rep_ganho=1.2, rep_ruido=5.0,  # reputação: volta 25% à média por ano, +1,2 por vitória acima de 8,5
+    rep_novo=(45, 12),                              # técnico recém-contratado
     gestao_draft=1.5,                               # pontos de Força por unidade de qualidade da diretoria
 )
 POS = list(G["elenco"])
@@ -46,7 +48,7 @@ def melhores(time, pos, n):
 def unidades(time):
     m = lambda pos: (lambda l: sum(j["f"] for j in l) / len(l) if l else 45)(melhores(time, pos, G["titulares"][pos]))
     qb, rb, wr, te, ol, dl, lb, db = (m(p) for p in ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"))
-    k = 1 + G["comissao_efeito"] * max(-2, min(2, time["comissao"]))     # qualidade da comissão técnica
+    k = 1 + G["tecnico_efeito"] * max(-2, min(2, (time["rep"] - 50) / 15))   # reputação do técnico (0 a 100; 50 é a média da liga)
     return dict(PASSE=k * (0.45 * qb + 0.30 * wr + 0.05 * te + 0.20 * ol), CORRIDA=k * (0.45 * rb + 0.45 * ol + 0.10 * te),
                 DEF_PASSE=k * (0.55 * db + 0.30 * dl + 0.15 * lb), DEF_CORR=k * (0.50 * dl + 0.40 * lb + 0.10 * db), K=m("K"), P=m("P"))
 
@@ -72,7 +74,7 @@ def criar(rng):
                 tit = k < G["titulares"][p]
                 idade = rng.randint(22, 33)
                 elenco.append(novo(p, rng.gauss(alvo - (0 if tit else 10), 4), idade, rng.randint(1, 4)))
-        times.append(dict(id=idx, conf=conf, div=div, elenco=elenco, rank=pos, v=0, gestao=rng.gauss(0, 1), comissao=rng.gauss(0, 1), ruins=0))
+        times.append(dict(id=idx, conf=conf, div=div, elenco=elenco, rank=pos, v=0, gestao=rng.gauss(0, 1), rep=max(10, min(95, rng.gauss(50, 15))), ruins=0, elim=0))
     return times
 
 
@@ -147,16 +149,53 @@ def temporada(rng, times, ano):
     return len(jogos), empates
 
 
+def playoffs(rng, times):
+    """14 times: 4 campeões de divisão + 3 wild cards por conferência; o 1 folga; chave refeita a cada rodada."""
+    uni = {t["id"]: unidades(t) for t in times}
+    camp = lambda t: t["v"] + t["e"] / 2 + (t["pf"] - t["pc"]) / 1e4
+    for t in times:
+        t["elim"] = 0
+
+    def duelo(a, b, neutro=False):
+        pts, _ = motor.partida(rng, uni[a["id"]], uni[b["id"]], mando=not neutro)
+        while pts[0] == pts[1]:
+            pts[rng.random() < 0.5] += 3
+        return (a, b) if pts[0] > pts[1] else (b, a)
+
+    finalistas, cabeca = [], {}
+    for c in (0, 1):
+        conf = [t for t in times if t["conf"] == c]
+        campeoes = sorted((t for t in conf if t["rank"] == 0), key=camp, reverse=True)
+        wild = sorted((t for t in conf if t["rank"] != 0), key=camp, reverse=True)[:3]
+        seeds = campeoes + wild
+        for i, t in enumerate(seeds):
+            cabeca[t["id"]] = i + 1
+        vivos = [seeds[0]]
+        for a, b in ((1, 6), (2, 5), (3, 4)):
+            v, p = duelo(seeds[a], seeds[b]); vivos.append(v); p["elim"] = 1
+        vivos.sort(key=lambda t: cabeca[t["id"]])
+        prox = []
+        for a, b in ((vivos[0], vivos[3]), (vivos[1], vivos[2])):
+            v, p = duelo(a, b); prox.append(v); p["elim"] = 2
+        prox.sort(key=lambda t: cabeca[t["id"]])
+        v, p = duelo(prox[0], prox[1]); p["elim"] = 3
+        finalistas.append(v)
+    v, p = duelo(finalistas[0], finalistas[1], neutro=True)
+    p["elim"], v["elim"] = 4, 5
+    return v, cabeca[v["id"]]
+
+
 def entressafra(rng, times, teto, stats):
     livres = []
     for t in times:
         t["gestao"] = max(-2, min(2, t["gestao"] * 0.85 + rng.gauss(0, 0.5)))   # qualidade da diretoria, muda devagar
         t["ruins"] = t["ruins"] + 1 if t["v"] < 6 else 0
-        if t["ruins"] >= 2:                                               # duas temporadas ruins: troca a comissão técnica
-            t["comissao"], t["ruins"] = rng.gauss(0, 1), 0
+        if t["ruins"] >= 2 or rng.random() < 0.04:                        # duas temporadas ruins (ou saída espontânea): técnico novo
+            t["rep"], t["ruins"] = max(10, min(95, rng.gauss(*G["rep_novo"]))), 0
             stats["demissoes"] += 1
         else:
-            t["comissao"] = t["comissao"] * 0.92 + rng.gauss(0, 0.39)
+            vit = t["v"] + t["e"] / 2
+            t["rep"] = max(5, min(99, 50 + G["rep_inercia"] * (t["rep"] - 50) + G["rep_ganho"] * (vit - 8.5) + rng.gauss(0, G["rep_ruido"])))
         for j in t["elenco"]:
             lento = 3 if j["pos"] in ("QB", "K", "P") else 0             # QB, K e P envelhecem mais devagar
             i = j["i"] - lento
@@ -185,7 +224,7 @@ def entressafra(rng, times, teto, stats):
             else:
                 livres.append(j)
     # draft: 7 rodadas, ordem inversa da campanha
-    ordem = sorted(times, key=lambda t: t["v"] + t["e"] / 2 + (t["pf"] - t["pc"]) / 1e4)
+    ordem = sorted(times, key=lambda t: (t["elim"], t["v"] + t["e"] / 2 + (t["pf"] - t["pc"]) / 1e4))   # fora dos playoffs primeiro, depois por fase de eliminação
     for rodada in range(7):
         for slot, t in enumerate(ordem):
             falta = max(POS, key=lambda p: (G["elenco"][p] - sum(j["pos"] == p for j in t["elenco"])) / G["elenco"][p])
@@ -237,9 +276,11 @@ def main():
     print(f"Teto salarial: ${teto:.0f}M (folha média inicial × {G['teto_folga']})")
     hist, vit_ant, pares, melhor, pior, dps, forcas, usos = [], None, [], [], [], [], [], []
     stats = dict(demissoes=0, renovados=0, aposentados=0, contratados=0, sem_time=0, cortes_teto=0, draft={r: [] for r in range(7)})
-    ganho_top5 = []
+    ganho_top5, campeoes, seeds_camp = [], [], []
     for ano in range(T):
         n, emp = temporada(rng, times, ano)
+        campeao, seed = playoffs(rng, times)
+        campeoes.append(campeao["id"]); seeds_camp.append(seed)
         v = {t["id"]: t["v"] + t["e"] / 2 for t in times}
         if vit_ant:
             pares += [(vit_ant[i], v[i]) for i in v]
@@ -262,11 +303,15 @@ def main():
     print(f"  melhor campanha {st.mean(melhor):.1f} vitórias | pior {st.mean(pior):.1f} | desvio-padrão das vitórias {st.mean(dps):.2f}")
     print(f"  correlação das vitórias de um ano para o outro: {corr:.2f}")
     print(f"  os 5 piores times ganham em média {st.mean(ganho_top5):+.1f} vitórias no ano seguinte")
+    bis = sum(campeoes[i] == campeoes[i - 1] for i in range(1, T))
+    maior = max(campeoes.count(i) for i in set(campeoes))
+    print(f"  playoffs: {len(set(campeoes))} campeões diferentes em {T} temporadas, {bis} bicampeonatos seguidos, maior vencedor com {maior} títulos | "
+          f"cabeça de chave 1 campeão em {seeds_camp.count(1) / T:.0%}, wild card (5 a 7) campeão em {sum(x >= 5 for x in seeds_camp) / T:.0%}")
     print(f"  Força dos titulares: {st.mean(forcas[:q]):.1f} no começo, {st.mean(forcas[-q:]):.1f} no fim")
     print(f"  folha média: {st.mean(usos):.0%} do teto | nenhum time acima do teto em nenhuma temporada")
     print("  Força média do calouro por rodada do draft: " + " ".join(f"{r + 1}ª {st.mean(stats['draft'][r]):.0f}" for r in range(7)))
     print(f"  por temporada: {stats['aposentados'] / T:.0f} aposentados, {stats['renovados'] / T:.0f} renovações, {stats['contratados'] / T:.0f} contratações no mercado livre, "
-          f"{stats['cortes_teto'] / T:.0f} dispensas por teto, {stats['sem_time'] / T:.0f} jogadores livres sem time, {stats['demissoes'] / T:.1f} trocas de comissão técnica")
+          f"{stats['cortes_teto'] / T:.0f} dispensas por teto, {stats['sem_time'] / T:.0f} jogadores livres sem time, {stats['demissoes'] / T:.1f} trocas de técnico")
 
 
 if __name__ == "__main__":
