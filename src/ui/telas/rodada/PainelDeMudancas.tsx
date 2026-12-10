@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Rng } from '../../../engine/core/rng';
 import { PARTIDA } from '../../../engine/futebol/parametros';
-import { situacaoNoInstante, type Mudanca } from '../../../engine/futebol/partida';
+import { situacaoNoInstante, type Lado, type Mudanca } from '../../../engine/futebol/partida';
 import { POSTURAS, type Postura, type Titular } from '../../../engine/futebol/tipos';
 import type { SaveFutebol } from '../../../engine/futebol/jogo/tipos';
 import { BarraDeCondicao } from '../../componentes/Bolinhas';
 import comum from '../../componentes/comum.module.css';
-import type { Rodada } from './useRodada';
+import type { PartidaJogada } from '../../../engine/futebol/jogo/rodada';
 import estilos from './RodadaAoVivo.module.css';
 
 type Props = {
   save: SaveFutebol;
-  rodada: Rodada;
+  jogada: PartidaJogada;
+  mudancas: readonly Mudanca[];
+  lado: Lado;
   t: number;
   titulo: string;
   botao: string;
@@ -20,16 +22,24 @@ type Props = {
 };
 
 /** Intervalo ou pausa: substituições (até 5) e postura. Vale do minuto atual em diante. */
-export const PainelDeMudancas = ({ save, rodada, t, titulo, botao, aoConfirmar }: Props) => {
+export const PainelDeMudancas = ({
+  save,
+  jogada,
+  mudancas,
+  lado,
+  t,
+  titulo,
+  botao,
+  aoConfirmar,
+}: Props) => {
   const { t: traduzir } = useTranslation();
-  const { partida } = rodada.minha;
-  const lado = partida.humano ?? 0;
+  const { partida } = jogada;
   const time = partida.times[lado];
   const foto = situacaoNoInstante(
     partida.times,
     { mando: true, mataMata: false },
     new Rng(partida.semente),
-    rodada.mudancas,
+    mudancas,
     t,
   )?.[lado];
   const [emCampo, setEmCampo] = useState<Titular[]>(foto?.emCampo ?? []);

@@ -1,0 +1,35 @@
+.tela {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--gramado-escuro);
+  color: var(--papel);
+  padding: calc(env(safe-area-inset-top) + 48px) 20px calc(env(safe-area-inset-bottom) + 24px);
+}
+
+.tela p[class] {
+  color: var(--papel);
+}
+
+.conteudo {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 2.5rem;
+  text-transform: uppercase;
+}
+
+.aviso {
+  opacity: 0.85;
+}

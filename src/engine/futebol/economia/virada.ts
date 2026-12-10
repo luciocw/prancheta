@@ -141,6 +141,7 @@ export const viradaEconomica = (
         Reflect.deleteProperty(jogadores, jid);
         if (humano)
           noticias.push({
+            tecnicoId: c.tecnicoId,
             chave: 'fim_de_temporada.aposentadoria',
             vars: { jogador: j.nome },
             para: '/jogo/elenco',
@@ -151,6 +152,7 @@ export const viradaEconomica = (
       if (humano && venceu) {
         Reflect.deleteProperty(jogadores, jid);
         noticias.push({
+          tecnicoId: c.tecnicoId,
           chave: 'recado.saiu_de_graca',
           vars: { jogador: j.nome },
           para: '/jogo/elenco',
@@ -200,7 +202,12 @@ export const viradaEconomica = (
         rng.inteiro(17, 19),
       );
       if (humano)
-        noticias.push({ chave: 'recado.juvenil', vars: { jogador: j.nome }, para: '/jogo/elenco' });
+        noticias.push({
+          tecnicoId: c.tecnicoId,
+          chave: 'recado.juvenil',
+          vars: { jogador: j.nome },
+          para: '/jogo/elenco',
+        });
     }
     for (const p of POSICOES) {
       while (contar(p) < XI_REFERENCIA[p] + 1) novo(p, rng.gauss(alvo - 8, 3), rng.inteiro(22, 29));

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { ID_HUMANO } from '../../../engine/futebol/jogo/novo';
 import {
   elencoDe,
   forcaDoClube,
@@ -27,7 +26,7 @@ type Recado = { texto: string; para: string; icone: string };
 export const Escritorio = () => {
   const { t } = useTranslation();
   const meu = useMeuJogo();
-  const { save, clube, liga } = meu;
+  const { save, clube, liga, tecnico } = meu;
   const semente = `${save.temporada}:${save.dataAtual}`;
   const tabela = tabelaDaLiga(save, liga);
   const minhaPosicao = posicaoNaTabela(tabela, clube.id);
@@ -48,7 +47,16 @@ export const Escritorio = () => {
       icone: '✎',
     });
   }
-  for (const n of save.noticias) {
+  for (const c of save.convites.filter((x) => x.tecnicoId === tecnico.id)) {
+    recados.push({
+      texto: frase('recado.convite', `${semente}:${c.clubeId}`, {
+        adversario: save.clubes[c.clubeId]?.nome ?? '',
+      }),
+      para: '/jogo/clube',
+      icone: '✉',
+    });
+  }
+  for (const n of save.noticias.filter((x) => x.tecnicoId === tecnico.id)) {
     const vars = Object.fromEntries(
       Object.entries(n.vars).map(([k, v]) => [
         k,
@@ -160,7 +168,8 @@ export const Escritorio = () => {
       <p className={`${estilos.faixa} ${comum.suave}`}>
         {t(`objetivo.${objetivoDoClube(save, clube)}`)} ·{' '}
         {t('escritorio.saldo', { valor: dinheiro(clube.financas.saldo) })} ·{' '}
-        {t('escritorio.tecnico', { nome: save.tecnicos[ID_HUMANO]?.nome ?? '' })}
+        {t('escritorio.confianca', { n: Math.round(clube.diretoria.confianca) })} ·{' '}
+        {t('escritorio.tecnico', { nome: tecnico.nome })}
       </p>
     </div>
   );

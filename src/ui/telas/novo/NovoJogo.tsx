@@ -2,7 +2,7 @@ import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { TIMES_FUTEBOL } from '../../../data/gerado/futebol-times';
-import { novoJogo } from '../../../engine/futebol/jogo/novo';
+import { MAX_HUMANOS, novoJogo } from '../../../engine/futebol/jogo/novo';
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
@@ -58,36 +58,140 @@ const Escolha = <T extends string>({
   );
 };
 
-/** Novo jogo: esporte, modo, país, técnico, início e duração (doc 06, seção 1). */
+type Cadastro = { nome: string; inicio: 'sorteio' | 'livre'; clubeId: string | null };
+
+const novoCadastro = (): Cadastro => ({ nome: '', inicio: 'sorteio', clubeId: null });
+
+/** Um técnico humano no cadastro: nome, início por sorteio ou escolha livre do clube. */
+const CadastroDeTecnico = ({
+  indice,
+  cadastro,
+  ocupados,
+  aoMudar,
+  aoRemover,
+}: {
+  indice: number;
+  cadastro: Cadastro;
+  ocupados: ReadonlySet<string>;
+  aoMudar: (c: Cadastro) => void;
+  aoRemover: (() => void) | null;
+}) => {
+  const { t } = useTranslation();
+  const [divisaoVista, setDivisaoVista] = useState<number>(4);
+  const clubes = TIMES_FUTEBOL.filter((c) => c.pais === PAIS && c.divisao === divisaoVista);
+  return (
+    <fieldset className={estilos.grupo}>
+      {indice > 0 && (
+        <legend className={comum.rotulo}>{t('novo.tecnicoN', { n: indice + 1 })}</legend>
+      )}
+      <label className={estilos.grupo}>
+        <span className={comum.rotulo}>
+          {indice === 0 ? t('novo.nomeDoTecnico') : t('novo.nomeDoTecnicoN', { n: indice + 1 })}
+        </span>
+        <input
+          className={estilos.campo}
+          value={cadastro.nome}
+          maxLength={24}
+          autoComplete="off"
+          required
+          onChange={(e) => {
+            aoMudar({ ...cadastro, nome: e.target.value });
+          }}
+        />
+      </label>
+      <Escolha
+        legenda={t('novo.inicio')}
+        valor={cadastro.inicio}
+        aoMudar={(inicio) => {
+          aoMudar({ ...cadastro, inicio });
+        }}
+        opcoes={[
+          { valor: 'sorteio', rotulo: t('novo.sorteio') },
+          { valor: 'livre', rotulo: t('novo.livre') },
+        ]}
+      />
+      <p className={comum.suave}>
+        {cadastro.inicio === 'sorteio' ? t('novo.explicaSorteio') : t('novo.explicaLivre')}
+      </p>
+      {cadastro.inicio === 'livre' && (
+        <fieldset className={estilos.grupo}>
+          <legend className={comum.rotulo}>{t('novo.escolhaOClube')}</legend>
+          <div className={comum.abas} role="tablist">
+            {DIVISOES.map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="tab"
+                className={comum.secundario}
+                aria-selected={divisaoVista === d}
+                onClick={() => {
+                  setDivisaoVista(d);
+                }}
+              >
+                <NomeDaDivisao pais={PAIS} divisao={d} />
+              </button>
+            ))}
+          </div>
+          <ul className={estilos.clubes}>
+            {clubes.map((c) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  className={estilos.clube}
+                  aria-pressed={cadastro.clubeId === c.id}
+                  disabled={ocupados.has(c.id)}
+                  onClick={() => {
+                    aoMudar({ ...cadastro, clubeId: c.id });
+                  }}
+                >
+                  <Escudo sigla={c.sigla} cores={c.cores} />
+                  <span className={estilos.nomeClube}>{c.nome}</span>
+                  <span className={comum.suave}>{c.cidade}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      )}
+      {aoRemover !== null && (
+        <button type="button" className={comum.secundario} onClick={aoRemover}>
+          {t('novo.removerTecnico')}
+        </button>
+      )}
+    </fieldset>
+  );
+};
+
+/** Novo jogo: esporte, modo, país, técnicos (até 4), início e duração (doc 06, seção 1). */
 export const NovoJogo = () => {
   const { t } = useTranslation();
   const navegar = useNavigate();
   const definir = useJogo((s) => s.definir);
-  const [nome, setNome] = useState('');
-  const [inicio, setInicio] = useState<'sorteio' | 'livre'>('sorteio');
+  const [cadastros, setCadastros] = useState<Cadastro[]>([novoCadastro()]);
   const [duracao, setDuracao] = useState<'completa' | 'curta'>('completa');
-  const [clubeId, setClubeId] = useState<string | null>(null);
-  const [divisaoVista, setDivisaoVista] = useState<number>(4);
 
-  const nomeLimpo = nome.trim();
-  const podeComecar = nomeLimpo.length > 0 && (inicio === 'sorteio' || clubeId !== null);
+  const podeComecar = cadastros.every(
+    (c) => c.nome.trim().length > 0 && (c.inicio === 'sorteio' || c.clubeId !== null),
+  );
 
   const comecar = (e: SubmitEvent<HTMLFormElement>): void => {
     e.preventDefault();
     if (!podeComecar) return;
     const save = novoJogo({
       semente: novaSemente(),
-      nomeTecnico: nomeLimpo,
+      tecnicos: cadastros.map((c) => ({
+        nome: c.nome.trim(),
+        inicio:
+          c.inicio === 'livre' && c.clubeId !== null
+            ? { tipo: 'livre', clubeId: c.clubeId }
+            : { tipo: 'sorteio' },
+      })),
       pais: PAIS,
-      inicio:
-        inicio === 'livre' && clubeId !== null ? { tipo: 'livre', clubeId } : { tipo: 'sorteio' },
       duracao,
     });
     definir(save);
     void navegar('/sorteio');
   };
-
-  const clubes = TIMES_FUTEBOL.filter((c) => c.pais === PAIS && c.divisao === divisaoVista);
 
   return (
     <main className={estilos.tela}>
@@ -125,70 +229,40 @@ export const NovoJogo = () => {
             { valor: 'outros', rotulo: t('novo.outrosPaises'), emBreve: true },
           ]}
         />
-        <label className={estilos.grupo}>
-          <span className={comum.rotulo}>{t('novo.nomeDoTecnico')}</span>
-          <input
-            className={estilos.campo}
-            value={nome}
-            maxLength={24}
-            autoComplete="off"
-            required
-            onChange={(e) => {
-              setNome(e.target.value);
+        {cadastros.map((c, i) => (
+          <CadastroDeTecnico
+            key={i}
+            indice={i}
+            cadastro={c}
+            ocupados={
+              new Set(
+                cadastros.flatMap((x, k) => (k !== i && x.clubeId !== null ? [x.clubeId] : [])),
+              )
+            }
+            aoMudar={(novo) => {
+              setCadastros(cadastros.map((x, k) => (k === i ? novo : x)));
             }}
+            aoRemover={
+              i === 0
+                ? null
+                : () => {
+                    setCadastros(cadastros.filter((_, k) => k !== i));
+                  }
+            }
           />
-        </label>
-        <Escolha
-          legenda={t('novo.inicio')}
-          valor={inicio}
-          aoMudar={setInicio}
-          opcoes={[
-            { valor: 'sorteio', rotulo: t('novo.sorteio') },
-            { valor: 'livre', rotulo: t('novo.livre') },
-          ]}
-        />
-        <p className={comum.suave}>
-          {inicio === 'sorteio' ? t('novo.explicaSorteio') : t('novo.explicaLivre')}
-        </p>
-        {inicio === 'livre' && (
-          <fieldset className={estilos.grupo}>
-            <legend className={comum.rotulo}>{t('novo.escolhaOClube')}</legend>
-            <div className={comum.abas} role="tablist">
-              {DIVISOES.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  role="tab"
-                  className={comum.secundario}
-                  aria-selected={divisaoVista === d}
-                  onClick={() => {
-                    setDivisaoVista(d);
-                  }}
-                >
-                  <NomeDaDivisao pais={PAIS} divisao={d} />
-                </button>
-              ))}
-            </div>
-            <ul className={estilos.clubes}>
-              {clubes.map((c) => (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    className={estilos.clube}
-                    aria-pressed={clubeId === c.id}
-                    onClick={() => {
-                      setClubeId(c.id);
-                    }}
-                  >
-                    <Escudo sigla={c.sigla} cores={c.cores} />
-                    <span className={estilos.nomeClube}>{c.nome}</span>
-                    <span className={comum.suave}>{c.cidade}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
+        ))}
+        {cadastros.length < MAX_HUMANOS && (
+          <button
+            type="button"
+            className={comum.secundario}
+            onClick={() => {
+              setCadastros([...cadastros, novoCadastro()]);
+            }}
+          >
+            {t('novo.adicionarTecnico')}
+          </button>
         )}
+        {cadastros.length > 1 && <p className={comum.suave}>{t('novo.explicaVarios')}</p>}
         <Escolha
           legenda={t('novo.duracao')}
           valor={duracao}

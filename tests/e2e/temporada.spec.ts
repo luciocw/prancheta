@@ -6,7 +6,7 @@ const comecarJogo = async (page: Page): Promise<void> => {
   await page.getByRole('textbox', { name: 'Seu nome de técnico' }).fill('Lucio');
   await page.getByRole('button', { name: 'Curta' }).click();
   await page.getByRole('button', { name: 'Começar' }).click();
-  await page.getByRole('link', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
   await expect(page.getByText('Manchete')).toBeVisible();
 };
 

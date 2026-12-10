@@ -69,3 +69,33 @@
 .extrato dd {
   margin: 0;
 }
+
+.trofeus {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.confianca {
+  height: 10px;
+  border: 1px solid var(--texto);
+  border-radius: 2px;
+  background: var(--fundo);
+  overflow: hidden;
+}
+
+.confianca > span {
+  display: block;
+  height: 100%;
+  background: var(--gramado);
+}
+
+.confianca[data-nivel='media'] > span {
+  background: var(--amarelo-cartao);
+}
+
+.confianca[data-nivel='baixa'] > span {
+  background: var(--vermelho-caneta);
+}

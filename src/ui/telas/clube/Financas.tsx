@@ -245,10 +245,17 @@ export const Estrutura = () => {
   );
 };
 
+/** Nível da confiança para cor e frase: alta acima de 60, baixa abaixo de 30. */
+export const nivelDeConfianca = (c: number): 'alta' | 'media' | 'baixa' =>
+  c >= 60 ? 'alta' : c >= 30 ? 'media' : 'baixa';
+
 export const Diretoria = () => {
   const { t } = useTranslation();
   const { save, clube } = useMeuJogo();
   const objetivo = objetivoDoClube(save, clube);
+  const { confianca, baixa } = clube.diretoria;
+  const nivel = nivelDeConfianca(confianca);
+  const semente = `${String(save.temporada)}:${String(save.dataAtual)}`;
   return (
     <section className={`${comum.cartao} ${comum.pilha}`}>
       <h2 className={comum.rotulo}>{t('clube.diretoria')}</h2>
@@ -257,6 +264,23 @@ export const Diretoria = () => {
       </p>
       <p className={comum.suave}>
         {frase(`diretoria.objetivo_${objetivo}`, String(save.temporada))}
+      </p>
+      <p className={comum.numero}>{t('clube.confianca', { n: Math.round(confianca) })}</p>
+      <div
+        className={estilos.confianca}
+        data-nivel={nivel}
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(confianca)}
+        aria-label={t('clube.confianca', { n: Math.round(confianca) })}
+      >
+        <span style={{ width: `${String(Math.round(confianca))}%` }} />
+      </div>
+      <p className={nivel === 'baixa' ? comum.aviso : undefined}>
+        {baixa > 0
+          ? frase('diretoria.ultimato', semente)
+          : frase(`diretoria.confianca_${nivel}`, semente)}
       </p>
     </section>
   );

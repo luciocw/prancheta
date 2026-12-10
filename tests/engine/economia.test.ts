@@ -23,9 +23,8 @@ import type { ClubeFutebol, SaveFutebol } from '../../src/engine/futebol/jogo/ti
 
 const inicial = novoJogo({
   semente: 9,
-  nomeTecnico: 'T',
+  tecnicos: [{ nome: 'T', inicio: { tipo: 'sorteio' } }],
   pais: 'BR',
-  inicio: { tipo: 'sorteio' },
   duracao: 'completa',
 });
 const meu = (s: SaveFutebol): ClubeFutebol => {
@@ -38,8 +37,8 @@ const ok = (r: { ok: true; save: SaveFutebol } | { ok: false; motivo: string }):
   return r.save;
 };
 
-describe('save: migração da versão 1 para a 2', () => {
-  it('um save v1 é lido, ganha finanças e mercado e passa a ser v2', () => {
+describe('save: migração da versão 1', () => {
+  it('um save v1 é lido, ganha finanças e mercado e chega à versão atual', () => {
     const sem = (o: object, chaves: string[]): Record<string, unknown> =>
       Object.fromEntries(Object.entries(o).filter(([k]) => !chaves.includes(k)));
     const v1 = {
@@ -58,7 +57,7 @@ describe('save: migração da versão 1 para a 2', () => {
     const lido = lerSave(JSON.parse(JSON.stringify(v1)));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(2);
+    expect(lido.valor.versao).toBe(3);
     expect(meu(lido.valor).financas.capacidade).toBeGreaterThan(1000);
     expect(
       Object.values(lido.valor.jogadores).every((j) => j.aVenda === null && j.jogos === 0),

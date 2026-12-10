@@ -6,7 +6,7 @@ test('compra no mercado, põe um jogador à venda e vê o caixa do clube', async
   await page.getByRole('link', { name: 'Novo jogo' }).click();
   await page.getByRole('textbox', { name: 'Seu nome de técnico' }).fill('Lucio');
   await page.getByRole('button', { name: 'Começar' }).click();
-  await page.getByRole('link', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
 
   // Série D começa com pouco caixa: um empréstimo paga o reforço.
   await page.getByRole('link', { name: 'Clube', exact: true }).click();

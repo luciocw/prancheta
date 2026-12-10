@@ -4,9 +4,10 @@ import {
   jogarPartida,
   prepararRodada,
   type PartidaJogada,
-  type PartidaPreparada,
 } from '../../../engine/futebol/jogo/rodada';
+import { ordemDaData } from '../../../engine/futebol/carreira/carreira';
 import type { SaveFutebol } from '../../../engine/futebol/jogo/tipos';
+import type { Lado } from '../../../engine/futebol/partida';
 import { totalDeInstantes, type Mudanca } from '../../../engine/futebol/partida';
 
 export const VELOCIDADES = [1, 2, 4] as const;
@@ -15,10 +16,17 @@ export type Velocidade = (typeof VELOCIDADES)[number];
 /** 1× leva cerca de 70 segundos por jogo (doc 06, Rodada ao vivo). */
 const SEGUNDOS_EM_1X = 70;
 
+/** Um técnico humano na rodada: o jogo dele (índice em `jogadas`) e o lado em que está. */
+export type VezNaRodada = { tecnicoId: string; jogada: number; lado: Lado };
+
 export type Rodada = {
   jogadas: PartidaJogada[];
+  /** Jogo em destaque no alto da tela: o do primeiro técnico da fila. */
   minha: PartidaJogada;
-  mudancas: Mudanca[];
+  /** Técnicos humanos com jogo nesta data, na ordem da fila. */
+  vezes: VezNaRodada[];
+  /** Mudanças pedidas em cada jogo (índice em `jogadas`). */
+  mudancas: Record<number, Mudanca[]>;
 };
 
 export const prepararAoVivo = (save: SaveFutebol): Rodada | null => {
@@ -28,17 +36,41 @@ export const prepararAoVivo = (save: SaveFutebol): Rodada | null => {
     partida,
     resultado: jogarPartida(partida),
   }));
-  const minha = jogadas.find((j) => j.partida.humano !== null);
+  const vezes: VezNaRodada[] = [];
+  for (const tecnicoId of ordemDaData(save)) {
+    const clubeId = save.tecnicos[tecnicoId]?.clubeId;
+    if (clubeId === null || clubeId === undefined) continue;
+    const jogada = jogadas.findIndex(
+      (j) => j.partida.mandante === clubeId || j.partida.visitante === clubeId,
+    );
+    if (jogada < 0) continue;
+    vezes.push({
+      tecnicoId,
+      jogada,
+      lado: jogadas[jogada]?.partida.mandante === clubeId ? 0 : 1,
+    });
+  }
+  const minha = jogadas[vezes[0]?.jogada ?? -1];
   if (minha === undefined) return null;
-  return { jogadas, minha, mudancas: [] };
+  return { jogadas, minha, vezes, mudancas: {} };
 };
 
-/** Refaz o jogo do técnico com as mudanças pedidas. O que já passou não muda. */
-export const comMudanca = (r: Rodada, m: Mudanca): Rodada => {
-  const mudancas = [...r.mudancas.filter((x) => x.t !== m.t), m];
-  const partida: PartidaPreparada = r.minha.partida;
-  const minha = { partida, resultado: jogarPartida(partida, mudancas) };
-  return { mudancas, minha, jogadas: r.jogadas.map((j) => (j.partida === partida ? minha : j)) };
+/** Refaz um jogo com as mudanças pedidas por um técnico. O que já passou não muda. */
+export const comMudanca = (r: Rodada, jogada: number, m: Mudanca): Rodada => {
+  const alvo = r.jogadas[jogada];
+  if (alvo === undefined) return r;
+  const lista = [
+    ...(r.mudancas[jogada] ?? []).filter((x) => !(x.t === m.t && x.lado === m.lado)),
+    m,
+  ];
+  const nova = { partida: alvo.partida, resultado: jogarPartida(alvo.partida, lista) };
+  const jogadas = r.jogadas.map((j, i) => (i === jogada ? nova : j));
+  return {
+    ...r,
+    jogadas,
+    minha: r.minha === alvo ? nova : r.minha,
+    mudancas: { ...r.mudancas, [jogada]: lista },
+  };
 };
 
 export type Parada = 'rodando' | 'intervalo' | 'pausa' | 'fim';

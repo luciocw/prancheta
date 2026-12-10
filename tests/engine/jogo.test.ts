@@ -32,9 +32,8 @@ const jogarTemporada = (save: SaveFutebol): SaveFutebol => {
 describe('jogo do futebol: uma temporada da Série D', () => {
   const inicial = novoJogo({
     semente: 7,
-    nomeTecnico: 'Lucio',
+    tecnicos: [{ nome: 'Lucio', inicio: { tipo: 'sorteio' } }],
     pais: 'BR',
-    inicio: { tipo: 'sorteio' },
     duracao: 'completa',
   });
 
@@ -51,9 +50,8 @@ describe('jogo do futebol: uma temporada da Série D', () => {
   it('a escolha livre põe o humano no clube pedido', () => {
     const s = novoJogo({
       semente: 1,
-      nomeTecnico: 'X',
+      tecnicos: [{ nome: 'X', inicio: { tipo: 'livre', clubeId: 'br-corcovado-fc' } }],
       pais: 'BR',
-      inicio: { tipo: 'livre', clubeId: 'br-corcovado-fc' },
       duracao: 'curta',
     });
     expect(clubeDoTecnico(s, ID_HUMANO)?.id).toBe('br-corcovado-fc');
@@ -140,9 +138,8 @@ describe('jogo do futebol: uma temporada da Série D', () => {
 describe('jogadores entre as rodadas', () => {
   const inicial = novoJogo({
     semente: 11,
-    nomeTecnico: 'Y',
+    tecnicos: [{ nome: 'Y', inicio: { tipo: 'sorteio' } }],
     pais: 'BR',
-    inicio: { tipo: 'sorteio' },
     duracao: 'completa',
   });
 
@@ -205,9 +202,8 @@ describe('jogadores entre as rodadas', () => {
 describe('rodada ao vivo', () => {
   const inicial = novoJogo({
     semente: 5,
-    nomeTecnico: 'Z',
+    tecnicos: [{ nome: 'Z', inicio: { tipo: 'sorteio' } }],
     pais: 'BR',
-    inicio: { tipo: 'sorteio' },
     duracao: 'completa',
   });
   const rodada = prepararRodada(inicial);
