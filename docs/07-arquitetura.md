@@ -38,10 +38,16 @@ src/
       rapida.ts        simulação resumida
       escalacao.ts     formações, melhor escalação, IA dos técnicos
       regras.ts        competições do futebol
-    gridiron/
-      partida.ts       motor por campanha
-      escalacao.ts
-      regras.ts        teto salarial, draft, importados
+    gridiron/          (Fase 7)
+      partida.ts       motor por campanha, plano de jogo, prorrogação
+      unidades.ts      titulares, unidades e bônus de reputação
+      geracao.ts       elencos de 53 e 40, importados
+      ligas.ts         formato, faixa de Força e acessos de cada divisão
+      calendario.ts    tabela da NFL (17 jogos em 18 semanas) e das outras ligas
+      classificacao.ts aproveitamento e desempates
+      playoffs.ts      mata-mata de cada formato, fase a fase
+      temporada.ts     temporada das seis ligas, acesso e rebaixamento
+      ia.ts            plano de jogo da IA
   data/              ← times, ligas, paleta, nomes (gerado a partir de /data)
   state/             ← store, ações, salvar e carregar
   worker/            ← ponte para rodar o motor fora da thread principal
