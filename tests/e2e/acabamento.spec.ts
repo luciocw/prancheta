@@ -23,6 +23,29 @@ test('editor de times: a edição aparece no novo jogo', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Unidos da Prancheta/ })).toBeVisible();
 });
 
+test('editor de times: o link compartilhado leva as edições para outro aparelho', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('./#/editor');
+  await page.getByRole('button', { name: /Corcovado FC/ }).click();
+  await page.getByRole('textbox', { name: 'Nome' }).fill('Time do Link');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('button', { name: 'Gerar link' }).click();
+  const link = await page.getByRole('textbox', { name: 'Seu link' }).inputValue();
+  expect(link).toContain('#/editor?times=P1.');
+
+  // Outro aparelho: um contexto novo, sem as edições.
+  const outro = await browser.newContext();
+  const pagina = await outro.newPage();
+  await pagina.goto(link);
+  await expect(pagina.getByText('Você recebeu 1 time editado')).toBeVisible();
+  await pagina.getByRole('button', { name: 'Usar estes times' }).click();
+  await expect(pagina.getByText('Pacote importado.')).toBeVisible();
+  await expect(pagina.getByRole('button', { name: /Time do Link/ })).toBeVisible();
+  await outro.close();
+});
+
 test('opções: tema escuro e velocidade padrão ficam gravados', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('link', { name: 'Opções' }).click();

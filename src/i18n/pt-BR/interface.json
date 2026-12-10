@@ -498,8 +498,8 @@
     "divisao": "Divisão",
     "editado": "editado",
     "pacote": "Pacote de edições",
-    "timesEditados_one": "{{n}} time editado",
-    "timesEditados_other": "{{n}} times editados",
+    "timesEditados_one": "{{count}} time editado",
+    "timesEditados_other": "{{count}} times editados",
     "exportar": "Exportar pacote",
     "importar": "Importar pacote",
     "voltarALista": "Voltar à lista",
@@ -524,7 +524,24 @@
       "salvo": "Edição salva.",
       "exportado": "Pacote exportado.",
       "importado": "Pacote importado.",
-      "importInvalido": "Arquivo inválido: não é um pacote de times do Prancheta."
+      "importInvalido": "Arquivo inválido: não é um pacote de times do Prancheta.",
+      "copiado": "Link copiado. Mande para quem quiser.",
+      "codigoInvalido": "Esse código não é um pacote de times do Prancheta, ou chegou cortado."
+    },
+    "compartilhar": {
+      "titulo": "Compartilhar",
+      "explica": "Gere um link com as suas edições. Quem abrir o link vê os times e escolhe se quer usar.",
+      "gerar": "Gerar link",
+      "link": "Seu link",
+      "colar": "Recebeu um link ou código?",
+      "colarDica": "Cole aqui",
+      "abrir": "Abrir",
+      "aviso": "O link leva as edições dentro dele: nada fica guardado em servidor. Nomes e marcas que você usar são de sua responsabilidade.",
+      "recebido_one": "Você recebeu {{count}} time editado",
+      "recebido_other": "Você recebeu {{count}} times editados",
+      "substitui": "Usar estes times troca as suas edições atuais. Elas valem para novos jogos.",
+      "usar": "Usar estes times",
+      "agoraNao": "Agora não"
     }
   },
   "cor": {

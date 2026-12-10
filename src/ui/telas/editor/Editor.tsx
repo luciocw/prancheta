@@ -1,6 +1,6 @@
 import { Suspense, use, useState, useTransition, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import {
   comEdicao,
   edicaoDe,
@@ -24,6 +24,12 @@ import { Escolha } from '../../componentes/Escolha';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
 import { baixarJson, lerArquivoJson } from '../../jogo/arquivo';
+import {
+  codificarPacote,
+  decodificarPacote,
+  extrairCodigo,
+  linkDoCodigo,
+} from '../../jogo/compartilhar';
 import estilos from './Editor.module.css';
 
 const CORES = Object.keys(CORES_UNIFORME).filter((c): c is CorUniforme => c in CORES_UNIFORME);
@@ -47,7 +53,21 @@ export const Editor = () => {
 
 const ComPacote = () => <Edicao inicial={use(lerEdicoesSalvas())} />;
 
-type Aviso = 'salvo' | 'exportado' | 'importado' | 'importInvalido' | null;
+type Aviso =
+  'salvo' | 'exportado' | 'importado' | 'importInvalido' | 'copiado' | 'codigoInvalido' | null;
+
+/** Leitura de um código recebido, guardada para o Suspense não repetir a decodificação. */
+const lidos = new Map<string, Promise<PacoteDeEdicoes | null>>();
+const lerCodigo = (codigo: string): Promise<PacoteDeEdicoes | null> => {
+  const ja = lidos.get(codigo);
+  if (ja !== undefined) return ja;
+  const promessa = decodificarPacote(codigo).then((dados) => {
+    const lido = validarPacote(dados);
+    return lido.ok ? lido.pacote : null;
+  });
+  lidos.set(codigo, promessa);
+  return promessa;
+};
 
 const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
   const { t } = useTranslation();
@@ -56,7 +76,38 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
   const [divisao, setDivisao] = useState(1);
   const [aberto, setAberto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<Aviso>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [colado, setColado] = useState('');
+  const [busca, setBusca] = useSearchParams();
+  const recebido = busca.get('times');
   const [, iniciar] = useTransition();
+
+  const esquecerRecebido = (): void => {
+    setBusca({}, { replace: true });
+  };
+
+  const compartilhar = (): void => {
+    iniciar(async () => {
+      const url = linkDoCodigo(await codificarPacote(pacote));
+      setLink(url);
+      try {
+        await navigator.clipboard.writeText(url);
+        setAviso('copiado');
+      } catch {
+        // Sem acesso à área de transferência: o link fica no campo para copiar à mão.
+      }
+    });
+  };
+
+  const usarColado = (): void => {
+    const codigo = extrairCodigo(colado);
+    if (codigo === null) {
+      setAviso('codigoInvalido');
+      return;
+    }
+    setColado('');
+    setBusca({ times: codigo }, { replace: true });
+  };
 
   const guardar = (novo: PacoteDeEdicoes, avisar: Aviso): void => {
     setPacote(novo);
@@ -111,6 +162,18 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
 
   return (
     <>
+      {recebido !== null && (
+        <Suspense fallback={<p aria-busy="true">{t('comum.carregando')}</p>}>
+          <Recebido
+            promessa={lerCodigo(recebido)}
+            aoUsar={(novo) => {
+              guardar(novo, 'importado');
+              esquecerRecebido();
+            }}
+            aoRecusar={esquecerRecebido}
+          />
+        </Suspense>
+      )}
       <label className={estilos.campo}>
         <span className={comum.rotulo}>{t('editor.pais')}</span>
         <select
@@ -168,7 +231,7 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
       <section className={`${comum.cartao} ${estilos.pacote}`}>
         <h2 className={comum.rotulo}>{t('editor.pacote')}</h2>
         <p className={comum.suave}>
-          {t('editor.timesEditados', { n: Object.keys(pacote.times).length })}
+          {t('editor.timesEditados', { count: Object.keys(pacote.times).length })}
         </p>
         <div className={estilos.acoes}>
           <button
@@ -187,10 +250,116 @@ const Edicao = ({ inicial }: { inicial: PacoteDeEdicoes }) => {
           </label>
         </div>
       </section>
+      <section className={`${comum.cartao} ${estilos.pacote}`}>
+        <h2 className={comum.rotulo}>{t('editor.compartilhar.titulo')}</h2>
+        <p className={comum.suave}>{t('editor.compartilhar.explica')}</p>
+        <div className={estilos.acoes}>
+          <button
+            type="button"
+            className={comum.principal}
+            disabled={Object.keys(pacote.times).length === 0}
+            onClick={compartilhar}
+          >
+            {t('editor.compartilhar.gerar')}
+          </button>
+        </div>
+        {link !== null && (
+          <label className={estilos.campo}>
+            <span className={comum.rotulo}>{t('editor.compartilhar.link')}</span>
+            <input
+              readOnly
+              value={link}
+              onFocus={(e) => {
+                e.target.select();
+              }}
+            />
+          </label>
+        )}
+        <label className={estilos.campo}>
+          <span className={comum.rotulo}>{t('editor.compartilhar.colar')}</span>
+          <input
+            value={colado}
+            placeholder={t('editor.compartilhar.colarDica')}
+            onChange={(e) => {
+              setColado(e.target.value);
+            }}
+          />
+        </label>
+        <div className={estilos.acoes}>
+          <button
+            type="button"
+            className={comum.secundario}
+            disabled={colado.trim().length === 0}
+            onClick={usarColado}
+          >
+            {t('editor.compartilhar.abrir')}
+          </button>
+        </div>
+        <p className={comum.suave}>{t('editor.compartilhar.aviso')}</p>
+      </section>
       <p role="status" className={comum.suave}>
         {aviso === null ? '' : t(`editor.mensagem.${aviso}`)}
       </p>
     </>
+  );
+};
+
+/** Times recebidos por link ou código: mostra uma prévia e pede confirmação antes de trocar. */
+const Recebido = ({
+  promessa,
+  aoUsar,
+  aoRecusar,
+}: {
+  promessa: Promise<PacoteDeEdicoes | null>;
+  aoUsar: (p: PacoteDeEdicoes) => void;
+  aoRecusar: () => void;
+}) => {
+  const { t } = useTranslation();
+  const pacote = use(promessa);
+  if (pacote === null)
+    return (
+      <section className={`${comum.cartao} ${estilos.pacote}`} role="alert">
+        <p>{t('editor.mensagem.codigoInvalido')}</p>
+        <div className={estilos.acoes}>
+          <button type="button" className={comum.secundario} onClick={aoRecusar}>
+            {t('editor.compartilhar.agoraNao')}
+          </button>
+        </div>
+      </section>
+    );
+  const amostra = TIMES_FUTEBOL.filter((x) => x.id in pacote.times).slice(0, 6);
+  return (
+    <section className={`${comum.cartao} ${estilos.pacote}`} aria-labelledby="recebido">
+      <h2 id="recebido" className={comum.rotulo}>
+        {t('editor.compartilhar.recebido', { count: Object.keys(pacote.times).length })}
+      </h2>
+      <ul className={estilos.amostras}>
+        {amostra.map((x) => {
+          const v = comEdicao(x, pacote);
+          return (
+            <li key={x.id}>
+              <Escudo sigla={v.sigla} cores={v.cores} escudo={v.escudo} tamanho={28} />
+              <span>{v.nome}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={comum.suave}>{t('editor.compartilhar.substitui')}</p>
+      <div className={estilos.acoes}>
+        <button
+          type="button"
+          className={comum.principal}
+          onClick={() => {
+            aoUsar(pacote);
+          }}
+        >
+          {t('editor.compartilhar.usar')}
+        </button>
+        <button type="button" className={comum.secundario} onClick={aoRecusar}>
+          {t('editor.compartilhar.agoraNao')}
+        </button>
+      </div>
+    </section>
   );
 };
 
