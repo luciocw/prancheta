@@ -127,6 +127,7 @@ export const LayoutDoJogo = () => {
             key={a.para}
             to={a.para}
             end={a.fim}
+            aria-keyshortcuts={a.tecla.toUpperCase()}
             className={({ isActive }) =>
               isActive ? `${estilos.aba} ${estilos.ativa}` : estilos.aba
             }
@@ -135,7 +136,9 @@ export const LayoutDoJogo = () => {
               {a.icone}
             </span>
             {t(a.chave)}
-            <kbd className={estilos.tecla}>{a.tecla.toUpperCase()}</kbd>
+            <kbd className={estilos.tecla} aria-hidden="true">
+              {a.tecla.toUpperCase()}
+            </kbd>
           </NavLink>
         ))}
       </nav>

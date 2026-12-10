@@ -96,17 +96,6 @@
   font-size: 0.875rem;
 }
 
-@media (min-width: 1024px) {
-  .jornal {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .manchete,
-  .faixa {
-    grid-column: 1 / -1;
-  }
-}
-
 /* Quadro geral: dois cartões lado a lado (meu clube e o próximo adversário). */
 .painel {
   display: grid;

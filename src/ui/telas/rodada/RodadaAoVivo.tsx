@@ -209,24 +209,26 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           : ''}
       </p>
 
-      {secoes.map((secao) => (
-        <section key={secao.id} className={estilos.divisao} aria-label={secao.nome}>
-          <h2 className={estilos.nomeDaDivisao}>{secao.nome}</h2>
-          <ul>
-            {secao.jogadas.map((j) => (
-              <LinhaDoJogo
-                key={j.partida.mandante}
-                jogada={j}
-                eu={j === minha}
-                humano={rodada.jogadas.some((x, i) => x === j && humanas.has(i))}
-                chave={relogio.chave}
-                chaveDestaque={chaveDestaque}
-                fim={relogio.parada === 'fim'}
-              />
-            ))}
-          </ul>
-        </section>
-      ))}
+      <div className={estilos.divisoes}>
+        {secoes.map((secao) => (
+          <section key={secao.id} className={estilos.divisao} aria-label={secao.nome}>
+            <h2 className={estilos.nomeDaDivisao}>{secao.nome}</h2>
+            <ul>
+              {secao.jogadas.map((j) => (
+                <LinhaDoJogo
+                  key={j.partida.mandante}
+                  jogada={j}
+                  eu={j === minha}
+                  humano={rodada.jogadas.some((x, i) => x === j && humanas.has(i))}
+                  chave={relogio.chave}
+                  chaveDestaque={chaveDestaque}
+                  fim={relogio.parada === 'fim'}
+                />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       {liga !== undefined && (
         <section

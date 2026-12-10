@@ -475,3 +475,20 @@
     display: block;
   }
 }
+
+/* Na tela larga, as divisões ficam em duas colunas (no celular, uma embaixo da outra). */
+.divisoes {
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 1100px) {
+  .divisoes {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .divisoes .linha {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+}
