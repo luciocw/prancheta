@@ -20,7 +20,7 @@ Branch: `feat/motor-de-liga`
 
 - `Rng` com semente, geração de jogadores e elencos, calendário em rodízio, tabela e desempates.
 - Motor de partida do futebol (doc 02, seção 4) e simulação rápida.
-- Script de calibragem com as metas.
+- Script de calibragem com as metas, conferido contra o protótipo em `tools/calibragem/` (segunda conferência dos números).
 - Tela de depuração simples: escolher uma divisão do Brasil, simular a temporada e ver a tabela final.
 
 **Pronto quando**: `npm run calibrar` passa em todas as metas e a temporada das 4 divisões do Brasil roda inteira com acesso e rebaixamento.
@@ -30,6 +30,7 @@ Branch: `feat/motor-de-liga`
 Branch: `feat/rodada-ao-vivo`
 
 - Novo jogo com sorteio do time, Escritório, Elenco com escalação e tática, botão Melhor escalação.
+- Técnicos da IA com estilo próprio (postura e formação preferidas), visível no pré-jogo, e o encaixe entre posturas (doc 02, seção 4.1).
 - **Rodada ao vivo** completa: relógio, gols, intervalo, substituições, classificação ao vivo.
 - Tabela, salvar automático e carregar.
 
@@ -63,13 +64,15 @@ Branch: `feat/ligas-e-copas`
 - Demais países com simulação rápida e escolha de país no novo jogo.
 - Copas nacionais, Supercopa, competições continentais, Taça Intercontinental.
 - Calendário completo do doc 03, premiações, convites do exterior.
+- **Modo Clássico** (doc 03, seção 7): pirâmide única com 4 ou 8 divisões de 20 times e a Grande Copa, escolhido no Novo jogo.
 
-**Pronto quando**: uma temporada inteira com todos os países e copas roda em menos de 5 segundos em simulação pura, e o jogador disputa um mata-mata com pênaltis.
+**Pronto quando**: uma temporada inteira com todos os países e copas roda em menos de 5 segundos em simulação pura, o jogador disputa um mata-mata com pênaltis e uma temporada do Modo Clássico roda com acesso, rebaixamento e copa.
 
 ## Fase 6 · Acabamento do futebol
 
 Branch: `feat/acabamento-visual`
 
+- Segunda conferência dos nomes dos times, por busca, conforme `data/checagem-de-nomes.md`.
 - Escudos gerados, identidade visual final, modo escuro, movimento e som.
 - Editor de times com exportar e importar.
 - Recados do auxiliar na primeira semana, estados vazios, acessibilidade.
@@ -83,6 +86,7 @@ Branch: `feat/gridiron-motor`
 
 - Posições, geração de elencos, unidades, motor por campanha, calibragem.
 - Formatos das seis ligas, conferências, playoffs, acesso e rebaixamento onde existe.
+- Liga Nacional no formato exato da NFL vigente: reconferir tabela, playoffs, prorrogação, elenco e draft antes de implementar.
 
 **Pronto quando**: as metas do doc 04 passam e as seis ligas rodam uma temporada completa com campeão.
 
@@ -94,7 +98,7 @@ Branch: `feat/gridiron-jogo`
 - Teto salarial, draft, peneira, importados.
 - Escada de ligas na carreira, capacetes gerados.
 
-**Pronto quando**: uma carreira começa na Superliga Brasil D2 e recebe convite de outra liga depois de um título.
+**Pronto quando**: uma carreira começa na Superliga Brasil D3 e recebe convite de outra liga depois de um título.
 
 ## Fase 9 · Revisão geral antes do MVP
 
@@ -106,6 +110,23 @@ Branch: `chore/revisao-geral`
 - Checagem de nomes: colisão dos nomes fictícios com clubes e marcas reais (ver doc 09).
 
 **Pronto quando**: nenhuma falha grave aberta e o dono do projeto jogou uma temporada inteira de cada modo no celular e no Mac.
+
+## Lacunas do plano: situação em 10/12/2026
+
+| Lacuna | Situação |
+|---|---|
+| Peças de marca | **Feito**: 20 SVG em `brand/` e 11 em `brand/loja/` (destaque, cinco capturas e as telas soltas, como maquetes). Trocar as maquetes por capturas reais na Fase 6 |
+| Listas de nomes de jogadores | **Feito**: `data/nomes/`, com lista de combinações bloqueadas |
+| Clubes do Modo Clássico | **Feito**: `data/futebol-classico.csv` |
+| Telas do gridiron | **Feito**: doc 06, seção 3 |
+| Esboços de tela | **Feito** em texto: doc 06, seção 3b. Protótipo navegável fica para a Fase 2 |
+| Textos do jogo | **Feito** como semente: `data/textos/pt-BR.json`. Ampliar na Fase 6 |
+| Valor das decisões no gridiron | **Medido**: plano de jogo +1,5% e draft cerca de +3% (doc 04, seção 4) |
+| Receita semanal do gridiron | **Simulada** e ajustada (doc 04, seção 6) |
+| Cansaço em campo | **Definido e simulado** (doc 02, seção 4.4b) |
+| Vários técnicos humanos | **Feito**: doc 02, seção 8 |
+| Formato vigente da NFL | **Reconferido** em 10/12/2026 (doc 04, seção 2). Repetir antes da Fase 7 |
+| Segunda conferência dos 444 nomes | **Feita contra listas de clubes reais** (57 trocas no total nesta etapa; ver `data/checagem-de-nomes.md`). Falta a consulta de marcas antes de publicar em loja |
 
 ## Depois do MVP (ideias, sem compromisso)
 

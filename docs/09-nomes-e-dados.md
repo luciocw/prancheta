@@ -21,12 +21,12 @@ O **editor de times** permite que cada jogador renomeie tudo no próprio aparelh
 
 ## 2. Checagem obrigatória antes do lançamento
 
-Os nomes dos CSV foram criados para soar plausíveis, e por isso alguns podem coincidir com clubes pequenos ou marcas existentes. Na Fase 9:
+Uma primeira conferência dos 444 nomes trocou 62 deles, e uma segunda, contra listas de clubes reais, trocou mais 57; o registro completo, com critérios e o roteiro da segunda conferência, está em `data/checagem-de-nomes.md`. Ela foi feita em boa parte por conhecimento, não por busca individual, então clubes pequenos podem ter escapado. Antes da Fase 6 e de novo na Fase 9:
 
 1. Buscar cada nome + cidade e trocar os que coincidirem com clube, franquia ou marca esportiva ativa.
 2. Conferir os apelidos em inglês do gridiron contra franquias profissionais e universitárias dos EUA.
 3. Consultar o INPI para "Prancheta" na classe de jogos e software.
-4. Registrar as trocas neste documento.
+4. Registrar as trocas em `data/checagem-de-nomes.md`.
 
 ## 3. Arquivos de dados
 
@@ -40,7 +40,7 @@ Colunas: `pais;divisao;nome;cidade;regiao;cor1;cor2`
 | EN, ES, IT, DE, PT, AR | 2 × 16 cada | 192 |
 | UY, CL, CO | 1 × 12 cada | 36 |
 
-### `data/futebol-americano-times.csv` (140 times)
+### `data/futebol-americano-times.csv` (152 times)
 
 Colunas: `liga;divisao;grupo;nome;cidade;cor1;cor2`
 
@@ -51,7 +51,17 @@ Colunas: `liga;divisao;grupo;nome;cidade;cor1;cor2`
 | MX | Liga Mexicana | 10 |
 | DE | Liga Alemã 1 e 2 | 14 + 16 |
 | AT | Liga Austríaca 1 e 2 | 8 + 8 |
-| BR | Superliga Brasil D1 e D2 | 28 + 16 |
+| BR | Superliga Brasil D1, D2 e D3 | 16 + 16 + 24 |
+
+### `data/futebol-classico.csv` (160 times)
+
+Clubes do Modo Clássico, gerados por `tools/dados/gerar_classico.py` a partir de `futebol-times.csv` (cota por país do doc 03, seção 7). Colunas: `divisao;ordem;nome;cidade;pais;cor1;cor2`. O jogo de 4 divisões usa as divisões 1 a 4; o de 8, todas. Não editar à mão: mudar o CSV de origem ou a cota e gerar de novo.
+
+Composição atual: 1ª a 3ª divisão bem misturadas (Brasil 3 a 4, Inglaterra, Espanha, Itália e Alemanha 3 a 4 cada, Argentina e Portugal 1 a 2); a 4ª tem 10 brasileiros e os times de Uruguai, Chile e Colômbia; a 8ª tem 18 brasileiros. Se a mistura das divisões de baixo incomodar, ajustar a cota.
+
+### `data/textos/pt-BR.json`
+
+Textos-semente do jogo: manchetes, relato da rodada (futebol e gridiron), recados do auxiliar, frases da diretoria, estados vazios, confirmações e rótulos. Cada chave tem uma lista de variações com marcadores (`{time}`, `{jogador}`, `{placar}`…). Na Fase 2 vira `src/i18n/pt-BR`.
 
 ### Regras dos dois arquivos
 
@@ -77,7 +87,20 @@ O elenco é gerado em volta dessa média, com desvio de ±6 e um ou dois jogador
 - Listas necessárias (mínimo de 150 prenomes e 250 sobrenomes cada): brasileiro, português, espanhol/hispano-americano, inglês/norte-americano, italiano, alemão/austríaco, e uma lista menor para tcheco, húngaro e eslovaco.
 - No Brasil, 35% dos jogadores usam **apelido** de uma lista própria (uma palavra, ao estilo "Dudu", "Tico", "Chicão"), sem repetir no mesmo clube.
 - Nacionalidade: 85% do país da liga, 15% de países vizinhos ou com tradição de exportar jogadores. No gridiron fora dos EUA, os importados são norte-americanos.
-- Arquivos: `data/nomes/<nacionalidade>-prenomes.txt` e `-sobrenomes.txt`, um nome por linha. Criar na Fase 1.
+- Arquivos: `data/nomes/<nacionalidade>-prenomes.txt` e `-sobrenomes.txt`, um nome por linha. **Criados em 10/12/2026**:
+
+  | Lista | Prenomes | Sobrenomes |
+  |---|---|---|
+  | brasileiro | 180 | 271 (mais 136 apelidos em `brasileiro-apelidos.txt`) |
+  | portugues | 153 | 251 |
+  | espanhol (hispano-americano) | 169 | 255 |
+  | ingles (inglês e norte-americano) | 212 | 280 |
+  | italiano | 162 | 256 |
+  | alemao (alemão e austríaco) | 170 | 254 |
+  | centro-europeu (tcheco, húngaro, eslovaco) | 77 | 85 |
+
+- **Combinações bloqueadas**: `data/nomes/bloqueados.txt` lista pares de prenome e sobrenome que coincidem com atletas conhecidos. O gerador sorteia de novo quando cai num deles. A lista inicial foi feita de memória e deve crescer na segunda conferência. Apelidos e prenomes muito ligados a um atleta específico ficaram fora das listas.
+- Os nomes são só masculinos, como os elencos do jogo.
 
 ## 5. Nomes das competições
 
@@ -88,12 +111,13 @@ O elenco é gerado em volta dessa média, com desvio de ±6 e um ou dois jogador
 | Taça das Américas · Copa Sul-Americana de Clubes | Torneios continentais sul-americanos |
 | Copa dos Campeões da Europa · Taça Europa | Torneios continentais europeus |
 | Taça Intercontinental | Final entre continentes |
+| Primeira a Oitava Divisão · Grande Copa (Modo Clássico) | Pirâmide única e copa com todos os clubes |
 | Liga Nacional · Grande Bowl | NFL |
 | Liga da Primavera · Bowl da Primavera | UFL |
 | Liga Mexicana · Tazón Nacional | LFA |
 | Liga Alemã · Bowl Alemão | GFL |
 | Liga Austríaca · Bowl Austríaco | AFL |
-| Superliga Brasil · Bowl Nacional | Superliga D1 |
+| Superliga Brasil D1, D2 e D3 · Bowl do Norte · Bowl do Sul · Bowl Nacional | Superliga D1 (a pirâmide de três divisões é criação do jogo) |
 
 "Copa Sul-Americana" e "Taça Intercontinental" são descritivos, mas próximos de nomes oficiais: incluir na checagem da Fase 9.
 
@@ -106,4 +130,4 @@ Usadas para desenhar as ligas do gridiron; convém reconferir antes da Fase 7, p
 - **GFL**: redução para 14 times em 2027 e 12 em 2028, conferências Norte e Sul, quartas de final cruzadas, acesso e rebaixamento com a GFL2.
 - **AFL (Áustria)**: 8 times, 10 jogos na temporada regular, semifinais e Austrian Bowl; inclui times de fora da Áustria.
 - **Superliga D1 (Brasil)**: 29 times em 2026 em quatro conferências (Centro-Norte, Nordeste, Sul, Sudeste), Wild Card, finais de conferência, semifinais nacionais e Brasil Bowl; D2 com acesso.
-- **NFL**: 32 times, 17 jogos, 14 times nos playoffs.
+- **NFL**: 32 times, 17 jogos em 18 semanas, 14 times nos playoffs. A Liga Nacional do jogo segue esse formato à risca (doc 04, seção 2); reconferir a cada temporada.

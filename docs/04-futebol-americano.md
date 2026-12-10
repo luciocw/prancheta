@@ -2,14 +2,15 @@
 
 Segundo modo do jogo, construído sobre o mesmo motor de ligas, finanças, mercado e carreira do futebol. Só mudam: o jogador, a escalação, o motor de partida e as regras de cada liga.
 
-Times em `data/futebol-americano-times.csv` (140 times). Valores numéricos são iniciais e devem ser calibrados por simulação.
+Times em `data/futebol-americano-times.csv` (152 times). Valores numéricos são iniciais e devem ser calibrados por simulação.
 
 ## 1. A ideia central: a escada de seis ligas
 
-No futebol, a jornada é subir de divisão. No gridiron, é **subir de liga**. A carreira clássica começa num time da segunda divisão brasileira e o sonho é chegar à liga principal dos EUA.
+No futebol, a jornada é subir de divisão. No gridiron, é **subir de liga**. A carreira clássica começa num time da terceira divisão brasileira e o sonho é chegar à liga principal dos EUA.
 
 | Degrau | Liga no jogo | Inspiração real | Prestígio |
 |---|---|---|---|
+| 0 | Superliga Brasil D3 | divisões regionais de acesso (criação do jogo) | 0 |
 | 1 | Superliga Brasil D2 | Superliga D2 | 1 |
 | 2 | Superliga Brasil D1 | Superliga D1 | 2 |
 | 2 | Liga Austríaca 2 / Liga Alemã 2 | AFL Division I / GFL2 | 2 |
@@ -27,18 +28,60 @@ Formatos baseados na estrutura real de 2026–2027, simplificados.
 
 ### Liga Nacional (EUA) — 32 times
 
-- 2 conferências (Atlântica e Nacional), 4 divisões de 4 em cada.
-- 17 jogos: 6 na divisão, 4 contra outra divisão da conferência, 4 contra uma divisão da outra conferência, 3 por posição do ano anterior.
-- Playoffs com 7 times por conferência (4 campeões de divisão + 3 melhores campanhas). O 1º folga na primeira rodada.
-- Final: **Grande Bowl**, campo neutro.
-- Sem acesso nem rebaixamento. Tem **teto salarial** e **draft**.
+**Regra fixa do projeto: esta liga reproduz o formato atual da NFL, sem simplificação.** Reconferido em 10/12/2026: a temporada de 2026 manteve 17 jogos em 18 semanas (272 jogos), 14 times nos playoffs com os campeões de divisão nas quatro primeiras chaves, e prorrogação com posse garantida para os dois times. Em discussão na liga, sem data: temporada de 18 jogos e reordenação das chaves pela campanha. Só os nomes mudam (times, conferências e final são fictícios). Se a NFL alterar o formato, o jogo acompanha.
+
+**Estrutura**
+
+- 2 conferências, **Americana** e **Nacional**, com 16 times cada.
+- 4 divisões por conferência (Leste, Norte, Sul, Oeste), 4 times por divisão.
+- Cada time fictício ocupa a cidade e a divisão do time real correspondente (ver o CSV).
+
+**Temporada regular: 17 jogos em 18 semanas, 272 jogos no total**
+
+Cada time tem uma semana de folga, entre as semanas 5 e 14. A tabela segue a fórmula oficial:
+
+| Jogos | Adversários |
+|---|---|
+| 6 | Ida e volta contra os 3 rivais de divisão |
+| 4 | Os 4 times de outra divisão da mesma conferência, em rodízio de 3 anos (2 em casa, 2 fora) |
+| 4 | Os 4 times de uma divisão da outra conferência, em rodízio de 4 anos (2 em casa, 2 fora) |
+| 2 | Os times que terminaram na mesma posição nas outras duas divisões da própria conferência (1 em casa, 1 fora) |
+| 1 | Um time da outra conferência que terminou na mesma posição, de uma divisão em rodízio de 4 anos (o "17º jogo") |
+
+- As conferências se alternam a cada ano: uma tem 9 jogos em casa e a outra, 8.
+- A última semana tem só jogos de divisão.
+- Na primeira temporada do save, "posição do ano anterior" é a ordem de força do CSV.
+
+**Prorrogação**
+
+- Temporada regular: um período de 10 minutos, com posse garantida para os dois times. Se continuar empatado, o jogo **termina empatado** e o empate conta meia vitória na tabela.
+- Playoffs: períodos de 15 minutos até haver vencedor, com posse garantida para os dois.
+
+**Playoffs: 14 times, 7 por conferência**
+
+- Cabeças de chave 1 a 4: campeões de divisão, ordenados pela campanha. 5 a 7: as três melhores campanhas restantes (wild cards).
+- **Rodada de Wild Card**: 2 × 7, 3 × 6, 4 × 5. O cabeça de chave 1 folga.
+- **Rodada Divisional**: o 1 enfrenta o pior classificado que sobrou; os outros dois se enfrentam. Sempre na casa do melhor classificado.
+- **Finais de conferência** e depois o **Grande Bowl**, em campo neutro.
+
+**Desempates** (ordem oficial resumida): confronto direto; campanha na divisão (se forem da mesma divisão); campanha contra adversários em comum; campanha na conferência; força das vitórias; força da tabela; pontos marcados e sofridos; sorteio.
+
+**Elenco e mercado**
+
+- Elenco de **53 jogadores**, com **48 relacionados** por jogo, e esquadrão de treino de 16.
+- **Teto salarial** rígido, igual para todos e reajustado a cada temporada.
+- **Draft de 7 rodadas**: os 18 times fora dos playoffs escolhem primeiro, do pior para o melhor; os de playoff, pela fase em que caíram. Contrato de calouro de 4 anos.
+- Mercado livre na entressafra para quem ficou sem contrato; trocas permitidas até a semana 9.
+- Sem acesso nem rebaixamento.
+
+**Simplificações de interface, não de formato**: a escalação tem o botão Melhor escalação e o esquadrão de treino é só uma lista de reservas promovíveis. Pré-temporada, escolhas compensatórias de draft e jogos internacionais ficam de fora.
 
 ### Liga da Primavera (EUA) — 8 times
 
 - Tabela única, 10 jogos.
 - 4 melhores vão às semifinais. Final: **Bowl da Primavera**.
 - Teto salarial baixo e igual para todos. Sem draft: a liga recebe os jogadores dispensados da Liga Nacional.
-- Evento opcional na 2ª temporada: expansão para 10 times (Oklahoma City Twisters e Salt Lake Canyon).
+- Evento opcional na 2ª temporada: expansão para 10 times (Oklahoma City Twisters e Salt Lake Canyon), como a liga real planeja para 2028.
 
 ### Liga Mexicana — 10 times
 
@@ -58,11 +101,20 @@ Formatos baseados na estrutura real de 2026–2027, simplificados.
 - O último cai; o campeão da Liga Austríaca 2 (7 jogos + final) sobe.
 - Inclui times de Praga, Székesfehérvár, Budapeste e Bratislava, como na liga real.
 
-### Superliga Brasil — D1 com 28 times, D2 com 16
+### Superliga Brasil — três divisões, 56 times
 
-- D1: conferências Sul, Sudeste, Nordeste e Centro-Norte, 7 times cada. 6 jogos (turno único na conferência).
-- 4 melhores de cada conferência: Wild Card (1º × 4º, 2º × 3º), final de conferência (**Bowl do Sul**, **do Sudeste**, **do Nordeste**, **do Centro-Norte**), semifinais nacionais e **Bowl Nacional**.
-- O último de cada conferência cai. Na D2 (4 conferências de 4, turno e returno, 6 jogos), o campeão de cada conferência sobe.
+Decisão do dono do projeto: nas ligas em crescimento há liberdade criativa. A Superliga do jogo mistura times inspirados nos reais com cidades novas e ganha uma pirâmide de três divisões. (A Liga Nacional não muda: segue a NFL.)
+
+| Divisão | Times | Conferências | Jogos | Decisão |
+|---|---|---|---|---|
+| D1 | 16 | Norte e Sul, 8 cada | 10 (7 na conferência + 3 contra a outra) | 4 melhores de cada conferência: semifinal, final de conferência (**Bowl do Norte**, **Bowl do Sul**) e **Bowl Nacional** em campo neutro |
+| D2 | 16 | Norte e Sul, 8 cada | 10 (igual à D1) | os dois melhores de cada conferência jogam a final; o vencedor sobe |
+| D3 | 24 | Sul, Sudeste, Nordeste e Centro-Norte, 6 cada | 10 (turno e returno) | os 4 campeões regionais jogam duas finais; os dois vencedores sobem |
+
+- **Acesso e rebaixamento**: 2 sobem e 2 caem entre D1 e D2 e entre D2 e D3 (cai o último de cada conferência).
+- Faixas de Força, com sobreposição entre divisões vizinhas: D1 48–56, D2 44–52, D3 38–46. Importados: 3 na D1, 1 na D2 e 1 na D3.
+- **Reforço de acesso**: quem sobe recebe 25% da receita média da divisão de cima e pode inscrever **2 importados a mais** na primeira temporada. O técnico não é demitido na temporada seguinte ao acesso. Vale para as três ligas com acesso (Brasil, Alemanha, Áustria).
+- Dos 56 times, 44 já existiam e 12 são novos (Blumenau, Cascavel, Chapecó, Uberlândia, São José dos Campos, Sorocaba, Petrolina, Mossoró, Feira de Santana, Rio Branco, Sinop e Anápolis). Os 12 nomes novos **ainda não passaram pela checagem**: estão listados em `data/checagem-de-nomes.md`.
 
 ## 3. Jogador
 
@@ -76,7 +128,7 @@ Mesma ficha do futebol (Força 1–99, idade, condição, moral, salário, contr
 | TE tight end | | |
 | OL linha ofensiva | | |
 
-**Elenco**: 30 a 45 jogadores. Inicial com 40: QB 2, RB 3, WR 5, TE 2, OL 7, DL 7, LB 5, DB 7, K 1, P 1.
+**Elenco**: 30 a 45 jogadores nas ligas menores. Inicial com 40: QB 2, RB 3, WR 5, TE 2, OL 7, DL 7, LB 5, DB 7, K 1, P 1. Na Liga Nacional o elenco é de 53 (QB 3, RB 4, WR 6, TE 3, OL 9, DL 9, LB 7, DB 10, K 1, P 1).
 
 **Titulares (24)**: QB 1, RB 1, WR 3, TE 1, OL 5 · DL 4, LB 3, DB 4 · K 1, P 1.
 
@@ -88,14 +140,70 @@ Faixa de Força média dos titulares: Liga Nacional 78–90, Primavera 68–76, 
 
 A tela de escalação mostra os 24 titulares por grupo. **Melhor escalação** resolve em um toque. O que o técnico decide de verdade é o plano de jogo:
 
-| Decisão | Opções |
-|---|---|
-| Ataque | Terrestre (35% passe) · Equilibrado (52%) · Aéreo (68%) |
-| Ritmo | Gastar relógio · Normal · Acelerado |
-| 4ª descida | Conservador · Normal · Agressivo |
-| Defesa | Fechar a corrida · Equilibrada · Fechar o passe · Blitz |
+| Decisão | Opções | Efeito no motor |
+|---|---|---|
+| Ataque | Terrestre · Equilibrado · Aéreo | 35%, 52% ou 68% das séries são de passe |
+| Ritmo | Gastar relógio · Normal · Acelerado | cada série gasta ×1,25, ×1,00 ou ×0,80 do tempo |
+| 4ª descida | Conservador · Normal · Agressivo | arrisca em 10%, 30% ou 60% das vezes entre o meio-campo e a jarda 37 |
+| Defesa | Fechar a corrida · Equilibrada · Fechar o passe · Blitz | ×1,14 no setor priorizado e ×0,88 no outro; blitz: passe ×1,12, corrida ×0,97 e 35% mais jogadas longas sofridas no passe |
 
 Ajustes permitidos antes do jogo e no intervalo. Trocar um titular lesionado é automático, com aviso.
+
+### Equilíbrio das opções
+
+**Simulado em 10/12/2026** com `tools/calibragem/planos_gridiron.py` (100.000 jogos por célula, campo neutro, chance de vitória de quem usa a opção).
+
+| Ataque | Elenco equilibrado | Elenco forte no passe | Elenco forte na corrida |
+|---|---|---|---|
+| Terrestre | 49,0% | 45,9% | **51,1%** |
+| Equilibrado | 50,1% | 49,8% | 49,2% |
+| Aéreo | 51,0% | **53,4%** | 48,1% |
+
+| Defesa | Contra ataque equilibrado | Contra terrestre | Contra aéreo |
+|---|---|---|---|
+| Equilibrada | 50,0% | 50,9% | 48,6% |
+| Fechar a corrida | 49,9% | **55,7%** | 44,6% |
+| Fechar o passe | 50,7% | 47,2% | **53,9%** |
+| Blitz | 50,0% | 50,2% | 50,0% |
+
+- **4ª descida**: conservador 49,3%, normal 50,0%, agressivo 51,2%.
+- **Ritmo**: quase neutro entre times iguais. O time 4 pontos mais forte vence 59,7% gastando relógio e 60,9% acelerando; o mais fraco, 39,3% e 38,3%. Ou seja, o favorito quer mais posses e o azarão, menos.
+
+(Tabelas refeitas depois da recalibragem do motor. O efeito de fechar um setor subiu de ×1,08/×0,92 para ×1,14/×0,88, para a leitura do adversário pesar mais.)
+
+### Quanto vale o plano de jogo
+
+**Simulado em 10/12/2026** com `tools/calibragem/decisoes_gridiron.py`: um time escolhe o melhor plano (ataque, defesa e 4ª descida) para cada adversário, conhecendo o elenco e o estilo dele, contra a regra da IA (ataque pelo ponto forte do próprio elenco, defesa pelo ponto forte do adversário, seguida em 70% dos jogos).
+
+| Time | Regra da IA vence | Melhor plano vence | Vale o mesmo que |
+|---|---|---|---|
+| Mediano | 51,6% | 55,0% | +1,6% de Força |
+| 4 pontos mais forte | 60,8% | 63,4% | +1,4% |
+| 4 pontos mais fraco | 40,8% | 43,1% | +1,1% |
+
+Com o efeito antigo da defesa (×1,08) eram +0,7% a +1,3%. **No gridiron o plano de jogo vale cerca de +1,5%**, menos que a tática do futebol (+2,3% a +3,0%), porque a regra da IA já lê bem o adversário. O resto da vantagem do jogador vem do draft e do elenco (medidos logo abaixo).
+
+Limite conhecido: a 4ª descida agressiva entrou em quase todos os melhores planos.
+
+### Quanto valem o draft e a montagem do elenco
+
+**Simulado em 10/12/2026** com `python3 economia_gridiron.py gestao 30 12`. O modelo já dava a cada time da IA uma "qualidade de diretoria" (de −2 a +2), que soma 1,5 ponto de Força por unidade a cada calouro e melhora a evolução dos jovens. O teste fixa essa qualidade no time do humano, na Liga Nacional, por 30 temporadas:
+
+| Draft e elenco do jogador | Plano de jogo | Vitórias por temporada | Playoffs | Títulos em 30 temporadas |
+|---|---|---|---|---|
+| Médio (0) | regra da IA | 8,3 | 39% | 0,6 |
+| Bom (+1, um desvio acima da média) | regra da IA | 9,1 | 48% | 1,4 |
+| O melhor da liga (+2) | regra da IA | 9,0 | 49% | 1,4 |
+| Bom (+1) | bem escolhido (+1,5%) | 9,5 | 59% | 2,3 (máximo 6) |
+| O melhor da liga (+2) | bem escolhido (+1,5%) | 9,6 | 57% | 1,7 |
+
+- Escolher bem no draft vale cerca de **+0,8 vitória por temporada**, o mesmo que +3% de Força em campo. Passar de bom para excelente não rende mais: o teto salarial obriga a soltar os bons jogadores depois do contrato de calouro.
+- **Somando plano de jogo e draft, o bom jogador fica em cerca de +4,5%**, na mesma faixa do futebol (+3,5% a +4%). Nas tabelas de carreira da seção 8, a linha de +3% é a referência realista.
+- Nas cinco ligas menores não há draft; lá a vantagem vem do plano de jogo e da escolha dos importados (não medida em separado).
+
+Nenhuma opção domina: cada uma rende quando combina com o elenco ou com o que o adversário faz. Para chegar aqui, o passe ganhou mais jogadas longas (12,5% contra 5% da corrida; antes eram 9% iguais, e o jogo terrestre vencia sempre) e a blitz ficou menos arriscada.
+
+Pontos abertos: a 4ª descida agressiva ainda é um pouco melhor em qualquer situação, e o ritmo pesa pouco. Avaliar se valem ajuste ou se o ritmo sai da lista de decisões.
 
 ## 5. Motor de partida
 
@@ -108,58 +216,111 @@ DEF_PASSE  = 0,55 média DB + 0,30 média DL + 0,15 média LB
 DEF_CORR   = 0,50 média DL + 0,40 média LB + 0,10 média DB
 ```
 
-Multiplicadores: mando ×1,04, moral e condição como no futebol. O plano defensivo dá ×1,08 no setor priorizado e ×0,94 no outro. Blitz: DEF_PASSE ×1,10, mas dobra a chance de jogada longa sofrida.
+Multiplicadores: mando ×1,02, moral e condição como no futebol. O plano defensivo altera as unidades de defesa conforme a tabela da seção 4.
 
 ### 5.2 Simulação por campanha
 
-Cada time tem cerca de 11 campanhas por jogo. Uma campanha é uma sequência de **séries** (conjuntos de descidas) a partir de uma posição no campo.
+Cada time tem cerca de 11 campanhas por jogo. Uma campanha é uma sequência de **séries** (conjuntos de descidas) a partir de uma posição no campo. O kickoff põe a bola na jarda 25.
 
 ```
 Para cada série:
-  jogada   = passe ou corrida, sorteada pelo plano de ataque
-  vantagem = unidade ofensiva / (unidade ofensiva + unidade defensiva)
-  P(primeira descida) = limitar(0,68 × vantagem / 0,5, 0,40, 0,88)
-  P(turnover)         = 0,035 (passe 0,045, corrida 0,020), ajustada pela vantagem
-  P(jogada longa)     = 0,06 (avança 25 a 60 jardas)
-  avanço normal       = 10 a 18 jardas se converteu; 0 a 9 se não
+  jogada = passe ou corrida, sorteada pelo plano de ataque
+  v      = ofensiva^1,2 / (ofensiva^1,2 + defensiva^1,2)        (0,5 = equilíbrio)
 
-Se a série falhou (4ª descida):
-  dentro da jarda 35 do adversário → tenta field goal
-        P(acerto) pela distância e pela Força do K (97% de perto, 55% de 55 jardas)
-  entre o meio-campo e a jarda 35 → arrisca conforme o plano de 4ª descida
-  senão → punt; a Força do P define a posição do adversário
+  P(turnover)     = (passe 0,047 | corrida 0,024) × (1,5 − v)
+  P(jogada longa) = (passe 0,125 | corrida 0,05) × (0,5 + v)   → avança 25 a 60 jardas
+  P(primeira descida) = limitar(0,70 × v / 0,5, 0,40, 0,90)
+        converteu → avança 10 a 18 jardas
+        falhou    → avança 0 a 9 jardas e chega a 4ª descida
+
+Na 4ª descida:
+  da jarda 37 do adversário para frente → tenta field goal
+        distância = jardas até a end zone + 17
+        P(acerto) = 97% até 30 jardas, caindo 1,68 ponto por jarda (55 jardas ≈ 55%, piso de 35%),
+                    × (0,92 + 0,16 × Força do K / 100)
+  entre o meio-campo e a jarda 37 → arrisca em 30% das vezes (plano normal); converte com 0,50 × v / 0,5
+  senão → punt de 36 a 50 jardas, ajustado pela Força do P; touchback volta para a jarda 20
 Chegou à end zone → touchdown; ponto extra 94%, ou tentativa de 2 pontos (48%) quando a IA julgar necessário
-Recuo até a própria end zone → safety (raro)
 ```
 
-Cada série consome de 1:50 a 2:50 de relógio, conforme o ritmo. Quatro quartos de 15 minutos. Empate vai para prorrogação com posses alternadas até haver vencedor.
+**Fim de jogo** (últimos 5 minutos do 4º quarto e prorrogação). Sem esta regra, o motor produzia poucos jogos decididos por 3 pontos e poucas prorrogações:
+
+- Atrás ou empatado, e um field goal empata ou vira: chuta assim que chegar à jarda 38 do adversário (campo de 62 jardas percorrido), sem arriscar a 4ª descida.
+- Atrás por mais de 3: não chuta nem dá punt; arrisca toda 4ª descida.
+- Na prorrogação: field goal basta, e arrisca a 4ª descida a partir da própria jarda 40.
+
+Cada série consome de 42 a 82 segundos de relógio no ritmo normal. Quatro quartos de 15 minutos. A prorrogação segue a regra de cada liga: na Liga Nacional, a da NFL (ver seção 2); nas demais, posses alternadas até haver vencedor.
 
 Pontuadores: o TD é atribuído por sorteio ponderado (passe: QB lança, WR/TE recebe; corrida: RB). As estatísticas individuais são só estas: jardas e TDs de passe, corrida e recepção, sacks, interceptações, field goals.
 
-### 5.3 Metas de calibragem (10.000 jogos entre times equivalentes)
+### 5.3 Calibragem
 
-| Métrica | Meta |
-|---|---|
-| Pontos por time | 20 a 24 |
-| Touchdowns por time | 2,3 a 2,9 |
-| Field goals por time | 1,3 a 1,9 |
-| Turnovers por time | 1,1 a 1,6 |
-| Vitória do mandante | 54% a 58% |
-| Time com +8 de Força média | vence 68% a 75% |
-| Placares mais comuns | diferenças de 3 e 7 pontos |
+**Recalibrado em 10/12/2026 contra dados reais da NFL.** A referência deixou de ser "de memória": vem do conjunto público **nflverse** (resultados de todos os jogos, `nfldata/data/games.csv`, e estatísticas por time, `stats_team_reg_2025.csv`), temporadas regulares de 2021 a 2025. Simulação com o núcleo em C (`nucleo.c`, 300.000 jogos) e conferida com `gridiron.py`.
+
+| Métrica | NFL real (2021–2025) | Motor |
+|---|---|---|
+| Pontos por time | 22,5 | 22,7 |
+| Touchdowns de ataque por time | 2,43 (2025) | 2,47 |
+| Field goals convertidos por time | 1,71 (2025) | 1,83 |
+| Turnovers por time | 1,09 (2025) | 1,11 |
+| Séries de passe | 54,4% (2025) | 52% no plano equilibrado |
+| Vitória do mandante | 54,0% | 54,2% |
+| Jogos que vão à prorrogação | 6,1% | 5,6% |
+| Empates por temporada (272 jogos) | 0,8 | 1,1 |
+| Jogos decididos por 3 pontos | 14,6% | 14,2% |
+| Jogos decididos por 7 pontos | 7,7% | 6,5% |
+| Time com +8 de Força média vence (campo neutro) | — | 70,5% |
+| Time com +4 de Força média vence (campo neutro) | — | 60,6% |
+| Punts e campanhas por time | — | 5,1 e 11,4 |
+
+O que mudou nesta recalibragem: turnovers por série de 0,060/0,030 para 0,047/0,024 (o motor dava 1,40 por time; o real é 1,09), primeira descida de 0,72 para 0,70 e a regra de fim de jogo, que levou os jogos decididos por 3 pontos de 7% para 14% e a prorrogação de 3,5% para 5,6%.
+
+**Fantasy Intel como fonte**: os dados do Fantasy Intel vêm do Sleeper e descrevem jogadores e ligas de fantasy, não resultados e estatísticas de times. Para calibrar o motor, a fonte certa é o nflverse. O Fantasy Intel pode servir mais adiante para a distribuição de produção individual (jardas e TDs por posição), se o jogo ganhar estatísticas de jogador mais ricas.
+
+**Pontos abertos para a segunda conferência (na implementação em TypeScript):**
+
+1. Reproduzir as métricas com o motor real: unidades diferentes para passe e corrida, plano de jogo, blitz, ritmo e lesões.
+2. Baixar de novo os dados do nflverse e repetir a tabela antes da Fase 7 (o formato e os números da liga real mudam de um ano para o outro).
+3. Margem de 7 pontos um pouco abaixo do real (6,5% contra 7,7%) e field goals um pouco acima (1,83 contra 1,71).
+4. O equilíbrio do plano de jogo está na seção 4; teto salarial, draft, playoffs e as outras ligas, na seção 8.
 
 ### 5.4 Rodada ao vivo
 
-Mesma tela do futebol, com o relógio em quartos ("Q2 08:41"). O feed mostra só os lances que mudam o placar ou a posse: touchdown, field goal, turnover, safety, 4ª descida convertida ou falha. O jogo do técnico ganha uma faixa de campo com a posição da bola e a descida.
+Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar e o relato das campanhas ("TD de 34 jardas", "Field goal de 41", "Interceptação"). O jogador pode pedir pausa para mudar o plano.
 
 ## 6. O que muda na gestão
 
-- **Teto salarial** (Liga Nacional e da Primavera): a folha não pode passar do teto. O jogo bloqueia a contratação e mostra quanto falta.
-- **Draft** (só Liga Nacional): 4 rodadas, ordem inversa da classificação. Calouros de 21–23 anos com Força visível em faixa ("70–78"), revelada depois da primeira temporada.
+- **Teto salarial** (Liga Nacional e da Primavera): a folha não pode passar do teto. O jogo bloqueia a contratação e mostra quanto falta. O teto é a folha média da liga no início do save.
+- **Salário por temporada** (em milhões): `peso da posição × 1,11^(Força − 75)`, com mínimo de 0,8. Pesos: QB 3,0 · WR 1,2 · DL 1,2 · OL 1,1 · DB 1,0 · LB 0,9 · RB 0,7 · TE 0,7 · K 0,3 · P 0,25. A partir dos 30 anos o pedido cai 20%, e dos 32, 45%.
+- **Contratos**: calouro assina por 4 anos a 45% do valor de mercado; veterano, por 2 a 4 anos pelo valor de mercado. O salário fica fixo até o fim do contrato.
+- **Draft** (só Liga Nacional): 7 rodadas, na ordem descrita na seção 2. Calouros de 21–23 anos com Força visível em faixa ("70–78"), revelada depois da primeira temporada. Força média do calouro: 79 na 1ª rodada, caindo 2,6 por rodada (desvio de 4,5).
+- **Evolução**: até 24 anos, 0 a +4 por temporada; 25–28, −1 a +2; 29–31, −3 a +1; 32 ou mais, −5 a −1. QB, K e P envelhecem 3 anos mais devagar. Aposentadoria: 35% de chance por ano a partir dos 33.
 - **Peneira** (demais ligas): 5 calouros locais por temporada, como os juvenis do futebol.
 - **Lesões**: mais frequentes que no futebol (0,9 por time por jogo, a maioria de 1–2 semanas).
 - **Calendário**: um jogo por semana, uma semana de folga por time nas ligas com 12 jogos ou mais.
-- **Finanças**: mesmo módulo. Nas ligas de fora dos EUA os orçamentos são pequenos, o público é de 500 a 8.000 pessoas e o patrocínio pesa mais que a bilheteria.
+- **Finanças**: mesmo módulo do futebol, com caixa semanal. A receita da temporada (seção 8: folha padrão do prestígio com 15% de folga, dividida por 0,62) se divide assim:
+
+  | Fonte | Liga Nacional e Primavera | Demais ligas | Quando entra |
+  |---|---|---|---|
+  | TV e cota da liga | 55% | 10% | parcelas iguais, toda semana da temporada |
+  | Patrocínio | 20% | 55% | metade na semana 1, o resto em parcelas semanais |
+  | Bilheteria | 20% | 30% | só em jogo em casa; varia ±15% com a fase do time |
+  | Prêmios e playoffs | 5% | 5% | no fim da temporada: metade garantida a todos, metade pela campanha |
+
+  Salários saem toda semana da temporada (folha anual ÷ semanas). Custos operacionais: 30% da receita, em parcelas semanais. Fora dos EUA o público é de 500 a 8.000 pessoas.
+
+  **Simulado em 10/12/2026** com `tools/calibragem/caixa_gridiron.py` (20.000 temporadas por caso, time com folha de 65% da receita):
+
+  | Divisão da receita | Semanas no vermelho | Fecha a temporada no vermelho |
+  |---|---|---|
+  | Primeira proposta (patrocínio só semanal, prêmio só por campanha, bilheteria ±25%), Liga Nacional | 9,3 de 18 | 19% |
+  | Primeira proposta, demais ligas (prêmios de 10%) | 7,0 de 10 | 37% |
+  | **Adotada**, Liga Nacional | 2,2 de 18 | 2% |
+  | **Adotada**, Liga da Primavera | 1,6 de 10 | 2% |
+  | **Adotada**, demais ligas | 1,0 de 10 | 9% |
+
+  A primeira proposta deixava o time metade da temporada no vermelho, só por causa da ordem dos pagamentos. Com metade do patrocínio adiantada e metade do prêmio garantida, o aperto vira exceção: uma ou duas semanas, quando a tabela começa com jogos fora. O pior saldo típico fica em cerca de −1% da receita anual.
+
 - **Entressafra**: aposentadorias → evolução → renovações → draft ou peneira → mercado livre → convites para o técnico.
 
 ## 7. Reaproveitamento do motor
@@ -173,3 +334,154 @@ Mesma tela do futebol, com o relógio em quartos ("Q2 08:41"). O feed mostra só
 | Geração de jogadores | Sim | Posições e distribuição |
 | Partida | Interface comum (`simularPartida`) | Motor por esporte |
 | Rodada ao vivo, telas | Estrutura comum | Relógio e feed por esporte |
+
+## 8. Reputação do técnico, teto salarial, draft e playoffs
+
+### Decisão tomada: o rendimento do time vem da reputação do técnico
+
+Só com teto, draft e mercado livre, a simulação mostrou todos os times da Liga Nacional convergindo para a mesma Força em cinco temporadas: a liga virava sorte pura, sem times bons, ruins nem dinastias. A solução aprovada pelo dono do projeto liga o rendimento à carreira:
+
+- Todo técnico, humano ou da IA, tem **reputação de 0 a 100**. A média de cada liga é 50.
+- Nas cinco ligas menores, as unidades do time rendem **+6% a cada 15 pontos de reputação acima de 50**, e −6% a cada 15 abaixo. A reputação muda a cada temporada: volta 25% em direção a 50, sobe ou desce com o aproveitamento e tem um acaso de ±5.
+- Na **Liga Nacional**, depois da recalibragem contra os dados reais: **±9% a cada 15 pontos**; a reputação volta 60% em direção a 50 a cada ano, soma 0,8 ponto por vitória acima de 8,5 e tem um acaso de ±13. A liga real muda muito de um ano para o outro (correlação de 0,30), e por isso a reputação lá é mais volátil.
+- **Limite da vantagem do técnico: ±12%**, somando reputação e habilidade do jogador humano. Vale para as seis ligas.
+- Duas temporadas seguidas com menos de 6 vitórias demitem o técnico da IA. O substituto chega com reputação em torno de 45.
+- Vale para as seis ligas. A reputação é medida dentro da liga: ao subir de liga por convite, o técnico recomeça perto de 50 nela.
+- Não cria tela nova: aparece como uma barra na tela Carreira.
+
+O futebol usa a mesma ideia, com uma escala mundial de reputação em vez de uma por liga (doc 02, seção 7).
+
+### Liga Nacional: resultado da simulação
+
+**Simulada em 10/12/2026** com `tools/calibragem/economia_gridiron.py`: 32 times, elencos de 53, tabela pela fórmula oficial (272 jogos), prorrogação da NFL, lesões, playoffs com 14 times, draft ordenado pela fase de eliminação, 30 temporadas, duas sementes. Referência real calculada com os dados do nflverse (seção 5.3).
+
+| Métrica | NFL real | Resultado (duas sementes) |
+|---|---|---|
+| Melhor campanha da temporada | 13,8 vitórias (2021–2025) | 14,6 e 14,6 |
+| Pior campanha | 2,8 vitórias | 2,6 e 2,3 |
+| Desvio-padrão das vitórias | 3,12 | 3,06 e 3,14 |
+| Correlação das vitórias de um ano para o outro | 0,30 | 0,29 e 0,27 |
+| Os 5 piores times no ano seguinte | +4,1 vitórias | +3,6 e +3,5 |
+| Campeões diferentes | 14 em 27 temporadas (1999–2025), o maior com 6 títulos | 21 e 18 em 30, o maior com 2 e 3 |
+| Bicampeonatos seguidos | 2 em 27 temporadas | 1 e 2 em 30 |
+| Cabeça de chave 1 campeão | — | 33% e 30% |
+| Campeão vindo de wild card | — | 13% e 33% |
+| Jogos empatados por temporada | 0,8 | 0,5 |
+| Lesões de titulares por time por jogo | — | 0,91 |
+| Força média dos titulares em 30 temporadas | estável | 83,1 → 81,8 |
+| Times acima do teto | nenhum | nenhum |
+
+Leitura: a temporada regular bate com a liga real. A diferença que sobra está nas dinastias: a liga real tem um time com 6 títulos em 27 anos, e a simulação, no máximo 3 em 30. Para o jogo isso é aceitável (a dinastia fica para o jogador construir).
+
+Outros parâmetros ajustados: a primeira escolha de cada rodada do draft vale 4 pontos de Força a mais que a última (era menos), para os piores times se recuperarem como na liga real. Lesões: cada titular tem 3,75% de chance por jogo; 70% ficam fora 1 a 2 jogos, 20% de 3 a 6 e 10% o resto da temporada.
+
+**Técnico humano na Liga Nacional, com o limite de ±12%** (num time mediano, sem ser demitido, 30 temporadas, 12 carreiras por linha):
+
+| Habilidade | Vitórias por temporada | Vai aos playoffs | Títulos em 30 temporadas |
+|---|---|---|---|
+| +0% | 8,8 | 46% | 0,6 (máximo 2) |
+| +3% | 9,5 | 53% | 1,7 (máximo 4) |
+| +6% | 10,0 | 64% | 2,0 (máximo 4) |
+
+**A dinastia do humano acabou.** Antes, com +6%, eram 7 títulos em 30 temporadas (máximo 12); agora são 2 (máximo 4). Dois efeitos somados: o limite de ±12% e a reputação mais volátil da liga recalibrada. Limites mais apertados (8%, 6%, 4%) deram resultados parecidos, dentro do ruído; ficou o de 12%.
+
+Pontos abertos: a melhor campanha média ficou 0,8 vitória acima do real; o desfecho dos playoffs varia bastante entre sementes.
+
+### As seis ligas com elenco, importados e finanças
+
+**Simuladas em 10/12/2026** com `tools/calibragem/mundo_gridiron.py`, 30 temporadas. As cinco ligas menores rodam com elenco individual de 40, importados, peneira, orçamento, acesso e rebaixamento; a Liga Nacional roda junto, com o modelo completo.
+
+Regras do modelo das cinco ligas:
+
+- **Receita** do clube por temporada: a folha padrão do seu prestígio com 15% de folga, dividida por 0,62. Varia ±10% com a campanha; o campeão ganha 15% da receita média da divisão.
+- **Orçamento de salários**: 62% da receita, mais metade do caixa positivo. Custos operacionais de 30% da receita.
+- **Teto suave** (freio de dinastia): nas ligas sem teto salarial, ninguém gasta mais que 1,25 vez a folha média da divisão.
+- **Importados**: Força entre o teto da faixa da divisão −1 e +6, salário 30% maior que o de um local igual, contrato de um ano. Na segunda divisão, metade do limite.
+- **Peneira**: 5 calouros locais por temporada, 10 pontos abaixo do nível do time. Vagas restantes são preenchidas por locais sem clube, 5 pontos abaixo do prestígio.
+- **Liga da Primavera**: teto de 1,08 vez a folha média inicial, sem peneira; cada time recebe 6 dispensados da Liga Nacional por temporada.
+
+| Liga | Jogos | Campeões diferentes | Maior vencedor | Melhor campanha é campeã | Aproveitamento do melhor e do pior | Força em 30 temporadas | Importados entre os 24 titulares |
+|---|---|---|---|---|---|---|---|
+| Primavera | 10 | 8 | 8 títulos | 20% | 76% e 22% | 72 → 73 | — |
+| México | 9 | 7 | 6 títulos | 33% | 81% e 15% | 58 → 57 | 1,9 |
+| Alemanha | 12 | 15 | 8 títulos | 23% | 81% e 23% | 64 → 62 (2ª: 53 → 55) | 3,0 |
+| Áustria | 10 | 10 | 7 títulos | 30% | 78% e 21% | 57 → 56 (2ª: 47 → 48) | 2,6 |
+| Brasil (3 divisões) | 10 | 17 | 5 títulos | 20% | 83% e 15% | 53 → 52 (2ª: 48 → 48; 3ª: 43 → 44) | 2,4 |
+
+Finanças: folha média de 65% da receita e nenhum dos 120 times com saldo acumulado negativo. Técnicos: 16% dos times trocam por temporada, e cerca de 12 técnicos sobem de liga por temporada.
+
+**Lesões nas cinco ligas: simuladas.** Mesma regra da Liga Nacional (3,75% por titular por jogo), cerca de 1 lesão de titular por time por jogo. O efeito apareceu onde se esperava: mais campeões diferentes (Alemanha de 13 para 15, Áustria de 8 para 10, Brasil de 13 para 17) e menos vezes em que a melhor campanha leva o título. Nenhuma liga se desorganizou.
+
+**Superliga Brasil com três divisões.** O problema antigo (o melhor time vencia 89% dos jogos e o pior, 6%) vinha das conferências de sete times com Forças muito distantes. Com 16 times em duas conferências, faixa mais estreita e 10 jogos, ficou em 83% e 15%, igual às outras ligas. O recém-promovido caía de volta em metade das vezes (48%, 48%, 59% e 48% em quatro sementes); com os **2 importados extras no primeiro ano**, cai em 38%, 31%, 45% e 34% (Alemanha: 10% a 28%).
+
+**Freios de dinastia** (títulos do maior vencedor em 30 temporadas, média de 4 sementes):
+
+| Variante | México | Alemanha | Áustria | Brasil |
+|---|---|---|---|---|
+| Sem freio | 10,5 | 6,5 | 8,2 | 6,8 |
+| **Teto suave de 1,25× (adotado)** | 8,5 | 4,2 | 8,2 | 5,2 |
+| Teto suave de 1,10× | 6,0 | 5,5 | 8,0 | 5,2 |
+| Prestígio mais lento, sem teto | 12,0 | 8,8 | 9,2 | 7,5 |
+| Um importado a menos, sem teto | 11,2 | 9,0 | 10,5 | 7,8 |
+
+(Tabela refeita com lesões e com a Superliga de três divisões. Na liga austríaca, de oito times, nenhum freio muda muito.)
+
+O teto suave foi o único freio que funcionou. É uma proposta: a regra aparece para o jogador como "limite de folha da liga".
+
+### A escada de carreira entre ligas
+
+Regras: no fim da temporada, as vagas são preenchidas de cima para baixo. O campeão de cada liga tem prioridade nas vagas do degrau de cima (convite por título). Com 85% de chance, a vaga vai para o técnico de maior reputação (58 ou mais) entre os que trabalham um ou dois degraus abaixo; senão, entra um estreante. Quem sobe começa com reputação perto de 45 na liga nova. Demissão: dois anos seguidos com menos de 34% de aproveitamento, ou, com 20% de chance, reputação abaixo de 42.
+
+**Decisão do dono do projeto: a carreira clássica começa na D3 do Brasil.**
+
+**Carreira de um humano** começando num time do meio da D3, 25 temporadas, 20 carreiras por linha (`python3 mundo_gridiron.py carreira 25 20`). **Tabela principal, com todas as regras finais**: lesões, limite de ±12%, faixas com sobreposição, 2 importados extras e proteção para quem sobe, defesa com efeito maior e convite por título.
+
+| Modo | Habilidade | Brasil D1 | Degrau 3 (México, Áustria) | Degrau 4 (Alemanha) | Degrau 5 (Primavera) | Liga Nacional | Campeão |
+|---|---|---|---|---|---|---|---|
+| Aceita convites | +0% | 20 de 20, temporada 7 | 17, temporada 13 | 12 | 7 | 6, temporada 20 | Liga Nacional: 1 |
+| Aceita convites | +3% | 20 de 20, temporada 5 | 20, temporada 6 | 16 | 16 | 13, temporada 16 | Liga Nacional: 7 |
+| Aceita convites | +6% | 20 de 20, temporada 4 | 20, temporada 9 | 19 | 15 | 15, temporada 16 | Liga Nacional: 5 |
+| Fica no Brasil | +0% | 17 de 20, temporada 16 | — | — | — | — | brasileiro: 4 de 20 |
+| Fica no Brasil | +3% | 18 de 20, temporada 12 | — | — | — | — | brasileiro: 14 de 20, temporada 16 |
+| Fica no Brasil | +6% | 18 de 20, temporada 8 | — | — | — | — | brasileiro: 13 de 20, temporada 14 |
+
+**Convite por título (adotado).** O técnico campeão de uma liga tem prioridade nas vagas do degrau de cima, qualquer que seja a reputação. Comparação com a mesma simulação sem a regra:
+
+| Linha | Sem a regra | Com a regra |
+|---|---|---|
+| Aceita convites, +0%: chega à Liga Nacional | 3 de 20 | 6 de 20 |
+| Aceita convites, +3%: chega à Liga Nacional | 11 de 20, temporada 18 | 13 de 20, temporada 16 |
+| Aceita convites, +3%: campeão da Liga Nacional | 4 | 7 |
+| Fica no Brasil, +3%: chega à D1 | 19 de 20, temporada 7 | 18 de 20, temporada 12 |
+| Fica no Brasil, +3%: campeão brasileiro | 11 de 20 | 14 de 20 |
+
+A regra ajuda quem aceita convites. Para quem fica no mesmo clube, o acesso à D1 demorou mais nesta rodada (temporada 12 em vez de 7), embora o título brasileiro tenha saído em mais carreiras. Não achei a causa; com 20 carreiras pode ser acaso. Fica como ponto aberto.
+
+**Escada de quatro degraus: testada e descartada.** Juntando Alemanha, Áustria e México num degrau só, a Liga Nacional chegou em 9 de 20 carreiras na temporada 20 (+3%) e em 6 de 20 (+0%): não acelera. O gargalo não é o número de degraus, é a porta de cima: a Liga Nacional tem 32 cargos e abre cerca de 2 vagas por temporada. **A escada fica com as seis ligas.**
+
+### Opções testadas para a escada brasileira (fica no Brasil, +3%, 20 carreiras)
+
+| Opção | Chega à D1 | Campeão brasileiro | Resultado |
+|---|---|---|---|
+| Faixas 48–56 / 41–49 / 33–42, 2 acessos (primeira versão) | 18 de 20, temporada 15 | 5 | lento |
+| 3 acessos da D3 para a D2 | 15 de 20, temporada 15 | 4 | não ajuda |
+| Prêmio de acesso de 100% da receita (era 25%) | 16 de 20, temporada 11 | 8 | ajuda um pouco |
+| **Faixas com sobreposição 48–56 / 44–52 / 38–46 (adotado)** | **16 de 20, temporada 8** | **9** | melhor opção |
+| As três juntas | 15 de 20, temporada 11 | 8 | não soma |
+| **Faixas com sobreposição + 2 importados extras para quem sobe (adotado)** | **19 de 20, temporada 7** | **11** | melhor resultado |
+| Técnico leva mais reputação ao subir de liga (aceitando convites) | — | — | não acelera: Liga Nacional em 8 de 20, temporada 16 |
+| Convite de até 3 degraus acima (aceitando convites) | — | — | não acelera: Liga Nacional em 10 de 20, temporada 17 |
+
+Leitura:
+
+- Como no Modo Clássico do futebol, **o que travava era o degrau de Força entre divisões**. Com as faixas se sobrepondo e o reforço de acesso, levar um time da D3 à D1 cai de cerca de 15 para 8 a 12 temporadas.
+- Aceitando convites, a D1 chega em 5 temporadas e a Liga Nacional, por volta da 16ª, para cerca de dois terços das boas carreiras (13 a 15 de 20). É o fim de uma escada de seis ligas; chegar lá é o prêmio de uma carreira longa.
+- A habilidade pesa mais para ganhar do que para subir, e o humano não vira dinastia na Liga Nacional.
+- Com 20 carreiras por linha, diferenças de 2 ou 3 carreiras são ruído.
+
+**Pontos abertos para a segunda conferência:**
+
+1. A Liga Nacional chega por volta da temporada 16. Foram testados e não aceleram: convite de três degraus, reputação levada entre ligas e escada de quatro degraus. Aceito como desenho do jogo.
+2. Recém-promovido no Brasil ainda cai em cerca de um terço das vezes.
+3. Com o convite por título, quem fica no mesmo clube levou mais tempo para chegar à D1 (temporada 12 contra 7). Repetir com mais carreiras para separar efeito de acaso.
+4. Busca individual dos 12 nomes novos da Superliga (`data/checagem-de-nomes.md`).

@@ -1,0 +1,161 @@
+divisao;ordem;nome;cidade;pais;cor1;cor2
+1;1;Corcovado FC;Rio de Janeiro;BR;vermelho;preto
+1;2;East Manchester;Manchester;EN;celeste;branco
+1;3;Madrid Capital;Madri;ES;branco;ouro
+1;4;Milano Azzurra;Milão;IT;azul;preto
+1;5;Isar München;Munique;DE;vermelho;branco
+1;6;Alviverde Paulista;São Paulo;BR;verde;branco
+1;7;Merseyside Reds;Liverpool;EN;vermelho;branco
+1;8;Tibidabo;Barcelona;ES;azul;grena
+1;9;Torino Reale;Turim;IT;preto;branco
+1;10;Rheinwerk;Leverkusen;DE;vermelho;preto
+1;11;Atlético Piratininga;São Paulo;BR;branco;vermelho
+1;12;North London;Londres;EN;vermelho;branco
+1;13;Madrid Ribera;Madri;ES;vermelho;branco
+1;14;Milano Rossa;Milão;IT;vermelho;preto
+1;15;Hellweg;Dortmund;DE;amarelo;preto
+1;16;Ribera Azul;Buenos Aires;AR;azul;amarelo
+1;17;Lisboa Encarnada;Lisboa;PT;vermelho;branco
+1;18;Anhangabaú;São Paulo;BR;preto;branco
+1;19;North Manchester;Manchester;EN;vermelho;preto
+1;20;Vizcaya;Bilbao;ES;vermelho;branco
+2;1;Vesuvio;Nápoles;IT;celeste;branco
+2;2;Messestadt;Leipzig;DE;branco;vermelho
+2;3;Atlético das Gerais;Belo Horizonte;BR;preto;branco
+2;4;West London Blues;Londres;EN;azul;branco
+2;5;Guadalquivir;Sevilha;ES;branco;vermelho
+2;6;Sette Colli;Roma;IT;grena;laranja
+2;7;Mainmetropole;Frankfurt;DE;preto;vermelho
+2;8;Banda Porteña;Buenos Aires;AR;branco;vermelho
+2;9;Invicta Azul;Porto;PT;azul;branco
+2;10;Estrela Mineira;Belo Horizonte;BR;azul;branco
+2;11;North London Whites;Londres;EN;branco;marinho
+2;12;Guipúzcoa;San Sebastián;ES;azul;branco
+2;13;Città Alta;Bérgamo;IT;azul;preto
+2;14;Neckar;Stuttgart;DE;branco;vermelho
+2;15;Avellaneda Académico;Avellaneda;AR;celeste;branco
+2;16;Lisboa Verde;Lisboa;PT;verde;branco
+2;17;Porto dos Casais;Porto Alegre;BR;celeste;preto
+2;18;Tyneside;Newcastle;EN;preto;branco
+2;19;Turia;Valência;ES;branco;preto
+2;20;Roma Celeste;Roma;IT;celeste;branco
+3;1;Schwarzwald;Freiburg;DE;vermelho;preto
+3;2;Avellaneda Rojo;Avellaneda;AR;vermelho;branco
+3;3;Rubro Gaúcho;Porto Alegre;BR;vermelho;branco
+3;4;Birmingham Claret;Birmingham;EN;grena;celeste
+3;5;Giralda;Sevilha;ES;verde;branco
+3;6;Arno Firenze;Florença;IT;roxo;branco
+3;7;Niederrhein;Mönchengladbach;DE;branco;verde
+3;8;Bracara;Braga;PT;vermelho;branco
+3;9;Boedo;Buenos Aires;AR;azul;vermelho
+3;10;Real Carioca;Rio de Janeiro;BR;grena;verde
+3;11;South Coast;Brighton;EN;azul;branco
+3;12;Albufera;Castellón;ES;amarelo;azul
+3;13;Due Torri;Bolonha;IT;vermelho;marinho
+3;14;Weser;Bremen;DE;verde;branco
+3;15;Berço;Guimarães;PT;branco;preto
+3;16;Enseada;Rio de Janeiro;BR;preto;branco
+3;17;East London;Londres;EN;grena;celeste
+3;18;Galicia Celeste;Vigo;ES;celeste;branco
+3;19;Po Torino;Turim;IT;grena;branco
+3;20;Autostadt;Wolfsburg;DE;verde;branco
+4;1;Oeste Porteño;Buenos Aires;AR;branco;azul
+4;2;Foz do Douro;Porto;PT;preto;branco
+4;3;Ponta da Praia;Santos;BR;branco;preto
+4;4;Diagonal La Plata;La Plata;AR;vermelho;branco
+4;5;Atlético Graciosa;Curitiba;BR;vermelho;preto
+4;6;Ferrocarril Oriental;Montevidéu;UY;amarelo;preto
+4;7;Santiago Alameda;Santiago;CL;branco;preto
+4;8;Aburrá Verde;Medellín;CO;verde;branco
+4;9;Paraná Rosario;Rosário;AR;azul;amarelo
+4;10;Todos os Santos;Salvador;BR;azul;vermelho
+4;11;Jangadeiros;Fortaleza;BR;azul;vermelho
+4;12;Parque Montevideo;Montevidéu;UY;branco;azul
+4;13;Santiago Oriente;Santiago;CL;azul;vermelho
+4;14;Sabana Bogotá;Bogotá;CO;azul;branco
+4;15;Capibaribe;Recife;BR;vermelho;preto
+4;16;Pequizal EC;Goiânia;BR;verde;branco
+4;17;Pinheiral;Curitiba;BR;verde;branco
+4;18;Iracema;Fortaleza;BR;preto;branco
+4;19;Itapagipe;Salvador;BR;vermelho;preto
+4;20;Mauriceia;Recife;BR;vermelho;branco
+5;1;Mersey Blues;Liverpool;EN;azul;branco
+5;2;Navarra;Pamplona;ES;vermelho;marinho
+5;3;Lanterna;Gênova;IT;vermelho;marinho
+5;4;Ostberlin;Berlim;DE;vermelho;branco
+5;5;Trentside;Nottingham;EN;vermelho;branco
+5;6;Tramuntana;Palma;ES;vermelho;preto
+5;7;Friuli;Udine;IT;preto;branco
+5;8;Domstadt;Colônia;DE;vermelho;branco
+5;9;Tejo;Lisboa;PT;azul;branco
+5;10;South London;Londres;EN;vermelho;azul
+5;11;Llobregat;Barcelona;ES;azul;branco
+5;12;Adige;Verona;IT;amarelo;azul
+5;13;Elbe Hamburg;Hamburgo;DE;azul;branco
+5;14;Minho Sul;Famalicão;PT;azul;branco
+5;15;Rosario Parque;Rosário;AR;vermelho;preto
+5;16;Black Country;Wolverhampton;EN;ouro;preto
+5;17;Atlántico Canario;Las Palmas;ES;amarelo;azul
+5;18;Sardegna;Cagliari;IT;vermelho;marinho
+5;19;Revier Blau;Gelsenkirchen;DE;azul;branco
+5;20;Linha de Cascais;Estoril;PT;amarelo;azul
+6;1;Córdoba Celeste;Córdoba;AR;celeste;branco
+6;2;West Yorkshire;Leeds;EN;branco;amarelo
+6;3;Costa del Sol;Málaga;ES;celeste;branco
+6;4;Emilia Ovest;Parma;IT;amarelo;azul
+6;5;Spree Berlin;Berlim;DE;azul;branco
+6;6;Solent;Southampton;EN;vermelho;branco
+6;7;East Midlands;Leicester;EN;azul;branco
+6;8;Moncayo;Zaragoza;ES;branco;azul
+6;9;Finisterre;La Coruña;ES;azul;branco
+6;10;Salento;Lecce;IT;amarelo;vermelho
+6;11;Genova Mare;Gênova;IT;azul;branco
+6;12;Kiez Hamburg;Hamburgo;DE;marrom;branco
+6;13;Kraichgau;Sinsheim;DE;azul;branco
+6;14;Conurbano Sur;Lanús;AR;grena;branco
+6;15;Punta Carretas;Montevidéu;UY;roxo;branco
+6;16;Santiago Precordillera;Santiago;CL;branco;azul
+6;17;Pance;Cali;CO;vermelho;branco
+6;18;Mondego;Coimbra;PT;preto;branco
+6;19;Sheffield Steel;Sheffield;EN;vermelho;branco
+6;20;Gijón Costa;Gijón;ES;vermelho;branco
+7;1;Conca d'Oro;Palermo;IT;rosa;preto
+7;2;Rheinhessen;Mainz;DE;vermelho;branco
+7;3;Bosque La Plata;La Plata;AR;marinho;branco
+7;4;Sado;Setúbal;PT;verde;branco
+7;5;Prado;Montevidéu;UY;azul;vermelho
+7;6;Biobío;Concepción;CL;roxo;branco
+7;7;Arenosa;Barranquilla;CO;vermelho;branco
+7;8;Wearside;Sunderland;EN;vermelho;branco
+7;9;Principado;Oviedo;ES;azul;branco
+7;10;Levante Barese;Bari;IT;branco;vermelho
+7;11;Fuggerstadt;Augsburg;DE;vermelho;verde
+7;12;Sierras Córdoba;Córdoba;AR;azul;branco
+7;13;Madeira Atlântico;Funchal;PT;verde;vermelho
+7;14;Teesside;Middlesbrough;EN;vermelho;branco
+7;15;Liébana;Santander;ES;verde;branco
+7;16;Laguna;Veneza;IT;laranja;verde
+7;17;Franken;Nuremberg;DE;grena;preto
+7;18;Ilha FC;Florianópolis;BR;azul;branco
+7;19;Litoral Santa Fe;Santa Fé;AR;vermelho;preto
+7;20;Carbonífera;Criciúma;BR;amarelo;preto
+8;1;Oeste Catarinense;Chapecó;BR;verde;branco
+8;2;Cuyo;Mendoza;AR;azul;branco
+8;3;Serra Verde;Caxias do Sul;BR;verde;branco
+8;4;Campineiro;Campinas;BR;verde;branco
+8;5;Jardín Tucumán;Tucumán;AR;celeste;branco
+8;6;Andorinhas;Campinas;BR;preto;branco
+8;7;Guamá;Belém;BR;marinho;branco
+8;8;Marajó;Belém;BR;celeste;branco
+8;9;Vila Operária;Goiânia;BR;vermelho;branco
+8;10;Chapada EC;Cuiabá;BR;verde;amarelo
+8;11;Tambaú;João Pessoa;BR;preto;vermelho
+8;12;Eixo Monumental;Brasília;BR;amarelo;verde
+8;13;Reis Magos;Natal;BR;preto;branco
+8;14;Canavieiros;Maceió;BR;azul;branco
+8;15;Dunas;Natal;BR;vermelho;branco
+8;16;Encontro das Águas;Manaus;BR;verde;branco
+8;17;Atalaia;Aracaju;BR;vermelho;azul
+8;18;Ludovicense;São Luís;BR;vermelho;amarelo
+8;19;Poti;Teresina;BR;vermelho;preto
+8;20;Norte Paranaense;Londrina;BR;celeste;branco

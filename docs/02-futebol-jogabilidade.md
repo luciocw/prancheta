@@ -14,7 +14,7 @@ Uma **semana** tem um jogo de liga e, em algumas semanas, um jogo de copa no mei
 
 ### Novo jogo
 
-1. Escolher o modo (Futebol) e o país.
+1. Escolher o esporte (Futebol) e o modo: **Mundo** (cada país com a sua liga; o jogador escolhe o país) ou **Clássico** (uma pirâmide única com 4 ou 8 divisões de 20 times e uma grande copa; doc 03, seção 7).
 2. Informar o nome do técnico. Até 4 técnicos humanos no mesmo aparelho.
 3. Forma de começar:
    - **Clássico** (padrão): o jogo sorteia um time da última divisão do país.
@@ -35,17 +35,24 @@ Uma **semana** tem um jogo de liga e, em algumas semanas, um jogo de copa no mei
 | Situação | Disponível, lesionado (N semanas), suspenso (N jogos), à venda |
 | Estrela | Marca visual para os 3 melhores do elenco; atraem público |
 
-Faixas de Força média do elenco titular por divisão (Brasil): A 68–82, B 58–68, C 50–59, D 42–51. A ordem dos times em `data/futebol-times.csv` define quem é mais forte dentro da divisão.
+Faixas de Força média do elenco titular por divisão (Brasil): A 68–86, B 58–68, C 50–59, D 42–51. As faixas dos outros países estão no doc 03. A ordem dos times em `data/futebol-times.csv` define quem é mais forte dentro da divisão.
 
 Elenco: mínimo 16, máximo 30. Elenco inicial gerado com 22 jogadores (3 G, 7 D, 7 M, 5 A).
 
 ### Evolução (no fim da temporada)
 
-- Até 23 anos: +1 a +4 de Força, com bônus se jogou mais da metade das partidas.
-- 24 a 29: −1 a +2.
-- 30 a 33: −3 a 0.
-- 34 ou mais: −5 a −1, e 25% de chance de se aposentar por ano (100% aos 40).
-- Todo clube recebe 2 juvenis de 17–19 anos por temporada, com Força entre 60% e 85% da média do elenco.
+| Idade | Variação de Força por temporada |
+|---|---|
+| até 21 | +1 a +4, e mais +1 (50% de chance) se foi titular |
+| 22 a 23 | 0 a +3 |
+| 24 a 27 | −1 a +2 |
+| 28 a 30 | −2 a +1 |
+| 31 a 33 | −3 a 0 |
+| 34 ou mais | −5 a −1 |
+
+- Aposentadoria: 25% de chance por ano a partir dos 35, certa aos 40.
+- Todo clube recebe 2 juvenis de 17–19 anos por temporada, com Força 15 pontos abaixo do nível do clube (desvio de 4). Chegam ao nível de titular por volta dos 23.
+- Valores calibrados por simulação de 20 temporadas (seção 6): a Força média das divisões não infla nem cai.
 
 ## 3. Escalação e tática
 
@@ -55,6 +62,7 @@ Elenco: mínimo 16, máximo 30. Elenco inicial gerado com 22 jogadores (3 G, 7 D
 - Botão **Melhor escalação**: monta o time mais forte disponível na formação escolhida. Um toque resolve.
 - Jogador fora de posição rende 70% da Força. Jogador de linha no gol rende 30%. Goleiro na linha rende 40%.
 - Até 5 substituições por jogo, feitas no intervalo ou em qualquer pausa pedida pelo técnico.
+- **Estilo do técnico adversário**: todo técnico da IA tem uma postura preferida e uma formação preferida, visíveis na tela de pré-jogo ("Retranqueiro, 5-3-2"). Ele segue o próprio estilo em 70% dos jogos; nos outros 30%, usa a regra geral da IA (favorito ataca, azarão fecha). É essa informação que dá ao jogador uma decisão tática de verdade a cada rodada (seção 4.1, "Encaixe").
 
 ## 4. Motor de partida
 
@@ -75,46 +83,100 @@ ATA = média dos A × curva(n_atacantes)
 
 | Jogadores no setor | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|---|
-| Multiplicador | 0,00 | 0,45 | 0,72 | 0,90 | 1,00 | 1,06 | 1,09 |
+| Meio | 0,00 | 0,60 | 0,80 | 0,92 | 1,00 | 1,02 | 1,04 |
+| Defesa | 0,00 | 0,50 | 0,70 | 0,86 | 1,00 | 1,05 | 1,08 |
+| Ataque | 0,00 | 0,66 | 0,86 | 0,94 | 1,00 | 1,04 | 1,06 |
 
-Fator de condição: `0,6 + 0,4 × condição`. Multiplicadores do time inteiro: mando de campo ×1,06; moral alta ×1,03, baixa ×0,97.
+Fator de condição: `0,6 + 0,4 × condição`. Multiplicadores do time inteiro: mando de campo ×1,055; moral alta ×1,03, baixa ×0,97.
 
-Postura: retranca dá DEF ×1,10 e ATA ×0,88; ofensiva dá ATA ×1,10 e DEF ×0,90.
+Postura:
+
+| Postura | DEF | ATA | Ritmo do jogo |
+|---|---|---|---|
+| Retranca | ×1,10 | ×0,88 | ×0,86 |
+| Equilibrada | ×1,00 | ×1,00 | ×1,00 |
+| Ofensiva | ×0,86 | ×1,10 | ×1,08 |
+
+O ritmo multiplica as chances **dos dois times** (os fatores das duas posturas se multiplicam).
+
+**Encaixe entre posturas** (pedra, papel e tesoura). Decisão do dono do projeto: as escolhas táticas precisam pesar, sem níveis de dificuldade. Cada postura leva vantagem sobre uma e desvantagem contra outra:
+
+| Quem leva vantagem | Contra | Bônus |
+|---|---|---|
+| Ofensiva | Equilibrada | ATA ×1,18 (pressiona quem não se fecha) |
+| Retranca | Ofensiva | ATA ×1,50 (contra-ataque nas costas da defesa adiantada) |
+| Equilibrada | Retranca | MEI ×1,28 (domina o meio de quem recua) |
+
+Consequência: nenhuma postura é a melhor sempre. A retranca só compensa contra quem ataca; contra um time equilibrado ela perde (27% de aproveitamento entre times iguais). Por isso o estilo do técnico adversário aparece no pré-jogo.
 
 ### 4.2 A cada minuto
 
 ```
-posse_A  = MEI_A^1,5 / (MEI_A^1,5 + MEI_B^1,5)
-P(chance de A) = 0,135 × posse_A          (idem para B)
+posse_A  = MEI_A^2,8 / (MEI_A^2,8 + MEI_B^2,8)
+P(chance de A) = 0,135 × ritmo × posse_A          (idem para B)
 
 Se houve chance:
-  duelo  = ATA_A / (ATA_A + 0,65 × DEF_B + 0,35 × GOL_B)
-  P(gol) = limitar(0,22 × duelo / 0,5, 0,04, 0,45)
+  2,5% das vezes é pênalti: P(gol) = 0,76
+  senão:
+    barreira = 0,65 × DEF_B + 0,35 × GOL_B
+    duelo    = ATA_A² / (ATA_A² + barreira²)
+    P(gol)   = limitar(0,2165 × duelo / 0,5, 0,04, 0,45)
 ```
 
 Quem marca: sorteio ponderado entre os jogadores em campo (peso A=6, M=3, D=1, multiplicado pela Força).
 
 ### 4.3 Outros eventos
 
-- **Cartão amarelo**: 0,022 por minuto por time, com peso pela Disciplina. Dois amarelos viram vermelho.
-- **Vermelho direto**: 0,0012 por minuto por time. Time com um a menos perde o jogador do setor e a curva recalcula.
+- **Cartão amarelo**: 0,022 por minuto por time, com peso pela Disciplina. Segundo amarelo do mesmo jogador vira vermelho.
+- **Vermelho direto**: 0,0006 por minuto por time. Time com um a menos perde um jogador do setor mais povoado e a curva recalcula.
 - **Lesão**: 0,0010 por minuto por time, mais chance com condição abaixo de 60%. Fora de 1 a 8 semanas.
-- **Pênalti**: 8% das chances viram pênalti, com 76% de conversão.
 - **Suspensão**: vermelho dá 1 jogo; a cada 3 amarelos na competição, 1 jogo.
-- **Condição**: titular perde 10–14 pontos por jogo; quem não joga recupera 12 por semana.
+- **Condição**: quem joga perde 10–14 pontos; todos recuperam 11 por semana (seção 6).
+- **Cansaço em campo**: a partir dos 60 minutos, cada titular que continua em campo rende 10% menos. Quem entra rende 100% da própria Força. É o que dá valor às substituições e ao banco (simulação abaixo).
 - **Prorrogação e pênaltis**: só em mata-mata. Disputa de pênaltis com 5 cobranças e alternadas, 76% de conversão ajustada pela Força do batedor e do goleiro.
 
-### 4.4 Metas de calibragem (10.000 jogos entre times equivalentes)
+### 4.4 Calibragem
 
-| Métrica | Meta |
-|---|---|
-| Gols por jogo | 2,4 a 2,9 |
-| Vitória do mandante / empate / visitante | 45% / 27% / 28% (±3) |
-| Time com +10 de Força média | vence 58% a 64% |
-| Amarelos por jogo | 3,5 a 5 |
-| Vermelhos por jogo | 0,15 a 0,30 |
-| Líder da Série A com mais de 90% de aproveitamento | menos de 1 em 50 temporadas |
-| 5-0-5 contra 4-4-2 de mesma Força | aproveitamento abaixo de 40% |
+**Simulação refeita em 10/12/2026** com o protótipo `tools/calibragem/futebol.py` (10.000 jogos por cenário, semente 1998), já com a curva própria do ataque e o encaixe entre posturas. Os valores das seções 4.1 a 4.3 são os calibrados.
+
+| Métrica | Meta | Resultado |
+|---|---|---|
+| Gols por jogo | 2,4 a 2,9 | 2,56 |
+| Vitória do mandante / empate / visitante | 45% / 27% / 28% (±3) | 45,2% / 25,3% / 29,5% |
+| Time com +10 de Força média vence (campo neutro) | 58% a 64% | 58,2% |
+| Amarelos por jogo | 3,5 a 5 | 4,27 |
+| Vermelhos por jogo | 0,15 a 0,30 | 0,22 |
+| Líder da Série A acima de 90% de aproveitamento | menos de 1 em 50 temporadas | 0 em 50 |
+| 5-0-5 contra 4-4-2 de mesma Força | aproveitamento abaixo de 40% | 2,7% |
+
+Outros resultados da simulação:
+
+- Série A (16 times, Força 68 a 86, sem mercado): campeão com 62 pontos de 90 em média, lanterna com 22. O time mais forte foi campeão em 50% das temporadas, e o campeão saiu dos quatro mais fortes em 96%. Com mercado e evolução (seção 6), o campeão faz 58 pontos em média.
+- Formações contra um 4-4-2 de mesma Força (aproveitamento): 3-5-2 46,1% · 3-4-3 46,1% · 4-4-2 45,7% · 4-3-3 41,0% · 5-3-2 39,3% · 5-4-1 38,5% · 4-5-1 38,3% · 4-2-4 31,3%.
+- Posturas contra um time equilibrado de mesma Força: retranca 27,0% de aproveitamento (2,0 gols por jogo), ofensiva 50,4% (3,3 gols por jogo).
+- Azarão (65) visitando favorito (75) que joga equilibrado: pontua em 33,2% dos jogos com postura equilibrada, 35,4% na ofensiva e 22,9% na retranca. A retranca passa a valer a pena quando o favorito joga na ofensiva.
+
+O que mudou em relação à primeira versão do plano: expoentes maiores na posse e no duelo (a Força pesava pouco), curva dos setores mais suave, pênaltis de 8% para 2,5% das chances, vermelho direto pela metade, mando de 1,06 para 1,055, o fator de ritmo na postura e, na última rodada de ajustes, o encaixe entre posturas, a curva própria do ataque, o meio-campo de cinco rendendo menos e a chance de gol de 0,236 para 0,2165 (para manter 2,56 gols por jogo).
+
+**Pontos abertos para a segunda conferência (na implementação em TypeScript):**
+
+1. Reproduzir as métricas acima com o motor real, que tem elencos com Forças diferentes por jogador, condição, moral e substituições. O protótipo usa uma Força única por time.
+2. **Domínio do 3-5-2: corrigido.** O meio-campo de cinco passou a render 1,02 em vez de 1,05 (e o de seis, 1,04). A escolha de formação agora se divide entre 3-4-3, 4-4-2 e 3-5-2. Conferir com elencos reais, em que nem todo time tem três bons zagueiros.
+3. Medir o efeito de lesões e expulsões no resultado, que o protótipo trata de forma simplificada.
+4. **Cansaço em campo: definido e simulado** (seção 4.4b). Falta reproduzir no motor real, com Força e condição por jogador.
+5. Finanças, mercado, evolução, copa, condição e lesões foram simulados depois, com elencos individuais: ver "Calibragem da economia" na seção 6.
+
+### 4.4b Cansaço e substituições
+
+**Simulado em 10/12/2026** com `tools/calibragem/cansaco_futebol.py` (80.000 jogos por célula; o adversário faz 3 trocas aos 60 minutos com reservas 4 pontos mais fracos). Diferença em pontos numa temporada de 30 rodadas, contra fazer 3 trocas:
+
+| Banco | Sem trocas | 5 trocas |
+|---|---|---|
+| Forte (reservas 2 pontos abaixo dos titulares) | −1,2 | +0,9 |
+| Médio (4 abaixo) | −0,5 | +0,3 |
+| Fraco (8 abaixo) | −0,2 | −0,5 |
+
+Com cansaço de 6% o efeito some (menos de 0,7 ponto em qualquer caso); com 10% a troca certa vale de 0,3 a 1,2 ponto por temporada e **depende do banco**: quem tem reservas boas deve trocar cinco, quem tem banco fraco deve trocar pouco. Era o que faltava para o intervalo ter uma decisão de verdade. A IA troca os 3 titulares de menor condição aos 60 minutos.
 
 ### 4.5 Simulação rápida
 
@@ -126,7 +188,9 @@ Jogos de outros países (que o jogador não está vendo) usam um modelo resumido
 - **Comprar**: fazer uma oferta. O clube aceita se a oferta for igual ou maior que o valor pedido (valor de mercado × 0,9 a 1,3). O jogador aceita se o salário for igual ou maior que o que ele pede, que depende da Força e da divisão do comprador.
 - **Vender**: colocar à venda com preço. A cada semana há chance de proposta, maior quanto mais perto do valor de mercado.
 - **Dispensar**: paga 4 semanas de salário como multa.
-- **Valor de mercado**: cresce exponencialmente com a Força, com fator de idade (pico aos 24–27) e de posição.
+- **Salário semanal pedido**: `1.300 × 1,12^(Força − 40)`. Exemplos: Força 45 ≈ 2,3k; 55 ≈ 7k; 65 ≈ 22k; 75 ≈ 69k; 85 ≈ 213k.
+- **Valor de mercado**: `salário semanal × 90 × fator de idade`. Fator: até 21 anos 1,25 · 22–23 1,15 · 24–27 1,00 · 28–29 0,80 · 30–31 0,55 · 32–33 0,30 · 34+ 0,12.
+- **Venda de emergência**: qualquer jogador pode ser vendido "para o exterior" na hora por 60% do valor. É a válvula que impede espiral de dívida.
 - **Janelas**: não existem. O mercado fica aberto a temporada toda, como no original.
 - **Renovação**: contrato de 1 a 4 temporadas. No fim do contrato o jogador pede aumento; sem acordo, sai de graça.
 
@@ -151,14 +215,15 @@ Moeda fictícia **$**, exibida em mil (k) e milhão (M).
 | Fonte | Regra |
 |---|---|
 | Salários | Soma do elenco, paga toda semana |
-| Manutenção do estádio | Proporcional à capacidade |
+| Manutenção do estádio | $1,2 por lugar por semana |
+| Custos operacionais | 30% da receita semanal estimada (comissão técnica, base, viagens, impostos) |
 | Juros | Sobre o saldo devedor do empréstimo, toda semana |
 | Compras e multas | Quando acontecem |
 
 ### Banco
 
 - Empréstimo de até 50% da receita anual estimada do clube.
-- Juros de 1,5% por semana sobre o saldo devedor.
+- Juros de 0,4% por semana sobre o saldo devedor (cerca de 15% por temporada). A primeira versão do plano previa 1,5%, que na simulação gerava dívidas impagáveis.
 - Saldo negativo por 6 semanas seguidas: a diretoria vende o melhor jogador pela melhor oferta.
 - Saldo negativo por 12 semanas seguidas: técnico demitido.
 
@@ -168,29 +233,240 @@ Moeda fictícia **$**, exibida em mil (k) e milhão (M).
 - Obra leva 8 semanas; a capacidade atual continua valendo durante a obra.
 - Capacidade inicial por divisão (Brasil): A 30–70 mil, B 15–35 mil, C 8–18 mil, D 3–10 mil.
 
-### Ordem de grandeza inicial
+### Receitas em números
 
-| Divisão | Folha semanal | Patrocínio semanal | Ingresso sugerido |
+| | Série A | Série B | Série C | Série D |
+|---|---|---|---|---|
+| Ingresso sugerido | $60 | $40 | $25 | $15 |
+| Cota de TV por jogo em casa | 1,2M | 230k | 80k | 42k |
+| Prêmio do campeão | 12M | 3M | 900k | 300k |
+
+- **Prêmio por posição**: do campeão ao último, cai em linha reta até 15% do prêmio do campeão. Acesso paga um bônus igual ao prêmio do campeão da divisão de cima (D→C 900k, C→B 3M, B→A 12M).
+- **Patrocínio semanal**: 55% da folha de referência do clube, que é `22 × salário(prestígio − 3,5)`. O prestígio é medido na mesma escala da Força e anda 30% por temporada em direção ao desempenho.
+- **Capacidade do estádio** de partida: `3.000 × 1,08^(prestígio − 40)`, com teto de 75 mil.
+- **Interesse do público**: `30% + 40% × posição do mandante + 15% × posição do visitante`, mais um acaso de −5 a +10 pontos; posição vai de 1 (líder) a 0 (lanterna). Fica entre 15% e 100%.
+- **Gestão da IA**: mantém a folha em até 65% da receita semanal estimada, vendendo reservas caros quando passa disso; compra quando tem caixa acima de 4 semanas de folha.
+
+### Destino do caixa excedente
+
+No fim da temporada, o que o clube tem acima de **meia receita anual** em caixa é investido. Sem isso, o clube mais rico acumulava oito vezes a receita anual em 20 temporadas.
+
+1. **Estádio**: amplia em blocos de 10% da capacidade (mínimo de mil lugares), até 25% acima do que o prestígio pede e no máximo 75 mil. Custo por lugar: `$1.500 × (1 + capacidade / 40.000)`.
+2. **Estrutura** (centro de treinamento e base): 60% do que sobrar vira nível de estrutura, que soma até +4 pontos na Força dos juvenis e perde 10% por temporada sem investimento.
+
+A IA faz isso sozinha. Para o técnico humano, estádio e estrutura são botões na tela Clube: ele decide quanto e quando, e é onde o dinheiro parado vira vantagem de longo prazo.
+
+### Condição, lesões e suspensões em números
+
+- Todo jogador recupera **11 pontos de condição por semana**; quem joga perde 10 a 14. A primeira versão do plano só recuperava quem não jogava, o que levaria os titulares a zero.
+- Rendimento em campo: `Força × (0,6 + 0,4 × condição)`. A IA escala pelo rendimento, então o rodízio aparece sozinho em semana com copa.
+- Cartões por titular por jogo: amarelo 19%, vermelho 1,1%. Lesão: 9,7% por time por jogo, dobrando conforme a parcela de titulares abaixo de 60% de condição.
+
+### Copa Nacional em números
+
+Jogo único no meio da semana, nas semanas 4, 9, 15, 21, 27 e 32. Pagamento por fase alcançada: 120k, 240k, 480k, 900k, 1,8M para os finalistas e mais 6M para o campeão. Bilheteria do mandante com ingresso 20% mais caro; final com renda dividida.
+
+### Calibragem da economia
+
+**Simulada em 10/12/2026** com `tools/calibragem/economia_futebol.py`: 64 clubes do Brasil, elencos individuais, 20 temporadas, com liga, Copa Nacional, condição, lesões, suspensões e destino do caixa. Todos os clubes dirigidos pela IA.
+
+| Métrica | Meta | Resultado |
+|---|---|---|
+| Resultado mediano do clube antes dos investimentos | −10% a +20% da receita | A +16% · B +14% · C +12% · D +8% |
+| Caixa no fim de 20 temporadas | até 1× a receita anual | máximo 0,8× · mediana 0,6× |
+| Clubes com 12 ou mais semanas no vermelho | menos de 5% por temporada | 0 de 64 |
+| Variação da Força média dos titulares em 20 temporadas | até ±2,5 pontos | A +0,5 · B +2,4 · C +1,1 · D +1,2 |
+| Idade média e tamanho dos elencos | 25 a 27 anos · 20 a 26 jogadores | 25,9 anos · 24,2 |
+| Condição média dos titulares no apito inicial | 80% a 92% | 86% |
+| Desfalques do time ideal por jogo (lesão, suspensão ou cansaço) | 1 a 2 | 1,35 |
+| Lesões por clube por temporada | 3 a 5 | 3,5 |
+
+| Média por clube | Série A | Série B | Série C | Série D |
+|---|---|---|---|---|
+| Receita por temporada | 84,4M | 23,7M | 7,6M | 2,7M |
+| Folha sobre a receita | 52% | 48% | 50% | 52% |
+| Bilheteria / TV / patrocínio / prêmios / copa | 36 / 24 / 27 / 8 / 4% | 39 / 18 / 26 / 13 / 4% | 35 / 19 / 29 / 11 / 5% | 28 / 26 / 31 / 10 / 4% |
+| Pontos do campeão e do lanterna (de 90) | 57 e 21 | 59 e 24 | 60 e 24 | 59 e 25 |
+
+Obras e estrutura absorvem cerca de 20% da receita total da liga por temporada.
+
+**Copa Nacional em 20 temporadas**: 19 títulos da Série A e 1 da Série B. Semifinalistas: 84% da A, 11% da B, 5% da C. Quando um time da Série D recebe um da Série A, elimina em 6% das vezes.
+
+O que a simulação corrigiu: os juros (de 1,5% para 0,4% por semana), a evolução dos jovens (inflava a Força em 3 a 4 pontos por década), os juvenis, a escala salarial, a recuperação da condição, e a criação dos custos operacionais, da venda de emergência e do destino do caixa. O bônus de acesso subiu de 50% do prêmio do campeão da própria divisão para 100% do prêmio do campeão da divisão de cima, e o prestígio do clube que sobe passa a valer no mínimo o piso da nova divisão mais 1.
+
+### Técnico humano contra a economia
+
+Teste com um clube do meio da Série D dirigido por duas estratégias "espertas", 15 temporadas, 6 carreiras cada (`python3 economia_futebol.py humano 15 6`):
+
+| Estratégia | Divisão média após 3 / 6 / 15 temporadas | Chegou à Série A | Caixa final |
 |---|---|---|---|
-| A | 900k a 3M | 400k a 1,5M | $60 |
-| B | 250k a 700k | 120k a 350k | $40 |
-| C | 80k a 200k | 40k a 100k | $25 |
-| D | 25k a 70k | 12k a 35k | $15 |
+| IA comum (referência) | D / D / entre C e D | 0 de 6 | 0,6× a receita |
+| Veteranos: compra o mais forte e mais barato, folha no limite | D / entre C e D / entre C e D | 0 de 6 | −0,6× |
+| Formador: compra jovens, vende aos 29 | entre C e D / entre C e D / entre B e C | 0 de 6 | −0,2× |
 
-Meta de calibragem: um clube controlado pela IA com gestão neutra termina a temporada entre −10% e +15% do orçamento anual.
+Duas conclusões:
+
+1. **A economia não quebra.** Nenhuma estratégia gerou dinheiro infinito nem domínio. O formador lucra cerca de 8% da receita por ano vendendo à IA, o que é saudável.
+2. **Subir com o mesmo clube é lento demais.** Nem a melhor estratégia chegou à Série A em 15 temporadas. A receita do clube depende do prestígio, que anda 30% por temporada, e a folha não pode passar da receita; então cada degrau custa vários anos. Testes com passes mais baratos e prestígio mais rápido não mudaram o quadro.
+
+**Decisão tomada pelo dono do projeto: alavanca B.** O rendimento do time passa a depender da reputação do técnico, como no gridiron. As regras e o resultado da nova simulação estão na seção 7.
+
+**Pontos abertos para a segunda conferência:**
+
+1. As estratégias de teste só mexem no mercado. Um humano de verdade também escolhe formação e postura a cada jogo; medir quanto isso rende (ver seção 7, "habilidade").
+2. Renovação de contrato com pedido de aumento não existe no protótipo: os salários seguem a Força a cada temporada.
+3. A estratégia "formador" agressiva, que gasta o caixa em salários, leva à falência e à demissão quando a regra das 12 semanas no vermelho está ligada. É o comportamento desejado, mas vale conferir a experiência no jogo real.
 
 ## 7. Carreira do técnico
 
-- **Reputação** de 0 a 100. Sobe com títulos, acessos e campanhas acima do esperado. Cai com rebaixamento e demissão.
-- **Confiança da diretoria** de 0 a 100, por clube. Cada clube tem um objetivo de temporada (título, acesso, meio de tabela, não cair). Resultados mexem na confiança toda rodada.
-- **Demissão**: confiança abaixo de 15 por 3 rodadas, ou falência. O técnico demitido recebe proposta de um clube mais fraco ou fica desempregado, simulando rodadas até surgir vaga.
-- **Convites**: no fim da temporada e, mais raramente, no meio dela, clubes cujo prestígio combina com a reputação do técnico fazem proposta. Aceitar é trocar de time na hora.
-- **Outros países**: com reputação alta, chegam convites do exterior.
+### Reputação e rendimento (alavanca B)
+
+- Todo técnico, humano ou da IA, tem **reputação de 0 a 100**, numa escala única para o mundo todo.
+- Cada clube "pede" uma reputação conforme o seu prestígio: `(prestígio − 40) × 2 + 5`, entre 5 e 97. Um clube do meio da Série D pede cerca de 15; um grande da elite, mais de 90.
+- **O time rende +6% a cada 15 pontos que o técnico tem acima do que o clube pede**, e −6% a cada 15 abaixo, com limite de ±12%. Um técnico bom demais para o clube faz o time jogar acima do orçamento; é assim que se sobe.
+- Quando o clube cresce, passa a pedir mais, e a vantagem diminui sozinha.
+
+### Como a reputação muda (fim de temporada)
+
+| Evento | Efeito |
+|---|---|
+| Posição final contra a esperada | até ±25, proporcional à diferença |
+| Título da liga | +6 |
+| Acesso | +5 |
+| Copa Nacional | +4 |
+| Título continental | +8 |
+| Rebaixamento | −6 |
+| Demissão | −5 |
+| Âncora | 10% de volta em direção ao nível do clube atual |
+| Sem clube | −2 por temporada |
+
+A posição esperada é a ordem de prestígio do clube dentro da divisão no início da temporada.
+
+### Confiança da diretoria e demissão
+
+- Confiança de 0 a 100, começa em 50 a cada temporada.
+- A cada jogo de liga: `confiança += 3 × (pontos ganhos − pontos esperados)`, com `pontos esperados = 2,0 − 1,3 × posição esperada`, da posição 0 (favorito) a 1 (último).
+- **Demissão**: confiança abaixo de 15 por 3 rodadas seguidas, depois da 8ª rodada e até 4 rodadas antes do fim. Ou 12 semanas com o caixa no vermelho.
+- No fim da temporada, o clube da IA cujo técnico está 8 pontos ou mais abaixo do nível pedido troca de técnico com 15% de chance.
+
+### Convites
+
+- Clube com vaga procura o técnico de maior reputação entre os sem clube e os empregados em clubes ao menos 5 pontos menores, desde que ele tenha no mínimo o nível pedido menos 8 (empregado) ou menos 12 (sem clube).
+- Clubes grandes com técnico abaixo do nível também vão atrás de quem se destaca em clube menor.
+- O convite aceito abre vaga no clube antigo, e a roda gira.
+- O humano escolhe aceitar ou não. Demitido, recebe proposta do clube mais forte que aceite a sua reputação.
+
+### Sala de troféus
+
+Histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
+
+### Calibragem da carreira
+
+**Simulada em 10/12/2026** com `tools/calibragem/mundo_futebol.py`: 292 clubes de 10 países, com todas as regras acima.
+
+| Métrica do mundo (só IA, 20 temporadas) | Meta | Resultado |
+|---|---|---|
+| Clubes que trocam de técnico por temporada | 10% a 20% | 17% |
+| Permanência média no cargo | 2 a 5 temporadas | 3,3 |
+| Convites aceitos por técnicos empregados | movimento constante | 38 por temporada |
+| Reputação média por nível | crescente com o nível | elite 85 · Série B 63 · Série C 44 · Série D 30 |
+| Efeito do técnico no rendimento | desvio de 3% a 5% | média +3,6%, desvio 3,7% |
+
+Em 50 temporadas a reputação média sobe de 57 para 63 nas dez primeiras e estabiliza (65 na 50ª); o efeito médio no rendimento fica em +3,5%.
+
+### Quanto valem as decisões do jogador
+
+**Decisão do dono do projeto (10/12/2026): caminho A.** As decisões táticas pesam mais, e o jogo não tem modos fácil, normal ou difícil. O ajuste fino fica para depois, com o jogo na mão.
+
+Medido com `tatica_futebol.py` (tática), `intervalo_futebol.py` (intervalo) e `mundo_futebol.py condutas` (rodízio e mercado, 15 temporadas no mundo completo):
+
+| Decisão | Quanto rende | Observação |
+|---|---|---|
+| Formação e postura a cada jogo, conhecendo o estilo do adversário | **+2,3% a +3,0%** de Força (+2,6 a +3,1 pontos em 30 rodadas) | favorito +3,0%, meio de tabela +2,3%, ameaçado +2,6% |
+| Rodízio do elenco (poupar titulares cansados no meio de semana) | +0,4% (+0,45 ponto) | prestígio do clube +1,1 em 15 temporadas |
+| Mercado agressivo (gastar o caixa em reforços) | +0,7% (+0,83 ponto) | prestígio +1,2, mas 20 vezes mais temporadas no vermelho |
+| Mexer na postura no intervalo conforme o placar | cerca de 0 (+0,1 ponto na melhor regra) | a postura certa não depende do placar |
+| Substituições, com a regra de cansaço (seção 4.4b) | +0,3% a +1% (0,3 a 1,2 ponto) | depende da qualidade do banco |
+| **Soma** | **+3,5% a +4%** | |
+
+Como a tática chegou a esse valor:
+
+- Antes: +1,1% a +1,9%, quase sempre com três zagueiros e postura ofensiva.
+- Posturas mais fortes, sozinhas: +1,6% a +2,5%, ainda com uma escolha dominante.
+- Encaixe entre posturas mais técnicos da IA com estilo próprio: +2,5% a +3,2%, mas com o 3-5-2 escolhido em mais de três quartos dos jogos. Parte desse ganho era só "usar sempre o 3-5-2", não decisão de jogo a jogo.
+- Corrigindo a curva do meio (o 3-5-2 deixa de dominar), o valor caiu para +1,4% a +2,0%.
+- **Valores adotados**: curva corrigida e encaixe mais forte (1,18 · 1,50 · 1,28): **+2,3% a +3,0%**, com três formações em uso e as três posturas (em 30 rodadas, o time de meio de tabela escolhe retranca 2 vezes, equilibrada 18 e ofensiva 10).
+
+### Carreira de um humano
+
+Começando no 8º clube da Série D, 20 temporadas, **20 carreiras por linha** (`python3 mundo_futebol.py carreira 20 20`). "Habilidade" é quanto as decisões do jogador rendem acima de um técnico médio da IA; o humano negocia no mercado como a IA.
+
+| Modo | Habilidade | Chega a uma primeira divisão de elite | Título de liga de elite | Título continental | Nível do clube após 10 e 20 temporadas |
+|---|---|---|---|---|---|
+| Fiel ao clube | +0% | 0 de 20 | 0 | 0 | Série D e entre D e C |
+| Fiel ao clube | +1,5% | 3 de 20 | 1 | 1 | entre D e C, depois Série C |
+| Fiel ao clube | +3% | 7 de 20, temporada 17 | 2 | 0 | Série C e Série B |
+| Fiel ao clube | +6% | 17 de 20, temporada 11 | 8, temporada 18 | 5 | Série B e quase Série A |
+| Aceita convites | +0% | 4 de 20, temporada 16 | 1 | 1 | Série D e entre C e B |
+| Aceita convites | +1,5% | 5 de 20, temporada 10 | 3 | 0 | Série C e entre C e B |
+| Aceita convites | +3% | 8 de 20, temporada 10 | 6, temporada 12 | 2 | entre C e B, depois Série B |
+| Aceita convites | +6% | 18 de 20, temporada 8 | 11, temporada 13 | 8 | Série A e Série A |
+| **Fiel ao clube** | **+4%** (soma medida das decisões) | 10 de 20, temporada 15 | 1 | 1 | Série C e Série B |
+| **Aceita convites** | **+4%** | 15 de 20, temporada 10 | 7, temporada 12 | 3 | Série B e entre B e A |
+
+Leitura:
+
+- **Com as decisões valendo cerca de +4%, a carreira funciona**: quem aceita convites chega a uma primeira divisão de elite em 15 de 20 carreiras, por volta da 10ª temporada, e um terço ganha um título de elite em 20 temporadas. (Linhas de +4% refeitas com a tática final.)
+- Ficar no mesmo clube é o desafio longo: 10 de 20 chegam à elite, na 15ª temporada.
+- Sem acertar nada acima da IA (+0%), o jogador fica entre a Série D e a C. O jogo não dá a subida de graça.
+- Aumentar o efeito da reputação de 6% para 9% não mudou o quadro; o que pesa são as decisões.
+
+**Pontos abertos para a segunda conferência:**
+
+1. Reproduzir o valor de cada decisão com o motor real e um jogador de verdade. O +4% é a soma de medições separadas; elas podem não se somar por inteiro.
+2. As linhas de +0% a +6% (sem negrito) foram simuladas antes do último ajuste da tática; as de +4% já usam os valores finais.
+3. A reputação média do mundo estabiliza em torno de 65, não de 50; o efeito médio do técnico é +3,6%, não zero.
+4. Substituições: regra de cansaço definida (seção 4.4b); medir no motor real.
+
+### A escada do futebol
+
+A subida tem dois eixos, e o técnico pode avançar por qualquer um:
+
+1. **Com o clube**: levar o time da Série D à Série A por acesso, e daí às copas continentais.
+2. **Por convite**: trocar de clube conforme a reputação cresce.
+
+| Degrau | Onde | Reputação típica |
+|---|---|---|
+| 1 | Série D do Brasil (início clássico) | 0 a 15 |
+| 2 | Série C | 15 a 30 |
+| 3 | Série B; primeira divisão de Uruguai, Chile e Colômbia | 30 a 45 |
+| 4 | Segunda divisão das ligas europeias; times menores da Série A e da Argentina | 45 a 60 |
+| 5 | Meio de tabela da Série A e das grandes ligas europeias; grandes da Argentina e de Portugal | 60 a 78 |
+| 6 | **Elite mundial**: os grandes da Série A do Brasil e os grandes de Inglaterra, Espanha, Itália e Alemanha | 78 a 100 |
+
+A **elite mundial** não é só europeia: os grandes da Série A do Brasil têm o mesmo status, a mesma faixa de Força e o mesmo prestígio dos grandes da Europa (doc 03, seção 1). Dá para fazer a carreira inteira no Brasil e chegar ao topo, e a Taça Intercontinental é um confronto de iguais.
+
+Quem começa em outro país entra na última divisão daquele país, no degrau correspondente.
 - **Sala de troféus**: histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
 
 ## 8. Vários técnicos no mesmo aparelho
 
 Até 4 humanos. Antes de cada rodada, o jogo passa por cada técnico para a escalação ("Passe o aparelho para Fulano"). A rodada ao vivo é uma só, com os jogos de todos destacados. No intervalo, cada um ajusta o seu.
+
+Regras para os casos que geram dúvida:
+
+| Situação | Regra |
+|---|---|
+| Ordem | Fixa durante a temporada, na ordem de cadastro. A cada rodada, quem começou passa para o fim da fila |
+| Dois humanos se enfrentam | Cada um escala sem ver a escalação do outro; o estilo do adversário aparece como "Técnico humano" |
+| Humanos em divisões diferentes | A rodada ao vivo mostra uma divisão por vez, começando pela mais baixa; o relógio é o mesmo |
+| Copa no meio de semana | Só passam pela escalação os técnicos que ainda estão na copa |
+| Pausa durante a rodada | Qualquer técnico pode pedir; só ele mexe no time, os outros esperam |
+| Mercado | Propostas entre humanos são resolvidas na vez de quem recebe; leilão não existe |
+| Um humano é demitido | Recebe as ofertas de clubes na própria vez; se recusar todas, fica uma rodada sem time e escolhe de novo |
+| Um humano desiste | O time passa para um técnico da IA; o save continua |
+| Modo Clássico e gridiron | Mesmas regras. No gridiron, a passagem acontece também antes do draft, na ordem das escolhas |
+| Convites | Dois humanos nunca recebem convite do mesmo clube na mesma virada de temporada |
 
 ## 9. Fim de temporada
 

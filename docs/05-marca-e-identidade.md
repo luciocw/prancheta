@@ -17,7 +17,7 @@ Três palavras: **direto, artesanal, esportivo**.
 
 ## 3. Logo
 
-Rascunho de referência em `brand/logo-conceito.svg`. É um ponto de partida para refinar, não a arte final.
+As peças estão em `brand/`, geradas por `tools/marca/gerar_marca.py` com o texto já convertido em curvas (não dependem de fonte instalada). `brand/logo-conceito.svg` é o primeiro rascunho, mantido como registro. Para mudar qualquer peça, altere o script e gere de novo.
 
 ### Símbolo
 
@@ -153,4 +153,27 @@ Narrador de rádio que já viu de tudo. Frases curtas, humor seco, zero termos t
 | Capturas para loja | 1290×2796, 5 telas | Rodada ao vivo, escalação, tabela, mercado, sala de troféus; cada uma com manchete de uma linha |
 | Post de lançamento | 1080×1350 | Manchete de jornal: "VOLTOU." + logo + tela da rodada |
 
-Todas as peças devem ser geradas a partir de SVG versionado na pasta `brand/`.
+Todas as peças são geradas a partir de SVG versionado na pasta `brand/`.
+
+| Arquivo em `brand/` | Peça |
+|---|---|
+| `logo-horizontal.svg` (fundo transparente), `-papel`, `-gramado`, `-uma-cor`, `-negativo` | Logo horizontal nas cinco versões obrigatórias |
+| `logo-futebol.svg`, `logo-gridiron.svg` | Logo com submarca |
+| `logo-empilhado.svg`, `logo-empilhado-gramado.svg` | Logo empilhado com a assinatura |
+| `simbolo.svg`, `simbolo-uma-cor.svg` | Só o símbolo |
+| `icone.svg`, `icone-maskable.svg` | Ícone do app (exportar em 512 e 192 px) |
+| `favicon.svg` | Favicon: X, O e seta, sem a prancheta, para ler em 32 px |
+| `banner-readme.svg` | Banner do README, 1600×400 |
+| `previa-social.svg`, `open-graph.svg` | Prévia social do GitHub e imagem de compartilhamento |
+| `abertura-celular.svg`, `abertura-tablet.svg` | Telas de abertura |
+| `post-lancamento.svg` | Post de lançamento |
+
+**Peças para loja** em `brand/loja/`, geradas por `tools/marca/gerar_loja.py`:
+
+| Arquivo | Peça |
+|---|---|
+| `loja-destaque.svg` | Destaque de 1024×500: logo, assinatura e três telas inclinadas |
+| `loja-captura-1-rodada.svg` a `loja-captura-5-trofeus.svg` | Cinco capturas de 1290×2796, cada uma com manchete de duas linhas |
+| `tela-rodada.svg`, `tela-escalacao.svg`, `tela-tabela.svg`, `tela-mercado.svg`, `tela-trofeus.svg` | As cinco telas soltas, em 1080×2000 |
+
+As telas são **maquetes** desenhadas a partir do doc 06, com times da Série D e jogadores sorteados das listas de nomes. Servem também de referência visual para a Fase 2. Quando o jogo existir, trocar pelas capturas reais mantendo a moldura e as manchetes; as lojas exigem que as capturas mostrem o produto de verdade. O recorte de placar do banner e do post também é ilustrativo.

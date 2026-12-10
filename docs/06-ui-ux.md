@@ -7,7 +7,7 @@ Primeiro o celular em pé (360–430 px de largura); depois tablet e desktop. Tu
 ```
 Abertura
  ├─ Continuar
- ├─ Novo jogo ──► modo ► país ► técnicos ► sorteio do time
+ ├─ Novo jogo ──► esporte ► modo (Mundo ou Clássico) ► país ou nº de divisões ► técnicos ► sorteio do time
  ├─ Carregar
  ├─ Editor de times
  └─ Opções
@@ -40,7 +40,7 @@ Momento de teatro: os escudos passam como bobina de caça-níquel e param no seu
 A folha de rosto da semana, em formato de jornal:
 
 - **Manchete**: resultado da última rodada ou notícia principal.
-- **Próximo jogo**: adversário, mando, posição dos dois na tabela, últimos 5 resultados (bolinhas V/E/D).
+- **Próximo jogo**: adversário, mando, posição dos dois na tabela, últimos 5 resultados (bolinhas V/E/D) e o **estilo do técnico adversário** (postura e formação preferidas, por exemplo "Retranqueiro · 5-3-2"). É a informação que orienta a escolha da postura (doc 02, seção 4.1).
 - **Recados** (no máximo 3): lesão, proposta recebida, contrato vencendo, caixa negativo. Cada recado leva direto à tela que resolve.
 - **Mini tabela**: seu time e os dois vizinhos de cima e de baixo.
 - Faixa com saldo, confiança da diretoria e semana da temporada.
@@ -74,6 +74,7 @@ Abas: Liga, Copa, Continental, Artilharia, Outros.
 - Liga: P, J, V, E, D, SG, GP. Zonas de acesso e rebaixamento com faixa lateral colorida e legenda. Seu time em negrito com fundo Papel claro.
 - Copa: chaveamento rolável na horizontal.
 - Outros: seletor de país e divisão para ver qualquer tabela.
+- **No Modo Clássico**: as abas são Liga, Grande Copa, Artilharia e Divisões (seletor da 1ª à 4ª ou à 8ª). Não há aba Continental.
 
 ### Mercado
 
@@ -90,6 +91,7 @@ Subtelas em lista:
 - **Caixa**: saldo, gráfico de barras das últimas 10 semanas, extrato por categoria.
 - **Banco**: limite, saldo devedor, juros da semana, botões pegar e pagar.
 - **Estádio**: capacidade, preço do ingresso (com sugerido), último público, botão ampliar com custo e prazo.
+- **Estrutura**: nível do centro de treinamento e da base, efeito nos juvenis, botão investir.
 - **Diretoria**: objetivo, barra de confiança, frase de humor da diretoria.
 - **Carreira**: reputação, histórico de clubes, sala de troféus.
 
@@ -112,6 +114,100 @@ Som, velocidade padrão da rodada, tema (claro, escuro, automático), idioma, sa
 - Rodada ao vivo: relógio em quartos; seu jogo ganha uma faixa de campo de 100 jardas com a bola, a descida e a distância.
 - Tabela: colunas V, D, %, PF, PC; conferências e divisões como abas; chave de playoffs.
 - Clube: indicador de teto salarial nas ligas que têm.
+
+### Telas próprias do gridiron
+
+**Pré-jogo (no Escritório).** Além do que o futebol mostra, o cartão do adversário traz o ponto forte do ataque dele ("Ataque aéreo"), o ponto forte da defesa ("Fecha a corrida") e o plano preferido do técnico. É o que orienta o Plano de jogo.
+
+**Plano de jogo.** Quatro linhas, uma por decisão, cada uma com botões de escolha única (segmentado). Embaixo, uma frase que resume o efeito: "Você vai passar mais e arriscar na 4ª descida." Sem números de porcentagem na tela.
+
+**Teto salarial** (Liga Nacional e Primavera). Barra fixa no alto de Elenco e de Mercado: folha atual, teto e espaço livre, em milhões. Fica em Vermelho caneta quando o espaço é menor que o salário mínimo. Ao tentar contratar acima do teto, o botão fica desligado e a frase diz quanto falta.
+
+**Draft** (Liga Nacional, na entressafra). Três partes numa tela só:
+
+1. Faixa do alto: rodada, número da escolha e de quem é a vez. Quando é a vez da IA, as escolhas correm sozinhas, uma por segundo, com botão "Pular até a minha vez".
+2. Lista de calouros, filtrável por posição: nome, posição, idade e Força em faixa ("70–78"). Tocar abre a ficha.
+3. Rodapé com "Minhas necessidades" (as três posições mais fracas do elenco) e o botão principal "Escolher". O botão "Melhor disponível" escolhe pelo jogador.
+
+Ao fim, resumo com as sete escolhas e os contratos de calouro.
+
+**Mercado livre** (entressafra). Lista de jogadores sem contrato com Força, idade, salário pedido e anos. Filtro por posição e por "cabe no teto". Cada rodada do mercado é um toque em "Avançar": a IA contrata, os pedidos de quem sobrou caem 10%. São 4 rodadas.
+
+**Importados** (ligas fora dos EUA). Aba dentro de Mercado: vagas usadas e totais ("2 de 3"), lista de importados disponíveis com salário de um ano. Quem acabou de subir de divisão vê as 2 vagas extras marcadas "Reforço de acesso".
+
+**Peneira** (ligas fora dos EUA). Tela de uma folha no começo da entressafra: os 5 calouros locais, com Força em faixa, e botões "Ficar" ou "Dispensar" em cada um.
+
+**Playoffs.** Aba da Tabela com a chave: duas colunas (uma por conferência), final no meio. O caminho do seu time fica destacado em Gramado. Na Liga Nacional, a aba "Corrida" mostra as sete vagas de cada conferência durante a temporada regular.
+
+**Lesões.** Recado no Escritório e marca na escalação. O substituto entra sozinho; o jogador pode trocar. Lesionado até o fim da temporada sai da lista de relacionados e abre vaga para promover alguém do esquadrão de treino.
+
+**Carreira.** A escada das seis ligas aparece desenhada como degraus, com o degrau atual marcado e a reputação na liga atual.
+
+## 3b. Esboços de tela (celular em pé)
+
+Referência de composição, não de acabamento. Largura de 360 a 430 px.
+
+```
+ESCRITÓRIO                          RODADA AO VIVO
+┌──────────────────────────────┐    ┌──────────────────────────────┐
+│ ▣ Oeste Catarinense   Sem 12 │    │  67'      Série D · Rodada 12│
+│   Série D · 6º · R$ 412 mil  │    │  1×  2×  4×  ▶▶   ‖ Pausa    │
+├──────────────────────────────┤    ├──────────────────────────────┤
+│ MANCHETE                     │    │  ▣ OESTE CAT.  2  1  SERRA ▣ │
+│ Oeste vence fora e encosta   │    │  Dudu 12' · Tico 58'         │
+├──────────────────────────────┤    │               Braga 40'  ▮am │
+│ PRÓXIMO JOGO          casa   │    ├──────────────────────────────┤
+│ ▣ Oeste  ×  Vale do Sul ▣    │    │  Litoral       0  0  Planalto│
+│ 6º ●●○●●      9º ○●○○●       │    │  Fronteira     1  3  Capital │
+│ Técnico: Retranqueiro · 5-3-2│    │ ▸União         1  0  Missões │
+├──────────────────────────────┤    │  Colônia       2  2  Vinhedo │
+│ RECADOS                      │    │  …                           │
+│ ✚ Tico fora por 2 semanas  › │    ├──────────────────────────────┤
+│ $ Proposta por Dudu        › │    │ ▲ Classificação ao vivo      │
+├──────────────────────────────┤    │  5º Oeste Cat.   21  ▲1      │
+│ 5º Litoral        20         │    │  6º Litoral      20  ▼1      │
+│ 6º OESTE CAT.     18         │    └──────────────────────────────┘
+│ 7º Missões        17         │
+├──────────────────────────────┤    ELENCO
+│        [   JOGAR   ]         │    ┌──────────────────────────────┐
+├──────────────────────────────┤    │ Formação 4-4-2 ▾  Postura ▾  │
+│ Escrit Elenco Tabela Merc Clu│    │ ┌──────────────────────────┐ │
+└──────────────────────────────┘    │ │      A9      A11         │ │
+                                    │ │  M7   M8   M5   M10      │ │
+MERCADO                             │ │  D2   D3   D4   D6       │ │
+┌──────────────────────────────┐    │ │          G1              │ │
+│ Comprar | Vender | Propostas │    │ └──────────────────────────┘ │
+│ Posição ▾  Até R$ ▾  Idade ▾ │    │ [ Melhor escalação ]         │
+├──────────────────────────────┤    ├──────────────────────────────┤
+│ A  Nando Prates   24a   F 58 │    │ G  1 Saulo       F 52  ▮▮▮▮▯ │
+│    Vale do Sul     R$ 180 mil│    │ D  2 Lauro       F 49  ▮▮▮▯▯ │
+│ M  Ivo Rangel     29a   F 56 │    │ D  3 Breno       F 51  ▮▮▮▮▮ │
+│    Capital         R$ 120 mil│    │ …                            │
+│ …                            │    │ BANCO                        │
+├──────────────────────────────┤    │ A 14 Caíque      F 47  ▮▮▮▮▮ │
+│ Caixa R$ 412 mil · Folha 61% │    └──────────────────────────────┘
+└──────────────────────────────┘
+
+PLANO DE JOGO (gridiron)            DRAFT (gridiron)
+┌──────────────────────────────┐    ┌──────────────────────────────┐
+│ Adversário: ataque aéreo,    │    │ Rodada 1 · Escolha 12 · SUA  │
+│ fecha a corrida              │    │ Teto livre: $ 14,2 mi        │
+├──────────────────────────────┤    ├──────────────────────────────┤
+│ Ataque                       │    │ Todos QB RB WR TE OL DL LB DB│
+│ [Terrestre][Equilib.][Aéreo] │    ├──────────────────────────────┤
+│ Defesa                       │    │ QB  Wade Harper   22a  74–82 │
+│ [Corrida][Equil.][Passe][Bl.]│    │ DL  Otis Vaughn   21a  73–81 │
+│ 4ª descida                   │    │ WR  Zane Brooks   22a  72–80 │
+│ [Conserv.][Normal][Agress.]  │    │ …                            │
+│ Ritmo                        │    ├──────────────────────────────┤
+│ [Gastar][Normal][Acelerar]   │    │ Você precisa de: OL · DB · LB│
+├──────────────────────────────┤    │ [Melhor disponível][Escolher]│
+│ Você vai passar mais e       │    └──────────────────────────────┘
+│ arriscar na 4ª descida.      │
+└──────────────────────────────┘
+```
+
+(Nomes de times e jogadores nos esboços são exemplos gerados, sem relação com pessoas ou clubes reais.)
 
 ## 4. Padrões de interação
 

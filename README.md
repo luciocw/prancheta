@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/logo-conceito.svg" alt="Prancheta" width="560">
+  <img src="brand/banner-readme.svg" alt="Prancheta: você escala, a rodada decide" width="100%">
 </p>
 
 # Prancheta
@@ -27,6 +27,7 @@ CLAUDE.md      instruções para quem (ou o que) for programar
 docs/          o plano do jogo, em 9 documentos
 data/          times dos dois modos, em CSV
 brand/         rascunho do logo e, depois, as peças gráficas
+tools/         protótipo em Python que simula e calibra os motores de partida
 ```
 
 ### O plano
@@ -48,9 +49,44 @@ brand/         rascunho do logo e, depois, as peças gráficas
 | Arquivo | Conteúdo |
 |---|---|
 | [`data/futebol-times.csv`](data/futebol-times.csv) | 292 times de 10 países, com cidade e cores |
-| [`data/futebol-americano-times.csv`](data/futebol-americano-times.csv) | 140 times de 6 ligas, com conferência, cidade e cores |
+| [`data/futebol-americano-times.csv`](data/futebol-americano-times.csv) | 152 times de 6 ligas, com conferência, cidade e cores |
+
+| [`data/futebol-classico.csv`](data/futebol-classico.csv) | 160 clubes do Modo Clássico em 8 divisões de 20 (gerado) |
+| [`data/nomes/`](data/nomes) | Listas de prenomes e sobrenomes por nacionalidade, apelidos e combinações bloqueadas |
+| [`data/textos/pt-BR.json`](data/textos/pt-BR.json) | Textos-semente: manchetes, relato da rodada, recados e frases da diretoria |
+| [`brand/`](brand) | Logo, ícone, banner e demais peças em SVG (geradas por `tools/marca/gerar_marca.py`); em `brand/loja/`, destaque, capturas e maquetes de tela (`gerar_loja.py`) |
+| [`data/checagem-de-nomes.md`](data/checagem-de-nomes.md) | Registro das conferências dos nomes: 62 trocas na primeira, 57 na segunda (contra listas de clubes reais) |
 
 Dentro de cada divisão, a ordem das linhas é a ordem de força.
+
+### A simulação
+
+```
+cd tools/calibragem
+python3 futebol.py              # motor de partida do futebol
+python3 gridiron.py             # motor de partida do futebol americano
+python3 economia_futebol.py            # 20 temporadas: finanças, mercado, evolução, copa, lesões
+python3 economia_futebol.py humano     # técnico humano tentando explorar a economia
+python3 economia_gridiron.py           # 30 temporadas da Liga Nacional: teto, draft, playoffs
+python3 ligas_gridiron.py              # primeira versão, sem elenco, do formato das outras ligas
+python3 mundo_futebol.py               # 10 países, copas continentais e carreira dos técnicos
+python3 mundo_futebol.py carreira      # carreira de um técnico humano, da Série D à elite
+python3 mundo_futebol.py condutas      # quanto rendem o rodízio do elenco e o mercado agressivo
+python3 classico_futebol.py 4          # Modo Clássico: pirâmide única com 4 (ou 8) divisões de 20
+python3 classico_futebol.py carreira 4 # carreira no Modo Clássico
+python3 intervalo_futebol.py           # quanto vale mexer na postura no intervalo
+python3 tatica_futebol.py              # quanto vale escolher bem a formação e a postura
+python3 planos_gridiron.py             # equilíbrio do plano de jogo do futebol americano
+python3 decisoes_gridiron.py           # quanto vale escolher bem o plano de jogo
+python3 cansaco_futebol.py             # cansaço em campo e valor das substituições
+python3 caixa_gridiron.py              # caixa semana a semana do futebol americano
+python3 economia_gridiron.py gestao    # quanto vale escolher bem no draft
+python3 mundo_gridiron.py              # seis ligas com elenco, importados e finanças
+python3 mundo_gridiron.py freio        # compara freios de dinastia
+python3 mundo_gridiron.py carreira     # técnico humano da Superliga Brasil D3 à Liga Nacional
+```
+
+Os motores de partida só precisam do Python 3. As simulações longas (`mundo_*`, `tatica_*`, `planos_*`, `economia_gridiron`) usam um núcleo em C (`nucleo.c`) que se compila sozinho na primeira execução e precisa do `gcc`. Cada script imprime as métricas que os documentos 02 e 04 usam como meta. Os dois últimos aceitam semente e número de temporadas (`python3 economia_futebol.py 7 20`).
 
 ## Como começar a executar
 
