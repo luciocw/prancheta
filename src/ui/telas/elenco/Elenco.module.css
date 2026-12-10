@@ -95,11 +95,13 @@
 
 .jogador {
   display: grid;
-  grid-template-columns: 28px 1fr auto 32px 52px;
+  grid-template-columns: 26px 1fr auto 28px 44px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  padding: 4px 6px;
+  min-height: 34px;
+  padding: 1px 4px;
+  font-size: 0.875rem;
   border: 0;
   border-bottom: 1px solid var(--divisoria);
   background: transparent;
@@ -118,14 +120,18 @@
 }
 
 .nome {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .situacao {
-  display: flex;
-  gap: 6px;
+  margin-left: 6px;
+}
+
+.situacao > span + span {
+  margin-left: 6px;
 }
 
 .idade {
@@ -136,7 +142,7 @@
 .forca {
   font-family: var(--fonte-numero);
   font-weight: 700;
-  font-size: 1.25rem;
+  font-size: 1rem;
   text-align: right;
 }
 
@@ -159,4 +165,15 @@
   font-family: var(--fonte-titulo);
   font-weight: 800;
   text-decoration: none;
+}
+
+.lista h2 {
+  margin: 0;
+}
+
+.verCampo summary {
+  cursor: pointer;
+  min-height: var(--toque-minimo);
+  display: flex;
+  align-items: center;
 }

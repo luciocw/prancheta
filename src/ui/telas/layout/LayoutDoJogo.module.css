@@ -148,3 +148,21 @@
     transform: translateX(16px);
   }
 }
+
+/* A letra do atalho aparece só no desktop, ao lado do nome da aba. */
+.tecla {
+  display: none;
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--divisoria);
+  border-radius: var(--raio);
+  font-family: var(--fonte-numero);
+  font-size: 0.6875rem;
+  color: var(--texto-suave);
+}
+
+@media (hover: hover) and (min-width: 900px) {
+  .tecla {
+    display: inline-block;
+  }
+}

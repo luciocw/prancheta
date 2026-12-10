@@ -74,7 +74,8 @@ export const comMudanca = (r: Rodada, jogada: number, m: Mudanca): Rodada => {
   };
 };
 
-export type Parada = 'rodando' | 'intervalo' | 'pausa' | 'fim';
+/** Substituições só no intervalo: o relógio para só no intervalo e no fim. */
+export type Parada = 'rodando' | 'intervalo' | 'fim';
 
 /**
  * O relógio da rodada: avança um lance por vez na velocidade escolhida, para no intervalo e
@@ -120,10 +121,6 @@ export const useRelogio = (rodada: Rodada) => {
     setParada('rodando');
   };
 
-  const pausar = (): void => {
-    if (parada === 'rodando') setParada('pausa');
-  };
-
   return {
     t,
     total,
@@ -133,7 +130,6 @@ export const useRelogio = (rodada: Rodada) => {
     parada,
     pular,
     continuar,
-    pausar,
     msPorLance,
   };
 };

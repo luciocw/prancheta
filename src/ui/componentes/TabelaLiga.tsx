@@ -3,7 +3,14 @@ import type { LinhaDepuracao } from '../../engine/futebol/depuracao';
 import { Escudo } from './Escudo';
 import estilos from './TabelaLiga.module.css';
 
-type Props = { linhas: readonly LinhaDepuracao[]; sobem: number; caem: number; destaque?: string };
+type Props = {
+  linhas: readonly LinhaDepuracao[];
+  sobem: number;
+  caem: number;
+  destaque?: string;
+  /** Versão enxuta para ver várias divisões lado a lado: J, V, E, D, saldo e pontos. */
+  compacta?: boolean;
+};
 
 const zona = (i: number, total: number, sobem: number, caem: number): string | undefined => {
   if (i < sobem) return estilos.acesso;
@@ -11,10 +18,10 @@ const zona = (i: number, total: number, sobem: number, caem: number): string | u
   return undefined;
 };
 
-export const TabelaLiga = ({ linhas, sobem, caem, destaque }: Props) => {
+export const TabelaLiga = ({ linhas, sobem, caem, destaque, compacta = false }: Props) => {
   const { t } = useTranslation();
   return (
-    <div className={estilos.moldura}>
+    <div className={compacta ? `${estilos.moldura} ${estilos.compacta}` : estilos.moldura}>
       <table className={estilos.tabela}>
         <thead>
           <tr>
@@ -42,9 +49,11 @@ export const TabelaLiga = ({ linhas, sobem, caem, destaque }: Props) => {
             <th scope="col" className={estilos.num}>
               {t('tabela.saldo')}
             </th>
-            <th scope="col" className={estilos.num}>
-              {t('tabela.golsPro')}
-            </th>
+            {!compacta && (
+              <th scope="col" className={estilos.num}>
+                {t('tabela.golsPro')}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -60,7 +69,12 @@ export const TabelaLiga = ({ linhas, sobem, caem, destaque }: Props) => {
             >
               <td className={estilos.num}>{i + 1}</td>
               <td className={estilos.time}>
-                <Escudo sigla={l.sigla} cores={l.cores} escudo={l.escudo} tamanho={22} />
+                <Escudo
+                  sigla={l.sigla}
+                  cores={l.cores}
+                  escudo={l.escudo}
+                  tamanho={compacta ? 16 : 22}
+                />
                 <span className={estilos.nome}>{l.nome}</span>
               </td>
               <td className={`${estilos.num} ${estilos.pontos}`}>{l.pontos}</td>
@@ -69,7 +83,7 @@ export const TabelaLiga = ({ linhas, sobem, caem, destaque }: Props) => {
               <td className={estilos.num}>{l.empates}</td>
               <td className={estilos.num}>{l.derrotas}</td>
               <td className={estilos.num}>{l.saldo > 0 ? `+${l.saldo}` : l.saldo}</td>
-              <td className={estilos.num}>{l.golsPro}</td>
+              {!compacta && <td className={estilos.num}>{l.golsPro}</td>}
             </tr>
           ))}
         </tbody>

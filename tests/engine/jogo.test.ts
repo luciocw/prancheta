@@ -158,7 +158,7 @@ describe('jogadores entre as rodadas', () => {
     while (s.situacao === 'emAndamento') {
       const rodada = prepararRodada(s);
       if (rodada === null) break;
-      for (const p of rodada.partidas.slice(0, 4)) {
+      for (const p of rodada.partidas) {
         for (const time of p.times) {
           for (const t of time.escalacao.titulares) {
             condicaoTitulares += s.jogadores[t.jogadorId]?.condicao ?? 0;

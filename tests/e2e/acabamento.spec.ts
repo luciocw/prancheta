@@ -28,8 +28,8 @@ test('opções: tema escuro e velocidade padrão ficam gravados', async ({ page 
   await page.getByRole('link', { name: 'Opções' }).click();
   await page.getByRole('button', { name: 'Escuro' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
-  await page.getByRole('button', { name: '4×' }).click();
+  await page.getByRole('button', { name: '2×' }).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
-  await expect(page.getByRole('button', { name: '4×' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '2×' })).toHaveAttribute('aria-pressed', 'true');
 });

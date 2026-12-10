@@ -7,7 +7,6 @@ import {
   minutoNaTela,
   parciaisDaRodada,
   placarAte,
-  type EventoNoRelogio,
 } from '../../../engine/futebol/jogo/aoVivo';
 import { bilheteriaDoJogo } from '../../../engine/futebol/economia/semana';
 import { posicaoNaTabela, tabelaDaLiga } from '../../../engine/futebol/jogo/consultas';
@@ -19,7 +18,10 @@ import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { dinheiro, pessoas } from '../../jogo/dinheiro';
 import { useNomeDaCompeticao } from '../../jogo/NomeDaCompeticao';
+import { useNomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import { tocar } from '../../som';
+import { useAtalhos } from '../../jogo/teclado';
+import { AjudaDoTeclado } from '../../componentes/AjudaDoTeclado';
 import { PainelDeMudancas } from './PainelDeMudancas';
 import { comMudanca, prepararAoVivo, useRelogio, VELOCIDADES, type Rodada } from './useRodada';
 import estilos from './RodadaAoVivo.module.css';
@@ -38,12 +40,13 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const { t } = useTranslation();
   const navegar = useNavigate();
   const nomeDaCompeticao = useNomeDaCompeticao();
+  const nomeDaDivisao = useNomeDaDivisao();
   const meu = useMeuJogo();
   const { save } = meu;
   const definir = useJogo((s) => s.definir);
   const relogio = useRelogio(rodada);
   const [tabelaAberta, setTabelaAberta] = useState(false);
-  // No intervalo e na pausa, cada técnico humano mexe no próprio time, um de cada vez.
+  // No intervalo, cada técnico humano mexe no próprio time, um de cada vez.
   const [passo, setPasso] = useState(0);
   const { minha } = rodada;
   const competicaoId = minha.partida.competicaoId;
@@ -57,8 +60,6 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const nome = (id: string): string => save.jogadores[id]?.nome ?? '';
   const placar = placarAte(minha.resultado, relogio.chave);
   const eventos = eventosAte(minha.resultado, relogio.chave);
-  const mandante = save.clubes[minha.partida.mandante];
-  const visitante = save.clubes[minha.partida.visitante];
   const bilheteria = bilheteriaDoJogo(save, minha.partida.mandante, minha.partida.visitante);
   const ultimoGol = [...eventos].reverse().find((e) => e.evento.tipo === 'gol');
 
@@ -95,22 +96,77 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
     void navegar('/jogo');
   };
 
-  // Os jogos dos outros técnicos humanos vêm primeiro, destacados; depois os da divisão.
-  const outros = [
-    ...rodada.jogadas.filter((j, i) => j !== minha && humanas.has(i)),
-    ...rodada.jogadas.filter(
-      (j, i) => j !== minha && !humanas.has(i) && j.partida.competicaoId === competicaoId,
+  // Atalhos: 1, 2 e 4 mudam a velocidade, P pula, Espaço ou Enter concluem no fim, ? mostra a lista.
+  const [ajuda, setAjuda] = useState(false);
+  const { setVelocidade, pular, parada } = relogio;
+  const concluirNoFim = parada === 'fim' ? concluir : null;
+  useAtalhos({
+    ...Object.fromEntries(
+      VELOCIDADES.map((v) => [
+        String(v),
+        () => {
+          setVelocidade(v);
+        },
+      ]),
     ),
+    p: parada === 'fim' ? null : pular,
+    ' ': concluirNoFim,
+    enter: concluirNoFim,
+    '?': () => {
+      setAjuda((a) => !a);
+    },
+    escape: () => {
+      setAjuda(false);
+    },
+  });
+
+  // Uma tela só com a pirâmide inteira do país: a copa do dia (se o jogo for de copa) e cada divisão.
+  const ligaDoClube = meu.liga;
+  const ligasDoPais = Object.values(save.competicoes)
+    .filter((l) => l.piramide === ligaDoClube.piramide)
+    .sort((a, b) => a.divisao - b.divisao);
+  const ids = [
+    ...(liga === undefined ? [competicaoId] : []),
+    ...ligasDoPais.map((l) => l.id),
+    ...rodada.vezes.map((v) => rodada.jogadas[v.jogada]?.partida.competicaoId ?? ''),
   ];
+  const secoes = [...new Set(ids)]
+    .map((id) => {
+      const l = save.competicoes[id];
+      return {
+        id,
+        nome:
+          l === undefined
+            ? nomeDaCompeticao(save, id, minha.partida.rodada)
+            : nomeDaDivisao(l.piramide, l.divisao),
+        jogadas: rodada.jogadas.filter((j) => j.partida.competicaoId === id),
+      };
+    })
+    .filter((x) => x.jogadas.length > 0);
   const antes = liga === undefined ? [] : tabelaDaLiga(save, liga);
   const agora =
     liga === undefined
       ? []
       : tabelaDaLiga(save, liga, parciaisDaRodada(rodada.jogadas, relogio.chave, liga.id));
-  const agregado = minha.partida.copa?.agregado ?? null;
 
   return (
     <main className={estilos.tela}>
+      {ajuda && (
+        <AjudaDoTeclado
+          aoFechar={() => {
+            setAjuda(false);
+          }}
+          atalhos={[
+            ...VELOCIDADES.map((v) => ({
+              tecla: String(v),
+              texto: t('teclado.velocidade', { n: v }),
+            })),
+            { tecla: 'P', texto: t('teclado.pular') },
+            { tecla: t('teclado.espaco'), texto: t('teclado.seguir') },
+            { tecla: '?', texto: t('teclado.titulo') },
+          ]}
+        />
+      )}
       <header className={estilos.topo}>
         <div className={estilos.relogio} aria-live="off">
           {textoDoRelogio}
@@ -139,100 +195,38 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           >
             ▶▶
           </button>
-          <button type="button" onClick={relogio.pausar} disabled={relogio.parada !== 'rodando'}>
-            ‖ {t('rodada.pausa')}
-          </button>
         </div>
       </header>
 
-      <section className={estilos.meuJogo} aria-label={t('rodada.seuJogo')}>
-        <div className={estilos.placar}>
-          {mandante !== undefined && (
-            <span className={estilos.timeDoPlacar}>
-              <Escudo
-                sigla={mandante.sigla}
-                cores={mandante.cores}
-                escudo={mandante.escudo}
-                tamanho={40}
-              />
-              <span>{mandante.nome}</span>
-            </span>
-          )}
-          <span className={estilos.numeros}>
-            {/* A chave muda a cada gol: o número "vira" como placar de ripas (doc 05, seção 8). */}
-            <span key={`c${String(placar[0])}`} className={placar[0] > 0 ? estilos.gol : undefined}>
-              {placar[0]}
-            </span>{' '}
-            <span aria-hidden="true">×</span>{' '}
-            <span key={`f${String(placar[1])}`} className={placar[1] > 0 ? estilos.gol : undefined}>
-              {placar[1]}
-            </span>
-          </span>
-          {visitante !== undefined && (
-            <span className={estilos.timeDoPlacar}>
-              <Escudo
-                sigla={visitante.sigla}
-                cores={visitante.cores}
-                escudo={visitante.escudo}
-                tamanho={40}
-              />
-              <span>{visitante.nome}</span>
-            </span>
-          )}
-        </div>
-        {agregado !== null && (
-          <p className={estilos.posse}>
-            {t('copa.agregado', { casa: agregado[0] + placar[0], fora: agregado[1] + placar[1] })}
-          </p>
-        )}
-        {relogio.parada === 'fim' && minha.resultado.penaltis !== null && (
-          <p className={estilos.posse}>
-            {t('copa.penaltis', {
-              casa: minha.resultado.penaltis[0],
-              fora: minha.resultado.penaltis[1],
-            })}
-          </p>
-        )}
-        <ul className={estilos.lances}>
-          {eventos
-            .filter(
-              (e) =>
-                e.evento.tipo !== 'substituicao' ||
-                rodada.vezes.some(
-                  (v) => rodada.jogadas[v.jogada] === minha && v.lado === e.evento.lado,
-                ),
-            )
-            .map((e, i) => (
-              <li key={i} className={e.evento.lado === 0 ? estilos.ladoCasa : estilos.ladoFora}>
-                <Lance e={e} nome={nome} />
-              </li>
-            ))}
-        </ul>
-        <p className={estilos.somenteLeitor} aria-live="polite">
-          {ultimoGol !== undefined && ultimoGol.evento.tipo === 'gol'
-            ? t('rodada.anuncioGol', {
-                nome: nome(ultimoGol.evento.jogadorId),
-                minuto: minutoNaTela(ultimoGol.relogio),
-                casa: placar[0],
-                fora: placar[1],
-              })
-            : ''}
-        </p>
-      </section>
+      <p className={estilos.somenteLeitor} aria-live="polite">
+        {ultimoGol !== undefined && ultimoGol.evento.tipo === 'gol'
+          ? t('rodada.anuncioGol', {
+              nome: nome(ultimoGol.evento.jogadorId),
+              minuto: minutoNaTela(ultimoGol.relogio),
+              casa: placar[0],
+              fora: placar[1],
+            })
+          : ''}
+      </p>
 
-      <section className={estilos.outros} aria-label={t('rodada.outrosJogos')}>
-        <ul>
-          {outros.map((j) => (
-            <OutroJogo
-              key={j.partida.mandante}
-              humano={rodada.jogadas.some((x, i) => x === j && humanas.has(i))}
-              jogada={j}
-              chave={relogio.chave}
-              chaveDestaque={chaveDestaque}
-            />
-          ))}
-        </ul>
-      </section>
+      {secoes.map((secao) => (
+        <section key={secao.id} className={estilos.divisao} aria-label={secao.nome}>
+          <h2 className={estilos.nomeDaDivisao}>{secao.nome}</h2>
+          <ul>
+            {secao.jogadas.map((j) => (
+              <LinhaDoJogo
+                key={j.partida.mandante}
+                jogada={j}
+                eu={j === minha}
+                humano={rodada.jogadas.some((x, i) => x === j && humanas.has(i))}
+                chave={relogio.chave}
+                chaveDestaque={chaveDestaque}
+                fim={relogio.parada === 'fim'}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {liga !== undefined && (
         <section
@@ -276,7 +270,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         </section>
       )}
 
-      {(relogio.parada === 'intervalo' || relogio.parada === 'pausa') &&
+      {relogio.parada === 'intervalo' &&
         daVez !== undefined &&
         rodada.jogadas[daVez.jogada] !== undefined && (
           <PainelDeMudancas
@@ -287,17 +281,13 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
             lado={daVez.lado}
             t={relogio.t}
             titulo={
-              (relogio.parada === 'intervalo' ? t('rodada.intervalo') : t('rodada.pausa')) +
+              t('rodada.intervalo') +
               (rodada.vezes.length > 1
                 ? ` · ${t('rodada.vezDe', { nome: save.tecnicos[daVez.tecnicoId]?.nome ?? '' })}`
                 : '')
             }
             botao={
-              passo < rodada.vezes.length - 1
-                ? t('rodada.proximoTecnico')
-                : relogio.parada === 'intervalo'
-                  ? t('botao.segundoTempo')
-                  : t('rodada.voltarAoJogo')
+              passo < rodada.vezes.length - 1 ? t('rodada.proximoTecnico') : t('botao.segundoTempo')
             }
             aoConfirmar={(m) => {
               if (m !== null) aoMudar(comMudanca(rodada, daVez.jogada, m));
@@ -335,90 +325,85 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   );
 };
 
-const Lance = ({ e, nome }: { e: EventoNoRelogio; nome: (id: string) => string }) => {
-  const { t } = useTranslation();
-  const minuto = `${minutoNaTela(e.relogio)}'`;
-  const ev = e.evento;
-  switch (ev.tipo) {
-    case 'gol':
-      return (
-        <>
-          ⚽ {nome(ev.jogadorId)} {minuto}
-          {ev.penalti ? ` (${t('rodada.penalti')})` : ''}
-        </>
-      );
-    case 'amarelo':
-      return (
-        <>
-          <span className={estilos.cartaoAmarelo} aria-label={t('rodada.amarelo')} />{' '}
-          {nome(ev.jogadorId)} {minuto}
-        </>
-      );
-    case 'vermelho':
-      return (
-        <>
-          <span className={estilos.cartaoVermelho} aria-label={t('rodada.vermelho')} />{' '}
-          {nome(ev.jogadorId)} {minuto}
-        </>
-      );
-    case 'lesao':
-      return (
-        <>
-          ✚ {nome(ev.jogadorId)} {minuto}
-        </>
-      );
-    case 'substituicao':
-      return (
-        <>
-          ⇄ {t('rodada.troca', { entra: nome(ev.entraId), sai: nome(ev.saiId) })} {minuto}
-        </>
-      );
-    case 'cobranca':
-      return (
-        <>
-          {ev.convertida ? '●' : '○'} {nome(ev.jogadorId)}
-        </>
-      );
-  }
-};
-
-const OutroJogo = ({
+/** Um jogo numa linha: casa, placar, fora e o último gol ou expulsão. */
+const LinhaDoJogo = ({
   jogada,
+  eu,
   humano,
   chave,
   chaveDestaque,
+  fim,
 }: {
   jogada: PartidaJogada;
+  eu: boolean;
   humano: boolean;
   chave: number;
   chaveDestaque: number;
+  fim: boolean;
 }) => {
+  const { t } = useTranslation();
   const { save } = useMeuJogo();
   const placar = placarAte(jogada.resultado, chave);
-  const gols = eventosAte(jogada.resultado, chave).filter((e) => e.evento.tipo === 'gol');
-  const recente = [...gols].reverse().find((e) => e.chave > chaveDestaque);
+  const lances = eventosAte(jogada.resultado, chave).filter(
+    (e) => e.evento.tipo === 'gol' || e.evento.tipo === 'vermelho',
+  );
+  const ultimo = lances[lances.length - 1];
+  const autor =
+    ultimo !== undefined && (ultimo.evento.tipo === 'gol' || ultimo.evento.tipo === 'vermelho')
+      ? (save.jogadores[ultimo.evento.jogadorId]?.nome ?? '')
+      : '';
+  const agregado = jogada.partida.copa?.agregado ?? null;
+  const recente = [...lances]
+    .reverse()
+    .find((e) => e.evento.tipo === 'gol' && e.chave > chaveDestaque);
   const m = save.clubes[jogada.partida.mandante];
   const v = save.clubes[jogada.partida.visitante];
+  const penaltis = fim ? jogada.resultado.penaltis : null;
   return (
     <li
       className={[
-        estilos.outro,
+        estilos.linha,
         recente === undefined ? '' : estilos.pisca,
-        humano ? estilos.outroHumano : '',
+        eu ? estilos.minhaLinha : humano ? estilos.outroHumano : '',
       ]
         .filter((c) => c !== '')
         .join(' ')}
     >
-      <span className={estilos.outroCasa}>{m?.nome}</span>
-      <span className={estilos.outroPlacar} key={`${placar[0]}-${placar[1]}`}>
-        {placar[0]} {placar[1]}
+      <span className={estilos.linhaCasa}>
+        {m?.nome}
+        {m !== undefined && (
+          <Escudo sigla={m.sigla} cores={m.cores} escudo={m.escudo} tamanho={18} />
+        )}
       </span>
-      <span className={estilos.outroFora}>{v?.nome}</span>
-      {recente !== undefined && recente.evento.tipo === 'gol' && (
-        <span className={estilos.autor}>
-          ⚽ {save.jogadores[recente.evento.jogadorId]?.nome} {minutoNaTela(recente.relogio)}'
-        </span>
-      )}
+      <span className={estilos.linhaPlacar}>
+        <span key={`c${String(placar[0])}`}>{placar[0]}</span>
+        <span key={`f${String(placar[1])}`}>{placar[1]}</span>
+      </span>
+      <span className={estilos.linhaFora}>
+        {v !== undefined && (
+          <Escudo sigla={v.sigla} cores={v.cores} escudo={v.escudo} tamanho={18} />
+        )}
+        {v?.nome}
+      </span>
+      <span className={estilos.linhaLance}>
+        {agregado !== null && (
+          <span className={estilos.agregado}>
+            {t('copa.agregado', { casa: agregado[0] + placar[0], fora: agregado[1] + placar[1] })}
+          </span>
+        )}
+        {penaltis !== null
+          ? t('copa.penaltisCurto', { casa: penaltis[0], fora: penaltis[1] })
+          : ultimo !== undefined && (
+              <>
+                {ultimo.evento.tipo === 'gol' ? (
+                  '⚽'
+                ) : (
+                  <span className={estilos.cartaoVermelho} aria-label={t('rodada.vermelho')} />
+                )}{' '}
+                {autor} {minutoNaTela(ultimo.relogio)}'
+              </>
+            )}
+      </span>
     </li>
   );
 };

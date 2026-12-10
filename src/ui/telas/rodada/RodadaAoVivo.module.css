@@ -374,3 +374,104 @@
   font-weight: 700;
   background: var(--gramado);
 }
+
+/* Rodada em uma tela só: cada divisão do país em blocos, um jogo por linha (só gols e expulsões). */
+.divisao {
+  border: 1.5px solid var(--papel);
+  border-radius: var(--raio);
+  padding: 4px 8px 6px;
+}
+
+.divisao ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nomeDaDivisao {
+  margin: 0 0 2px;
+  font-family: var(--fonte-titulo);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--amarelo-cartao);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.linhaCasa,
+.linhaFora {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.linhaCasa {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.linhaPlacar {
+  display: inline-flex;
+  gap: 10px;
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  color: var(--amarelo-cartao);
+}
+
+.linhaPlacar span {
+  display: inline-block;
+  min-width: 1ch;
+  text-align: center;
+  animation: virar 0.18s ease-out;
+}
+
+.linhaLance {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--amarelo-cartao);
+  min-height: 0;
+}
+
+.linhaLance:empty {
+  display: none;
+}
+
+.agregado {
+  margin-right: 6px;
+  color: var(--papel);
+}
+
+.minhaLinha {
+  font-weight: 700;
+  background: var(--gramado);
+  outline: 1.5px solid var(--amarelo-cartao);
+}
+
+@media (min-width: 720px) {
+  .linha {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .linhaLance {
+    grid-column: auto;
+    text-align: left;
+  }
+
+  .linhaLance:empty {
+    display: block;
+  }
+}
