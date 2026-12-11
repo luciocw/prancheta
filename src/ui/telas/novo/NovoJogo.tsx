@@ -11,6 +11,7 @@ import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
 import { Escolha } from '../../componentes/Escolha';
 import comum from '../../componentes/comum.module.css';
+import { RespiroDoRodape, Rodape } from '../../componentes/Rodape';
 import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import estilos from './NovoJogo.module.css';
 import { NovoGridiron } from '../../gridiron/NovoGridiron';
@@ -304,10 +305,13 @@ const Formulario = ({ edicoes }: { edicoes: PacoteDeEdicoes }) => {
           <p className={comum.suave}>
             {duracao === 'completa' ? t('novo.explicaCompleta') : t('novo.explicaCurta')}
           </p>
-          <button type="submit" className={comum.principal} disabled={!podeComecar}>
-            {t('novo.comecar')}
-          </button>
           <p className={comum.suave}>{t('novo.avisoAutomatico')}</p>
+          <RespiroDoRodape />
+          <Rodape>
+            <button type="submit" className={comum.principal} disabled={!podeComecar}>
+              {t('novo.comecar')}
+            </button>
+          </Rodape>
         </form>
       )}
     </main>

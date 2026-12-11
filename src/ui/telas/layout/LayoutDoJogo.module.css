@@ -1,10 +1,12 @@
+/* Moldura do jogo: cabeçalho de uma linha, conteúdo e uma barra única embaixo (doc 06, seção 1). */
 .moldura {
+  --altura-barra: 64px;
   min-height: 100dvh;
-  /* Espaço da barra de abas, que fica fixa embaixo no celular. */
-  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  /* Espaço da barra, que fica fixa embaixo no celular. */
+  padding-bottom: calc(var(--altura-barra) + env(safe-area-inset-bottom));
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  grid-template-areas: 'cabecalho' 'conteudo' 'acao' 'abas';
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'cabecalho' 'conteudo';
 }
 
 .cabecalho {
@@ -15,21 +17,15 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  min-height: 48px;
+  padding: calc(env(safe-area-inset-top) + 6px) 16px 6px;
   background: var(--fundo);
-  border-bottom: var(--borda);
-  border-color: var(--texto);
-}
-
-.identidade {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-  font-size: 0.875rem;
+  border-bottom: 1px solid var(--divisoria);
 }
 
 .nomeClube {
+  flex: 1;
+  min-width: 0;
   font-family: var(--fonte-titulo);
   font-weight: 800;
   font-size: 1.25rem;
@@ -40,7 +36,10 @@
 }
 
 .semana {
-  font-size: 0.875rem;
+  font-family: var(--fonte-numero);
+  font-size: 0.9375rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
 }
 
 .conteudo {
@@ -49,39 +48,22 @@
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 12px 12px 24px;
+  padding: 16px 16px 28px;
+  font-size: 1.0625rem;
 }
 
-.acao {
-  grid-area: acao;
-  position: sticky;
-  bottom: calc(env(safe-area-inset-bottom) + 60px);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  padding: 8px 12px;
-  background: var(--fundo);
-  border-top: 1px solid var(--divisoria);
-}
-
-.bloqueio {
-  text-align: center;
-  font-size: 0.875rem;
-}
-
-.abas {
-  grid-area: abas;
+/* Barra única: Início · Elenco · [Avançar] · Mercado · Tabela. */
+.barra {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 3;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  min-height: 60px;
-  padding-bottom: env(safe-area-inset-bottom);
+  grid-template-columns: 1fr 1fr 1.7fr 1fr 1fr;
+  align-items: center;
+  min-height: var(--altura-barra);
+  padding: 0 4px env(safe-area-inset-bottom);
   background: var(--tinta);
 }
 
@@ -91,9 +73,9 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 60px;
+  min-height: var(--altura-barra);
   color: var(--papel);
-  opacity: 0.75;
+  opacity: 0.7;
   font-family: var(--fonte-titulo);
   font-weight: 600;
   font-size: 0.8125rem;
@@ -111,39 +93,89 @@
   color: var(--amarelo-cartao);
 }
 
+.avancar {
+  display: flex;
+  padding: 0 4px;
+}
+
+.botaoAvancar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--gramado);
+  color: var(--papel);
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bloqueado {
+  background: var(--tinta-suave);
+}
+
+/* Alerta de escalação inválida: um ponto vermelho no canto do botão. */
+.alerta {
+  position: absolute;
+  top: -4px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--derrota);
+  color: var(--papel);
+  font-family: var(--fonte-numero);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
 @media (min-width: 1024px) {
   .moldura {
     padding-bottom: 0;
     grid-template-columns: 200px 1fr;
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: 'abas cabecalho' 'abas conteudo' 'abas acao';
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'barra cabecalho' 'barra conteudo';
   }
 
-  .abas {
+  .barra {
+    grid-area: barra;
     position: sticky;
     top: 0;
     height: 100dvh;
-    grid-template-columns: 1fr;
-    grid-auto-rows: 64px;
-    align-content: start;
-    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 0;
   }
 
   .aba {
     flex-direction: row;
     justify-content: flex-start;
     gap: 10px;
+    min-height: 56px;
     padding: 0 20px;
     font-size: 1rem;
   }
 
-  .acao {
-    bottom: 0;
-    align-items: center;
-  }
-
-  .acao > * {
-    width: min(100%, 360px);
+  /* No desktop o Avançar fica no pé da lateral, sempre à vista. */
+  .avancar {
+    order: 9;
+    margin-top: auto;
+    padding: 0 16px;
   }
 }
 
@@ -159,11 +191,11 @@
   display: none;
   margin-left: 6px;
   padding: 0 4px;
-  border: 1px solid var(--divisoria);
+  border: 1px solid var(--metal);
   border-radius: var(--raio);
   font-family: var(--fonte-numero);
   font-size: 0.6875rem;
-  color: var(--texto-suave);
+  color: var(--papel);
 }
 
 @media (hover: hover) and (min-width: 900px) {

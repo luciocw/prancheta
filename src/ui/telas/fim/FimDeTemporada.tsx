@@ -15,6 +15,7 @@ import { frase } from '../../../i18n/frases';
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
+import { RespiroDoRodape, Rodape } from '../../componentes/Rodape';
 import { useSave } from '../../jogo/contexto';
 import { useNomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import estilos from './FimDeTemporada.module.css';
@@ -128,9 +129,9 @@ export const FimDeTemporada = () => {
     </section>
   );
 
+  // Passos um por tela: resumo do meu time, campeões do país e, por fim, a carreira.
   const folhas = [
     ...humanos.map((h) => folhaDoClube(h.id)).filter((f) => f !== null),
-    carreira,
     <section key="todas" className={estilos.folha}>
       <p className={comum.rotulo}>{t('fim.resumoDoPais')}</p>
       <ul className={estilos.divisoes}>
@@ -159,22 +160,27 @@ export const FimDeTemporada = () => {
         })}
       </ul>
     </section>,
+    carreira,
   ];
 
   const ultima = folha >= folhas.length - 1;
   return (
     <main className={estilos.tela}>
+      <p className={estilos.passo}>{t('fim.passo', { n: folha + 1, total: folhas.length })}</p>
       {folhas[folha]}
-      <button
-        type="button"
-        className={comum.principal}
-        onClick={() => {
-          if (ultima) proximaTemporada();
-          else setFolha(folha + 1);
-        }}
-      >
-        {ultima ? t('fim.proximaTemporada') : t('fim.virarPagina')}
-      </button>
+      <RespiroDoRodape />
+      <Rodape>
+        <button
+          type="button"
+          className={comum.principal}
+          onClick={() => {
+            if (ultima) proximaTemporada();
+            else setFolha(folha + 1);
+          }}
+        >
+          {ultima ? t('fim.proximaTemporada') : t('fim.virarPagina')}
+        </button>
+      </Rodape>
     </main>
   );
 };

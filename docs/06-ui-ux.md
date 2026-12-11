@@ -12,18 +12,26 @@ Abertura
  ├─ Editor de times
  └─ Opções
 
-Jogo (barra inferior com 5 abas)
- ├─ Escritório   (início da semana)
+Jogo (barra inferior única: Início · Elenco · [AVANÇAR] · Mercado · Tabela)
+ ├─ Início       (próximo jogo, situação, recados)
+ │   ├─ cartão Próximo jogo ──► Elenco (futebol) ou Plano de jogo (gridiron)
+ │   └─ cartão Situação ──► Clube (caixa, banco, estádio, carreira, troféus)
  ├─ Elenco       (escalação, tática, jogador)
- ├─ Tabela       (liga, copas, outros países)
- ├─ Mercado      (comprar, vender, propostas)
- └─ Clube        (caixa, banco, estádio, carreira, troféus)
+ ├─ Mercado      (comprar, vender, propostas; no gridiron, "em breve" até a Fase B)
+ └─ Tabela       (liga, copas, outros países)
 
-Botão fixo "JOGAR" acima da barra, sempre visível.
-Rodada ao vivo: tela cheia, sem barra.
+O botão do meio (JOGAR, AVANÇAR ou FIM DE TEMPORADA) é o único jeito de fazer o jogo andar.
+Rodada ao vivo, fim de temporada e novo jogo: tela cheia, com o botão fixo no rodapé.
 ```
 
-No desktop (a partir de 1024 px) a barra inferior vira lateral esquerda e as telas ganham duas colunas: lista à esquerda, detalhe à direita.
+**Redesenho, Fase A (dezembro de 2026).** Depois de jogar, o dono do projeto achou o jogo pesado de ver e precisava rolar a tela para achar o botão de continuar. A navegação ficou assim:
+
+- **Uma barra só**, embaixo, com quatro abas e o botão de avançar largo no centro. Sumiu a barra separada do JOGAR. Escalação inválida vira um ponto vermelho no botão (que leva ao Elenco) e um aviso no cartão do próximo jogo.
+- **Cabeçalho de uma linha**: escudo ou capacete, nome do time e semana.
+- **Clube** deixou de ser aba: abre pelo cartão Situação do Início. No gridiron, o **Plano de jogo** também saiu da barra e abre pelo cartão do próximo jogo.
+- **Regra de ouro**: o botão de avançar mora sempre no mesmo lugar (rodapé) e nada essencial fica abaixo da dobra num celular de 390 × 844. O teste `tests/e2e/tela-leve.spec.ts` confere isso nos dois esportes.
+
+No desktop (a partir de 1024 px) a barra inferior vira lateral esquerda, com o botão de avançar fixo no pé da lateral.
 
 ## 2. Telas
 
@@ -35,15 +43,15 @@ Fundo Gramado escuro com linhas de campo em giz. Logo empilhado. "Continuar" é 
 
 Momento de teatro: os escudos passam como bobina de caça-níquel e param no seu time. Mostra nome, cidade, divisão, estádio e o objetivo da diretoria. Botão "Assumir o cargo".
 
-### Escritório (quadro geral)
+### Início (antes Escritório)
 
-Um quadro enxuto, para jogar rápido (revisto com o dono do projeto em dezembro de 2026):
+Uma manchete e no máximo três cartões leves (Fase A do redesenho):
 
-- **Manchete**: resultado da última rodada ou notícia principal, numa linha.
-- **Dois cartões lado a lado** (empilham no celular): **meu clube** (divisão, posição e pontos, estádio, Força, técnico, últimos resultados) e **próximo jogo** (adversário, mando, competição, posição e pontos, divisão, Força, últimos resultados e o **estilo do técnico adversário**, por exemplo "Retranqueiro · 5-3-2", que orienta a postura; doc 02, seção 4.1).
-- Faixa com caixa, folha semanal, confiança da diretoria e objetivo.
-- **Recados** (no máximo 3), só quando há: lesão, proposta, convite. Cada um leva à tela que resolve.
-- **Elenco inteiro** numa tabela compacta: posição, nome, nacionalidade, Força, salário e gols, por posição.
+- **Manchete**: resultado da última rodada ou notícia principal (só no futebol).
+- **Próximo jogo**: adversário, mando, competição e posição, últimos resultados e o **estilo do técnico adversário** ("Técnico Retranqueiro · 5-3-2", doc 02, seção 4.1). Embaixo, a sua escalação ("Seu time: 4-4-2 · Equilibrada · Mudar") ou, se houver desfalque, o aviso em vermelho com "Acertar". No gridiron, os pontos fortes do adversário e o seu plano de jogo ("Seu plano: Aéreo · Blitz · Mudar").
+- **Situação** (o cartão inteiro abre o Clube): posição e pontos (no gridiron, campanha V-D), divisão e temporada, caixa, confiança da diretoria (no gridiron, folha e teto), objetivo e técnico.
+- **Recados com ação** (no máximo 3), só quando há: "Fulano está fora por 3 semanas · Trocar", "Proposta por Fulano · Ver", convite, dica do auxiliar, relatório da entressafra no gridiron.
+- O elenco inteiro saiu do Início: está na aba Elenco.
 
 ### Elenco
 
@@ -55,7 +63,7 @@ Um quadro enxuto, para jogar rápido (revisto com o dono do projeto em dezembro 
 
 ### Rodada ao vivo (a tela mais importante)
 
-Fundo Gramado escuro, tela cheia.
+Fundo Gramado escuro, tela cheia. **Desde a Fase A do redesenho:** o seu jogo fica fixo no alto (relógio, escudos e placar grande; no gridiron, também a faixa de campo), com os lances logo abaixo. Os outros jogos ficam recolhidos em "Ver outros jogos (N)", com a sua divisão primeiro, e a classificação ao vivo em "Classificação ao vivo". O rodapé fixo tem as velocidades e o "pular" enquanto a bola rola, e o "Concluir" no fim. O intervalo abre sozinho como folha que sobe de baixo (substituições e postura; no gridiron, o plano), com o "Segundo tempo" sempre à vista no pé da folha. O texto abaixo descreve a versão anterior e vale no que não conflita.
 
 - **Topo**: relógio grande em Plex Mono ("37'"), nome da competição e rodada, controle de velocidade (1×, 2×, 4×, pular). **4× é o padrão.**
 - **Todas as divisões do país numa tela só** (duas colunas no desktop), e a copa do dia quando o jogo é de copa. Uma linha por jogo: escudos, placar em amarelo e o último lance que importa (gol ou cartão vermelho, com autor e minuto). Seu jogo tem contorno amarelo. Quando sai gol, a linha pisca e o número vira.
@@ -79,7 +87,7 @@ Abas: Liga, Copa, Continental, Artilharia, Outros.
 
 Abas: Disponíveis, Meus à venda, Propostas.
 
-- Filtros por posição, faixa de Força, idade e preço máximo. Ordenação por Força, preço ou idade.
+- Filtros por posição e preço máximo, e ordenação por Força, preço ou idade, em **botões-pílula** (desde a Fase A do redesenho; antes eram listas de seleção).
 - Linha do jogador: posição, nome, idade, Força, clube, preço pedido, salário pedido.
 - Ao tocar: folha de proposta com dois campos (valor e salário), mostrando o saldo depois da compra e o impacto na folha. Resposta na hora: aceito, recusado com motivo, ou contraproposta.
 
@@ -96,7 +104,7 @@ Subtelas em lista:
 
 ### Fim de temporada
 
-Sequência de folhas que se passam com um toque, como virar página (ver `02-futebol-jogabilidade.md`, seção 9). Título conquistado ganha tela própria com manchete de jornal e chuva de papel picado.
+Sequência de folhas que se passam com um toque, como virar página (ver `02-futebol-jogabilidade.md`, seção 9). Título conquistado ganha tela própria com manchete de jornal e chuva de papel picado. **Desde a Fase A do redesenho**, um passo por tela com "Próximo" fixo no rodapé: no futebol, Resumo do seu time → Como ficou o país (campeões, quem sobe e quem cai) → Carreira; no gridiron, Resumo → Campeões → Entressafra (calouros, importados, saídas, saldo) → Convites (só quando há).
 
 ### Editor de times
 
@@ -116,7 +124,7 @@ Som, velocidade padrão da rodada, tema (claro, escuro, automático), idioma, sa
 
 ### Telas próprias do gridiron
 
-**Pré-jogo (no Escritório).** Além do que o futebol mostra, o cartão do adversário traz o ponto forte do ataque dele ("Ataque aéreo"), o ponto forte da defesa ("Fecha a corrida") e o plano preferido do técnico. É o que orienta o Plano de jogo.
+**Pré-jogo (no Início).** Além do que o futebol mostra, o cartão do adversário traz o ponto forte do ataque dele ("Ataque aéreo"), o ponto forte da defesa ("Fecha a corrida") e o plano preferido do técnico. É o que orienta o Plano de jogo.
 
 **Plano de jogo.** Quatro linhas, uma por decisão, cada uma com botões de escolha única (segmentado). Embaixo, uma frase que resume o efeito: "Você vai passar mais e arriscar na 4ª descida." Sem números de porcentagem na tela.
 
@@ -138,9 +146,9 @@ Ao fim, resumo com as sete escolhas e os contratos de calouro.
 
 **Playoffs.** Aba da Tabela com a chave: duas colunas (uma por conferência), final no meio. O caminho do seu time fica destacado em Gramado. Na Liga Nacional, a aba "Corrida" mostra as sete vagas de cada conferência durante a temporada regular.
 
-**Lesões.** Recado no Escritório e marca na escalação. O substituto entra sozinho; o jogador pode trocar. Lesionado até o fim da temporada sai da lista de relacionados e abre vaga para promover alguém do esquadrão de treino.
+**Lesões.** Recado no Início e marca na escalação. O substituto entra sozinho; o jogador pode trocar. Lesionado até o fim da temporada sai da lista de relacionados e abre vaga para promover alguém do esquadrão de treino.
 
-**Como ficou na Fase 8.** O gridiron usa o mesmo estilo enxuto do futebol revisto: Escritório como quadro geral (meu time com campanha V-D, Força e reputação; próximo adversário com ponto forte do ataque e da defesa; caixa e folha com o teto ou o limite da liga; elenco inteiro numa tabela), Elenco em três grupos (Ataque, Defesa, Especiais; titulares em negrito), aba **Plano** com as quatro decisões e a frase de efeito, Tabela com os grupos lado a lado (V, D, %, PF, PC), os classificados marcados e o mata-mata em lista, Clube com finanças, a escada e o histórico. A rodada ao vivo mostra o placar grande, a faixa de 100 jardas com a última campanha e os lances, e os outros jogos da divisão; o plano muda no intervalo. Os times usam **capacetes gerados** a partir das duas cores. Atalhos: Q, E, P, T, C, J e ?. Draft, mercado livre, importados e peneira são automáticos nesta versão (doc 04, seção 6).
+**Como ficou na Fase 8.** O gridiron usa o mesmo estilo enxuto do futebol revisto: Escritório como quadro geral (meu time com campanha V-D, Força e reputação; próximo adversário com ponto forte do ataque e da defesa; caixa e folha com o teto ou o limite da liga; elenco inteiro numa tabela), Elenco em três grupos (Ataque, Defesa, Especiais; titulares em negrito), aba **Plano** com as quatro decisões e a frase de efeito, Tabela com os grupos lado a lado (V, D, %, PF, PC), os classificados marcados e o mata-mata em lista, Clube com finanças, a escada e o histórico. A rodada ao vivo mostra o placar grande, a faixa de 100 jardas com a última campanha e os lances, e os outros jogos da divisão; o plano muda no intervalo. Os times usam **capacetes gerados** a partir das duas cores. Atalhos: Q, E, P, T, C, J e ? (na Fase A do redesenho viraram I, E, M, T, J, O e ?; ver seção 5). Draft, mercado livre, importados e peneira são automáticos nesta versão (doc 04, seção 6).
 
 **Carreira.** A escada aparece desenhada como degraus (as três divisões do Brasil e as outras cinco ligas), com o degrau atual marcado e a reputação na liga atual.
 
@@ -214,7 +222,7 @@ PLANO DE JOGO (gridiron)            DRAFT (gridiron)
 
 - **Um botão principal por tela**, sempre em Gramado, sempre no mesmo lugar (rodapé).
 - Ações destrutivas (dispensar, vender, apagar save) pedem confirmação com o custo escrito.
-- Nada de tutorial em janelas. Na primeira semana, o Escritório traz recados do "auxiliar técnico" apontando o que fazer, um por vez.
+- Nada de tutorial em janelas. Na primeira semana, o Início traz recados do "auxiliar técnico" apontando o que fazer, um por vez.
 - Números sempre com sinal e cor quando são variação (+3, −120k).
 - Estado vazio sempre com frase e próxima ação ("Nenhuma proposta por enquanto. Coloque alguém à venda.").
 - Salvamento automático depois de cada rodada e a cada mudança de tela importante. O jogador nunca perde mais que uma rodada.
@@ -225,7 +233,7 @@ PLANO DE JOGO (gridiron)            DRAFT (gridiron)
 - Cor nunca é o único sinal: zonas da tabela têm legenda; resultado tem letra.
 - Tamanho de fonte respeita o ajuste do sistema; layout testado em 130%.
 - Navegação completa por teclado no desktop: setas na lista, Enter abre, Espaço joga a rodada.
-- Atalhos de uma tecla no desktop (a letra aparece ao lado de cada aba; **?** mostra a lista): **Q** Escritório, **E** Elenco, **T** Tabela, **M** Mercado, **C** Clube, **J** jogar, **O** Opções. Na rodada: **1**, **2** e **4** mudam a velocidade, **P** pula até o intervalo ou o fim, **Espaço** ou **Enter** concluem.
+- Atalhos de uma tecla no desktop (a letra aparece ao lado de cada aba; **?** mostra a lista), iguais nos dois esportes desde a Fase A do redesenho: **I** Início, **E** Elenco, **M** Mercado, **T** Tabela, **J** ou **Espaço** avança (jogar, avançar a semana ou ir ao fim de temporada), **O** Opções. Não há mais P (Plano) nem C (Clube): os dois abrem pelos cartões do Início. Na rodada: **1**, **2** e **4** mudam a velocidade, **P** pula até o intervalo ou o fim, **Espaço** ou **Enter** concluem.
 - Leitor de tela: gols anunciados em região viva; escudos com texto alternativo.
 - Opção de reduzir movimento desliga piscadas e viradas de placar.
 

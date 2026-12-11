@@ -1,6 +1,6 @@
 import { useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useJogo } from '../../../state/jogo';
 import { esquecerLeituras } from '../../../state/leitura';
 import { salvarJogo, type Espaco } from '../../../state/persistencia';
@@ -31,6 +31,9 @@ export const Clube = () => {
 
   return (
     <div className={estilos.tela}>
+      <Link to="/jogo" className={comum.voltar}>
+        ‹ {t('abas.inicio')}
+      </Link>
       <Diretoria />
       <Carreira />
       <Caixa />

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { pontosFortes, proximoAdversario } from '../../engine/gridiron/jogo/consultas';
 import { definirPlano } from '../../engine/gridiron/jogo/semana';
 import { ATAQUES, DEFESAS, QUARTAS, RITMOS, type PlanoDeJogo } from '../../engine/gridiron/tipos';
@@ -67,7 +68,10 @@ export const Plano = () => {
   const proximo = proximoAdversario(save);
   const fortes = proximo === null ? null : pontosFortes(proximo.time);
   return (
-    <div>
+    <div className={comum.pilha}>
+      <Link to="/gridiron" className={comum.voltar}>
+        ‹ {t('abas.inicio')}
+      </Link>
       <h2 className={comum.rotulo}>{t('gridiron.plano.titulo')}</h2>
       {proximo !== null && fortes !== null && (
         <p className={comum.suave}>

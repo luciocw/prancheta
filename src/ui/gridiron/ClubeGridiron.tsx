@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { folhaETeto } from '../../engine/gridiron/jogo/consultas';
 import { DIVISOES_GRIDIRON } from '../../engine/gridiron/ligas';
 import comum from '../componentes/comum.module.css';
@@ -18,6 +19,9 @@ export const ClubeGridiron = () => {
   const degraus = [...DIVISOES_GRIDIRON].sort((a, b) => b.degrau - a.degrau);
   return (
     <div className={estilos.jornal}>
+      <Link to="/gridiron" className={comum.voltar}>
+        ‹ {t('abas.inicio')}
+      </Link>
       <section className={comum.cartao}>
         <h2 className={comum.rotulo}>{t('gridiron.clube.financas')}</h2>
         <dl className={estilos.dados}>

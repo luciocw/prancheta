@@ -6,8 +6,8 @@
   width: 100%;
   min-height: 52px;
   padding: 10px 20px;
-  border: var(--borda);
-  border-radius: var(--raio);
+  border: 0;
+  border-radius: 26px;
   background: var(--gramado);
   color: var(--papel);
   font-family: var(--fonte-titulo);
@@ -16,7 +16,6 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: var(--sombra-impressa);
   cursor: pointer;
 }
 
@@ -54,12 +53,11 @@
   cursor: not-allowed;
 }
 
+/* Cartão leve (revisto na Fase A do redesenho): fundo de papel claro, sem moldura nem sombra. */
 .cartao {
-  border: var(--borda);
-  border-radius: var(--raio);
+  border-radius: 12px;
   background: var(--cartao);
-  box-shadow: var(--sombra-impressa);
-  padding: 12px;
+  padding: 16px;
 }
 
 .rotulo {

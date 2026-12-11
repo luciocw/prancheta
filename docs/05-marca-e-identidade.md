@@ -115,6 +115,7 @@ O editor de times deixa trocar nome, sigla, cidade, cores, formato e padrão. O 
 - Pequenos rabiscos decorativos (setas, círculos em volta de números, sublinhados tortos) para destacar informação, usados com parcimônia.
 - Textura de papel muito sutil no fundo (ruído a 3% de opacidade). Sem sombras realistas, sem gradientes, sem vidro fosco.
 - Cartões têm borda de 1,5 px em Tinta e sombra sólida deslocada de 3 px (estilo impresso), não sombra borrada.
+- **Revisto na Fase A do redesenho (dezembro de 2026):** para a tela ficar mais leve, os cartões do jogo perderam a borda e a sombra (fundo Papel claro, cantos de 12 px) e o botão principal virou pílula em Gramado, sem borda nem sombra. Gramado é a única cor de destaque das telas do jogo (botão principal, filtro escolhido, "Mudar ›"). A borda de Tinta com sombra impressa continua nas peças de marca e em telas ainda não revistas.
 
 ## 8. Movimento
 
