@@ -7,6 +7,7 @@ import { POSTURAS, type Postura, type Titular } from '../../../engine/futebol/ti
 import type { SaveFutebol } from '../../../engine/futebol/jogo/tipos';
 import { BarraDeCondicao } from '../../componentes/Bolinhas';
 import comum from '../../componentes/comum.module.css';
+import { FolhaDeBaixo } from '../../componentes/Rodape';
 import type { PartidaJogada } from '../../../engine/futebol/jogo/rodada';
 import estilos from './RodadaAoVivo.module.css';
 
@@ -68,10 +69,15 @@ export const PainelDeMudancas = ({
   };
 
   return (
-    <div className={estilos.painel} role="dialog" aria-modal="true" aria-labelledby="painel-titulo">
-      <h2 id="painel-titulo" className={comum.titulo}>
-        {titulo}
-      </h2>
+    <FolhaDeBaixo
+      titulo={titulo}
+      idDoTitulo="painel-titulo"
+      pe={
+        <button type="button" className={comum.principal} onClick={confirmar}>
+          {botao}
+        </button>
+      }
+    >
       <p className={comum.rotulo}>{traduzir('rodada.postura')}</p>
       <div className={estilos.linhaDeBotoes}>
         {POSTURAS.map((p) => (
@@ -156,9 +162,6 @@ export const PainelDeMudancas = ({
           })}
         </ul>
       </div>
-      <button type="button" className={comum.principal} onClick={confirmar}>
-        {botao}
-      </button>
-    </div>
+    </FolhaDeBaixo>
   );
 };

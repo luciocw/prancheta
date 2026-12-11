@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { abrirClube } from './ajuda';
 
 const comecarCarreira = async (page: Page): Promise<void> => {
   await page.goto('./');
@@ -20,21 +21,21 @@ const jogarSemana = async (page: Page): Promise<void> => {
     await page.getByRole('button', { name: 'Concluir semana' }).click();
     return;
   }
-  await page.getByRole('button', { name: 'Avançar semana' }).click();
+  await page.getByRole('button', { name: 'Avançar', exact: true }).click();
 };
 
 test('carreira no gridiron: começa na D3, joga uma semana ao vivo e muda o plano', async ({
   page,
 }) => {
   await comecarCarreira(page);
-  await page.getByRole('link', { name: 'Plano', exact: true }).click();
+  await page.getByRole('link', { name: /Seu plano: / }).click();
   await page.getByRole('button', { name: 'Aéreo' }).click();
   await expect(page.getByText('Você vai passar mais')).toBeVisible();
   await page.getByRole('link', { name: 'Tabela', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Grande Liga Brasileira D3' })).toBeVisible();
-  await page.getByRole('link', { name: 'Clube', exact: true }).click();
+  await abrirClube(page);
   await expect(page.getByText('você está aqui')).toBeVisible();
-  await page.getByRole('link', { name: 'Escritório', exact: true }).click();
+  await page.getByRole('link', { name: 'Início', exact: true }).click();
   await jogarSemana(page);
   await expect(page.getByText('Sem 2')).toBeVisible();
 });
@@ -42,12 +43,20 @@ test('carreira no gridiron: começa na D3, joga uma semana ao vivo e muda o plan
 test('joga a temporada inteira do gridiron e vira para a seguinte', async ({ page }) => {
   test.setTimeout(240_000);
   await comecarCarreira(page);
-  const virar = page.getByRole('button', { name: 'Começar a próxima temporada' });
-  for (let i = 0; i < 30 && !(await virar.isVisible()); i++) await jogarSemana(page);
+  const fim = page.getByText('Fim da temporada 1');
+  for (let i = 0; i < 30 && !(await fim.isVisible()); i++) await jogarSemana(page);
+  await page.getByRole('button', { name: 'Próximo' }).click();
   await expect(page.getByText('Campeões')).toBeVisible();
-  await virar.click();
-  const ficar = page.getByRole('button', { name: 'Ficar onde estou' });
-  if (await ficar.isVisible()) await ficar.click();
+  await page.getByRole('button', { name: 'Começar a próxima temporada' }).click();
+  await expect(page.getByText('Entressafra')).toBeVisible();
+  const ir = page.getByRole('button', { name: 'Ir para a nova temporada' });
+  if (await ir.isVisible()) await ir.click();
+  else {
+    await page.getByRole('button', { name: 'Próximo' }).click();
+    const ficar = page.getByRole('button', { name: 'Ficar onde estou' });
+    if (await ficar.isVisible()) await ficar.click();
+    else await page.getByRole('button', { name: 'Aceitar' }).first().click();
+  }
   await expect(page.getByText('Temporada 2')).toBeVisible();
   // A carreira fica salva no aparelho e volta pela Abertura.
   await page.goto('./');

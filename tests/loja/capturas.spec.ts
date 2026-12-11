@@ -4,7 +4,7 @@ import { clubesDoModo, ID_HUMANO, novoJogo } from '../../src/engine/futebol/jogo
 import { simularDataInteira } from '../../src/engine/futebol/jogo/rodada';
 import { iniciarNovaTemporada } from '../../src/engine/futebol/jogo/temporada';
 import type { SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
-import { gravarSave } from '../e2e/ajuda';
+import { abrirClube, gravarSave } from '../e2e/ajuda';
 
 /**
  * Capturas reais para a loja (doc 05, seção 11): cinco telas do jogo de verdade, em 1080×2000,
@@ -69,7 +69,7 @@ test('capturas reais para a loja', async ({ page }) => {
   await gravarSave(page, carreira());
   await page.goto('./');
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByText('Manchete').waitFor();
+  await page.getByRole('heading', { name: 'Próximo jogo' }).waitFor();
 
   const telas: Record<string, string> = {};
   await page.getByRole('link', { name: 'Elenco', exact: true }).click();
@@ -85,7 +85,7 @@ test('capturas reais para a loja', async ({ page }) => {
   await page.waitForTimeout(400);
   telas.mercado = await foto(page);
 
-  await page.getByRole('link', { name: 'Clube', exact: true }).click();
+  await abrirClube(page);
   await page.getByText('Sala de troféus').scrollIntoViewIfNeeded();
   await page.evaluate(() => {
     window.scrollBy(0, -120);

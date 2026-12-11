@@ -12,6 +12,7 @@ import type { ItemDoMercado } from '../../../engine/futebol/jogo/tipos';
 import type { JogadorFutebol, PosicaoFutebol } from '../../../engine/futebol/tipos';
 import { useJogo } from '../../../state/jogo';
 import comum from '../../componentes/comum.module.css';
+import { Pilulas } from '../../componentes/Pilulas';
 import { useMeuJogo } from '../../jogo/contexto';
 import { dinheiro, lerValor } from '../../jogo/dinheiro';
 import estilos from './Mercado.module.css';
@@ -19,12 +20,9 @@ import estilos from './Mercado.module.css';
 const ABAS = ['disponiveis', 'meusAVenda', 'propostas'] as const;
 type Aba = (typeof ABAS)[number];
 const POSICOES: readonly PosicaoFutebol[] = ['G', 'D', 'M', 'A'];
-const TETOS = [0, 250_000, 1_000_000, 5_000_000, 20_000_000] as const;
+const TETOS: readonly number[] = [0, 250_000, 1_000_000, 5_000_000, 20_000_000];
 const ORDENS = ['porForca', 'porPreco', 'porIdade'] as const;
 type Ordem = (typeof ORDENS)[number];
-
-const ehPosicao = (v: string): v is PosicaoFutebol => POSICOES.some((p) => p === v);
-const ehOrdem = (v: string): v is Ordem => ORDENS.some((o) => o === v);
 
 type Linha = { item: ItemDoMercado; j: JogadorFutebol };
 
@@ -92,55 +90,33 @@ export const Mercado = () => {
 
       {aba === 'disponiveis' && linhaAberta === null && (
         <>
-          <div className={comum.acoes}>
-            <label className={comum.campo}>
-              <span className={comum.rotulo}>{t('mercado.posicao')}</span>
-              <select
-                value={posicao ?? ''}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setPosicao(ehPosicao(v) ? v : null);
-                }}
-              >
-                <option value="">{t('mercado.todas')}</option>
-                {POSICOES.map((p) => (
-                  <option key={p} value={p}>
-                    {t(`posicao.${p}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={comum.campo}>
-              <span className={comum.rotulo}>{t('mercado.precoMax')}</span>
-              <select
-                value={teto}
-                onChange={(e) => {
-                  setTeto(Number(e.target.value));
-                }}
-              >
-                {TETOS.map((v) => (
-                  <option key={v} value={v}>
-                    {v === 0 ? t('mercado.semLimite') : dinheiro(v)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={comum.campo}>
-              <span className={comum.rotulo}>{t('mercado.ordenar')}</span>
-              <select
-                value={ordem}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (ehOrdem(v)) setOrdem(v);
-                }}
-              >
-                {ORDENS.map((o) => (
-                  <option key={o} value={o}>
-                    {t(`mercado.${o}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className={comum.pilha}>
+            <Pilulas
+              legenda={t('mercado.posicao')}
+              valor={posicao ?? 'todas'}
+              aoMudar={(v) => {
+                setPosicao(v === 'todas' ? null : v);
+              }}
+              opcoes={[
+                { valor: 'todas', rotulo: t('mercado.todas') },
+                ...POSICOES.map((p) => ({ valor: p, rotulo: t(`posicao.${p}`) })),
+              ]}
+            />
+            <Pilulas
+              legenda={t('mercado.precoMax')}
+              valor={teto}
+              aoMudar={setTeto}
+              opcoes={TETOS.map((v) => ({
+                valor: v,
+                rotulo: v === 0 ? t('mercado.semLimite') : dinheiro(v),
+              }))}
+            />
+            <Pilulas
+              legenda={t('mercado.ordenar')}
+              valor={ordem}
+              aoMudar={setOrdem}
+              opcoes={ORDENS.map((o) => ({ valor: o, rotulo: t(`mercado.${o}`) }))}
+            />
           </div>
           {disponiveis.length === 0 ? (
             <p className={comum.suave}>{t('mercado.nenhum')}</p>

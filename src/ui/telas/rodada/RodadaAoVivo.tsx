@@ -22,6 +22,7 @@ import { useNomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import { tocar } from '../../som';
 import { useAtalhos } from '../../jogo/teclado';
 import { AjudaDoTeclado } from '../../componentes/AjudaDoTeclado';
+import { RespiroDoRodape, Rodape } from '../../componentes/Rodape';
 import { PainelDeMudancas } from './PainelDeMudancas';
 import { comMudanca, prepararAoVivo, useRelogio, VELOCIDADES, type Rodada } from './useRodada';
 import estilos from './RodadaAoVivo.module.css';
@@ -46,6 +47,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const definir = useJogo((s) => s.definir);
   const relogio = useRelogio(rodada);
   const [tabelaAberta, setTabelaAberta] = useState(false);
+  const [outrosAbertos, setOutrosAbertos] = useState(false);
   // No intervalo, cada técnico humano mexe no próprio time, um de cada vez.
   const [passo, setPasso] = useState(0);
   const { minha } = rodada;
@@ -142,12 +144,19 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         jogadas: rodada.jogadas.filter((j) => j.partida.competicaoId === id),
       };
     })
-    .filter((x) => x.jogadas.length > 0);
+    .filter((x) => x.jogadas.length > 0)
+    // A competição do meu jogo vem primeiro na lista dos outros jogos.
+    .sort((a, b) => Number(b.id === competicaoId) - Number(a.id === competicaoId));
   const antes = liga === undefined ? [] : tabelaDaLiga(save, liga);
   const agora =
     liga === undefined
       ? []
       : tabelaDaLiga(save, liga, parciaisDaRodada(rodada.jogadas, relogio.chave, liga.id));
+
+  const outros = rodada.jogadas.length - 1;
+  const casa = save.clubes[minha.partida.mandante];
+  const fora = save.clubes[minha.partida.visitante];
+  const meusLances = eventos.filter((e) => e.evento.tipo === 'gol' || e.evento.tipo === 'vermelho');
 
   return (
     <main className={estilos.tela}>
@@ -167,34 +176,33 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           ]}
         />
       )}
-      <header className={estilos.topo}>
-        <div className={estilos.relogio} aria-live="off">
-          {textoDoRelogio}
+      {/* Meu jogo fixo no topo: relógio, competição e o placar grande. */}
+      <header className={estilos.fixo}>
+        <div className={estilos.topo}>
+          <div className={estilos.relogio} aria-live="off">
+            {textoDoRelogio}
+          </div>
+          <div className={estilos.competicao}>
+            {nomeDaCompeticao(save, competicaoId, minha.partida.rodada)}
+          </div>
         </div>
-        <div className={estilos.competicao}>
-          {nomeDaCompeticao(save, competicaoId, minha.partida.rodada)}
-        </div>
-        <div className={estilos.velocidades} role="group" aria-label={t('rodada.velocidade')}>
-          {VELOCIDADES.map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={relogio.velocidade === v}
-              onClick={() => {
-                relogio.setVelocidade(v);
-              }}
-            >
-              {v}×
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={relogio.pular}
-            disabled={relogio.parada === 'fim'}
-            aria-label={t('rodada.pular')}
-          >
-            ▶▶
-          </button>
+        <div className={estilos.placar} aria-label={t('rodada.meuJogo')}>
+          <span className={estilos.timeDoPlacar}>
+            {casa !== undefined && (
+              <Escudo sigla={casa.sigla} cores={casa.cores} escudo={casa.escudo} tamanho={40} />
+            )}
+            {casa?.nome}
+          </span>
+          <span className={estilos.numeros}>
+            <span key={`c${String(placar[0])}`}>{placar[0]}</span>{' '}
+            <span key={`f${String(placar[1])}`}>{placar[1]}</span>
+          </span>
+          <span className={estilos.timeDoPlacar}>
+            {fora !== undefined && (
+              <Escudo sigla={fora.sigla} cores={fora.cores} escudo={fora.escudo} tamanho={40} />
+            )}
+            {fora?.nome}
+          </span>
         </div>
       </header>
 
@@ -209,66 +217,145 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           : ''}
       </p>
 
-      <div className={estilos.divisoes}>
-        {secoes.map((secao) => (
-          <section key={secao.id} className={estilos.divisao} aria-label={secao.nome}>
-            <h2 className={estilos.nomeDaDivisao}>{secao.nome}</h2>
-            <ul>
-              {secao.jogadas.map((j) => (
-                <LinhaDoJogo
-                  key={j.partida.mandante}
-                  jogada={j}
-                  eu={j === minha}
-                  humano={rodada.jogadas.some((x, i) => x === j && humanas.has(i))}
-                  chave={relogio.chave}
-                  chaveDestaque={chaveDestaque}
-                  fim={relogio.parada === 'fim'}
-                />
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      {meusLances.length > 0 && (
+        <ul className={estilos.lances} aria-label={t('rodada.lances')}>
+          {meusLances.map((e) => (
+            <li
+              key={`${String(e.chave)}-${e.evento.tipo}`}
+              className={
+                'lado' in e.evento && e.evento.lado === 1 ? estilos.ladoFora : estilos.ladoCasa
+              }
+            >
+              {e.evento.tipo === 'gol' ? (
+                '⚽'
+              ) : (
+                <span className={estilos.cartaoVermelho} aria-label={t('rodada.vermelho')} />
+              )}{' '}
+              {'jogadorId' in e.evento ? nome(e.evento.jogadorId) : ''} {minutoNaTela(e.relogio)}'
+              {e.evento.tipo === 'gol' && e.evento.penalti && ` (${t('rodada.penalti')})`}
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {liga !== undefined && (
-        <section className={estilos.gaveta}>
-          <button
-            type="button"
-            className={estilos.puxador}
-            aria-expanded={tabelaAberta}
-            onClick={() => {
-              setTabelaAberta(!tabelaAberta);
-            }}
-          >
-            {tabelaAberta ? '▼' : '▲'} {t('rodada.classificacaoAoVivo')}
-          </button>
-          {tabelaAberta && (
-            <ol className={estilos.tabelaAoVivo}>
-              {agora.map((l, i) => {
-                const c = save.clubes[l.clubeId];
-                const variacao = posicaoNaTabela(antes, l.clubeId) - (i + 1);
-                return (
-                  <li
-                    key={l.clubeId}
-                    className={clubesHumanos.has(l.clubeId) ? estilos.eu : undefined}
-                  >
-                    <span className={comum.numero}>{i + 1}º</span>
-                    <span>{c?.nome}</span>
-                    <span className={comum.numero}>{l.pontos}</span>
-                    <span
-                      className={
-                        variacao > 0 ? estilos.subiu : variacao < 0 ? estilos.desceu : undefined
-                      }
-                    >
-                      {variacao > 0 ? `▲${variacao}` : variacao < 0 ? `▼${-variacao}` : ''}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
+      {relogio.parada === 'fim' && (
+        <section className={estilos.resumo} aria-label={t('rodada.resumo')}>
+          <p className={estilos.posse}>
+            {t('rodada.posse', {
+              casa: Math.round(minha.resultado.posse[0] * 100),
+              fora: Math.round(minha.resultado.posse[1] * 100),
+            })}
+          </p>
+          <p className={estilos.posse}>
+            {t('rodada.bilheteria', {
+              publico: pessoas(bilheteria.publico),
+              renda: dinheiro(bilheteria.renda),
+            })}
+          </p>
         </section>
       )}
+
+      {outros > 0 && (
+        <button
+          type="button"
+          className={estilos.recolher}
+          aria-expanded={outrosAbertos}
+          onClick={() => {
+            setOutrosAbertos(!outrosAbertos);
+          }}
+        >
+          {outrosAbertos ? '▾' : '▸'} {t('rodada.verOutros', { n: outros })}
+        </button>
+      )}
+      {outrosAbertos && (
+        <div className={estilos.divisoes}>
+          {secoes.map((secao) => (
+            <section key={secao.id} className={estilos.divisao} aria-label={secao.nome}>
+              <h2 className={estilos.nomeDaDivisao}>{secao.nome}</h2>
+              <ul>
+                {secao.jogadas.map((j) => (
+                  <LinhaDoJogo
+                    key={j.partida.mandante}
+                    jogada={j}
+                    eu={j === minha}
+                    humano={rodada.jogadas.some((x, i) => x === j && humanas.has(i))}
+                    chave={relogio.chave}
+                    chaveDestaque={chaveDestaque}
+                    fim={relogio.parada === 'fim'}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {liga !== undefined && (
+        <button
+          type="button"
+          className={estilos.recolher}
+          aria-expanded={tabelaAberta}
+          onClick={() => {
+            setTabelaAberta(!tabelaAberta);
+          }}
+        >
+          {tabelaAberta ? '▾' : '▸'} {t('rodada.classificacaoAoVivo')}
+        </button>
+      )}
+      {liga !== undefined && tabelaAberta && (
+        <ol className={estilos.tabelaAoVivo}>
+          {agora.map((l, i) => {
+            const c = save.clubes[l.clubeId];
+            const variacao = posicaoNaTabela(antes, l.clubeId) - (i + 1);
+            return (
+              <li key={l.clubeId} className={clubesHumanos.has(l.clubeId) ? estilos.eu : undefined}>
+                <span className={comum.numero}>{i + 1}º</span>
+                <span>{c?.nome}</span>
+                <span className={comum.numero}>{l.pontos}</span>
+                <span
+                  className={
+                    variacao > 0 ? estilos.subiu : variacao < 0 ? estilos.desceu : undefined
+                  }
+                >
+                  {variacao > 0 ? `▲${variacao}` : variacao < 0 ? `▼${-variacao}` : ''}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      <RespiroDoRodape />
+      <Rodape escuro>
+        {relogio.parada === 'fim' ? (
+          <button type="button" className={comum.principal} onClick={concluir}>
+            {t('rodada.concluir')}
+          </button>
+        ) : (
+          <div className={estilos.velocidades} role="group" aria-label={t('rodada.velocidade')}>
+            {VELOCIDADES.map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={relogio.velocidade === v}
+                onClick={() => {
+                  relogio.setVelocidade(v);
+                }}
+              >
+                {v}×
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={relogio.pular}
+              disabled={relogio.parada !== 'rodando'}
+              aria-label={t('rodada.pular')}
+            >
+              ▶▶
+            </button>
+          </div>
+        )}
+      </Rodape>
 
       {relogio.parada === 'intervalo' &&
         daVez !== undefined &&
@@ -300,27 +387,6 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
             }}
           />
         )}
-
-      {relogio.parada === 'fim' && (
-        <section className={estilos.resumo} aria-label={t('rodada.resumo')}>
-          <h2 className={comum.titulo}>{t('rodada.fimDeJogo')}</h2>
-          <p className={estilos.posse}>
-            {t('rodada.posse', {
-              casa: Math.round(minha.resultado.posse[0] * 100),
-              fora: Math.round(minha.resultado.posse[1] * 100),
-            })}
-          </p>
-          <p className={estilos.posse}>
-            {t('rodada.bilheteria', {
-              publico: pessoas(bilheteria.publico),
-              renda: dinheiro(bilheteria.renda),
-            })}
-          </p>
-          <button type="button" className={comum.principal} onClick={concluir}>
-            {t('rodada.concluir')}
-          </button>
-        </section>
-      )}
     </main>
   );
 };

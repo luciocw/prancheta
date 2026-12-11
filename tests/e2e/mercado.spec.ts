@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { abrirClube } from './ajuda';
 
 test('compra no mercado, põe um jogador à venda e vê o caixa do clube', async ({ page }) => {
   test.setTimeout(60_000);
@@ -9,13 +10,13 @@ test('compra no mercado, põe um jogador à venda e vê o caixa do clube', async
   await page.getByRole('button', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
 
   // Série D começa com pouco caixa: um empréstimo paga o reforço.
-  await page.getByRole('link', { name: 'Clube', exact: true }).click();
+  await abrirClube(page);
   await page.getByRole('textbox', { name: 'Quanto ($)' }).first().fill('300000');
   await page.getByRole('button', { name: 'Pegar' }).click();
   await expect(page.getByText(/^Dívida \$ 300k/)).toBeVisible();
 
   await page.getByRole('link', { name: 'Mercado', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Ordenar' }).selectOption('porPreco');
+  await page.getByRole('group', { name: 'Ordenar' }).getByRole('button', { name: 'Preço' }).click();
   await page.getByRole('list').getByRole('button').first().click();
   await page.getByRole('button', { name: 'Enviar proposta' }).click();
   await expect(page.getByText(/Negócio fechado/)).toBeVisible();
@@ -33,7 +34,7 @@ test('compra no mercado, põe um jogador à venda e vê o caixa do clube', async
   await page.getByRole('tab', { name: 'Meus à venda' }).click();
   await expect(page.getByRole('list').getByRole('link')).toHaveCount(1);
 
-  await page.getByRole('link', { name: 'Clube', exact: true }).click();
+  await abrirClube(page);
   await expect(page.getByText(/^Saldo \$/)).toBeVisible();
   await expect(page.getByText(/lugares$/).first()).toBeVisible();
 });

@@ -1,0 +1,101 @@
+/* Rodapé fixo com o botão de avançar: sempre no mesmo lugar, nunca abaixo da dobra. */
+.rodape {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  background: var(--fundo);
+  border-top: 1px solid var(--divisoria);
+}
+
+.rodape > * {
+  width: min(100%, 480px);
+}
+
+.escuro {
+  background: var(--gramado-escuro);
+  border-top-color: var(--gramado);
+}
+
+/* Espaço no fim da página para o conteúdo não ficar escondido atrás do rodapé. */
+.respiro {
+  height: calc(env(safe-area-inset-bottom) + 96px);
+  flex: none;
+}
+
+/* Folha que sobe de baixo (intervalo): título, conteúdo que rola e o botão sempre à vista. */
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.folha {
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+  border-radius: 16px 16px 0 0;
+  background: var(--fundo);
+  color: var(--texto);
+  animation: subir 0.25s ease-out;
+}
+
+.cabeca {
+  padding: 16px 16px 8px;
+}
+
+.cabeca h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+
+.pe {
+  display: flex;
+  justify-content: center;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  border-top: 1px solid var(--divisoria);
+}
+
+.pe > * {
+  width: min(100%, 480px);
+}
+
+@media (min-width: 720px) {
+  .fundo {
+    align-items: center;
+  }
+
+  .folha {
+    width: min(100%, 720px);
+  }
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}

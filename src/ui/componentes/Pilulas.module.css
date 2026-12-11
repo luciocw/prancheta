@@ -1,0 +1,34 @@
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.linha > span {
+  margin: 0 4px 0 0;
+  flex: none;
+}
+
+.pilula {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--divisoria);
+  border-radius: 20px;
+  background: var(--cartao);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pilula[aria-pressed='true'] {
+  border-color: var(--marca);
+  background: var(--marca);
+  color: var(--papel);
+  font-weight: 600;
+}

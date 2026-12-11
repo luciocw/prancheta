@@ -1,0 +1,146 @@
+/* Início: uma manchete e no máximo três cartões leves (doc 06, Início). */
+.inicio {
+  display: grid;
+  gap: 16px;
+}
+
+.manchete {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.cartao {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--cartao);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.mais {
+  color: var(--marca);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.adversario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adversario > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nome {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.375rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.linha {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+}
+
+.grande {
+  margin: 0;
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-size: 1.375rem;
+}
+
+.numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-family: var(--fonte-numero);
+  font-size: 0.9375rem;
+}
+
+.acao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--toque-minimo);
+  padding-top: 8px;
+  border-top: 1px solid var(--divisoria);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.acao strong {
+  color: var(--marca);
+  white-space: nowrap;
+}
+
+.alerta {
+  color: var(--texto-alerta);
+  font-weight: 600;
+}
+
+.recados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.recados li + li {
+  border-top: 1px solid var(--divisoria);
+}
+
+.recado {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 0;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.recado strong {
+  color: var(--marca);
+  white-space: nowrap;
+}
+
+@media (min-width: 720px) {
+  .inicio {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .manchete,
+  .largo {
+    grid-column: 1 / -1;
+  }
+}

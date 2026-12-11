@@ -3,7 +3,7 @@ import { aceitarConvite } from '../../src/engine/futebol/carreira/carreira';
 import { clubeDoTecnico } from '../../src/engine/futebol/jogo/consultas';
 import { ID_HUMANO, novoJogo } from '../../src/engine/futebol/jogo/novo';
 import { simularDataInteira } from '../../src/engine/futebol/jogo/rodada';
-import { gravarSave } from './ajuda';
+import { abrirClube, gravarSave, noInicio } from './ajuda';
 
 test('técnico demitido aceita um convite e segue o jogo', async ({ page }) => {
   test.setTimeout(90_000);
@@ -35,8 +35,8 @@ test('técnico demitido aceita um convite e segue o jogo', async ({ page }) => {
   await expect(page.getByText('Sem clube', { exact: true })).toBeVisible();
   await expect(page.getByText(/Demitido do .+ pelos resultados/)).toBeVisible();
   await page.getByRole('button', { name: 'Aceitar' }).first().click();
-  await expect(page.getByText('Manchete')).toBeVisible();
-  await page.getByRole('link', { name: 'Clube', exact: true }).click();
+  await expect(noInicio(page)).toBeVisible();
+  await abrirClube(page);
   await expect(page.getByText(/demitido do .+ pelos resultados/)).toBeVisible();
   await expect(page.getByText(/assumiu o /)).toBeVisible();
 
@@ -45,7 +45,7 @@ test('técnico demitido aceita um convite e segue o jogo', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Segundo tempo' }).click();
   await page.getByRole('button', { name: 'Pular' }).click();
   await page.getByRole('button', { name: 'Concluir rodada' }).click();
-  await expect(page.getByText('Manchete')).toBeVisible();
+  await expect(noInicio(page)).toBeVisible();
 });
 
 test('dois técnicos jogam uma rodada passando o aparelho', async ({ page }) => {
@@ -59,12 +59,12 @@ test('dois técnicos jogam uma rodada passando o aparelho', async ({ page }) => 
   await page.getByRole('button', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
   await expect(page.getByText('Bia', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
-  await expect(page.getByRole('definition').filter({ hasText: /^Ana$/ })).toBeVisible();
+  await expect(page.getByText(/Técnico Ana$/)).toBeVisible();
 
   await page.getByRole('link', { name: 'JOGAR', exact: true }).click();
   await expect(page.getByText('Passe o aparelho para')).toBeVisible();
   await page.getByRole('button', { name: 'Sou Bia, continuar' }).click();
-  await expect(page.getByRole('definition').filter({ hasText: /^Bia$/ })).toBeVisible();
+  await expect(page.getByText(/Técnico Bia$/)).toBeVisible();
   await page.getByRole('link', { name: 'JOGAR', exact: true }).click();
 
   await page.getByRole('button', { name: 'Pular' }).click();
@@ -77,5 +77,5 @@ test('dois técnicos jogam uma rodada passando o aparelho', async ({ page }) => 
   await page.getByRole('button', { name: 'Concluir rodada' }).click();
 
   // Na rodada seguinte, quem começou passa para o fim da fila.
-  await expect(page.getByRole('definition').filter({ hasText: /^Bia$/ })).toBeVisible();
+  await expect(page.getByText(/Técnico Bia$/)).toBeVisible();
 });

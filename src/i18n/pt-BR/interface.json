@@ -118,18 +118,30 @@
   },
   "abas": {
     "rotulo": "Seções do jogo",
-    "escritorio": "Escritório",
+    "inicio": "Início",
     "elenco": "Elenco",
     "tabela": "Tabela",
-    "mercado": "Mercado",
-    "clube": "Clube"
+    "mercado": "Mercado"
   },
   "layout": {
     "temporada": "Temporada {{n}}",
     "semana": "Sem {{n}}",
     "semanaMeio": "Sem {{n}} · meio",
     "fimDeTemporada": "Fim de temporada",
-    "escalacaoInvalida": "Tem jogador indisponível na escalação. Toque aqui para acertar o time."
+    "escalacaoInvalida": "Tem jogador indisponível na escalação."
+  },
+  "inicio": {
+    "ok": "Ok",
+    "ver": "Ver",
+    "trocar": "Trocar",
+    "mudar": "Mudar ›",
+    "acertar": "Acertar ›",
+    "estiloDele": "Técnico {{estilo}} · {{formacao}}",
+    "suaEscalacao": "Seu time: {{formacao}} · {{postura}}",
+    "situacao": "Situação",
+    "clube": "Clube ›",
+    "lugar": "{{posicao}}º · {{pontos}} pts",
+    "tecnico": "Técnico {{nome}}"
   },
   "novo": {
     "titulo": "Novo jogo",
@@ -249,7 +261,10 @@
     "concluir": "Concluir rodada",
     "bilheteria": "Público {{publico}} · Renda {{renda}}",
     "proximoTecnico": "Próximo técnico",
-    "vezDe": "vez de {{nome}}"
+    "vezDe": "vez de {{nome}}",
+    "meuJogo": "Seu jogo",
+    "lances": "Lances do seu jogo",
+    "verOutros": "Ver outros jogos ({{n}})"
   },
   "mercado": {
     "disponiveis": "Disponíveis",
@@ -354,11 +369,12 @@
     "campeao": "Campeão: {{nome}}",
     "sobem": "Sobem: {{nomes}}",
     "caem": "Caem: {{nomes}}",
-    "virarPagina": "Virar a página",
+    "virarPagina": "Próximo",
     "proximaTemporada": "Começar a próxima temporada",
     "carreira": "Carreira",
     "reputacao": "Reputação {{antes}} → {{depois}}",
-    "explicaConvites": "Convites de outros clubes chegam no começo da próxima temporada, na aba Clube."
+    "explicaConvites": "Convites de outros clubes chegam no começo da próxima temporada, nos Recados do Início.",
+    "passo": "{{n}} de {{total}}"
   },
   "motivo": {
     "semCaixa": "Falta dinheiro no caixa.",
@@ -608,11 +624,8 @@
     "divisao": "{{liga}} {{n}}",
     "divisaoBR": "Grande Liga Brasileira D{{n}}",
     "abas": {
-      "quadro": "Escritório",
       "elenco": "Elenco",
-      "plano": "Plano",
-      "tabela": "Tabela",
-      "clube": "Clube"
+      "tabela": "Tabela"
     },
     "ano": "Temporada {{n}}",
     "semana": "Sem {{n}}",
@@ -773,7 +786,8 @@
       "golAnunciado": "Pontos de {{time}}. {{casa}} {{pc}} a {{pf}} {{fora}}.",
       "semJogo": "Sem jogo seu nesta semana.",
       "avancar": "Avançar semana",
-      "outros": "Outros jogos da divisão"
+      "outros": "Outros jogos da divisão",
+      "avancarCurto": "Avançar"
     },
     "fim": {
       "titulo": "Fim da temporada {{n}}",
@@ -793,11 +807,26 @@
       "semNada": "Sem convites e sem clube. A carreira acabou aqui.",
       "voltar": "Voltar à abertura",
       "entressafra": "Entressafra",
-      "saldo": "Saldo da temporada {{valor}}"
+      "saldo": "Saldo da temporada {{valor}}",
+      "campeao": "{{time}} campeão!",
+      "semRelatorio": "Nada mudou no elenco.",
+      "calouros": "Calouros: {{n}}",
+      "importados": "Importados: {{n}}",
+      "saidas": "Saíram: {{n}}",
+      "comecar": "Ir para a nova temporada",
+      "escolha": "Escolha um dos convites acima."
     },
     "abertura": {
       "continuar": "Continuar · futebol americano"
     },
-    "milhoes": "$ {{n}} mi"
+    "milhoes": "$ {{n}} mi",
+    "mercado": {
+      "emBreve": "Em breve: buscar free agents, contratar e cortar jogadores."
+    },
+    "inicio": {
+      "lesao": "{{nome}} ({{posicao}}) fora por {{n}} sem.",
+      "fortes": "Ataque {{ataque}} · defesa {{defesa}}",
+      "plano": "Seu plano: {{ataque}} · {{defesa}}"
+    }
   }
 }

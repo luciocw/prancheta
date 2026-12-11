@@ -24,6 +24,7 @@ import {
 } from '../../state/preferencias';
 import { AjudaDoTeclado } from '../componentes/AjudaDoTeclado';
 import comum from '../componentes/comum.module.css';
+import { FolhaDeBaixo, RespiroDoRodape, Rodape } from '../componentes/Rodape';
 import { useAtalhos } from '../jogo/teclado';
 import rodadaCss from '../telas/rodada/RodadaAoVivo.module.css';
 import { Capacete } from './Capacete';
@@ -73,6 +74,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const [parada, setParada] = useState<Parada>('rodando');
   const [plano, setPlano] = useState<PlanoDeJogo>(save.plano);
   const [ajuda, setAjuda] = useState(false);
+  const [outrosAbertos, setOutrosAbertos] = useState(false);
   const textoDoRelogio = useTextoDoRelogio();
   const noIntervalo = rodada.andamento !== null;
   const total = duracaoDaRodada(rodada);
@@ -169,36 +171,26 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           ]}
         />
       )}
-      <header className={rodadaCss.topo}>
-        <div className={rodadaCss.relogio} aria-live="off">
-          {parada === 'fim'
-            ? t('gridiron.rodada.fim')
-            : parada === 'intervalo'
-              ? t('gridiron.rodada.intervalo')
-              : textoDoRelogio(s)}
+      {/* Meu jogo fixo no alto: relógio, placar grande e a faixa de campo. */}
+      <header className={rodadaCss.fixo}>
+        <div className={rodadaCss.topo}>
+          <div className={rodadaCss.relogio} aria-live="off">
+            {parada === 'fim'
+              ? t('gridiron.rodada.fim')
+              : parada === 'intervalo'
+                ? t('gridiron.rodada.intervalo')
+                : textoDoRelogio(s)}
+          </div>
         </div>
-        <div className={rodadaCss.velocidades} role="group" aria-label={t('rodada.velocidade')}>
-          {VELOCIDADES_PADRAO.map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={velocidade === v}
-              onClick={() => {
-                setVelocidade(v);
-              }}
-            >
-              {v}×
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={pular}
-            disabled={parada !== 'rodando'}
-            aria-label={t('rodada.pular')}
-          >
-            ▶▶
-          </button>
-        </div>
+        {meu !== undefined && (
+          <Placar
+            jogo={meu}
+            s={s}
+            casa={porId.get(meu.jogo.casa)}
+            fora={porId.get(meu.jogo.fora)}
+            placar={placarMeu}
+          />
+        )}
       </header>
 
       <p className={rodadaCss.somenteLeitor} aria-live="polite">
@@ -214,31 +206,22 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
       </p>
 
       {meu !== undefined && (
-        <MeuJogo
-          jogo={meu}
-          s={s}
-          casa={porId.get(meu.jogo.casa)}
-          fora={porId.get(meu.jogo.fora)}
-          placar={placarMeu}
-        />
-      )}
-
-      {parada === 'intervalo' && (
-        <section
-          className={`${comum.cartao} ${proprio.planoNoIntervalo}`}
-          role="dialog"
-          aria-label={t('gridiron.rodada.intervalo')}
-        >
-          <h2 className={comum.rotulo}>{t('gridiron.rodada.intervalo')}</h2>
-          <p className={comum.suave}>{t('gridiron.rodada.mudarPlano')}</p>
-          <EscolhaDoPlano plano={plano} aoMudar={setPlano} />
-          <button type="button" className={comum.principal} onClick={voltarAoJogo}>
-            {t('gridiron.rodada.segundoTempo')}
-          </button>
-        </section>
+        <Lances jogo={meu} s={s} casa={porId.get(meu.jogo.casa)} fora={porId.get(meu.jogo.fora)} />
       )}
 
       {outros.length > 0 && (
+        <button
+          type="button"
+          className={rodadaCss.recolher}
+          aria-expanded={outrosAbertos}
+          onClick={() => {
+            setOutrosAbertos(!outrosAbertos);
+          }}
+        >
+          {outrosAbertos ? '▾' : '▸'} {t('rodada.verOutros', { n: outros.length })}
+        </button>
+      )}
+      {outrosAbertos && (
         <section className={rodadaCss.divisao} aria-label={t('gridiron.rodada.outros')}>
           <ul>
             {outros.map((j) => (
@@ -254,12 +237,52 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         </section>
       )}
 
-      {parada === 'fim' && (
-        <section className={`${comum.cartao} ${proprio.planoNoIntervalo}`}>
+      <RespiroDoRodape />
+      <Rodape escuro>
+        {parada === 'fim' ? (
           <button type="button" className={comum.principal} onClick={concluir}>
             {t('gridiron.rodada.concluir')}
           </button>
-        </section>
+        ) : (
+          <div className={rodadaCss.velocidades} role="group" aria-label={t('rodada.velocidade')}>
+            {VELOCIDADES_PADRAO.map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={velocidade === v}
+                onClick={() => {
+                  setVelocidade(v);
+                }}
+              >
+                {v}×
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={pular}
+              disabled={parada !== 'rodando'}
+              aria-label={t('rodada.pular')}
+            >
+              ▶▶
+            </button>
+          </div>
+        )}
+      </Rodape>
+
+      {/* O intervalo abre sozinho, como folha que sobe de baixo, com o plano do 2º tempo. */}
+      {parada === 'intervalo' && (
+        <FolhaDeBaixo
+          titulo={t('gridiron.rodada.intervalo')}
+          idDoTitulo="intervalo-gridiron"
+          pe={
+            <button type="button" className={comum.principal} onClick={voltarAoJogo}>
+              {t('gridiron.rodada.segundoTempo')}
+            </button>
+          }
+        >
+          <p className={comum.suave}>{t('gridiron.rodada.mudarPlano')}</p>
+          <EscolhaDoPlano plano={plano} aoMudar={setPlano} />
+        </FolhaDeBaixo>
       )}
     </main>
   );
@@ -268,8 +291,8 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
 const corDe = (x: TimeGridiron | undefined): string =>
   x === undefined ? 'transparent' : CORES_UNIFORME[x.cores[0]];
 
-/** O jogo do técnico: placar grande, faixa de campo com a última campanha e os lances. */
-const MeuJogo = ({
+/** O placar grande do jogo do técnico e a faixa de campo com a última campanha. */
+const Placar = ({
   jogo,
   s,
   casa,
@@ -283,28 +306,22 @@ const MeuJogo = ({
   placar: readonly [number, number];
 }) => {
   const { t } = useTranslation();
-  const textoDoRelogio = useTextoDoRelogio();
   const ultima = ultimaCampanha(jogo, s);
   // Jardas do ataque viram posição no campo: a casa ataca para a direita, o visitante para a esquerda.
   const naTela = (e: EventoGridiron, jarda: number): number => (e.lado === 0 ? jarda : 100 - jarda);
-  const lances = lancesAte(jogo, s).reverse();
-  const texto = (e: EventoGridiron): string =>
-    e.tipo === 'td'
-      ? t('gridiron.rodada.tdDe', { n: e.jardas })
-      : e.tipo === 'fg'
-        ? t('gridiron.rodada.fgDe', { n: e.jardas })
-        : t('gridiron.rodada.perda');
   return (
-    <section className={rodadaCss.divisao} aria-label={`${casa?.nome ?? ''} × ${fora?.nome ?? ''}`}>
-      <div className={proprio.placarGrande}>
-        <span className={proprio.lado}>
+    <>
+      <div className={rodadaCss.placar} aria-label={t('rodada.meuJogo')}>
+        <span className={rodadaCss.timeDoPlacar}>
+          {casa !== undefined && <Capacete cores={casa.cores} tamanho={40} />}
           {casa?.nome}
-          {casa !== undefined && <Capacete cores={casa.cores} tamanho={30} />}
         </span>
-        <span>{placar[0]}</span>
-        <span>{placar[1]}</span>
-        <span className={proprio.lado}>
-          {fora !== undefined && <Capacete cores={fora.cores} tamanho={30} />}
+        <span className={rodadaCss.numeros}>
+          <span key={`c${String(placar[0])}`}>{placar[0]}</span>{' '}
+          <span key={`f${String(placar[1])}`}>{placar[1]}</span>
+        </span>
+        <span className={rodadaCss.timeDoPlacar}>
+          {fora !== undefined && <Capacete cores={fora.cores} tamanho={40} />}
           {fora?.nome}
         </span>
       </div>
@@ -327,18 +344,44 @@ const MeuJogo = ({
           </>
         )}
       </div>
-      <ul className={proprio.lances}>
-        {lances.map((e) => (
-          <li key={`${String(e.segundo)}-${String(e.lado)}`}>
-            <span className={comum.numero}>{textoDoRelogio(e.segundo)}</span> ·{' '}
-            <strong>{(e.lado === 0 ? casa : fora)?.sigla}</strong> {texto(e)} ·{' '}
-            <span className={comum.numero}>
-              {e.placar[0]}–{e.placar[1]}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    </>
+  );
+};
+
+/** Os lances do jogo do técnico, do mais novo para o mais antigo. */
+const Lances = ({
+  jogo,
+  s,
+  casa,
+  fora,
+}: {
+  jogo: JogoAoVivo;
+  s: number;
+  casa: TimeGridiron | undefined;
+  fora: TimeGridiron | undefined;
+}) => {
+  const { t } = useTranslation();
+  const textoDoRelogio = useTextoDoRelogio();
+  const lances = lancesAte(jogo, s).reverse();
+  if (lances.length === 0) return null;
+  const texto = (e: EventoGridiron): string =>
+    e.tipo === 'td'
+      ? t('gridiron.rodada.tdDe', { n: e.jardas })
+      : e.tipo === 'fg'
+        ? t('gridiron.rodada.fgDe', { n: e.jardas })
+        : t('gridiron.rodada.perda');
+  return (
+    <ul className={proprio.lances} aria-label={t('rodada.lances')}>
+      {lances.map((e) => (
+        <li key={`${String(e.segundo)}-${String(e.lado)}`}>
+          <span className={comum.numero}>{textoDoRelogio(e.segundo)}</span> ·{' '}
+          <strong>{(e.lado === 0 ? casa : fora)?.sigla}</strong> {texto(e)} ·{' '}
+          <span className={comum.numero}>
+            {e.placar[0]}–{e.placar[1]}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 };
 
