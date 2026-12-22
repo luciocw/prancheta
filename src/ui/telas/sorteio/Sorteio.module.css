@@ -32,7 +32,6 @@
   border: 3px solid var(--papel);
   border-radius: var(--raio);
   background: var(--gramado);
-  box-shadow: var(--sombra-impressa);
 }
 
 .bobina {

@@ -11,9 +11,11 @@ import {
 import { bilheteriaDoJogo } from '../../../engine/futebol/economia/semana';
 import { posicaoNaTabela, tabelaDaLiga } from '../../../engine/futebol/jogo/consultas';
 import { concluirRodada, type PartidaJogada } from '../../../engine/futebol/jogo/rodada';
-import { relogioDe } from '../../../engine/futebol/partida';
+import { relogioDe, type Lado } from '../../../engine/futebol/partida';
+import type { SaveFutebol } from '../../../engine/futebol/jogo/tipos';
 import { useJogo } from '../../../state/jogo';
-import { Escudo } from '../../componentes/Escudo';
+import { Faixa } from '../../componentes/Faixa';
+import { Janela } from '../../componentes/Janela';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { dinheiro, pessoas } from '../../jogo/dinheiro';
@@ -93,7 +95,8 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
 
   const concluir = (): void => {
     definir(concluirRodada(save, rodada.jogadas));
-    void navegar('/jogo');
+    // Rodada de liga termina na classificação; jogo de copa volta direto para a mesa.
+    void navegar(liga === undefined ? '/jogo' : '/jogo/tabela');
   };
 
   // Atalhos: 1, 2 e 4 mudam a velocidade, P pula, Espaço ou Enter concluem no fim, ? mostra a lista.
@@ -117,6 +120,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
     },
     escape: () => {
       setAjuda(false);
+      setTabelaAberta(false);
     },
   });
 
@@ -149,6 +153,19 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
       ? []
       : tabelaDaLiga(save, liga, parciaisDaRodada(rodada.jogadas, relogio.chave, liga.id));
 
+  /** Gols e expulsões do meu jogo, de um lado, numa linha de texto. */
+  const autores = (lado: Lado): string =>
+    eventos
+      .flatMap(({ evento: e, relogio: r }) => {
+        if ((e.tipo !== 'gol' && e.tipo !== 'vermelho') || e.lado !== lado) return [];
+        const texto = `${nome(e.jogadorId)} ${minutoNaTela(r)}'`;
+        if (e.tipo === 'vermelho') return [t('rodada.expulso', { texto })];
+        return [e.penalti ? t('rodada.dePenalti', { texto }) : texto];
+      })
+      .join(', ');
+  // O último gol dos outros jogos aparece no alto, porque no celular nem todos cabem na tela.
+  const deFora = ultimoGolDeFora(save, secoes, minha, relogio.chave);
+
   return (
     <main className={estilos.tela}>
       {ajuda && (
@@ -168,11 +185,13 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         />
       )}
       <header className={estilos.topo}>
-        <div className={estilos.relogio} aria-live="off">
-          {textoDoRelogio}
-        </div>
-        <div className={estilos.competicao}>
-          {nomeDaCompeticao(save, competicaoId, minha.partida.rodada)}
+        <div>
+          <div className={estilos.relogio} aria-live="off">
+            {textoDoRelogio}
+          </div>
+          <div className={estilos.competicao}>
+            {nomeDaCompeticao(save, competicaoId, minha.partida.rodada)}
+          </div>
         </div>
         <div className={estilos.velocidades} role="group" aria-label={t('rodada.velocidade')}>
           {VELOCIDADES.map((v) => (
@@ -193,9 +212,31 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
             disabled={relogio.parada === 'fim'}
             aria-label={t('rodada.pular')}
           >
-            ▶▶
+            »
           </button>
         </div>
+        {/* O jogo do técnico fica parado aqui em cima; as divisões rolam embaixo. */}
+        <div className={estilos.meuJogo}>
+          <Faixa time={save.clubes[minha.partida.mandante]} direita tamanho="grande" />
+          <span className={estilos.gols}>
+            {placar[0]} {placar[1]}
+          </span>
+          <Faixa time={save.clubes[minha.partida.visitante]} tamanho="grande" />
+          <p className={estilos.autores}>{autores(0)}</p>
+          <p className={estilos.autores}>{autores(1)}</p>
+        </div>
+        <p className={estilos.ultimoGol}>
+          {deFora !== null &&
+            t('rodada.golDeFora', {
+              minuto: minutoNaTela(deFora.gol.relogio),
+              divisao: deFora.divisao,
+              casa: save.clubes[deFora.jogada.partida.mandante]?.nome ?? '',
+              fora: save.clubes[deFora.jogada.partida.visitante]?.nome ?? '',
+              pc: deFora.placar[0],
+              pf: deFora.placar[1],
+              autor: deFora.autor,
+            })}
+        </p>
       </header>
 
       <p className={estilos.somenteLeitor} aria-live="polite">
@@ -211,7 +252,15 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
 
       <div className={estilos.divisoes}>
         {secoes.map((secao) => (
-          <section key={secao.id} className={estilos.divisao} aria-label={secao.nome}>
+          <section
+            key={secao.id}
+            className={
+              secao.id === competicaoId
+                ? `${estilos.divisao} ${estilos.minhaDivisao}`
+                : estilos.divisao
+            }
+            aria-label={secao.nome}
+          >
             <h2 className={estilos.nomeDaDivisao}>{secao.nome}</h2>
             <ul>
               {secao.jogadas.map((j) => (
@@ -230,44 +279,38 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         ))}
       </div>
 
-      {liga !== undefined && (
-        <section className={estilos.gaveta}>
-          <button
-            type="button"
-            className={estilos.puxador}
-            aria-expanded={tabelaAberta}
-            onClick={() => {
-              setTabelaAberta(!tabelaAberta);
-            }}
-          >
-            {tabelaAberta ? '▼' : '▲'} {t('rodada.classificacaoAoVivo')}
-          </button>
-          {tabelaAberta && (
-            <ol className={estilos.tabelaAoVivo}>
-              {agora.map((l, i) => {
-                const c = save.clubes[l.clubeId];
-                const variacao = posicaoNaTabela(antes, l.clubeId) - (i + 1);
-                return (
-                  <li
-                    key={l.clubeId}
-                    className={clubesHumanos.has(l.clubeId) ? estilos.eu : undefined}
+      {tabelaAberta && relogio.parada !== 'intervalo' && (
+        <Janela
+          modal
+          titulo={t('rodada.classificacaoAoVivo')}
+          aoFechar={() => {
+            setTabelaAberta(false);
+          }}
+        >
+          <ol className={estilos.tabelaAoVivo}>
+            {agora.map((l, i) => {
+              const c = save.clubes[l.clubeId];
+              const variacao = posicaoNaTabela(antes, l.clubeId) - (i + 1);
+              return (
+                <li
+                  key={l.clubeId}
+                  className={clubesHumanos.has(l.clubeId) ? estilos.eu : undefined}
+                >
+                  <span className={comum.numero}>{i + 1}º</span>
+                  <Faixa time={c} tamanho="pequena" />
+                  <span className={comum.numero}>{l.pontos}</span>
+                  <span
+                    className={
+                      variacao > 0 ? estilos.subiu : variacao < 0 ? estilos.desceu : undefined
+                    }
                   >
-                    <span className={comum.numero}>{i + 1}º</span>
-                    <span>{c?.nome}</span>
-                    <span className={comum.numero}>{l.pontos}</span>
-                    <span
-                      className={
-                        variacao > 0 ? estilos.subiu : variacao < 0 ? estilos.desceu : undefined
-                      }
-                    >
-                      {variacao > 0 ? `▲${variacao}` : variacao < 0 ? `▼${-variacao}` : ''}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </section>
+                    {variacao > 0 ? `▲${variacao}` : variacao < 0 ? `▼${-variacao}` : ''}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </Janela>
       )}
 
       {relogio.parada === 'intervalo' &&
@@ -301,28 +344,71 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           />
         )}
 
-      {relogio.parada === 'fim' && (
-        <section className={estilos.resumo} aria-label={t('rodada.resumo')}>
-          <h2 className={comum.titulo}>{t('rodada.fimDeJogo')}</h2>
-          <p className={estilos.posse}>
-            {t('rodada.posse', {
-              casa: Math.round(minha.resultado.posse[0] * 100),
-              fora: Math.round(minha.resultado.posse[1] * 100),
-            })}
-          </p>
-          <p className={estilos.posse}>
-            {t('rodada.bilheteria', {
-              publico: pessoas(bilheteria.publico),
-              renda: dinheiro(bilheteria.renda),
-            })}
-          </p>
-          <button type="button" className={comum.principal} onClick={concluir}>
-            {t('rodada.concluir')}
-          </button>
-        </section>
-      )}
+      <footer className={estilos.rodape}>
+        {relogio.parada === 'fim' ? (
+          <section aria-label={t('rodada.resumo')}>
+            <p>
+              {t('rodada.bilheteria', {
+                publico: pessoas(bilheteria.publico),
+                renda: dinheiro(bilheteria.renda),
+              })}
+            </p>
+            <p>
+              {t('rodada.posse', {
+                casa: Math.round(minha.resultado.posse[0] * 100),
+                fora: Math.round(minha.resultado.posse[1] * 100),
+              })}
+            </p>
+            <button type="button" className={comum.principal} onClick={concluir}>
+              {t('rodada.concluir')}
+            </button>
+          </section>
+        ) : (
+          liga !== undefined && (
+            <button
+              type="button"
+              className={comum.secundario}
+              onClick={() => {
+                setTabelaAberta(true);
+              }}
+            >
+              {t('rodada.classificacaoAoVivo')}
+            </button>
+          )
+        )}
+      </footer>
     </main>
   );
+};
+
+type Secao = { nome: string; jogadas: readonly PartidaJogada[] };
+
+/** O gol mais recente entre os jogos dos outros, com o placar daquele momento. */
+const ultimoGolDeFora = (
+  save: SaveFutebol,
+  secoes: readonly Secao[],
+  minha: PartidaJogada,
+  chave: number,
+) => {
+  const gols = secoes.flatMap((s) =>
+    s.jogadas
+      .filter((j) => j !== minha)
+      .flatMap((jogada) =>
+        eventosAte(jogada.resultado, chave).flatMap((gol) =>
+          gol.evento.tipo === 'gol'
+            ? [{ divisao: s.nome, jogada, gol, autorId: gol.evento.jogadorId }]
+            : [],
+        ),
+      ),
+  );
+  const primeiro = gols[0];
+  if (primeiro === undefined) return null;
+  const g = gols.reduce((u, x) => (x.gol.chave > u.gol.chave ? x : u), primeiro);
+  return {
+    ...g,
+    autor: save.jogadores[g.autorId]?.nome ?? '',
+    placar: placarAte(g.jogada.resultado, g.gol.chave),
+  };
 };
 
 /** Um jogo numa linha: casa, placar, fora e o último gol ou expulsão. */
@@ -369,22 +455,12 @@ const LinhaDoJogo = ({
         .filter((c) => c !== '')
         .join(' ')}
     >
-      <span className={estilos.linhaCasa}>
-        {m?.nome}
-        {m !== undefined && (
-          <Escudo sigla={m.sigla} cores={m.cores} escudo={m.escudo} tamanho={18} />
-        )}
-      </span>
+      <Faixa time={m} direita />
       <span className={estilos.linhaPlacar}>
-        <span key={`c${String(placar[0])}`}>{placar[0]}</span>
-        <span key={`f${String(placar[1])}`}>{placar[1]}</span>
+        <span>{placar[0]}</span>
+        <span>{placar[1]}</span>
       </span>
-      <span className={estilos.linhaFora}>
-        {v !== undefined && (
-          <Escudo sigla={v.sigla} cores={v.cores} escudo={v.escudo} tamanho={18} />
-        )}
-        {v?.nome}
-      </span>
+      <Faixa time={v} />
       <span className={estilos.linhaLance}>
         {agregado !== null && (
           <span className={estilos.agregado}>
@@ -394,14 +470,17 @@ const LinhaDoJogo = ({
         {penaltis !== null
           ? t('copa.penaltisCurto', { casa: penaltis[0], fora: penaltis[1] })
           : ultimo !== undefined && (
-              <>
-                {ultimo.evento.tipo === 'gol' ? (
-                  '⚽'
-                ) : (
-                  <span className={estilos.cartaoVermelho} aria-label={t('rodada.vermelho')} />
+              // No celular o autor aparece só no alto da tela; a linha fica com as duas faixas.
+              <span className={estilos.soNaTelaLarga}>
+                {ultimo.evento.tipo === 'vermelho' && (
+                  <span
+                    className={estilos.cartaoVermelho}
+                    role="img"
+                    aria-label={t('rodada.vermelho')}
+                  />
                 )}{' '}
                 {autor} {minutoNaTela(ultimo.relogio)}'
-              </>
+              </span>
             )}
       </span>
     </li>

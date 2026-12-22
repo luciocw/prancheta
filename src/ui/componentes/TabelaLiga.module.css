@@ -4,7 +4,6 @@
   border-color: var(--texto);
   border-radius: var(--raio);
   background: var(--cartao);
-  box-shadow: var(--sombra-impressa);
 }
 
 .tabela {
@@ -19,7 +18,6 @@
   border-color: var(--texto);
   font-family: var(--fonte-titulo);
   font-weight: 600;
-  text-transform: uppercase;
   font-size: 0.8125rem;
 }
 
@@ -43,7 +41,7 @@ td.time {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-width: 140px;
+  min-width: 120px;
 }
 
 .nome {
@@ -67,6 +65,7 @@ td.time {
 .destaque {
   font-weight: 700;
   background: var(--destaque);
+  color: var(--texto-destaque);
 }
 
 .legenda {
@@ -116,4 +115,10 @@ td.time {
 
 .compacta .legenda {
   display: none;
+}
+
+td.comFaixa {
+  padding: 1px 3px;
+  width: 100%;
+  max-width: 0;
 }

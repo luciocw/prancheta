@@ -68,7 +68,6 @@
   font-weight: 800;
   font-size: 1.25rem;
   text-transform: uppercase;
-  box-shadow: var(--sombra-impressa);
   cursor: pointer;
 }
 

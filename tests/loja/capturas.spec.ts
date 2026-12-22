@@ -69,10 +69,9 @@ test('capturas reais para a loja', async ({ page }) => {
   await gravarSave(page, carreira());
   await page.goto('./');
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByText('Manchete').waitFor();
+  await page.getByRole('region', { name: 'Manchete' }).waitFor();
 
   const telas: Record<string, string> = {};
-  await page.getByRole('link', { name: 'Elenco', exact: true }).click();
   await page.getByRole('button', { name: 'Melhor escalação' }).click();
   await page.waitForTimeout(400);
   telas.escalacao = await foto(page);
@@ -87,9 +86,6 @@ test('capturas reais para a loja', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Clube', exact: true }).click();
   await page.getByText('Sala de troféus').scrollIntoViewIfNeeded();
-  await page.evaluate(() => {
-    window.scrollBy(0, -120);
-  });
   await page.waitForTimeout(400);
   telas.trofeus = await foto(page);
 

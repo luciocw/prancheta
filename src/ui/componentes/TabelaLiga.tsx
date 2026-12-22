@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { LinhaDepuracao } from '../../engine/futebol/depuracao';
-import { Escudo } from './Escudo';
+import { Faixa } from './Faixa';
 import estilos from './TabelaLiga.module.css';
 
 type Props = {
@@ -68,14 +68,8 @@ export const TabelaLiga = ({ linhas, sobem, caem, destaque, compacta = false }: 
                 .join(' ')}
             >
               <td className={estilos.num}>{i + 1}</td>
-              <td className={estilos.time}>
-                <Escudo
-                  sigla={l.sigla}
-                  cores={l.cores}
-                  escudo={l.escudo}
-                  tamanho={compacta ? 16 : 22}
-                />
-                <span className={estilos.nome}>{l.nome}</span>
+              <td className={estilos.comFaixa}>
+                <Faixa time={l} tamanho="pequena" />
               </td>
               <td className={`${estilos.num} ${estilos.pontos}`}>{l.pontos}</td>
               <td className={estilos.num}>{l.jogos}</td>

@@ -81,7 +81,7 @@ export const SemClube = () => {
                         piramide={piramideDoClube(save.modo, clube)}
                         divisao={clube.divisao}
                       />{' '}
-                      · {t('escritorio.forca', { n: Math.round(forcaDoClube(save, clube)) })}
+                      · {t('mesa.forca', { n: Math.round(forcaDoClube(save, clube)) })}
                     </span>
                   </div>
                   <div className={comum.acoes}>

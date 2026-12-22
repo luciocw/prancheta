@@ -7,7 +7,7 @@ const comecarJogo = async (page: Page): Promise<void> => {
   await page.getByRole('button', { name: 'Curta' }).click();
   await page.getByRole('button', { name: 'Começar' }).click();
   await page.getByRole('button', { name: 'Assumir o cargo' }).click({ timeout: 10_000 });
-  await expect(page.getByText('Manchete')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Manchete' })).toBeVisible();
 };
 
 const jogarRodada = async (page: Page, mexerNoIntervalo = false): Promise<void> => {
@@ -35,7 +35,6 @@ test('joga uma temporada curta da Série D do sorteio ao fim, salva e continua',
   await comecarJogo(page);
   await expect(page.getByText('Série D').first()).toBeVisible();
 
-  await page.getByRole('link', { name: 'Elenco', exact: true }).click();
   await page.getByRole('button', { name: 'Melhor escalação' }).click();
   await page.getByRole('button', { name: 'Retranca' }).click();
   await expect(page.getByRole('button', { name: 'Retranca' })).toHaveAttribute(
@@ -47,6 +46,11 @@ test('joga uma temporada curta da Série D do sorteio ao fim, salva e continua',
   const manchete = page.getByRole('heading', { level: 2 }).first();
   const antes = await manchete.textContent();
   await jogarRodada(page, true);
+  // A rodada de liga termina com a classificação aberta por cima da mesa.
+  const classificacao = page.getByRole('region', { name: 'Tabela' });
+  await expect(classificacao.getByRole('heading', { name: 'Série D' })).toBeVisible();
+  await classificacao.getByRole('button', { name: 'Fechar janela' }).click();
+  await expect(classificacao).toBeHidden();
   await expect(manchete).not.toHaveText(antes ?? '');
   const depois = await manchete.textContent();
 
@@ -58,11 +62,11 @@ test('joga uma temporada curta da Série D do sorteio ao fim, salva e continua',
   // Liga e copa até o fim: a quantidade de datas depende de até onde o time vai na copa.
   const fim = page.getByRole('link', { name: 'Fim de temporada' });
   for (let r = 0; r < 40 && !(await fim.isVisible()); r++) {
-    await expect(page.getByText('Manchete')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Manchete' })).toBeVisible();
     if (await fim.isVisible()) break;
     // Jogador lesionado ou suspenso bloqueia o JOGAR: o técnico acerta o time.
     if (await page.getByRole('button', { name: 'JOGAR' }).isVisible()) {
-      await page.getByRole('link', { name: 'Elenco', exact: true }).click();
+      await page.getByRole('link', { name: 'Mesa', exact: true }).click();
       await page.getByRole('button', { name: 'Melhor escalação' }).click();
     }
     await jogarRodada(page);
@@ -74,7 +78,7 @@ test('joga uma temporada curta da Série D do sorteio ao fim, salva e continua',
   await page.getByRole('button', { name: 'Virar a página' }).click();
   await expect(page.getByText('Como ficou o país')).toBeVisible();
   await page.getByRole('button', { name: 'Começar a próxima temporada' }).click();
-  await expect(page.getByText('Temporada 2')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Meu clube' })).toContainText(/Temporada\s*2/);
   await page.getByRole('link', { name: 'Clube', exact: true }).click();
   await expect(page.getByText(/Temporada 1: .+º na Série/)).toBeVisible();
 });

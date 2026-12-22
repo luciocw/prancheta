@@ -1,0 +1,674 @@
+/* Paleta do doc 05; a "chapa" é a cor nova deste protótipo. */
+:root {
+  color-scheme: light;
+  --papel: #f2ead3;
+  --claro: #fbf6e6;
+  --tinta: #1b1b1f;
+  --suave: #5b574e;
+  --linha: #d8cdae;
+  --gramado: #1f6b3a;
+  --escuro: #144a28;
+  --vermelho: #b8321f;
+  --amarelo: #f2c230;
+  --chapa: #d3ccb9;
+  --luz: #fffdf5;
+  --sombra: #7d7767;
+  --titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --texto: 'IBM Plex Sans', Arial, sans-serif;
+  --numero: 'IBM Plex Mono', Menlo, monospace;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body,
+#raiz {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--chapa);
+  color: var(--tinta);
+  font: 15px/1.35 var(--texto);
+  overflow: hidden;
+}
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+button,
+select {
+  font: 700 17px/1 var(--titulo);
+  color: var(--tinta);
+  border-radius: 0;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #2a4fa8;
+  outline-offset: -3px;
+}
+.espera {
+  padding: 40px 16px;
+  text-align: center;
+}
+.num {
+  font-family: var(--numero);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botões em relevo */
+.botao {
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--chapa);
+  border: 2px solid;
+  border-color: var(--luz) var(--sombra) var(--sombra) var(--luz);
+  box-shadow: 0 0 0 1px var(--tinta);
+}
+.botao:active,
+.botao[aria-pressed='true'] {
+  border-color: var(--sombra) var(--luz) var(--luz) var(--sombra);
+  background: var(--claro);
+}
+.botao:disabled {
+  color: var(--sombra);
+  cursor: not-allowed;
+}
+.jogar {
+  width: 100%;
+  min-height: 54px;
+  font-size: 26px;
+  font-weight: 800;
+  background: var(--gramado);
+  color: var(--claro);
+  border-color: #5fa878 #0c2e18 #0c2e18 #5fa878;
+}
+.jogar:active {
+  background: var(--escuro);
+}
+.jogar:disabled {
+  background: var(--sombra);
+  color: var(--claro);
+  border-color: var(--sombra);
+}
+
+/* Faixa do time: o nome pintado nas cores do clube */
+.faixa {
+  display: block;
+  padding: 0 8px;
+  font: 700 18px/28px var(--titulo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--f);
+  color: var(--n);
+  border-inline: 5px solid var(--b);
+  text-align: left;
+}
+.faixa.dir {
+  text-align: right;
+}
+
+/* Escolha do time */
+.inicio {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--escuro);
+  color: var(--papel);
+}
+.inicio > div {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 32px;
+}
+.inicio h1 {
+  font: 800 clamp(40px, 11vw, 64px)/1 var(--titulo);
+}
+.inicio p {
+  margin: 6px 0 18px;
+  max-width: 56ch;
+}
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+.times button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  border: 1px solid #000;
+  background: var(--claro);
+}
+.times .faixa {
+  font-size: 20px;
+  line-height: 44px;
+}
+.times .num {
+  font-size: 16px;
+  line-height: 44px;
+}
+
+/* Mesa */
+.mesa {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--f);
+  color: var(--t);
+  border-bottom: 5px solid var(--b);
+}
+.topo h1 {
+  color: var(--n);
+  font: 800 28px/1.05 var(--titulo);
+}
+.topo .num {
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.menu {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 4px;
+}
+.menu .botao {
+  padding: 0 4px;
+}
+.corpo {
+  overflow-y: auto;
+}
+.painel {
+  padding: 4px 8px 8px;
+}
+.jogo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: center;
+}
+.jogo .faixa {
+  font-size: 21px;
+  line-height: 34px;
+}
+.jogo small,
+.rotulo {
+  font-size: 13px;
+  color: #45413a;
+}
+.jogo small {
+  grid-column: 1 / -1;
+}
+.tatica {
+  display: grid;
+  grid-template-columns: 88px repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.tatica .botao {
+  padding: 0 2px;
+}
+.tatica select {
+  padding: 0 6px;
+  font-family: var(--numero);
+  font-size: 16px;
+}
+.auto {
+  grid-column: 1 / -1;
+}
+.lado {
+  display: none;
+}
+.aviso {
+  padding: 6px 8px;
+  background: var(--vermelho);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+.elenco {
+  background: var(--claro);
+  border-block: 1px solid var(--tinta);
+}
+.cab,
+.jogador {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 26px 40px 28px 46px 22px;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  padding: 0 8px;
+  text-align: left;
+}
+.cab {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--chapa);
+  border-bottom: 1px solid var(--tinta);
+  font-size: 13px;
+  line-height: 24px;
+}
+.cab > :nth-child(n + 4),
+.jogador > :nth-child(n + 4) {
+  text-align: right;
+}
+.jogador {
+  min-height: 38px;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: var(--claro);
+  font: 400 15px/1.1 var(--texto);
+}
+.jogador > b {
+  font: 800 17px/1 var(--titulo);
+}
+.jogador > :nth-child(2) {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jogador .num {
+  font-size: 13px;
+}
+.jogador .forca {
+  font-size: 17px;
+  font-weight: 700;
+}
+.jogador.titular {
+  background: var(--f);
+  color: var(--t);
+  border-bottom-color: color-mix(in srgb, var(--f), var(--t) 28%);
+}
+.jogador[aria-pressed='true'] {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+.jogador.ausente:not([aria-pressed='true']) {
+  background: var(--vermelho);
+  color: #fff;
+}
+.divisa {
+  padding: 4px 8px;
+  background: var(--chapa);
+  border-bottom: 1px solid var(--tinta);
+  font: 700 16px/1.2 var(--titulo);
+}
+.pe {
+  padding: 6px 8px 8px;
+  border-top: 1px solid var(--luz);
+  box-shadow: 0 -1px 0 var(--sombra);
+}
+.pe p {
+  margin-bottom: 5px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Janela por cima da mesa */
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: rgb(20 20 20 / 0.55);
+}
+.janela {
+  color: var(--tinta);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 680px);
+  max-height: 100%;
+  background: var(--chapa);
+  border: 2px solid;
+  border-color: var(--luz) var(--sombra) var(--sombra) var(--luz);
+  box-shadow: 0 0 0 1px var(--tinta);
+}
+.janela header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  background: var(--gramado);
+  color: var(--claro);
+  padding-left: 12px;
+}
+.janela h2 {
+  font: 700 22px/1.1 var(--titulo);
+  padding: 11px 0;
+}
+.janela header .botao {
+  width: 44px;
+  margin: 2px;
+}
+.conteudo {
+  overflow-y: auto;
+  padding: 8px;
+}
+.conteudo > p {
+  margin-bottom: 8px;
+}
+.janela footer {
+  padding: 8px;
+}
+.abas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--claro);
+  table-layout: fixed;
+}
+.tabela th,
+.tabela td {
+  padding: 1px 2px;
+  text-align: right;
+  font-size: 13px;
+}
+.tabela th {
+  background: var(--chapa);
+  font-weight: 600;
+}
+.tabela th:nth-child(2),
+.tabela td:nth-child(2) {
+  text-align: left;
+}
+.tabela td {
+  border-bottom: 1px solid var(--linha);
+}
+.tabela td:first-child {
+  border-left: 5px solid transparent;
+}
+.tabela .sobe td:first-child {
+  border-left-color: var(--gramado);
+}
+.tabela .cai td:first-child {
+  border-left-color: var(--vermelho);
+}
+.tabela .eu td {
+  background: var(--amarelo);
+  font-weight: 700;
+}
+.tabela .faixa {
+  font-size: 16px;
+  line-height: 26px;
+}
+.ficha {
+  background: var(--claro);
+  border: 1px solid var(--sombra);
+}
+.ficha li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--linha);
+}
+.mercado li {
+  grid-template-columns: 18px minmax(0, 1fr) 32px 68px;
+}
+.mercado small {
+  display: block;
+  color: var(--suave);
+  font-size: 13px;
+}
+.mercado li > :nth-child(n + 3) {
+  text-align: right;
+}
+
+/* Intervalo */
+.trocas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+.trocas h3 {
+  margin: 0;
+  font: 700 16px/1.5 var(--titulo);
+}
+.trocas .jogador {
+  grid-template-columns: 14px minmax(0, 1fr) 24px;
+  min-height: 40px;
+  padding: 0 6px;
+  font-size: 14px;
+}
+.trocas .jogador > :nth-child(3) {
+  text-align: right;
+}
+.trocas .jogador:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+.posturas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.posturas .botao {
+  padding: 0 2px;
+}
+
+/* Rodada ao vivo */
+.rodada {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--escuro);
+  color: var(--papel);
+}
+.placar {
+  background: #0d3019;
+  border-bottom: 2px solid var(--amarelo);
+  padding: 6px 8px;
+}
+.tempo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, 44px);
+  gap: 4px;
+  align-items: center;
+}
+.tempo strong {
+  font: 700 32px/1 var(--numero);
+}
+.tempo small {
+  display: block;
+  font-size: 13px;
+}
+.tempo .botao {
+  padding: 0;
+}
+.meu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 2px 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+.meu .faixa {
+  font-size: clamp(20px, 5.4vw, 32px);
+  line-height: 46px;
+}
+.meu .gols {
+  font: 700 38px/46px var(--numero);
+  color: var(--amarelo);
+  white-space: nowrap;
+}
+.meu p {
+  grid-row: 2;
+  min-height: 36px;
+  font-size: 13px;
+  line-height: 18px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.meu p:first-of-type {
+  grid-column: 1;
+  text-align: right;
+}
+.meu p:last-of-type {
+  grid-column: 3;
+}
+.ultimo {
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--amarelo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.divisoes {
+  overflow-y: auto;
+  padding: 6px 8px 12px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.divisoes h2 {
+  font: 700 17px/1.4 var(--titulo);
+  color: var(--amarelo);
+}
+.minhaDivisao {
+  order: -1;
+}
+.linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px 24px minmax(0, 1fr);
+  align-items: stretch;
+  margin-bottom: 2px;
+}
+.linha > .num {
+  background: #0a0a0c;
+  color: var(--amarelo);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 28px;
+  text-align: center;
+}
+.linha > .autor {
+  display: none;
+}
+.linha.gol > .num {
+  animation: gol 0.5s step-end 5;
+}
+.linha.eu {
+  outline: 2px solid var(--amarelo);
+}
+@keyframes gol {
+  0% {
+    background: var(--amarelo);
+    color: #0a0a0c;
+  }
+  50% {
+    background: #0a0a0c;
+    color: var(--amarelo);
+  }
+}
+.rodada > footer {
+  padding: 8px;
+  background: #0d3019;
+}
+.rodada > footer p {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.rodada > footer .botao {
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .mesa .corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    overflow: hidden;
+  }
+  .corpo .elenco {
+    grid-column: 1;
+    grid-row: 1;
+    overflow-y: auto;
+    border-right: 1px solid var(--tinta);
+  }
+  .corpo .painel {
+    grid-column: 2;
+    grid-row: 1;
+    overflow-y: auto;
+  }
+  .lado {
+    display: block;
+    margin-top: 12px;
+  }
+  .jogador {
+    min-height: 32px;
+  }
+  .menu {
+    grid-template-columns: repeat(4, 150px);
+  }
+  .jogar {
+    display: block;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .divisoes {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    padding: 10px 16px;
+  }
+  .minhaDivisao {
+    order: 0;
+  }
+  .linha {
+    grid-template-columns: minmax(0, 1fr) 26px 26px minmax(0, 1fr) 150px;
+  }
+  .linha > .autor {
+    display: block;
+    padding-left: 8px;
+    font-size: 13px;
+    line-height: 28px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rodada > footer .botao {
+    display: block;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linha.gol > .num {
+    animation: none;
+    background: var(--amarelo);
+    color: #0a0a0c;
+  }
+}

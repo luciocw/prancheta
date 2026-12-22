@@ -1,0 +1,33 @@
+.faixa {
+  display: block;
+  min-width: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  border-inline: 5px solid var(--clube-borda);
+  background: var(--clube-fundo);
+  color: var(--clube-nome);
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.direita {
+  text-align: right;
+}
+
+.pequena {
+  font-size: 1rem;
+  line-height: 24px;
+}
+
+.media {
+  font-size: 1.125rem;
+  line-height: 28px;
+}
+
+.grande {
+  font-size: clamp(1.25rem, 5.4vw, 2rem);
+  line-height: 44px;
+}

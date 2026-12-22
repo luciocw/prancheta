@@ -12,30 +12,39 @@
   --amarelo-cartao: #f2c230;
   --madeira: #b07a45;
   --metal: #8c939b;
+  --chapa: #d3ccb9;
 
   /* Papéis semânticos (mudam no modo escuro) */
-  --fundo: var(--papel);
+  --fundo: var(--chapa);
   --cartao: var(--papel-claro);
   --texto: var(--tinta);
-  --texto-suave: var(--tinta-suave);
-  --divisoria: var(--linha);
+  --texto-suave: #4a463e;
+  --divisoria: #b3aa92;
   --marca: var(--gramado);
   --vitoria: var(--gramado);
   --empate: var(--tinta-suave);
   /* Variante escura do Vermelho caneta para texto e fundo de letra (contraste 4,5:1, doc 06). */
   --derrota: #b8321f;
-  --texto-alerta: #b8321f;
+  --texto-alerta: #9c2716;
   --texto-link: var(--azul-caneta);
-  --destaque: var(--papel-claro);
+  --destaque: var(--amarelo-cartao);
+  --texto-destaque: var(--tinta);
+  /* Relevo dos botões e janelas: luz em cima e à esquerda, sombra embaixo e à direita. */
+  --relevo-claro: #fffdf5;
+  --relevo-escuro: #7d7767;
+  --botao: var(--chapa);
+  --botao-apertado: var(--papel-claro);
+  --texto-apertado: var(--tinta);
+  --relevo-verde-claro: #5fa878;
+  --relevo-verde-escuro: #0c2e18;
 
   --fonte-titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --fonte-texto: 'IBM Plex Sans', system-ui, sans-serif;
   --fonte-numero: 'IBM Plex Mono', ui-monospace, monospace;
 
   --borda: 1.5px solid var(--tinta);
-  --sombra-impressa: 3px 3px 0 var(--tinta);
   --toque-minimo: 44px;
-  --raio: 6px;
+  --raio: 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,7 +57,13 @@
     --marca: #2f9a57;
     --texto-alerta: #ee7464;
     --texto-link: #8fa8e8;
-    --destaque: #2c3034;
+    --destaque: #4a3f16;
+    --texto-destaque: var(--papel-claro);
+    --botao: #33383d;
+    --botao-apertado: #0d0e0f;
+    --texto-apertado: var(--amarelo-cartao);
+    --relevo-claro: #6a7076;
+    --relevo-escuro: #050606;
   }
 }
 
@@ -61,5 +76,11 @@
   --marca: #2f9a57;
   --texto-alerta: #ee7464;
   --texto-link: #8fa8e8;
-  --destaque: #2c3034;
+  --destaque: #4a3f16;
+  --texto-destaque: var(--papel-claro);
+  --botao: #33383d;
+  --botao-apertado: #0d0e0f;
+  --texto-apertado: var(--amarelo-cartao);
+  --relevo-claro: #6a7076;
+  --relevo-escuro: #050606;
 }

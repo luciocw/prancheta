@@ -6,22 +6,23 @@
   width: 100%;
   min-height: 52px;
   padding: 10px 20px;
-  border: var(--borda);
+  border: 2px solid;
+  border-color: var(--relevo-verde-claro) var(--relevo-verde-escuro) var(--relevo-verde-escuro)
+    var(--relevo-verde-claro);
   border-radius: var(--raio);
   background: var(--gramado);
   color: var(--papel);
   font-family: var(--fonte-titulo);
   font-weight: 800;
-  font-size: 1.375rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 1.5rem;
   text-decoration: none;
-  box-shadow: var(--sombra-impressa);
+  box-shadow: 0 0 0 1px var(--tinta);
   cursor: pointer;
 }
 
 .principal:disabled {
-  opacity: 0.55;
+  border-color: var(--relevo-escuro);
+  background: var(--relevo-escuro);
   cursor: not-allowed;
 }
 
@@ -31,22 +32,24 @@
   justify-content: center;
   min-height: var(--toque-minimo);
   padding: 6px 14px;
-  border: var(--borda);
+  border: 2px solid;
+  border-color: var(--relevo-claro) var(--relevo-escuro) var(--relevo-escuro) var(--relevo-claro);
   border-radius: var(--raio);
-  background: var(--cartao);
+  background: var(--botao);
+  box-shadow: 0 0 0 1px var(--tinta);
   color: var(--texto);
   font-family: var(--fonte-titulo);
   font-weight: 600;
   font-size: 1rem;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
 
 .secundario[aria-pressed='true'],
 .secundario[aria-selected='true'] {
-  background: var(--texto);
-  color: var(--fundo);
+  border-color: var(--relevo-escuro) var(--relevo-claro) var(--relevo-claro) var(--relevo-escuro);
+  background: var(--botao-apertado);
+  color: var(--texto-apertado);
 }
 
 .secundario:disabled {
@@ -55,10 +58,9 @@
 }
 
 .cartao {
-  border: var(--borda);
+  border: 1px solid var(--relevo-escuro);
   border-radius: var(--raio);
   background: var(--cartao);
-  box-shadow: var(--sombra-impressa);
   padding: 12px;
 }
 
@@ -67,8 +69,6 @@
   font-family: var(--fonte-titulo);
   font-weight: 600;
   font-size: 0.875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--texto-suave);
 }
 
@@ -93,6 +93,10 @@
   padding-bottom: 4px;
 }
 
+.abas > * {
+  flex: none;
+}
+
 .voltar {
   display: inline-flex;
   align-items: center;
@@ -110,7 +114,6 @@
   font-family: var(--fonte-titulo);
   font-weight: 800;
   font-size: 1.75rem;
-  text-transform: uppercase;
   line-height: 1.05;
 }
 

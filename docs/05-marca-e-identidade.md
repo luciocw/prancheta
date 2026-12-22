@@ -2,7 +2,7 @@
 
 ## 1. Conceito
 
-A prancheta do técnico: madeira, clipe de metal, papel já meio amarelado e canetão. Tudo no jogo parece ter sido **anotado à mão por um técnico e impresso num jornal esportivo dos anos 90**. Não é pixel art nem imitação de Windows 98; o retrô vem do papel, da tinta e da tipografia de placar.
+A prancheta do técnico: madeira, clipe de metal, papel já meio amarelado e canetão. Tudo no jogo parece ter sido **anotado à mão por um técnico e impresso num jornal esportivo dos anos 90**. Não é pixel art. O retrô vem do papel, da tinta, da tipografia de placar e, desde dezembro de 2026, do jeito dos programas dos anos 90: cantos retos, linhas compactas e botões em relevo, sem copiar tela, nome ou marca de nenhum programa.
 
 O símbolo universal da prancheta, **X e O ligados por uma seta**, serve para os dois esportes. É o fio condutor de toda a identidade.
 
@@ -52,7 +52,8 @@ As peças estão em `brand/`, geradas por `tools/marca/gerar_marca.py` com o tex
 
 | Nome | Hex | Uso |
 |---|---|---|
-| Papel | `#F2EAD3` | Fundo principal |
+| Chapa | `#D3CCB9` | Fundo das telas e botões |
+| Papel | `#F2EAD3` | Texto sobre Gramado, peças de marca |
 | Papel claro | `#FBF6E6` | Cartões e folhas |
 | Tinta | `#1B1B1F` | Texto, traços |
 | Tinta suave | `#5B574E` | Texto secundário |
@@ -69,7 +70,7 @@ Vitória usa Gramado, empate usa Tinta suave, derrota usa Vermelho caneta. Nunca
 
 ### Modo escuro ("vestiário à noite")
 
-Fundo `#16181A`, cartões `#202326`, texto `#EDE6D0`, Gramado `#2F9A57`. Papel vira detalhe, não fundo.
+Fundo `#16181A`, cartões `#202326`, botões `#33383D`, texto `#EDE6D0`, Gramado `#2F9A57`. Botão escolhido fica preto com letra em Amarelo cartão. Papel vira detalhe, não fundo.
 
 ### Paleta dos uniformes
 
@@ -109,18 +110,23 @@ Como não há escudos reais, cada time ganha um **escudo gerado** a partir de tr
 
 O editor de times deixa trocar nome, sigla, cidade, cores, formato e padrão. O jogador pode exportar e importar pacotes de edição em arquivo.
 
+### Faixa do clube
+
+O nome do time aparece numa **faixa pintada nas cores dele**: fundo na cor 1, letra e pontas na cor 2. É a forma principal de mostrar um time no futebol (rodada, tabelas, copas, próximo adversário). O topo e os titulares da mesa seguem a mesma regra. Quando as duas cores não dão leitura, a letra vira preto ou branco: o nome, que é grande, pede contraste 3:1; texto pequeno pede 4,5:1. Um teste confere as 256 combinações da paleta.
+
+O escudo fica no topo do jogo, no sorteio, no editor e no troféu. O gridiron continua com capacetes.
+
 ## 7. Ícones e ilustração
 
 - Ícones de traço com espessura constante e pontas arredondadas, como desenhados a canetão. Conjunto base: Lucide, ajustado.
 - Pequenos rabiscos decorativos (setas, círculos em volta de números, sublinhados tortos) para destacar informação, usados com parcimônia.
 - Textura de papel muito sutil no fundo (ruído a 3% de opacidade). Sem sombras realistas, sem gradientes, sem vidro fosco.
-- Cartões têm borda de 1,5 px em Tinta e sombra sólida deslocada de 3 px (estilo impresso), não sombra borrada.
+- Cantos retos. Botões e janelas têm relevo de 2 px (luz em cima e à esquerda, sombra embaixo e à direita) e contorno em Tinta; apertado, o relevo inverte. Cartões têm só borda fina, sem sombra.
 
 ## 8. Movimento
 
-- Gol: o placar pisca em Amarelo cartão e o número "vira" como placar de ripas (180 ms).
-- Mudanças na tabela ao vivo: as linhas trocam de lugar deslizando (250 ms).
-- Navegação: troca de folha, deslizando de lado (200 ms).
+- Gol: o placar pisca em Amarelo cartão, sem transição, cinco vezes.
+- Janelas abrem e fecham na hora, sem animação.
 - Respeitar a preferência do sistema por menos movimento.
 
 ## 9. Som

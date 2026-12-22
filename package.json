@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "npm run dados && tsc && vite build",
     "preview": "vite preview",
+    "prototipo": "esbuild prototipos/mesa/main.tsx --bundle --jsx=automatic --target=es2022 --define:process.env.NODE_ENV='\"production\"' --outfile=prototipos/mesa/dist/mesa.js && cp prototipos/mesa/index.html prototipos/mesa/mesa.css prototipos/mesa/dist/",
     "dados": "tsx scripts/dados.ts",
     "icones": "node scripts/icones.mjs",
     "lint": "eslint .",

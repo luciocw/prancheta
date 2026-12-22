@@ -55,7 +55,7 @@ export const Ficha = () => {
     definir(r.save);
     setMensagem(ok);
     setConfirmar(null);
-    if (sair) void navegar('/jogo/elenco');
+    if (sair) void navegar('/jogo');
   };
 
   return (

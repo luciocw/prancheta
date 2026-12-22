@@ -35,7 +35,7 @@ test('técnico demitido aceita um convite e segue o jogo', async ({ page }) => {
   await expect(page.getByText('Sem clube', { exact: true })).toBeVisible();
   await expect(page.getByText(/Demitido do .+ pelos resultados/)).toBeVisible();
   await page.getByRole('button', { name: 'Aceitar' }).first().click();
-  await expect(page.getByText('Manchete')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Manchete' })).toBeVisible();
   await page.getByRole('link', { name: 'Clube', exact: true }).click();
   await expect(page.getByText(/demitido do .+ pelos resultados/)).toBeVisible();
   await expect(page.getByText(/assumiu o /)).toBeVisible();
@@ -45,7 +45,7 @@ test('técnico demitido aceita um convite e segue o jogo', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Segundo tempo' }).click();
   await page.getByRole('button', { name: 'Pular' }).click();
   await page.getByRole('button', { name: 'Concluir rodada' }).click();
-  await expect(page.getByText('Manchete')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Manchete' })).toBeVisible();
 });
 
 test('dois técnicos jogam uma rodada passando o aparelho', async ({ page }) => {
