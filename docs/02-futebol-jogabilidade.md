@@ -215,6 +215,35 @@ Jogos de outros países (que o jogador não está vendo) usam um modelo resumido
 - **Janelas**: não existem. O mercado fica aberto a temporada toda, como no original.
 - **Renovação**: contrato de 1 a 4 temporadas. No fim do contrato o jogador pede aumento; sem acordo, sai de graça.
 
+### Leilão entre rodadas
+
+Decisão do dono do projeto em 22/12/2026, depois do protótipo em `prototipos/leilao/`. **Ainda não está no jogo**: entra na Fase 10 (doc 08). Os números são os do protótipo, valores iniciais até a calibragem.
+
+- Depois de cada data jogada aparecem **2 jogadores sem clube**, um por vez, na faixa de Força da divisão do técnico, com 20 a 33 anos.
+- O lance é de **salário semanal**. Começa em 70% do salário pedido pela Força e sobe no mínimo 5%. Três batidas do martelo sem lance novo encerram: leva o maior salário.
+- Disputam os clubes da mesma divisão. Cada clube da IA tem 50% de chance de se interessar por um jogador que melhora o time titular, e vai até 0,84 a 1,45 vez o salário pedido (mais quanto maior o ganho), sem passar de 72% da receita semanal em folha, das luvas que o caixa paga e de 26 jogadores no elenco.
+- Quem leva paga **luvas de 4 semanas do salário** na hora. O contrato vai até o fim da temporada.
+- O clube da IA que arremata dispensa o mais fraco da posição, com a multa normal, se ficar com mais de 20 jogadores. O técnico humano escolhe se dispensa, e só dá lance com vaga no elenco e caixa para as luvas.
+- **A revenda não rende dinheiro**: a venda de um jogador vindo de leilão não entra no caixa. Sem a trava, 4 semanas de salário virariam 54 na venda ao exterior.
+
+Medido no protótipo (`medir.ts`, Série D, uma temporada, 14 carreiras por linha):
+
+| Conduta | Caixa (início → fim) | Folha semanal | Força do time | Posição | Datas no vermelho | Compras |
+|---|---|---|---|---|---|---|
+| Sem leilão | 241k → 46k | 44k | 46,1 | 4,4 | 1,7 | 0 |
+| Com leilão, só assiste | 241k → 54k | 44k | 46,0 | 5,5 | 2,3 | 0 |
+| Compra até o salário normal e dispensa um | 241k → 4k | 48k | 46,9 | 5,4 | 4,5 | 3,4 |
+| Paga até 50% a mais, sem dispensar | 241k → −130k | 69k | 48,1 | 3,1 | 14,1 | 9,0 |
+
+O preço médio ficou entre 1,01 e 1,05 vez o salário pedido, e os rivais terminaram cerca de 1 ponto de Força mais fortes.
+
+**Pontos abertos, a fechar na Fase 10:**
+
+1. **Preço ao lado do mercado.** Comprar na lista custa cerca de 90 semanas de salário; no leilão, 4. Medir se a lista perde a função e, se perder, subir as luvas ou diminuir os jogadores por rodada.
+2. **Força a longo prazo.** Cerca de 50 vendas por temporada numa divisão podem inflar a Força. Só foi medida a Série D, por uma temporada, e só a divisão do técnico teve leilão.
+3. **Renovação.** Definir se a trava da revenda continua depois que o jogador renova. No protótipo ela vale para sempre.
+4. **Ritmo (pilar 1).** No protótipo a janela abre sozinha e custa um toque a mais por rodada para quem não quer comprar. Alternativa: um aviso na mesa abre o leilão, e o JOGAR passa direto. Decisão do dono do projeto.
+
 ## 6. Finanças
 
 Moeda fictícia **$**, exibida em mil (k) e milhão (M).
@@ -532,7 +561,8 @@ Regras para os casos que geram dúvida:
 | Humanos em divisões diferentes | Todos os jogos correm no mesmo relógio; a tela tem uma aba por divisão com humano, e o jogo troca de aba sozinho quando sai gol no jogo de um deles |
 | Copa no meio de semana | Só passam pela escalação os técnicos que ainda estão na copa |
 | Pausa durante a rodada | Qualquer técnico pode pedir; só ele mexe no time, os outros esperam |
-| Mercado | Propostas entre humanos são resolvidas na vez de quem recebe; leilão não existe |
+| Mercado | Propostas entre humanos são resolvidas na vez de quem recebe |
+| Leilão (Fase 10) | Proposta: cada técnico tem o próprio leilão, no começo da vez dele e antes da escalação, com jogadores diferentes. Humanos não disputam o mesmo jogador |
 | Um humano é demitido | Recebe as ofertas de clubes na própria vez; se recusar todas, fica uma rodada sem time e escolhe de novo |
 | Um humano desiste | O time passa para um técnico da IA; o save continua |
 | Modo Clássico e gridiron | Mesmas regras. No gridiron, a passagem acontece também antes do draft, na ordem das escolhas |

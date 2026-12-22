@@ -115,6 +115,18 @@ Branch: `chore/revisao-geral`
 
 **Feito (branch `chore/revisao-geral`):** 100 temporadas de cada modo sem deriva de Força (números no doc 02, seção 6, e no doc 04, seção 6; `npm run longo`, cerca de 10 minutos). A revisão de código achou e corrigiu: técnico demitido no gridiron recebia convite da Liga Nacional (agora só do mesmo degrau ou abaixo, nunca do clube que o demitiu, com teste); Espaço num botão do intervalo disparava o atalho em vez do botão; uma aba antiga aberta podia travar a atualização do banco; uma classe de estilo inexistente na rodada. Lista de melhorias em `docs/10-melhorias.md`. Falta a consulta manual de marcas e o dono do projeto jogar uma temporada de cada modo no celular e no Mac.
 
+## Fase 10 · Leilão entre rodadas
+
+Branch: `feat/leilao-entre-rodadas`
+
+- Regra do doc 02, seção 5, em `src/engine/futebol/economia/`, a partir de `prototipos/leilao/leilao.ts`.
+- Janela do doc 06, com os textos em `src/i18n`.
+- Save: leilões já feitos e jogadores vindos de leilão, com migração e teste.
+- Vários técnicos no mesmo aparelho (doc 02, seção 8) e Modo Clássico.
+- Calibragem de 20 temporadas com e sem leilão, em todas as divisões, fechando os pontos abertos do doc 02.
+
+**Pronto quando**: as metas de economia do doc 02, seção 6, continuam passando com o leilão ligado, a lista de transferências segue sendo usada, um save antigo abre normalmente e dá para jogar uma temporada com leilões no celular.
+
 ## Lacunas do plano: situação em 10/12/2026
 
 | Lacuna | Situação |

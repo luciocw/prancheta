@@ -1,6 +1,6 @@
 # Protótipo: leilão entre rodadas
 
-O jogo inteiro de `src/`, sem nenhuma mudança, com uma janela de leilão por cima da mesa depois de cada rodada. Não faz parte do jogo publicado, e o save fica separado dele. O doc 02 (seção de vários técnicos) diz que leilão não existe: este protótipo serve para decidir se isso muda.
+O jogo inteiro de `src/`, sem nenhuma mudança, com uma janela de leilão por cima da mesa depois de cada rodada. Não faz parte do jogo publicado, e o save fica separado dele. O dono do projeto aprovou a ideia em 22/12/2026: a regra está no doc 02, seção 5, e entra no jogo na Fase 10 (doc 08).
 
 ## Como rodar
 
@@ -39,7 +39,7 @@ Série D, uma temporada, 14 carreiras por linha, os mesmos sorteios de partida. 
 - Os rivais ficam cerca de 1 ponto de Força mais fortes, com o caixa saudável. Quem ignora o leilão perde terreno.
 - Com 14 carreiras, diferença de 1 posição na tabela pode ser acaso.
 
-## O que falta se a regra entrar no plano
+## O que falta para entrar no jogo
 
 - Rodar a calibragem completa (20 temporadas), porque os elencos da IA mudam mais durante o ano. Aqui só foi medida a Série D, por uma temporada.
 - Decidir o preço ao lado do mercado normal, que custa 90 semanas de salário: o leilão é muito mais barato para entrar.
