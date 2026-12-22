@@ -12,6 +12,7 @@ import { pularDatasSemHumanos, simularDataInteira } from '../../../engine/futebo
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
+import { RespiroDoRodape, Rodape } from '../../componentes/Rodape';
 import { useSave } from '../../jogo/contexto';
 import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import estilos from './SemClube.module.css';
@@ -112,19 +113,22 @@ export const SemClube = () => {
         )}
       </section>
 
-      {save.situacao === 'fimDeTemporada' ? (
-        <Link to="/fim" className={comum.principal}>
-          {t('layout.fimDeTemporada')}
-        </Link>
-      ) : (
-        <button type="button" className={comum.principal} onClick={esperar}>
-          {t('semClube.esperar')}
-        </button>
-      )}
       <p className={comum.suave}>{t('semClube.explica')}</p>
       <Link to="/" className={comum.voltar}>
         {t('clube.sair')}
       </Link>
+      <RespiroDoRodape />
+      <Rodape>
+        {save.situacao === 'fimDeTemporada' ? (
+          <Link to="/fim" className={comum.principal}>
+            {t('layout.fimDeTemporada')}
+          </Link>
+        ) : (
+          <button type="button" className={comum.principal} onClick={esperar}>
+            {t('semClube.esperar')}
+          </button>
+        )}
+      </Rodape>
     </main>
   );
 };

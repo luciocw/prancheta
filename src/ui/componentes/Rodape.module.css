@@ -1,0 +1,30 @@
+/* Rodapé fixo com o botão de avançar: sempre no mesmo lugar, nunca abaixo da dobra. */
+.rodape {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  background: var(--fundo);
+  border-top: 1px solid var(--divisoria);
+}
+
+.rodape > * {
+  width: min(100%, 480px);
+}
+
+.escuro {
+  background: var(--gramado-escuro);
+  border-top-color: var(--gramado);
+}
+
+/* Espaço no fim da página para o conteúdo não ficar escondido atrás do rodapé. */
+.respiro {
+  height: calc(env(safe-area-inset-bottom) + 96px);
+  flex: none;
+}

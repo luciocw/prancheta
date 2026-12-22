@@ -19,7 +19,8 @@ const jogarRodada = async (page: Page, mexerNoIntervalo = false): Promise<void> 
     await painel.getByRole('button', { name: 'Ofensiva' }).click();
     const restam = painel.getByText(/restam \d de 5/);
     const antes = Number((await restam.textContent())?.match(/restam (\d)/)?.[1]);
-    await painel.getByRole('list', { name: 'Em campo' }).getByRole('button').nth(10).click();
+    // O último da lista, e não o 11º: pode ter havido expulsão no primeiro tempo.
+    await painel.getByRole('list', { name: 'Em campo' }).getByRole('button').last().click();
     await painel.getByRole('list', { name: 'Reservas' }).getByRole('button').first().click();
     await expect(restam).toContainText(`restam ${String(antes - 1)} de 5`);
   }
@@ -73,10 +74,10 @@ test('joga uma temporada curta da Série D do sorteio ao fim, salva e continua',
   }
   await page.getByRole('link', { name: 'Fim de temporada' }).click();
   await expect(page.getByText('Fim da temporada 1')).toBeVisible();
-  await page.getByRole('button', { name: 'Virar a página' }).click();
-  await expect(page.getByText(/^Reputação \d+ → \d+/)).toBeVisible();
-  await page.getByRole('button', { name: 'Virar a página' }).click();
+  await page.getByRole('button', { name: 'Próximo' }).click();
   await expect(page.getByText('Como ficou o país')).toBeVisible();
+  await page.getByRole('button', { name: 'Próximo' }).click();
+  await expect(page.getByText(/^Reputação \d+ → \d+/)).toBeVisible();
   await page.getByRole('button', { name: 'Começar a próxima temporada' }).click();
   await expect(page.getByRole('region', { name: 'Meu clube' })).toContainText(/Temporada\s*2/);
   await page.getByRole('link', { name: 'Clube', exact: true }).click();

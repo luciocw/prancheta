@@ -102,7 +102,11 @@ Subtelas em lista:
 
 ### Fim de temporada
 
-Sequência de folhas que se passam com um toque, como virar página (ver `02-futebol-jogabilidade.md`, seção 9). Título conquistado ganha tela própria com manchete de jornal e chuva de papel picado.
+Sequência de folhas que se passam com um toque, como virar página (ver `02-futebol-jogabilidade.md`, seção 9). Título conquistado ganha tela própria com manchete de jornal e chuva de papel picado. Um passo por tela, com o botão fixo no rodapé: no futebol, resumo do seu time → como ficou o país → carreira (com "1 de 3"); no gridiron, resumo → campeões → entressafra (com os nomes de quem chegou e saiu) → convites, quando há.
+
+**Regra do botão no rodapé** (vinda do primeiro redesenho, PR 16): o botão de avançar mora sempre no rodapé e nunca fica abaixo da dobra no celular. Vale para a rodada, o intervalo, o fim de temporada, o novo jogo e a tela sem clube, nos dois esportes. O teste `tests/e2e/sem-rolar.spec.ts` confere.
+
+**Rodada do gridiron**: relógio, placar e faixa de campo ficam fixos no alto; lances e outros jogos rolam embaixo; velocidades e "Concluir semana" no rodapé; o intervalo abre numa janela. Titular lesionado aparece como recado no quadro geral.
 
 ### Editor de times
 

@@ -3,15 +3,28 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 72px);
+  padding: 0 12px;
   background: var(--gramado-escuro);
   color: var(--papel);
+}
+
+/* Meu jogo fica fixo no alto enquanto os lances e os outros jogos rolam. */
+.fixo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  margin: 0 -12px;
+  padding: calc(env(safe-area-inset-top) + 10px) 12px 12px;
+  border-bottom: 1px solid var(--gramado);
+  background: var(--gramado-escuro);
 }
 
 .topo {
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-areas: 'relogio competicao' 'velocidades velocidades';
+  grid-template-areas: 'relogio competicao';
   align-items: center;
   gap: 6px 12px;
 }
@@ -34,13 +47,13 @@
 }
 
 .velocidades {
-  grid-area: velocidades;
   display: flex;
   gap: 6px;
 }
 
 .velocidades button {
   flex: 1;
+  min-height: 48px;
   border: 1.5px solid var(--papel);
   border-radius: var(--raio);
   background: transparent;
@@ -68,7 +81,7 @@
 
 .placar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
 }
@@ -301,6 +314,16 @@
 .colunas {
   display: grid;
   gap: 10px;
+}
+
+@media (max-width: 359px) {
+  .timeDoPlacar {
+    font-size: 0.8125rem;
+  }
+
+  .numeros {
+    font-size: 2.25rem;
+  }
 }
 
 @media (min-width: 720px) {

@@ -258,7 +258,9 @@
     "concluir": "Concluir rodada",
     "bilheteria": "Público {{publico}} · Renda {{renda}}",
     "proximoTecnico": "Próximo técnico",
-    "vezDe": "vez de {{nome}}"
+    "vezDe": "vez de {{nome}}",
+    "meuJogo": "Seu jogo",
+    "lances": "Lances do seu jogo"
   },
   "mercado": {
     "disponiveis": "Disponíveis",
@@ -363,11 +365,12 @@
     "campeao": "Campeão: {{nome}}",
     "sobem": "Sobem: {{nomes}}",
     "caem": "Caem: {{nomes}}",
-    "virarPagina": "Virar a página",
+    "virarPagina": "Próximo",
     "proximaTemporada": "Começar a próxima temporada",
     "carreira": "Carreira",
     "reputacao": "Reputação {{antes}} → {{depois}}",
-    "explicaConvites": "Convites de outros clubes chegam no começo da próxima temporada, na aba Clube."
+    "explicaConvites": "Convites de outros clubes chegam no começo da próxima temporada, na aba Clube.",
+    "passo": "{{n}} de {{total}}"
   },
   "motivo": {
     "semCaixa": "Falta dinheiro no caixa.",
@@ -681,7 +684,9 @@
         "aereo": "forte contra o passe",
         "terrestre": "forte contra a corrida",
         "equilibrado": "equilibrada"
-      }
+      },
+      "lesao_one": "{{nome}} ({{posicao}}) está fora por {{count}} semana.",
+      "lesao_other": "{{nome}} ({{posicao}}) está fora por {{count}} semanas."
     },
     "elenco": {
       "titulares": "Titulares",
@@ -805,7 +810,14 @@
       "semNada": "Sem convites e sem clube. A carreira acabou aqui.",
       "voltar": "Voltar à abertura",
       "entressafra": "Entressafra",
-      "saldo": "Saldo da temporada {{valor}}"
+      "saldo": "Saldo da temporada {{valor}}",
+      "campeao": "{{time}} campeão!",
+      "semRelatorio": "Nada mudou no elenco.",
+      "calouros": "Calouros: {{n}}",
+      "importados": "Importados: {{n}}",
+      "saidas": "Saíram: {{n}}",
+      "comecar": "Ir para a nova temporada",
+      "escolha": "Escolha um dos convites acima."
     },
     "abertura": {
       "continuar": "Continuar · futebol americano"
