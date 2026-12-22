@@ -29,6 +29,7 @@ CLAUDE.md      instruções para quem (ou o que) for programar
 docs/          o plano do jogo, em 9 documentos
 data/          times dos dois modos, em CSV, e listas de nomes
 brand/         logo e peças gráficas
+prototipos/    ideias jogáveis fora do jogo publicado (mesa única, leilão entre rodadas)
 tools/         protótipo em Python que simula e calibra os motores de partida
 src/           o jogo (TypeScript + React)
   engine/        motor puro, sem interface: partida, liga, finanças, carreira

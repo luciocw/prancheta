@@ -1,0 +1,144 @@
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.ficha h3 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.ficha p {
+  margin: 4px 0 0;
+}
+
+.forca {
+  display: grid;
+  justify-items: center;
+  padding: 6px 14px;
+  background: var(--tinta);
+  color: var(--amarelo-cartao);
+}
+
+.forca span {
+  font-size: 0.8125rem;
+}
+
+.forca strong {
+  font-family: var(--fonte-numero);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.serve {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.pregao {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 168px;
+  padding: 10px;
+  border: 2px solid;
+  border-color: var(--relevo-escuro) var(--relevo-claro) var(--relevo-claro) var(--relevo-escuro);
+  background: var(--cartao);
+}
+
+.chamada {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.4rem;
+}
+
+.maior,
+.lances li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.maior strong {
+  font-size: 1.5rem;
+}
+
+.martelo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.martelo li {
+  padding: 4px 2px;
+  border: 1px solid var(--divisoria);
+  color: var(--texto-suave);
+}
+
+.martelo li[data-feito='true'] {
+  background: var(--amarelo-cartao);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.lances {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contas {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.contas th,
+.contas td {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--divisoria);
+  text-align: right;
+}
+
+.contas th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+
+.contas thead th,
+.contas thead th:first-child {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+}
+
+.contas td {
+  font-family: var(--fonte-numero);
+}
+
+.regra {
+  font-size: 0.875rem;
+}
+
+.botoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.botoes > :first-child,
+.larga {
+  grid-column: 1 / -1;
+}
