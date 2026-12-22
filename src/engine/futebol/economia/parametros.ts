@@ -52,6 +52,21 @@ export const ECONOMIA = {
   estrangeirosPorDivisao: 4,
   listaMinima: 30,
   listaMaxima: 60,
+  /** Leilão entre rodadas (doc 02, seção 5). */
+  leilao: {
+    jogadores: 2,
+    /** Primeiro lance, sobre o salário pedido pela Força. */
+    abertura: 0.85,
+    passo: 1.05,
+    batidas: 3,
+    /** Chance de um rival se interessar por quem melhora o time dele. */
+    interesse: 0.8,
+    /** O mesmo teto do mercado: com 72% da receita em folha, os clubes quebravam. */
+    tetoFolhaIA: 0.65,
+    luvasSemanas: 4,
+    /** Semanas de folha que a IA guarda em caixa antes de pagar luvas. */
+    reservaSemanasIA: 12,
+  },
 } as const;
 
 /** Valores de uma divisão: os da divisão brasileira de referência vezes a riqueza (doc 03, seção 1). */

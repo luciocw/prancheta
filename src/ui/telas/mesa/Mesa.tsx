@@ -12,6 +12,7 @@ import {
   tabelaDaLiga,
   ultimosResultados,
 } from '../../../engine/futebol/jogo/consultas';
+import { restamNoLeilao } from '../../../engine/futebol/economia/leilao';
 import { escalacaoValida } from '../../../engine/futebol/jogo/rodada';
 import {
   disponivel,
@@ -54,6 +55,7 @@ export const Mesa = () => {
   const meu = useMeuJogo();
   const { save, clube, tecnico, liga } = meu;
   const recados = useRecados(meu);
+  const noLeilao = restamNoLeilao(save, tecnico.id);
   const elenco = elencoDe(save, clube);
   const folha = elenco.reduce((soma, j) => soma + j.salario, 0);
 
@@ -65,6 +67,13 @@ export const Mesa = () => {
             {manchete(meu, (pro, contra) => t('mesa.placar', { pro, contra }))}
           </h2>
         </section>
+        {noLeilao > 0 && (
+          <Link to="/jogo/leilao" className={`${estilos.recado} ${estilos.leilao}`}>
+            <span aria-hidden="true">$</span>
+            <span>{t('leilao.aviso', { count: noLeilao })}</span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
         {recados.length > 0 && (
           <ul className={estilos.recados} aria-label={t('mesa.recados')}>
             {recados.slice(0, 3).map((r) => (

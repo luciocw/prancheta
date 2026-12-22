@@ -28,6 +28,7 @@ import {
 } from '../copas/copas';
 import { ID_INTERCONTINENTAL } from '../mundo/competicoes';
 import { simularRapida } from '../rapida';
+import { encerrarLeiloes } from '../economia/leilao';
 import { depoisDaSemana } from '../economia/mercado';
 import { somarLancamentos } from '../economia/financas';
 import { elencoDe, jogosDaData } from './consultas';
@@ -341,7 +342,9 @@ const concluirData = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): Sav
   const clubes: Record<string, ClubeFutebol> = {};
   for (const [id, c] of Object.entries(jogado.clubes))
     clubes[id] = { ...c, moral: moralDoClube(jogado, c) };
-  const comCarreira = carreiraDepoisDaData({ ...jogado, clubes }, pontos, save);
+  // O leilão que o técnico não abriu se resolve depois dos jogos: as partidas usaram os elencos de antes.
+  const comLeilao = encerrarLeiloes({ ...jogado, clubes });
+  const comCarreira = carreiraDepoisDaData(comLeilao, pontos, save);
   const depois = depoisDaSemana({
     ...comCarreira,
     dataAtual,

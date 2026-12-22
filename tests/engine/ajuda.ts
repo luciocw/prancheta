@@ -3,9 +3,18 @@ import type { SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
 const sem = (o: object, chaves: string[]): Record<string, unknown> =>
   Object.fromEntries(Object.entries(o).filter(([k]) => !chaves.includes(k)));
 
+/** Um save atual escrito no formato da versão 4 (Fase 5): sem leilão. */
+export const comoV4 = (s: SaveFutebol): Record<string, unknown> => ({
+  ...sem(s, ['leiloes']),
+  versao: 4,
+  jogadores: Object.fromEntries(
+    Object.entries(s.jogadores).map(([id, j]) => [id, sem(j, ['deLeilao'])]),
+  ),
+});
+
 /** Um save atual escrito no formato da versão 3 (Fase 4), para testar as migrações. */
 export const comoV3 = (s: SaveFutebol): Record<string, unknown> => ({
-  ...sem(s, ['copas']),
+  ...sem(comoV4(s), ['copas']),
   versao: 3,
   competicoes: Object.fromEntries(
     Object.entries(s.competicoes).map(([id, l]) => [

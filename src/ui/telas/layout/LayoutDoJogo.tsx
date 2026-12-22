@@ -37,8 +37,10 @@ export const LayoutDoJogo = () => {
   const data = save.calendario[save.dataAtual] ?? save.calendario.at(-1);
   const navegar = useNavigate();
   const destinoDoJogar = proximoNaFila(save) === null ? '/rodada' : '/passe';
+  // O leilão é uma janela modal: enquanto está aberta, os atalhos do jogo esperam.
+  const noLeilao = local.pathname === '/jogo/leilao';
   useTeclado(
-    !fimDeTemporada && pronta
+    !fimDeTemporada && pronta && !noLeilao
       ? () => {
           void navegar(destinoDoJogar);
         }
@@ -54,7 +56,7 @@ export const LayoutDoJogo = () => {
   const fecharJanela = (): void => {
     if (local.pathname !== '/jogo') void navegar('/jogo');
   };
-  useAtalhos({
+  const atalhos = {
     ...Object.fromEntries(ABAS.map((a) => [a.tecla, ir(a.para)])),
     j: jogar === null ? null : ir(jogar),
     o: ir('/opcoes'),
@@ -67,7 +69,8 @@ export const LayoutDoJogo = () => {
       if (ajuda) setAjuda(false);
       else fecharJanela();
     },
-  });
+  };
+  useAtalhos(noLeilao ? {} : atalhos);
   const naMesa = local.pathname === '/jogo';
   const aberta = ABAS.find((a) => a.para === local.pathname);
   const posicao = posicaoNaTabela(tabelaDaLiga(save, liga), clube.id);
@@ -127,7 +130,7 @@ export const LayoutDoJogo = () => {
           {/* Outro técnico na vez: a mesa começa limpa, sem jogador marcado. */}
           <Mesa key={tecnico.id} />
         </div>
-        {naMesa ? (
+        {naMesa || noLeilao ? (
           <Outlet />
         ) : (
           <Janela

@@ -18,3 +18,7 @@ export const lerValor = (texto: string): number | null => {
   const n = Number(texto.replace(/[^\d]/g, ''));
   return texto.trim() === '' || !Number.isFinite(n) ? null : n;
 };
+
+/** O valor inteiro, sem abreviar: para lances de salário, em que 50 de diferença importam. */
+export const dinheiroExato = (valor: number): string =>
+  `${valor < 0 ? '−' : ''}$ ${pessoas(Math.abs(valor))}`;

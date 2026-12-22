@@ -378,7 +378,8 @@
     "foraDoLimite": "Valor fora do limite.",
     "obraEmAndamento": "Já tem uma obra em andamento.",
     "estadioNoMaximo": "O estádio já está no tamanho máximo.",
-    "naoEncontrado": "Não deu: o jogador ou a proposta não estão mais disponíveis."
+    "naoEncontrado": "Não deu: o jogador ou a proposta não estão mais disponíveis.",
+    "deLeilao": "Jogador de leilão não pode ser vendido."
   },
   "ficha": {
     "titulo": "Ficha do jogador",
@@ -400,7 +401,8 @@
     "confirmar": "Confirmar",
     "cancelar": "Cancelar",
     "naoEhSeu": "Este jogador não é do seu elenco.",
-    "abrir": "Ficha de {{nome}}"
+    "abrir": "Ficha de {{nome}}",
+    "deLeilao": "Veio de leilão: não pode ser vendido. Dá para renovar, dispensar ou esperar o contrato acabar."
   },
   "carreira": {
     "convites": "Convites",
@@ -809,5 +811,51 @@
       "continuar": "Continuar · futebol americano"
     },
     "milhoes": "$ {{n}} mi"
+  },
+  "leilao": {
+    "aviso_one": "Leilão: {{count}} jogador",
+    "aviso_other": "Leilão: {{count}} jogadores",
+    "titulo": "Leilão · jogador {{n}} de {{total}}",
+    "abrir": "Abrir os lances",
+    "naoQuero": "Não quero este",
+    "sair": "Sair do leilão",
+    "lideranca": "O lance é seu",
+    "oferecer": "Oferecer {{valor}}",
+    "forte": "Lance forte: {{valor}}",
+    "desistir": "Desistir",
+    "proximo": "Próximo jogador",
+    "voltar": "Voltar para a mesa",
+    "dispensar": "Dispensar {{nome}} (Força {{forca}}, ganha {{valor}})",
+    "dispensado": "{{nome}} foi dispensado.",
+    "dados": "{{posicao}} · {{idade}} anos",
+    "salarioNormal": "Salário normal: {{valor}} por semana",
+    "forca": "Força",
+    "titular": "Entra no seu time: o titular mais fraco da posição tem Força {{n}}.",
+    "reserva": "Seria reserva: o titular mais fraco da posição tem Força {{n}}.",
+    "inicial": "Lance inicial: {{valor}}",
+    "semLance": "Ninguém deu lance.",
+    "vendido": "Vendido!",
+    "seu": "Vendido! O jogador é seu.",
+    "batidas": {
+      "um": "Dou-lhe uma",
+      "dois": "Dou-lhe duas",
+      "tres": "Vendido"
+    },
+    "semVaga": "Seu elenco está cheio (30 jogadores).",
+    "semCaixa": "Falta caixa para as luvas ({{valor}}).",
+    "contas": "Suas contas",
+    "antes": "Antes",
+    "seLevar": "Se levar",
+    "agora": "Agora",
+    "folha": "Folha por semana",
+    "caixa": "Caixa",
+    "sobra": "Sobra estimada",
+    "regra": "Quem leva paga {{n}} semanas de salário na hora. O contrato vai até o fim da temporada, e o jogador não pode ser vendido. A sobra estimada conta público médio, sem prêmios.",
+    "posicao": {
+      "G": "Goleiro",
+      "D": "Defensor",
+      "M": "Meio-campista",
+      "A": "Atacante"
+    }
   }
 }

@@ -258,7 +258,7 @@ export type RegistroTemporada = {
 };
 
 export type SaveFutebol = {
-  versao: 4;
+  versao: 5;
   esporte: 'futebol';
   modo: ModoFutebol;
   duracao: 'completa' | 'curta';
@@ -279,6 +279,8 @@ export type SaveFutebol = {
   semanaPaga: number;
   mercado: ItemDoMercado[];
   propostas: Proposta[];
+  /** Leilão da data atual: quantos jogadores cada técnico humano já viu decididos. */
+  leiloes: Record<string, number>;
   /** Recados da semana para o técnico humano (lesão, venda, juvenil…), já com o texto escolhido. */
   noticias: Noticia[];
   convites: Convite[];

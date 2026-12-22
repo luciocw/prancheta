@@ -20,6 +20,7 @@ export type Motivo =
   | 'foraDoLimite'
   | 'obraEmAndamento'
   | 'estadioNoMaximo'
+  | 'deLeilao'
   | 'naoEncontrado';
 
 export type Acao = { ok: true; save: SaveFutebol } | { ok: false; motivo: Motivo };
@@ -97,6 +98,7 @@ export const fazerOferta = (
 export const porAVenda = (save: SaveFutebol, jogadorId: string, preco: number | null): Acao => {
   const j = save.jogadores[jogadorId];
   if (j === undefined) return recusa('naoEncontrado');
+  if (j.deLeilao && preco !== null) return recusa('deLeilao');
   return {
     ok: true,
     save: {
@@ -174,9 +176,9 @@ export const valorNoExterior = (j: JogadorFutebol): number =>
   Math.round(valorDoJogador(j) * ECONOMIA.vendaExterior);
 export const venderParaExterior = (save: SaveFutebol, jogadorId: string): Acao => {
   const j = save.jogadores[jogadorId];
-  return j === undefined
-    ? recusa('naoEncontrado')
-    : saida(save, jogadorId, valorNoExterior(j), 'vendas');
+  if (j === undefined) return recusa('naoEncontrado');
+  if (j.deLeilao) return recusa('deLeilao');
+  return saida(save, jogadorId, valorNoExterior(j), 'vendas');
 };
 
 /** Dispensa: multa de 4 semanas de salário. */
