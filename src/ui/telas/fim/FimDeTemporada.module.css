@@ -19,7 +19,6 @@
   border: var(--borda);
   border-radius: var(--raio);
   background: var(--cartao);
-  box-shadow: var(--sombra-impressa);
   text-align: center;
   animation: virar 0.35s ease-out;
 }

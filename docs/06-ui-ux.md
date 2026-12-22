@@ -12,18 +12,18 @@ Abertura
  ├─ Editor de times
  └─ Opções
 
-Jogo (barra inferior com 5 abas)
- ├─ Escritório   (início da semana)
- ├─ Elenco       (escalação, tática, jogador)
- ├─ Tabela       (liga, copas, outros países)
- ├─ Mercado      (comprar, vender, propostas)
- └─ Clube        (caixa, banco, estádio, carreira, troféus)
+Jogo (mesa única)
+ ├─ Mesa         (sempre montada: recados, próximo jogo, tática e elenco)
+ ├─ Tabela       (janela por cima da mesa: liga, copas, outros países)
+ ├─ Mercado      (janela: comprar, vender, propostas)
+ ├─ Clube        (janela: caixa, banco, estádio, carreira, troféus)
+ └─ Ficha        (janela do jogador)
 
-Botão fixo "JOGAR" acima da barra, sempre visível.
-Rodada ao vivo: tela cheia, sem barra.
+Topo nas cores do clube, menu e botão "JOGAR" sempre visíveis; só o meio rola.
+Rodada ao vivo: tela cheia, sem menu.
 ```
 
-No desktop (a partir de 1024 px) a barra inferior vira lateral esquerda e as telas ganham duas colunas: lista à esquerda, detalhe à direita.
+As janelas têm barra de título e botão de fechar (Esc também fecha). A partir de 900 px, a mesa tem duas colunas: elenco à esquerda; recados, adversário, tática, dados do clube e classificação à direita.
 
 ## 2. Telas
 
@@ -35,34 +35,29 @@ Fundo Gramado escuro com linhas de campo em giz. Logo empilhado. "Continuar" é 
 
 Momento de teatro: os escudos passam como bobina de caça-níquel e param no seu time. Mostra nome, cidade, divisão, estádio e o objetivo da diretoria. Botão "Assumir o cargo".
 
-### Escritório (quadro geral)
+### Mesa
 
-Um quadro enxuto, para jogar rápido (revisto com o dono do projeto em dezembro de 2026):
+Escritório e Elenco numa tela só, para jogar rápido (decisão do dono do projeto em dezembro de 2026, depois do protótipo em `prototipos/mesa/`):
 
-- **Manchete**: resultado da última rodada ou notícia principal, numa linha.
-- **Dois cartões lado a lado** (empilham no celular): **meu clube** (divisão, posição e pontos, estádio, Força, técnico, últimos resultados) e **próximo jogo** (adversário, mando, competição, posição e pontos, divisão, Força, últimos resultados e o **estilo do técnico adversário**, por exemplo "Retranqueiro · 5-3-2", que orienta a postura; doc 02, seção 4.1).
-- Faixa com caixa, folha semanal, confiança da diretoria e objetivo.
-- **Recados** (no máximo 3), só quando há: lesão, proposta, convite. Cada um leva à tela que resolve.
-- **Elenco inteiro** numa tabela compacta: posição, nome, nacionalidade, Força, salário e gols, por posição.
-
-### Elenco
-
-- Topo: formação (seletor), postura (3 botões), botão **Melhor escalação**.
-- Lista enxuta, uma linha por jogador, agrupada em Titulares, Banco e Fora: posição, nome, idade, Força, barra de condição, ícones de situação. Tocar num jogador e depois em outro troca os dois.
+- **Topo**: nome do clube, divisão, posição, técnico, semana e caixa, nas cores do clube.
+- **Manchete** do último jogo e **recados** (no máximo 3), só quando há.
+- **Próximo jogo**: adversário na faixa dele, mando, competição, posição, Força dos dois times, estilo e formação do técnico, últimos resultados.
+- **Tática**: formação, postura (3 botões) e **Melhor escalação**.
+- **Elenco**, uma linha por jogador: posição, nome, país, físico, Força e salário (no desktop, também idade e gols). Titulares nas cores do clube, banco e fora da lista em papel. Tocar num jogador e depois em outro troca os dois; a seta (ou o `$`, se ele está à venda) abre a **ficha**.
 - Campo em miniatura recolhido em "Ver o time em campo".
-- Jogador indisponível escalado: aviso em vermelho e o botão JOGAR fica bloqueado com explicação.
-- Tocar e segurar abre a **ficha do jogador**: dados, contrato, histórico na temporada, ações (renovar, pôr à venda, dispensar).
+- Indisponível escalado: linha em vermelho, aviso no alto da lista e JOGAR bloqueado com explicação.
+- **Dados do clube**: temporada, últimos jogos, folha, confiança, estádio e objetivo.
 
 ### Rodada ao vivo (a tela mais importante)
 
 Fundo Gramado escuro, tela cheia.
 
-- **Topo**: relógio grande em Plex Mono ("37'"), nome da competição e rodada, controle de velocidade (1×, 2×, 4×, pular). **4× é o padrão.**
-- **Todas as divisões do país numa tela só** (duas colunas no desktop), e a copa do dia quando o jogo é de copa. Uma linha por jogo: escudos, placar em amarelo e o último lance que importa (gol ou cartão vermelho, com autor e minuto). Seu jogo tem contorno amarelo. Quando sai gol, a linha pisca e o número vira.
-- **Classificação ao vivo** em gaveta que sobe de baixo: mostra a tabela "se a rodada acabasse agora", com setinhas de quem subiu e desceu.
+- **Topo parado**: relógio, competição e rodada, controle de velocidade (1×, 2×, 4×, pular; **4× é o padrão**), o **seu jogo em destaque** com autores dos gols e expulsões, e uma linha com o último gol dos outros jogos.
+- **Todas as divisões do país numa tela só** (duas colunas no desktop), e a copa do dia quando o jogo é de copa. Uma linha por jogo: cada time numa faixa das suas cores e o placar no meio, em amarelo sobre preto. No desktop, a linha traz também o último gol ou cartão vermelho. No celular, a sua divisão vem primeiro. Seu jogo tem contorno amarelo. Quando sai gol, o placar pisca.
+- **Classificação ao vivo** numa janela aberta pelo botão do rodapé: mostra a tabela "se a rodada acabasse agora", com setinhas de quem subiu e desceu.
 - **Intervalo**: o relógio para em 45'. Painel com substituições e mudança de tática. Botão "Segundo tempo". Com vários técnicos, cada um confirma.
 - **Sem pausa**: substituições e tática só no intervalo, para a rodada andar rápido.
-- **Fim**: resumo com placar, público, renda e melhor em campo. Botão "Ver rodada completa".
+- **Fim**: público, renda, posse e o botão "Concluir rodada". Rodada de liga termina com a **Tabela** aberta; jogo de copa volta para a mesa.
 
 Duração-alvo em 1×: 70 segundos por jogo de futebol. Em 4×, menos de 20 segundos.
 
@@ -70,8 +65,8 @@ Duração-alvo em 1×: 70 segundos por jogo de futebol. Em 4×, menos de 20 segu
 
 Abas: Liga, Copa, Continental, Artilharia, Outros.
 
-- Liga: **todas as divisões do país lado a lado** (duas colunas no desktop, uma no celular), em versão enxuta: P, J, V, E, D, SG. Zonas de acesso e rebaixamento com faixa lateral colorida e legenda. Seu time em negrito com fundo Papel claro.
-- Copa: chaveamento rolável na horizontal.
+- Liga: **todas as divisões do país lado a lado** (até quatro colunas no desktop, uma no celular), com a sua primeira e os times em faixas, em versão enxuta: P, J, V, E, D, SG. Zonas de acesso e rebaixamento com faixa lateral colorida e legenda. A linha do seu time fica em Amarelo cartão.
+- Copa: confrontos por fase, com os times em faixas e os eliminados riscados.
 - Outros: seletor de país; as divisões dele aparecem juntas, como na Liga.
 - **No Modo Clássico**: as abas são Liga, Grande Copa, Artilharia e Divisões (seletor da 1ª à 4ª ou à 8ª). Não há aba Continental.
 
@@ -208,13 +203,15 @@ PLANO DE JOGO (gridiron)            DRAFT (gridiron)
 └──────────────────────────────┘
 ```
 
+Os esboços Escritório, Rodada ao vivo e Elenco são da primeira versão; valem as descrições da seção 2.
+
 (Nomes de times e jogadores nos esboços são exemplos gerados, sem relação com pessoas ou clubes reais.)
 
 ## 4. Padrões de interação
 
 - **Um botão principal por tela**, sempre em Gramado, sempre no mesmo lugar (rodapé).
 - Ações destrutivas (dispensar, vender, apagar save) pedem confirmação com o custo escrito.
-- Nada de tutorial em janelas. Na primeira semana, o Escritório traz recados do "auxiliar técnico" apontando o que fazer, um por vez.
+- Nada de tutorial em janelas. Na primeira semana, a mesa traz recados do "auxiliar técnico" apontando o que fazer, um por vez.
 - Números sempre com sinal e cor quando são variação (+3, −120k).
 - Estado vazio sempre com frase e próxima ação ("Nenhuma proposta por enquanto. Coloque alguém à venda.").
 - Salvamento automático depois de cada rodada e a cada mudança de tela importante. O jogador nunca perde mais que uma rodada.
@@ -225,7 +222,7 @@ PLANO DE JOGO (gridiron)            DRAFT (gridiron)
 - Cor nunca é o único sinal: zonas da tabela têm legenda; resultado tem letra.
 - Tamanho de fonte respeita o ajuste do sistema; layout testado em 130%.
 - Navegação completa por teclado no desktop: setas na lista, Enter abre, Espaço joga a rodada.
-- Atalhos de uma tecla no desktop (a letra aparece ao lado de cada aba; **?** mostra a lista): **Q** Escritório, **E** Elenco, **T** Tabela, **M** Mercado, **C** Clube, **J** jogar, **O** Opções. Na rodada: **1**, **2** e **4** mudam a velocidade, **P** pula até o intervalo ou o fim, **Espaço** ou **Enter** concluem.
+- Atalhos de uma tecla no desktop (a letra aparece ao lado de cada aba; **?** mostra a lista): **Q** ou **E** Mesa, **T** Tabela, **M** Mercado, **C** Clube, **J** jogar, **O** Opções. Na rodada: **1**, **2** e **4** mudam a velocidade, **P** pula até o intervalo ou o fim, **Espaço** ou **Enter** concluem. **Esc** fecha a janela.
 - Leitor de tela: gols anunciados em região viva; escudos com texto alternativo.
 - Opção de reduzir movimento desliga piscadas e viradas de placar.
 

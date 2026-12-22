@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { POSICOES_GRIDIRON, type JogadorGridiron } from '../../engine/gridiron/tipos';
 import { titulares } from '../../engine/gridiron/unidades';
 import comum from '../componentes/comum.module.css';
-import estilos from '../telas/escritorio/Escritorio.module.css';
+import estilos from './Quadro.module.css';
 import { milhoes } from './nomes';
 
 const ordem = (j: JogadorGridiron): number => POSICOES_GRIDIRON.indexOf(j.posicao);

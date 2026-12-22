@@ -1,4 +1,4 @@
-import { createHashRouter, RouterProvider } from 'react-router';
+import { createHashRouter, Navigate, RouterProvider } from 'react-router';
 import { Guarda } from './jogo/Guarda';
 import { ClubeGridiron } from './gridiron/ClubeGridiron';
 import { ElencoGridiron } from './gridiron/ElencoGridiron';
@@ -14,8 +14,6 @@ import { Carregar } from './telas/carregar/Carregar';
 import { Editor } from './telas/editor/Editor';
 import { Clube } from './telas/clube/Clube';
 import { Laboratorio } from './telas/depuracao/Laboratorio';
-import { Elenco } from './telas/elenco/Elenco';
-import { Escritorio } from './telas/escritorio/Escritorio';
 import { Ficha } from './telas/jogador/Ficha';
 import { FimDeTemporada } from './telas/fim/FimDeTemporada';
 import { LayoutDoJogo } from './telas/layout/LayoutDoJogo';
@@ -48,8 +46,10 @@ const roteador = createHashRouter([
         path: '/jogo',
         element: <LayoutDoJogo />,
         children: [
-          { index: true, element: <Escritorio /> },
-          { path: 'elenco', element: <Elenco /> },
+          // A mesa fica sempre montada no layout; as rotas abaixo abrem janelas por cima dela.
+          { index: true, element: null },
+          // Recados de saves antigos ainda apontam para a tela Elenco, que virou parte da mesa.
+          { path: 'elenco', element: <Navigate to="/jogo" replace /> },
           { path: 'tabela', element: <Tabela /> },
           { path: 'mercado', element: <Mercado /> },
           { path: 'clube', element: <Clube /> },

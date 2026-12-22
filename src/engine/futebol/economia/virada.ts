@@ -159,7 +159,7 @@ export const viradaEconomica = (
             tecnicoId: c.tecnicoId,
             chave: 'fim_de_temporada.aposentadoria',
             vars: { jogador: j.nome },
-            para: '/jogo/elenco',
+            para: '/jogo',
           });
         continue;
       }
@@ -170,7 +170,7 @@ export const viradaEconomica = (
           tecnicoId: c.tecnicoId,
           chave: 'recado.saiu_de_graca',
           vars: { jogador: j.nome },
-          para: '/jogo/elenco',
+          para: '/jogo',
         });
         continue;
       }
@@ -221,7 +221,7 @@ export const viradaEconomica = (
           tecnicoId: c.tecnicoId,
           chave: 'recado.juvenil',
           vars: { jogador: j.nome },
-          para: '/jogo/elenco',
+          para: '/jogo',
         });
     }
     for (const p of POSICOES) {

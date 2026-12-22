@@ -25,7 +25,7 @@ import {
 import { AjudaDoTeclado } from '../componentes/AjudaDoTeclado';
 import comum from '../componentes/comum.module.css';
 import { useAtalhos } from '../jogo/teclado';
-import rodadaCss from '../telas/rodada/RodadaAoVivo.module.css';
+import rodadaCss from './Rodada.module.css';
 import { Capacete } from './Capacete';
 import { useMeuGridiron } from './contexto';
 import proprio from './Gridiron.module.css';

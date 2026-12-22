@@ -8,6 +8,8 @@ import type { SaveFutebol } from '../../../engine/futebol/jogo/tipos';
 import { BarraDeCondicao } from '../../componentes/Bolinhas';
 import comum from '../../componentes/comum.module.css';
 import type { PartidaJogada } from '../../../engine/futebol/jogo/rodada';
+import { Janela } from '../../componentes/Janela';
+import { pintura } from '../../jogo/pintura';
 import estilos from './RodadaAoVivo.module.css';
 
 type Props = {
@@ -49,6 +51,7 @@ export const PainelDeMudancas = ({
   const [saindo, setSaindo] = useState<string | null>(null);
   if (foto === undefined) return null;
   const restantes = PARTIDA.maxSubstituicoes - foto.substituicoes - trocas;
+  const clube = save.clubes[time.clubeId];
   const nome = (id: string): string => save.jogadores[id]?.nome ?? '';
 
   const entrar = (entra: string): void => {
@@ -68,12 +71,16 @@ export const PainelDeMudancas = ({
   };
 
   return (
-    <div className={estilos.painel} role="dialog" aria-modal="true" aria-labelledby="painel-titulo">
-      <h2 id="painel-titulo" className={comum.titulo}>
-        {titulo}
-      </h2>
-      <p className={comum.rotulo}>{traduzir('rodada.postura')}</p>
-      <div className={estilos.linhaDeBotoes}>
+    <Janela
+      modal
+      titulo={titulo}
+      rodape={
+        <button type="button" className={comum.principal} onClick={confirmar}>
+          {botao}
+        </button>
+      }
+    >
+      <div className={estilos.linhaDeBotoes} role="group" aria-label={traduzir('rodada.postura')}>
         {POSTURAS.map((p) => (
           <button
             key={p}
@@ -88,7 +95,7 @@ export const PainelDeMudancas = ({
           </button>
         ))}
       </div>
-      <p className={comum.rotulo}>
+      <p className={estilos.restam}>
         {traduzir('rodada.substituicoes', {
           restantes: Math.max(0, restantes),
           max: PARTIDA.maxSubstituicoes,
@@ -99,8 +106,14 @@ export const PainelDeMudancas = ({
           ? traduzir('rodada.dicaSai')
           : traduzir('rodada.dicaEntra', { nome: nome(saindo) })}
       </p>
-      <div className={estilos.colunas}>
-        <ul className={estilos.listaPainel} aria-label={traduzir('rodada.emCampo')}>
+      <div
+        className={estilos.colunas}
+        style={clube === undefined ? undefined : pintura(clube.cores)}
+      >
+        <ul
+          className={`${estilos.listaPainel} ${estilos.titulares}`}
+          aria-label={traduzir('rodada.emCampo')}
+        >
           {emCampo.map((c) => {
             const j = save.jogadores[c.jogadorId];
             return (
@@ -124,7 +137,7 @@ export const PainelDeMudancas = ({
                       />
                     )}
                   </span>
-                  <span className={comum.numero}>{j?.forca}</span>
+                  <span className={estilos.forca}>{j?.forca}</span>
                   {j !== undefined && <BarraDeCondicao condicao={j.condicao} />}
                 </button>
               </li>
@@ -148,7 +161,7 @@ export const PainelDeMudancas = ({
                     {j === undefined ? '' : traduzir(`posicao.${j.posicao}`)}
                   </span>
                   <span className={estilos.nomeCurto}>{j?.nome}</span>
-                  <span className={comum.numero}>{j?.forca}</span>
+                  <span className={estilos.forca}>{j?.forca}</span>
                   {j !== undefined && <BarraDeCondicao condicao={j.condicao} />}
                 </button>
               </li>
@@ -156,9 +169,6 @@ export const PainelDeMudancas = ({
           })}
         </ul>
       </div>
-      <button type="button" className={comum.principal} onClick={confirmar}>
-        {botao}
-      </button>
-    </div>
+    </Janela>
   );
 };

@@ -9,7 +9,7 @@ import {
   type Campanha,
 } from '../../engine/gridiron/jogo/consultas';
 import comum from '../componentes/comum.module.css';
-import estilos from '../telas/escritorio/Escritorio.module.css';
+import estilos from './Quadro.module.css';
 import { Capacete } from './Capacete';
 import { useMeuGridiron } from './contexto';
 import { ListaDoElenco } from './ListaDoElenco';

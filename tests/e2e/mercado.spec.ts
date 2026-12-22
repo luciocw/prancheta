@@ -16,12 +16,17 @@ test('compra no mercado, põe um jogador à venda e vê o caixa do clube', async
 
   await page.getByRole('link', { name: 'Mercado', exact: true }).click();
   await page.getByRole('combobox', { name: 'Ordenar' }).selectOption('porPreco');
-  await page.getByRole('list').getByRole('button').first().click();
+  await page
+    .getByRole('region', { name: 'Mercado' })
+    .getByRole('list')
+    .getByRole('button')
+    .first()
+    .click();
   await page.getByRole('button', { name: 'Enviar proposta' }).click();
   await expect(page.getByText(/Negócio fechado/)).toBeVisible();
-  await page.getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Fechar', exact: true }).click();
 
-  await page.getByRole('link', { name: 'Elenco', exact: true }).click();
+  await page.getByRole('link', { name: 'Mesa', exact: true }).click();
   await page
     .getByRole('link', { name: /^Ficha de / })
     .first()
@@ -31,9 +36,16 @@ test('compra no mercado, põe um jogador à venda e vê o caixa do clube', async
 
   await page.getByRole('link', { name: 'Mercado', exact: true }).click();
   await page.getByRole('tab', { name: 'Meus à venda' }).click();
-  await expect(page.getByRole('list').getByRole('link')).toHaveCount(1);
+  await expect(
+    page.getByRole('region', { name: 'Mercado' }).getByRole('list').getByRole('link'),
+  ).toHaveCount(1);
 
   await page.getByRole('link', { name: 'Clube', exact: true }).click();
   await expect(page.getByText(/^Saldo \$/)).toBeVisible();
-  await expect(page.getByText(/lugares$/).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Clube', exact: true })
+      .getByText(/lugares$/)
+      .first(),
+  ).toBeVisible();
 });

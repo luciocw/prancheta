@@ -125,7 +125,11 @@ export const Tabela = () => {
         // Todas as divisões do país lado a lado, numa tela só.
         <div className={estilos.quadro}>
           {(aba === 'liga' ? minhasLigas : ligas).map((l) => (
-            <section key={l.id} aria-label={nomeDaDivisao(l.piramide, l.divisao)}>
+            <section
+              key={l.id}
+              className={l.id === liga.id ? estilos.minhaDivisao : undefined}
+              aria-label={nomeDaDivisao(l.piramide, l.divisao)}
+            >
               <h2 className={comum.rotulo}>{nomeDaDivisao(l.piramide, l.divisao)}</h2>
               <TabelaLiga
                 compacta

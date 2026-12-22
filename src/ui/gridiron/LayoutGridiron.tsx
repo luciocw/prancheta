@@ -5,6 +5,7 @@ import { concluirSemana, meuJogo, pularSemanasSemJogo } from '../../engine/gridi
 import { useGridiron } from '../../state/gridiron';
 import { AjudaDoTeclado } from '../componentes/AjudaDoTeclado';
 import comum from '../componentes/comum.module.css';
+import { pintura } from '../jogo/pintura';
 import { useAtalhos, useTeclado } from '../jogo/teclado';
 import estilos from '../telas/layout/LayoutDoJogo.module.css';
 import { Capacete } from './Capacete';
@@ -12,14 +13,14 @@ import { useMeuGridiron } from './contexto';
 import { useNomeDaLiga } from './nomes';
 
 const ABAS = [
-  { para: '/gridiron', chave: 'gridiron.abas.quadro', icone: '▤', fim: true, tecla: 'q' },
-  { para: '/gridiron/elenco', chave: 'gridiron.abas.elenco', icone: '◫', fim: false, tecla: 'e' },
-  { para: '/gridiron/plano', chave: 'gridiron.abas.plano', icone: '✎', fim: false, tecla: 'p' },
-  { para: '/gridiron/tabela', chave: 'gridiron.abas.tabela', icone: '☰', fim: false, tecla: 't' },
-  { para: '/gridiron/clube', chave: 'gridiron.abas.clube', icone: '⌂', fim: false, tecla: 'c' },
+  { para: '/gridiron', chave: 'gridiron.abas.quadro', tecla: 'q' },
+  { para: '/gridiron/elenco', chave: 'gridiron.abas.elenco', tecla: 'e' },
+  { para: '/gridiron/plano', chave: 'gridiron.abas.plano', tecla: 'p' },
+  { para: '/gridiron/tabela', chave: 'gridiron.abas.tabela', tecla: 't' },
+  { para: '/gridiron/clube', chave: 'gridiron.abas.clube', tecla: 'c' },
 ] as const;
 
-/** Moldura da carreira do gridiron: mesmas abas e o mesmo JOGAR do futebol. */
+/** Moldura da carreira do gridiron: o mesmo topo nas cores do time, menu e JOGAR do futebol. */
 export const LayoutGridiron = () => {
   const { t } = useTranslation();
   const { save, time } = useMeuGridiron();
@@ -59,7 +60,7 @@ export const LayoutGridiron = () => {
   });
 
   return (
-    <div className={estilos.moldura}>
+    <div className={estilos.moldura} style={pintura(time.cores)}>
       {ajuda && (
         <AjudaDoTeclado
           aoFechar={() => {
@@ -78,7 +79,7 @@ export const LayoutGridiron = () => {
         <Capacete cores={time.cores} tamanho={38} />
         <div className={estilos.identidade}>
           <strong className={estilos.nomeClube}>{time.nome}</strong>
-          <span className={comum.suave}>
+          <span>
             {nomeDaLiga(time.liga, time.divisao)} · {t('gridiron.ano', { n: save.ano })}
           </span>
         </div>
@@ -86,6 +87,22 @@ export const LayoutGridiron = () => {
           {t('gridiron.semana', { n: save.semana + 1 })}
         </span>
       </header>
+      <nav className={estilos.menu} aria-label={t('abas.rotulo')}>
+        {ABAS.map((a) => (
+          <NavLink
+            key={a.para}
+            to={a.para}
+            end
+            aria-keyshortcuts={a.tecla.toUpperCase()}
+            className={comum.secundario}
+          >
+            {t(a.chave)}
+            <kbd className={estilos.tecla} aria-hidden="true">
+              {a.tecla.toUpperCase()}
+            </kbd>
+          </NavLink>
+        ))}
+      </nav>
       <main key={local.pathname} className={estilos.conteudo}>
         <Outlet />
       </main>
@@ -100,27 +117,6 @@ export const LayoutGridiron = () => {
           </button>
         )}
       </div>
-      <nav className={estilos.abas} aria-label={t('abas.rotulo')}>
-        {ABAS.map((a) => (
-          <NavLink
-            key={a.para}
-            to={a.para}
-            end={a.fim}
-            aria-keyshortcuts={a.tecla.toUpperCase()}
-            className={({ isActive }) =>
-              isActive ? `${estilos.aba} ${estilos.ativa}` : estilos.aba
-            }
-          >
-            <span aria-hidden="true" className={estilos.icone}>
-              {a.icone}
-            </span>
-            {t(a.chave)}
-            <kbd className={estilos.tecla} aria-hidden="true">
-              {a.tecla.toUpperCase()}
-            </kbd>
-          </NavLink>
-        ))}
-      </nav>
     </div>
   );
 };

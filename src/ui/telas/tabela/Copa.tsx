@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { tabelaDoGrupo } from '../../../engine/futebol/copas/copas';
 import type { CompeticaoCopa, Confronto, SaveFutebol } from '../../../engine/futebol/jogo/tipos';
+import { Faixa } from '../../componentes/Faixa';
 import { TabelaLiga } from '../../componentes/TabelaLiga';
 import comum from '../../componentes/comum.module.css';
 import { linhasComNomes } from '../../jogo/apoio';
@@ -67,12 +68,24 @@ export const CopaVista = ({
                 const meu = c.mandante === destaque || c.visitante === destaque;
                 return (
                   <li key={k} className={meu ? estilos.eu : undefined}>
-                    <span className={c.vencedor === c.mandante ? estilos.vencedor : undefined}>
-                      {nome(c.mandante)}
+                    <span
+                      className={
+                        c.vencedor !== null && c.vencedor !== c.mandante
+                          ? estilos.eliminado
+                          : undefined
+                      }
+                    >
+                      <Faixa time={save.clubes[c.mandante]} direita tamanho="pequena" />
                     </span>
                     <Placar c={c} />
-                    <span className={c.vencedor === c.visitante ? estilos.vencedor : undefined}>
-                      {nome(c.visitante)}
+                    <span
+                      className={
+                        c.vencedor !== null && c.vencedor !== c.visitante
+                          ? estilos.eliminado
+                          : undefined
+                      }
+                    >
+                      <Faixa time={save.clubes[c.visitante]} tamanho="pequena" />
                     </span>
                   </li>
                 );

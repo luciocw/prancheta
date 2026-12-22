@@ -1,8 +1,10 @@
 # Protótipo: mesa única
 
-Interface nova, em teste, sobre o motor real do futebol. Não entra no app publicado e grava em um espaço próprio do aparelho.
+**Adotado em dezembro de 2026**: a interface foi levada para o app (`src/ui/telas/mesa/` e `src/ui/telas/rodada/`). Esta pasta fica como registro.
 
-O que se quer testar:
+Interface sobre o motor real do futebol. Não entra no app publicado e grava em um espaço próprio do aparelho.
+
+O que se testou:
 
 1. **Mesa única**: escalação, tática e próximo jogo numa tela; Tabela, Mercado e Clube abrem por cima.
 2. **Cores do clube em tudo**: topo e titulares nas cores do time.
@@ -13,4 +15,4 @@ Fica de fora: compras no mercado, leilão, obras, banco, convites e o futebol am
 
 `npm run prototipo` gera `prototipos/mesa/dist/`, que abre em qualquer servidor de arquivos.
 
-Os textos estão direto no código porque o protótipo é descartável. Se a ideia for aprovada, eles passam para `src/i18n`.
+Os textos estão direto no código porque o protótipo é descartável; no app, eles ficam em `src/i18n`.

@@ -5,8 +5,7 @@ import estilos from './comum.module.css';
 /** Últimos resultados: letra e cor, para a cor nunca ser o único sinal. */
 export const Bolinhas = ({ resultados }: { resultados: readonly Desfecho[] }) => {
   const { t } = useTranslation();
-  if (resultados.length === 0)
-    return <span className={estilos.suave}>{t('escritorio.semJogos')}</span>;
+  if (resultados.length === 0) return <span className={estilos.suave}>{t('mesa.semJogos')}</span>;
   return (
     <span
       className={estilos.bolinhas}

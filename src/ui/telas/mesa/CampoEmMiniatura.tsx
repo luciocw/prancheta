@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Escalacao, JogadorFutebol, PosicaoFutebol } from '../../../engine/futebol/tipos';
-import estilos from './Elenco.module.css';
+import estilos from './Mesa.module.css';
 
 type Props = {
   escalacao: Escalacao;

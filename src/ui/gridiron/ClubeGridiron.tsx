@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { folhaETeto } from '../../engine/gridiron/jogo/consultas';
 import { DIVISOES_GRIDIRON } from '../../engine/gridiron/ligas';
 import comum from '../componentes/comum.module.css';
-import estilos from '../telas/escritorio/Escritorio.module.css';
+import estilos from './Quadro.module.css';
 import { useMeuGridiron } from './contexto';
 import proprio from './Gridiron.module.css';
 import { milhoes, useNomeDaLiga } from './nomes';

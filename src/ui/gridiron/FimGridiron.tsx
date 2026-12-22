@@ -9,7 +9,7 @@ import {
 } from '../../engine/gridiron/jogo/semana';
 import { useGridiron } from '../../state/gridiron';
 import comum from '../componentes/comum.module.css';
-import estilos from '../telas/escritorio/Escritorio.module.css';
+import estilos from './Quadro.module.css';
 import { Capacete } from './Capacete';
 import { useSaveGridiron } from './contexto';
 import proprio from './Gridiron.module.css';
