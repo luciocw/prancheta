@@ -120,7 +120,7 @@ Branch: `chore/revisao-geral`
 Branch: `feat/leilao-entre-rodadas`
 
 - Regra do doc 02, seção 5, em `src/engine/futebol/economia/`, a partir de `prototipos/leilao/leilao.ts`.
-- Janela do doc 06, com os textos em `src/i18n`.
+- Aviso na mesa e janela do doc 06, com os textos em `src/i18n`.
 - Save: leilões já feitos e jogadores vindos de leilão, com migração e teste.
 - Vários técnicos no mesmo aparelho (doc 02, seção 8) e Modo Clássico.
 - Calibragem de 20 temporadas com e sem leilão, em todas as divisões, fechando os pontos abertos do doc 02.

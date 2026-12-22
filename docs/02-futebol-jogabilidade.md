@@ -220,6 +220,7 @@ Jogos de outros países (que o jogador não está vendo) usam um modelo resumido
 Decisão do dono do projeto em 22/12/2026, depois do protótipo em `prototipos/leilao/`. **Ainda não está no jogo**: entra na Fase 10 (doc 08). Os números são os do protótipo, valores iniciais até a calibragem.
 
 - Depois de cada data jogada aparecem **2 jogadores sem clube**, um por vez, na faixa de Força da divisão do técnico, com 20 a 33 anos.
+- O leilão **abre por um aviso na mesa**, nunca sozinho (decisão do dono do projeto em 22/12/2026, para respeitar os três toques do pilar 1). Quem toca direto em JOGAR não participa: os clubes da IA disputam os jogadores entre si. O protótipo ainda abre a janela sozinho.
 - O lance é de **salário semanal**. Começa em 70% do salário pedido pela Força e sobe no mínimo 5%. Três batidas do martelo sem lance novo encerram: leva o maior salário.
 - Disputam os clubes da mesma divisão. Cada clube da IA tem 50% de chance de se interessar por um jogador que melhora o time titular, e vai até 0,84 a 1,45 vez o salário pedido (mais quanto maior o ganho), sem passar de 72% da receita semanal em folha, das luvas que o caixa paga e de 26 jogadores no elenco.
 - Quem leva paga **luvas de 4 semanas do salário** na hora. O contrato vai até o fim da temporada.
@@ -242,7 +243,6 @@ O preço médio ficou entre 1,01 e 1,05 vez o salário pedido, e os rivais termi
 1. **Preço ao lado do mercado.** Comprar na lista custa cerca de 90 semanas de salário; no leilão, 4. Medir se a lista perde a função e, se perder, subir as luvas ou diminuir os jogadores por rodada.
 2. **Força a longo prazo.** Cerca de 50 vendas por temporada numa divisão podem inflar a Força. Só foi medida a Série D, por uma temporada, e só a divisão do técnico teve leilão.
 3. **Renovação.** Definir se a trava da revenda continua depois que o jogador renova. No protótipo ela vale para sempre.
-4. **Ritmo (pilar 1).** No protótipo a janela abre sozinha e custa um toque a mais por rodada para quem não quer comprar. Alternativa: um aviso na mesa abre o leilão, e o JOGAR passa direto. Decisão do dono do projeto.
 
 ## 6. Finanças
 
