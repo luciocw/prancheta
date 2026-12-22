@@ -9,7 +9,16 @@ const semDefault = {
 };
 
 export default tseslint.config(
-  { ignores: ['scripts/**/*.mjs', 'dist', 'dev-dist', 'node_modules', 'tools', 'src/data/gerado'] },
+  {
+    ignores: [
+      'scripts/**/*.mjs',
+      '**/dist',
+      'dev-dist',
+      'node_modules',
+      'tools',
+      'src/data/gerado',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
