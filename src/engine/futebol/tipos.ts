@@ -39,6 +39,8 @@ export type JogadorFutebol = {
   amarelos: number;
   /** Preço pedido quando o técnico humano põe o jogador à venda. */
   aVenda: number | null;
+  /** Arrematado em leilão pelo clube atual: não pode ser vendido (doc 02, seção 5). */
+  deLeilao: boolean;
   /** Jogos e gols na temporada (ficha do jogador e evolução dos jovens). */
   jogos: number;
   gols: number;

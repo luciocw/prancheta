@@ -119,7 +119,7 @@ const pagar = (
 const venderParaFora = (r: Rascunho, clubeId: string, jogadorId: string): number => {
   const j = r.jogadores[jogadorId];
   if (j === undefined) return 0;
-  const valor = Math.round(valorDoJogador(j) * ECONOMIA.vendaExterior);
+  const valor = j.deLeilao ? 0 : Math.round(valorDoJogador(j) * ECONOMIA.vendaExterior);
   tirarDoClube(r, clubeId, jogadorId);
   pagar(r, clubeId, 'vendas', valor);
   Reflect.deleteProperty(r.jogadores, jogadorId);
@@ -167,6 +167,7 @@ const mover = (
     salario: Math.round(salario),
     contratoAte: r.save.temporada + temporadas - 1,
     aVenda: null,
+    deLeilao: false,
   };
 };
 
@@ -275,15 +276,17 @@ const montarLista = (r: Rascunho, rng: Rng): ItemDoMercado[] => {
         if (j.aVenda !== null) lista.push({ jogadorId: j.id, clubeId: c.id, preco: j.aVenda });
       continue;
     }
-    const excesso = elenco.length - 24;
-    const baratos = [...elenco].sort((a, b) => valorDoJogador(a) - valorDoJogador(b));
+    // Quem veio de leilão não pode ser vendido.
+    const vendaveis = elenco.filter((j) => !j.deLeilao);
+    const excesso = Math.min(elenco.length - 24, vendaveis.length);
+    const baratos = [...vendaveis].sort((a, b) => valorDoJogador(a) - valorDoJogador(b));
     for (const j of baratos.slice(0, Math.max(0, excesso)))
       lista.push({ jogadorId: j.id, clubeId: c.id, preco: preco(j) });
     if (c.financas.saldo < 0) {
       let falta = -c.financas.saldo;
       // Conta quem já foi para a lista: o elenco não pode cair abaixo do mínimo da IA.
       let restantes = elenco.length - Math.max(0, excesso);
-      for (const j of [...elenco].sort((a, b) => valorDoJogador(b) - valorDoJogador(a))) {
+      for (const j of [...vendaveis].sort((a, b) => valorDoJogador(b) - valorDoJogador(a))) {
         if (falta <= 0 || restantes <= ECONOMIA.elencoMinimoIA) break;
         if (lista.some((m) => m.jogadorId === j.id)) continue;
         lista.push({ jogadorId: j.id, clubeId: c.id, preco: preco(j) });
@@ -446,8 +449,9 @@ const vendaForcada = (r: Rascunho, noticias: Noticia[]): void => {
     if (!ehHumano(r.save, c)) continue;
     const s = c.financas.semanasNoVermelho;
     if (s < ECONOMIA.semanasNoVermelhoVenda || s % ECONOMIA.semanasNoVermelhoVenda !== 0) continue;
-    const elenco = elencoDo(r, c);
-    if (elenco.length <= ECONOMIA.elencoMinimo) continue;
+    if (c.elenco.length <= ECONOMIA.elencoMinimo) continue;
+    const elenco = elencoDo(r, c).filter((j) => !j.deLeilao);
+    if (elenco.length === 0) continue;
     const alvo = elenco.reduce((a, j) => (valorDoJogador(j) > valorDoJogador(a) ? j : a));
     const valor = venderParaFora(r, c.id, alvo.id);
     noticias.push({

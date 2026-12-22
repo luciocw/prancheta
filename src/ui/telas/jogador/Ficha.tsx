@@ -87,55 +87,61 @@ export const Ficha = () => {
             {t('ficha.renovar', { n: 3, valor: dinheiro(salarioParaRenovar(j)) })}
           </button>
 
-          <div className={comum.acoes}>
-            <label className={comum.campo}>
-              <span className={comum.rotulo}>{t('ficha.precoDeVenda')}</span>
-              <input
-                inputMode="numeric"
-                value={preco}
-                onChange={(e) => {
-                  setPreco(e.target.value);
-                }}
-              />
-            </label>
-            <button
-              type="button"
-              className={comum.secundario}
-              onClick={() => {
-                const v = lerValor(preco);
-                if (v === null || v <= 0) {
-                  setMensagem(t('motivo.foraDoLimite'));
-                  return;
-                }
-                aplicar(porAVenda(save, j.id, v), t('ficha.aVenda', { valor: dinheiro(v) }));
-              }}
-            >
-              {t('ficha.porAVenda')}
-            </button>
-            {j.aVenda !== null && (
+          {j.deLeilao ? (
+            <p>{t('ficha.deLeilao')}</p>
+          ) : (
+            <div className={comum.acoes}>
+              <label className={comum.campo}>
+                <span className={comum.rotulo}>{t('ficha.precoDeVenda')}</span>
+                <input
+                  inputMode="numeric"
+                  value={preco}
+                  onChange={(e) => {
+                    setPreco(e.target.value);
+                  }}
+                />
+              </label>
               <button
                 type="button"
                 className={comum.secundario}
                 onClick={() => {
-                  aplicar(porAVenda(save, j.id, null), t('clube.feito'));
+                  const v = lerValor(preco);
+                  if (v === null || v <= 0) {
+                    setMensagem(t('motivo.foraDoLimite'));
+                    return;
+                  }
+                  aplicar(porAVenda(save, j.id, v), t('ficha.aVenda', { valor: dinheiro(v) }));
                 }}
               >
-                {t('ficha.tirarDaVenda')}
+                {t('ficha.porAVenda')}
               </button>
-            )}
-          </div>
+              {j.aVenda !== null && (
+                <button
+                  type="button"
+                  className={comum.secundario}
+                  onClick={() => {
+                    aplicar(porAVenda(save, j.id, null), t('clube.feito'));
+                  }}
+                >
+                  {t('ficha.tirarDaVenda')}
+                </button>
+              )}
+            </div>
+          )}
 
           {confirmar === null ? (
             <div className={comum.acoes}>
-              <button
-                type="button"
-                className={comum.secundario}
-                onClick={() => {
-                  setConfirmar('fora');
-                }}
-              >
-                {t('ficha.venderFora', { valor: dinheiro(valorNoExterior(j)) })}
-              </button>
+              {!j.deLeilao && (
+                <button
+                  type="button"
+                  className={comum.secundario}
+                  onClick={() => {
+                    setConfirmar('fora');
+                  }}
+                >
+                  {t('ficha.venderFora', { valor: dinheiro(valorNoExterior(j)) })}
+                </button>
+              )}
               <button
                 type="button"
                 className={comum.secundario}

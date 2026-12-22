@@ -16,7 +16,7 @@ Jogo (mesa única)
  ├─ Mesa         (sempre montada: recados, próximo jogo, tática e elenco)
  ├─ Tabela       (janela por cima da mesa: liga, copas, outros países)
  ├─ Mercado      (janela: comprar, vender, propostas)
- ├─ Leilão       (janela aberta pelo aviso na mesa; Fase 10, ainda não está no jogo)
+ ├─ Leilão       (janela aberta pelo aviso na mesa)
  ├─ Clube        (janela: caixa, banco, estádio, carreira, troféus)
  └─ Ficha        (janela do jogador)
 
@@ -71,9 +71,9 @@ Abas: Liga, Copa, Continental, Artilharia, Outros.
 - Outros: seletor de país; as divisões dele aparecem juntas, como na Liga.
 - **No Modo Clássico**: as abas são Liga, Grande Copa, Artilharia e Divisões (seletor da 1ª à 4ª ou à 8ª). Não há aba Continental.
 
-### Leilão entre rodadas (Fase 10, ainda não está no jogo)
+### Leilão entre rodadas (Fase 10)
 
-Depois da rodada, a mesa mostra o aviso "Leilão: 2 jogadores", que abre a janela; ele não conta no limite de 3 recados e some depois do leilão ou do JOGAR. Modelo jogável em `prototipos/leilao/`; regra no doc 02, seção 5.
+Depois da rodada, a mesa mostra o aviso "Leilão: 2 jogadores", que abre a janela; ele não conta no limite de 3 recados e some depois do leilão ou do JOGAR. Tela em `src/ui/telas/leilao/`; regra no doc 02, seção 5. Com a janela aberta, os atalhos do teclado ficam desligados.
 
 - **Ficha**: nome, posição, idade, salário normal, Força em destaque e se ele entra no seu time ou seria reserva.
 - **Disputa**: maior lance na faixa do clube que o deu, as três batidas do martelo e os últimos lances. O relógio só começa em "Abrir os lances".

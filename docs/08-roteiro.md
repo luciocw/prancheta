@@ -119,13 +119,15 @@ Branch: `chore/revisao-geral`
 
 Branch: `feat/leilao-entre-rodadas`
 
-- Regra do doc 02, seção 5, em `src/engine/futebol/economia/`, a partir de `prototipos/leilao/leilao.ts`.
+- Regra do doc 02, seção 5, em `src/engine/futebol/economia/`.
 - Aviso na mesa e janela do doc 06, com os textos em `src/i18n`.
 - Save: leilões já feitos e jogadores vindos de leilão, com migração e teste.
 - Vários técnicos no mesmo aparelho (doc 02, seção 8) e Modo Clássico.
 - Calibragem de 20 temporadas com e sem leilão, em todas as divisões, fechando os pontos abertos do doc 02.
 
 **Pronto quando**: as metas de economia do doc 02, seção 6, continuam passando com o leilão ligado, a lista de transferências segue sendo usada, um save antigo abre normalmente e dá para jogar uma temporada com leilões no celular.
+
+**Feito:** motor, aviso na mesa, janela, save na versão 5 com migração, vários técnicos e Modo Clássico. A calibragem mudou quatro números do protótipo (abertura, interesse, teto da folha e reserva da IA; doc 02, seção 5) e fechou os três pontos abertos. O protótipo saiu do repositório: virou a tela do jogo. Falta o dono do projeto jogar uma temporada com leilões no celular.
 
 ## Lacunas do plano: situação em 10/12/2026
 

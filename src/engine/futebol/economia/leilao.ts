@@ -1,33 +1,22 @@
-/**
- * Regra do leilão em teste (não faz parte do jogo publicado). TypeScript puro, como o motor:
- * todo sorteio usa o Rng com semente.
- */
-import { Rng } from '../../src/engine/core/rng';
-import { dispensar } from '../../src/engine/futebol/economia/acoes';
-import { lancarAvulso, receitaSemanalEstimada } from '../../src/engine/futebol/economia/financas';
-import { ehHumano, transferir } from '../../src/engine/futebol/economia/mercado';
-import { ECONOMIA } from '../../src/engine/futebol/economia/parametros';
-import { folhaDoClube } from '../../src/engine/futebol/economia/semana';
-import { criarJogador, XI_REFERENCIA } from '../../src/engine/futebol/geracao';
-import { elencoDe, ligaDoClube } from '../../src/engine/futebol/jogo/consultas';
-import type { ClubeFutebol, SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
-import { faixaDoClube, nivelDoClube } from '../../src/engine/futebol/mundo/piramide';
-import type { JogadorFutebol, PosicaoFutebol } from '../../src/engine/futebol/tipos';
-import { salarioPedido } from '../../src/engine/futebol/valores';
+import { Rng } from '../../core/rng';
+import { dispensar } from './acoes';
+import { receitaSemanalEstimada } from './financas';
+import { ehHumano, transferir } from './mercado';
+import { ECONOMIA } from './parametros';
+import { folhaDoClube } from './semana';
+import { criarJogador, XI_REFERENCIA } from '../geracao';
+import { clubeDoTecnico, elencoDe, ligaDoClube } from '../jogo/consultas';
+import type { ClubeFutebol, SaveFutebol } from '../jogo/tipos';
+import { faixaDoClube, nivelDoClube } from '../mundo/piramide';
+import type { JogadorFutebol, PosicaoFutebol } from '../tipos';
+import { salarioPedido } from '../valores';
 
-export const REGRA = {
-  lotes: 2,
-  /** Chance de cada rival da divisão se interessar por um jogador que o melhora. */
-  interesse: 0.5,
-  /** O primeiro lance, sobre o salário normal da Força do jogador. */
-  abertura: 0.7,
-  /** Cada lance sobe no mínimo 5%. */
-  passo: 1.05,
-  /** No leilão a IA aceita passar um pouco do teto normal da folha (65% da receita). */
-  tetoFolhaIA: 0.72,
-  /** Quem leva paga na hora este número de semanas do salário. */
-  luvasSemanas: 4,
-} as const;
+/**
+ * Leilão entre rodadas (doc 02, seção 5): jogadores sem clube, um por vez, disputados com
+ * lances de salário pelos clubes da divisão do técnico humano. Os sorteados saem da semente e
+ * da data, então o save só guarda quantos já foram decididos.
+ */
+const REGRA = ECONOMIA.leilao;
 
 export type Rival = { clubeId: string; teto: number };
 export type Lote = { jogador: JogadorFutebol; pedido: number; rivais: readonly Rival[] };
@@ -80,18 +69,20 @@ const tetoDoRival = (save: SaveFutebol, c: ClubeFutebol, j: JogadorFutebol, rng:
   return Math.min(
     salarioPedido(j.forca) * (0.8 + Math.min(ganho, 10) * 0.04 + sorte * 0.25),
     REGRA.tetoFolhaIA * receita - folhaDoClube(save, c) + (piorReserva(save, c, j)?.salario ?? 0),
-    c.financas.saldo / REGRA.luvasSemanas,
+    (c.financas.saldo - REGRA.reservaSemanasIA * folhaDoClube(save, c)) / REGRA.luvasSemanas,
   );
 };
 
-/** Os jogadores da rodada: sem clube, na faixa de Força da divisão do técnico. */
+/** Os jogadores desta data para o clube de um técnico humano, na faixa de Força da divisão. */
 export const lotesDaRodada = (save: SaveFutebol, clube: ClubeFutebol): Lote[] => {
-  const base = new Rng(save.rng).derivar(`leilao:${save.temporada}:${save.dataAtual}`);
+  const base = new Rng(save.rng).derivar(
+    `leilao:${save.temporada}:${save.dataAtual}:${clube.tecnicoId}`,
+  );
   const [min, max] = faixaDoClube(save, clube);
   const rivais = (ligaDoClube(save, clube)?.clubes ?? [])
     .map((id) => save.clubes[id])
     .filter((c): c is ClubeFutebol => c !== undefined && !ehHumano(save, c));
-  return Array.from({ length: REGRA.lotes }, (_, i) => {
+  return Array.from({ length: REGRA.jogadores }, (_, i) => {
     const rng = base.derivar(`lote:${String(i)}`);
     const jogador = criarJogador({
       rng,
@@ -120,13 +111,13 @@ export const lanceMinimo = (lote: Lote, d: Disputa): number =>
   redondo(d.lider === null ? lote.pedido * REGRA.abertura : d.lance * REGRA.passo);
 
 export const cobrir = (lote: Lote, d: Disputa, clubeId: string, valor: number): Disputa =>
-  valor < lanceMinimo(lote, d) || d.batidas >= 3
+  valor < lanceMinimo(lote, d) || d.batidas >= REGRA.batidas
     ? d
     : { lance: redondo(valor), lider: clubeId, batidas: 0 };
 
 /** Um instante do leilão: um rival cobre ou o martelo bate. */
 export const andar = (lote: Lote, d: Disputa, rng: Rng): Disputa => {
-  if (d.batidas >= 3) return d;
+  if (d.batidas >= REGRA.batidas) return d;
   const minimo = lanceMinimo(lote, d);
   const dispostos = lote.rivais.filter((r) => r.clubeId !== d.lider && r.teto >= minimo);
   if (dispostos.length === 0 || rng.chance(0.2)) return { ...d, batidas: d.batidas + 1 };
@@ -136,7 +127,7 @@ export const andar = (lote: Lote, d: Disputa, rng: Rng): Disputa => {
 /** Resolve o resto de uma vez, quando o técnico passa. */
 export const ateOMartelo = (lote: Lote, d: Disputa, rng: Rng): Disputa => {
   let x = d;
-  while (x.batidas < 3) x = andar(lote, x, rng);
+  while (x.batidas < REGRA.batidas) x = andar(lote, x, rng);
   return x;
 };
 
@@ -156,7 +147,7 @@ export const abrirVaga = (
  * Põe o jogador no elenco de quem ganhou e cobra as luvas. O contrato vai até o fim da
  * temporada. Clube da IA troca: dispensa o mais fraco da posição.
  */
-export const entregar = (
+const entregar = (
   save: SaveFutebol,
   lote: Lote,
   d: Disputa,
@@ -169,7 +160,12 @@ export const entregar = (
     contador,
     jogadores: { ...save.jogadores, [jogador.id]: jogador },
   };
-  const novo = transferir(comJogador, jogador.id, d.lider, luvas(d.lance), d.lance, 1);
+  const comprado = transferir(comJogador, jogador.id, d.lider, luvas(d.lance), d.lance, 1);
+  const j = comprado.jogadores[jogador.id];
+  const novo =
+    j === undefined
+      ? comprado
+      : { ...comprado, jogadores: { ...comprado.jogadores, [j.id]: { ...j, deLeilao: true } } };
   const dono = novo.clubes[d.lider];
   return {
     jogador,
@@ -180,35 +176,70 @@ export const entregar = (
   };
 };
 
-/**
- * Sem esta trava, arrematar por 4 semanas de salário e revender por 90 daria dinheiro infinito.
- * Devolve o save com o dinheiro da venda de jogadores de leilão retirado do caixa do vendedor.
- */
-export const semLucroNaRevenda = (
-  antes: SaveFutebol,
-  depois: SaveFutebol,
-  deLeilao: ReadonlySet<string>,
-): SaveFutebol => {
-  let s = depois;
-  for (const c of Object.values(antes.clubes)) {
-    const novo = depois.clubes[c.id];
-    if (novo === undefined || !ehHumano(antes, c)) continue;
-    const saiu = c.elenco.some((id) => deLeilao.has(id) && !novo.elenco.includes(id));
-    const ganho = novo.financas.saldo - c.financas.saldo;
-    if (!saiu || ganho <= 0) continue;
-    s = {
-      ...s,
-      clubes: {
-        ...s.clubes,
-        [c.id]: { ...novo, financas: lancarAvulso(novo.financas, { vendas: -ganho }) },
-      },
-    };
-  }
-  return s;
-};
-
 /** Por que o técnico não pode dar este lance (null quando pode). */
 export const impedimento = (clube: ClubeFutebol, valor: number): 'elenco' | 'caixa' | null => {
   if (clube.elenco.length >= ECONOMIA.elencoMaximo) return 'elenco';
   return luvas(valor) > clube.financas.saldo ? 'caixa' : null;
+};
+
+/** Quantos jogadores o técnico ainda tem para disputar nesta data. */
+export const restamNoLeilao = (save: SaveFutebol, tecnicoId: string): number =>
+  save.dataAtual === 0 ||
+  save.situacao !== 'emAndamento' ||
+  clubeDoTecnico(save, tecnicoId) === undefined
+    ? 0
+    : Math.max(0, REGRA.jogadores - (save.leiloes[tecnicoId] ?? 0));
+
+/** O jogador em disputa agora para este técnico, e o seu número na rodada (a partir de 1). */
+export const loteAtual = (
+  save: SaveFutebol,
+  tecnicoId: string,
+): { numero: number; lote: Lote } | null => {
+  if (restamNoLeilao(save, tecnicoId) === 0) return null;
+  const clube = clubeDoTecnico(save, tecnicoId);
+  const feitos = save.leiloes[tecnicoId] ?? 0;
+  const lote = clube === undefined ? undefined : lotesDaRodada(save, clube)[feitos];
+  return lote === undefined ? null : { numero: feitos + 1, lote };
+};
+
+/** O sorteio dos lances de uma disputa. */
+export const rngDoPregao = (save: SaveFutebol, tecnicoId: string, numero: number): Rng =>
+  new Rng(save.rng).derivar(
+    `pregao:${save.temporada}:${save.dataAtual}:${tecnicoId}:${String(numero)}`,
+  );
+
+/** Bate o martelo: entrega o jogador (se houve lance) e passa para o próximo. */
+export const baterMartelo = (
+  save: SaveFutebol,
+  tecnicoId: string,
+  lote: Lote,
+  d: Disputa,
+): { save: SaveFutebol; jogador: JogadorFutebol | null } => {
+  const r = entregar(save, lote, d);
+  const depois = r?.save ?? save;
+  return {
+    jogador: r?.jogador ?? null,
+    save: {
+      ...depois,
+      leiloes: { ...depois.leiloes, [tecnicoId]: (save.leiloes[tecnicoId] ?? 0) + 1 },
+    },
+  };
+};
+
+/** O técnico não disputa o que falta: os rivais decidem entre si. */
+export const sairDoLeilao = (save: SaveFutebol, tecnicoId: string): SaveFutebol => {
+  let s = save;
+  for (let a = loteAtual(s, tecnicoId); a !== null; a = loteAtual(s, tecnicoId)) {
+    const d = ateOMartelo(a.lote, DISPUTA_NOVA, rngDoPregao(s, tecnicoId, a.numero));
+    s = baterMartelo(s, tecnicoId, a.lote, d).save;
+  }
+  return s;
+};
+
+/** Fim da data: decide os leilões que ninguém abriu e zera a conta para a próxima. */
+export const encerrarLeiloes = (save: SaveFutebol): SaveFutebol => {
+  let s = save;
+  for (const t of Object.values(save.tecnicos))
+    if (t.controle.tipo === 'humano') s = sairDoLeilao(s, t.id);
+  return { ...s, leiloes: {} };
 };

@@ -51,14 +51,14 @@ describe('save: migração da versão 1', () => {
       jogadores: Object.fromEntries(
         Object.entries(inicial.jogadores).map(([id, j]) => [
           id,
-          sem(j, ['aVenda', 'jogos', 'gols']),
+          sem(j, ['aVenda', 'deLeilao', 'jogos', 'gols']),
         ]),
       ),
     };
     const lido = lerSave(JSON.parse(JSON.stringify(v1)));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(4);
+    expect(lido.valor.versao).toBe(5);
     expect(meu(lido.valor).financas.capacidade).toBeGreaterThan(1000);
     expect(
       Object.values(lido.valor.jogadores).every((j) => j.aVenda === null && j.jogos === 0),
@@ -232,7 +232,13 @@ describe('banco, estádio e estrutura', () => {
 
 describe('virada de temporada', () => {
   it('envelhece o elenco, traz 2 juvenis e paga prêmios', () => {
-    let s = inicial;
+    // Semente em que o técnico, sem mexer no time, chega ao fim da temporada empregado.
+    let s = novoJogo({
+      semente: 10,
+      tecnicos: [{ nome: 'T', inicio: { tipo: 'sorteio' } }],
+      modo: { tipo: 'mundo', pais: 'BR' },
+      duracao: 'completa',
+    });
     while (s.situacao === 'emAndamento') s = simularDataInteira(s);
     const antes = meu(s);
     const nova = iniciarNovaTemporada(s);

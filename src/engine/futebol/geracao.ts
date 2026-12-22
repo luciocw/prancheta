@@ -47,6 +47,7 @@ export const criarJogador = (p: NovoJogador): JogadorFutebol => {
     situacao: { tipo: 'disponivel' },
     amarelos: 0,
     aVenda: null,
+    deLeilao: false,
     jogos: 0,
     gols: 0,
   };

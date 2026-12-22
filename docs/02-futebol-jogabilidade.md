@@ -217,32 +217,33 @@ Jogos de outros países (que o jogador não está vendo) usam um modelo resumido
 
 ### Leilão entre rodadas
 
-Decisão do dono do projeto em 22/12/2026, depois do protótipo em `prototipos/leilao/`. **Ainda não está no jogo**: entra na Fase 10 (doc 08). Os números são os do protótipo, valores iniciais até a calibragem.
+Decisão do dono do projeto em 22/12/2026. **No jogo desde a Fase 10** (`src/engine/futebol/economia/leilao.ts`; números em `ECONOMIA.leilao`).
 
-- Depois de cada data jogada aparecem **2 jogadores sem clube**, um por vez, na faixa de Força da divisão do técnico, com 20 a 33 anos.
-- O leilão **abre por um aviso na mesa**, nunca sozinho (decisão do dono do projeto em 22/12/2026, para respeitar os três toques do pilar 1). Quem toca direto em JOGAR não participa: os clubes da IA disputam os jogadores entre si. O protótipo ainda abre a janela sozinho.
-- O lance é de **salário semanal**. Começa em 70% do salário pedido pela Força e sobe no mínimo 5%. Três batidas do martelo sem lance novo encerram: leva o maior salário.
-- Disputam os clubes da mesma divisão. Cada clube da IA tem 50% de chance de se interessar por um jogador que melhora o time titular, e vai até 0,84 a 1,45 vez o salário pedido (mais quanto maior o ganho), sem passar de 72% da receita semanal em folha, das luvas que o caixa paga e de 26 jogadores no elenco.
+- Depois de cada data jogada aparecem **2 jogadores sem clube**, um por vez, na faixa de Força da divisão do técnico, com 20 a 33 anos. Depois da última data da temporada não há leilão.
+- O leilão **abre por um aviso na mesa**, nunca sozinho (para respeitar os três toques do pilar 1). Quem toca direto em JOGAR não participa: os clubes da IA disputam os mesmos jogadores entre si, depois dos jogos da data.
+- O lance é de **salário semanal**. Começa em 85% do salário pedido pela Força e sobe no mínimo 5%. Três batidas do martelo sem lance novo encerram: leva o maior salário.
+- Disputam os clubes da mesma divisão. Cada clube da IA tem 80% de chance de se interessar por um jogador que melhora o time titular, e vai até 0,84 a 1,45 vez o salário pedido (mais quanto maior o ganho), sem passar de 65% da receita semanal em folha (o teto do mercado), guardando 12 semanas de folha em caixa e com no máximo 26 jogadores.
 - Quem leva paga **luvas de 4 semanas do salário** na hora. O contrato vai até o fim da temporada.
 - O clube da IA que arremata dispensa o mais fraco da posição, com a multa normal, se ficar com mais de 20 jogadores. O técnico humano escolhe se dispensa, e só dá lance com vaga no elenco e caixa para as luvas.
-- **A revenda não rende dinheiro**: a venda de um jogador vindo de leilão não entra no caixa. Sem a trava, 4 semanas de salário virariam 54 na venda ao exterior.
+- **Quem veio de leilão não pode ser vendido** pelo clube que o arrematou, nem depois de renovar. Dá para renovar, dispensar ou esperar o contrato acabar. Sem a trava, 4 semanas de salário virariam 54 na venda ao exterior. O jogo não mostra os botões de venda, em vez de deixar vender por zero.
 
-Medido no protótipo (`medir.ts`, Série D, uma temporada, 14 carreiras por linha):
+**Calibragem (22/12/2026, 20 temporadas).** Caso mais pesado que o jogo permite imaginar: um leilão por data em **todas** as divisões, só com a IA (`tests/calibragem/leilao.test.ts`). Clássico com 3 sementes, Mundo com 1:
 
-| Conduta | Caixa (início → fim) | Folha semanal | Força do time | Posição | Datas no vermelho | Compras |
-|---|---|---|---|---|---|---|
-| Sem leilão | 241k → 46k | 44k | 46,1 | 4,4 | 1,7 | 0 |
-| Com leilão, só assiste | 241k → 54k | 44k | 46,0 | 5,5 | 2,3 | 0 |
-| Compra até o salário normal e dispensa um | 241k → 4k | 48k | 46,9 | 5,4 | 4,5 | 3,4 |
-| Paga até 50% a mais, sem dispensar | 241k → −130k | 69k | 48,1 | 3,1 | 14,1 | 9,0 |
+| Modo | Leilão | Clubes 12+ semanas no vermelho (pior temporada) | Força no fim | Preço | Vendas por divisão e temporada |
+|---|---|---|---|---|---|
+| Clássico, 160 clubes | sem | 5, 6 e 7 | estável | – | – |
+| Clássico, 160 clubes | com | 9, 8 e 6 (média 4,8%) | igual, diferença de até 1,4 | 0,92× | 16 |
+| Mundo, 292 clubes | sem | 3 | A 73,8 · B 65,9 · C 54,2 · D 47,4 | – | – |
+| Mundo, 292 clubes | com | 4 | A 74,6 · B 66,3 · C 54,9 · D 46,4 | 0,95× | 20 |
 
-O preço médio ficou entre 1,01 e 1,05 vez o salário pedido, e os rivais terminaram cerca de 1 ponto de Força mais fortes.
+- Com os números do protótipo (folha até 72%, abertura em 70%, interesse de 50%), **31 de 160 clubes** do Clássico ficavam 12 semanas no vermelho: a folha passava do que a receita paga. Por isso o teto voltou a 65%, e a abertura e o interesse subiram para o preço não despencar.
+- Em 20 temporadas a Série B sobe cerca de 4 pontos **com ou sem** leilão. A meta de ±2,5 é a do teste de 10 temporadas da seção 6.
 
-**Pontos abertos, a fechar na Fase 10:**
+**Pontos abertos, fechados:**
 
-1. **Preço ao lado do mercado.** Comprar na lista custa cerca de 90 semanas de salário; no leilão, 4. Medir se a lista perde a função e, se perder, subir as luvas ou diminuir os jogadores por rodada.
-2. **Força a longo prazo.** Cerca de 50 vendas por temporada numa divisão podem inflar a Força. Só foi medida a Série D, por uma temporada, e só a divisão do técnico teve leilão.
-3. **Renovação.** Definir se a trava da revenda continua depois que o jogador renova. No protótipo ela vale para sempre.
+1. **Preço ao lado do mercado: as luvas ficam em 4 semanas.** Em três carreiras simuladas de 20 temporadas no Mundo, um técnico que usa os dois comprou 29 no leilão e 28 na lista; só com a lista, comprou 115. A lista perde movimento, mas continua sendo o melhor caminho para um time forte: quem só usou a lista terminou com Força 70 a 79, contra 59 a 65 de quem usou os dois (contratos de uma temporada e folha ocupada). Subir as luvas para 10 semanas, ainda com os números do protótipo, não reduziu as compras (71 contra 60 em duas carreiras).
+2. **Força a longo prazo:** o leilão não infla a Força (tabela acima).
+3. **Renovação:** a trava continua depois de renovar. Some só se o jogador trocar de clube.
 
 ## 6. Finanças
 
@@ -562,7 +563,7 @@ Regras para os casos que geram dúvida:
 | Copa no meio de semana | Só passam pela escalação os técnicos que ainda estão na copa |
 | Pausa durante a rodada | Qualquer técnico pode pedir; só ele mexe no time, os outros esperam |
 | Mercado | Propostas entre humanos são resolvidas na vez de quem recebe |
-| Leilão (Fase 10) | Proposta: cada técnico tem o próprio leilão, no começo da vez dele e antes da escalação, com jogadores diferentes. Humanos não disputam o mesmo jogador |
+| Leilão (Fase 10) | cada técnico tem o próprio leilão, no começo da vez dele e antes da escalação, com jogadores diferentes. Humanos não disputam o mesmo jogador |
 | Um humano é demitido | Recebe as ofertas de clubes na própria vez; se recusar todas, fica uma rodada sem time e escolhe de novo |
 | Um humano desiste | O time passa para um técnico da IA; o save continua |
 | Modo Clássico e gridiron | Mesmas regras. No gridiron, a passagem acontece também antes do draft, na ordem das escolhas |

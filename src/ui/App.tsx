@@ -17,6 +17,7 @@ import { Laboratorio } from './telas/depuracao/Laboratorio';
 import { Ficha } from './telas/jogador/Ficha';
 import { FimDeTemporada } from './telas/fim/FimDeTemporada';
 import { LayoutDoJogo } from './telas/layout/LayoutDoJogo';
+import { Leilao } from './telas/leilao/Leilao';
 import { Mercado } from './telas/mercado/Mercado';
 import { NovoJogo } from './telas/novo/NovoJogo';
 import { Opcoes } from './telas/opcoes/Opcoes';
@@ -54,6 +55,7 @@ const roteador = createHashRouter([
           { path: 'mercado', element: <Mercado /> },
           { path: 'clube', element: <Clube /> },
           { path: 'jogador/:id', element: <Ficha /> },
+          { path: 'leilao', element: <Leilao /> },
         ],
       },
     ],

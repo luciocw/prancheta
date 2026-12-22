@@ -43,6 +43,15 @@
   text-decoration: none;
 }
 
+.leilao {
+  border: 1px solid var(--tinta);
+  background: var(--amarelo-cartao);
+  color: var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 1.125rem;
+}
+
 .jogo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
