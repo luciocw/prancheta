@@ -8,6 +8,7 @@ import {
   proximoAdversario,
   type Campanha,
 } from '../../engine/gridiron/jogo/consultas';
+import { titulares } from '../../engine/gridiron/unidades';
 import comum from '../componentes/comum.module.css';
 import estilos from './Quadro.module.css';
 import { Capacete } from './Capacete';
@@ -30,6 +31,8 @@ export const Quadro = () => {
       ? t('gridiron.quadro.registroEmpate', { v: c.vitorias, d: c.derrotas, e: c.empates })
       : t('gridiron.quadro.registro', { v: c.vitorias, d: c.derrotas });
   const relatorio = save.relatorio;
+  // O substituto entra sozinho, mas o técnico fica sabendo (doc 06, seção 3).
+  const lesionados = titulares(time.elenco).filter((j) => j.lesao > 0);
 
   return (
     <div className={estilos.jornal}>
@@ -114,6 +117,16 @@ export const Quadro = () => {
             aposentados: relatorio.aposentados.length,
           })}
         </p>
+      )}
+
+      {lesionados.length > 0 && (
+        <ul className={estilos.recados}>
+          {lesionados.map((j) => (
+            <li key={j.id}>
+              {t('gridiron.quadro.lesao', { nome: j.nome, posicao: j.posicao, count: j.lesao })}
+            </li>
+          ))}
+        </ul>
       )}
 
       <section aria-labelledby="quadro-elenco-g">

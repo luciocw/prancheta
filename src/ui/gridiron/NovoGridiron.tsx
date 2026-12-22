@@ -9,6 +9,7 @@ import { useGridiron } from '../../state/gridiron';
 import { lerEdicoesSalvas } from '../../state/leitura';
 import { Escolha } from '../componentes/Escolha';
 import comum from '../componentes/comum.module.css';
+import { RespiroDoRodape, Rodape } from '../componentes/Rodape';
 import estilos from '../telas/novo/NovoJogo.module.css';
 import { Capacete } from './Capacete';
 import proprio from './Gridiron.module.css';
@@ -151,9 +152,12 @@ export const NovoGridiron = () => {
           </fieldset>
         </>
       )}
-      <button type="submit" className={comum.principal} disabled={!pode}>
-        {t('novo.comecar')}
-      </button>
+      <RespiroDoRodape />
+      <Rodape>
+        <button type="submit" className={comum.principal} disabled={!pode}>
+          {t('novo.comecar')}
+        </button>
+      </Rodape>
     </form>
   );
 };

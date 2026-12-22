@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
+import type { SaveGridiron } from '../../src/engine/gridiron/jogo/tipos';
 
 /** Grava um save no espaço automático do aparelho, como o jogo faz. */
 export const gravarSave = async (page: Page, save: SaveFutebol): Promise<void> => {
@@ -35,6 +36,35 @@ export const gravarSave = async (page: Page, save: SaveFutebol): Promise<void> =
           },
           dados,
         });
+        tx.oncomplete = () => {
+          ok();
+        };
+      };
+    });
+  }, save);
+};
+
+/** Grava uma carreira do gridiron no espaço automático, como o jogo faz. */
+export const gravarSaveGridiron = async (page: Page, save: SaveGridiron): Promise<void> => {
+  await page.goto('./');
+  await page.evaluate(async (dados: SaveGridiron) => {
+    await new Promise<void>((ok, erro) => {
+      const pedido = indexedDB.open('prancheta', 3);
+      pedido.onupgradeneeded = () => {
+        const db = pedido.result;
+        if (!db.objectStoreNames.contains('saves'))
+          db.createObjectStore('saves', { keyPath: 'espaco' });
+        if (!db.objectStoreNames.contains('edicoes'))
+          db.createObjectStore('edicoes', { keyPath: 'esporte' });
+        if (!db.objectStoreNames.contains('gridiron'))
+          db.createObjectStore('gridiron', { keyPath: 'espaco' });
+      };
+      pedido.onerror = () => {
+        erro(new Error('sem banco'));
+      };
+      pedido.onsuccess = () => {
+        const tx = pedido.result.transaction('gridiron', 'readwrite');
+        tx.objectStore('gridiron').put({ espaco: 'auto', salvoEm: Date.now(), dados });
         tx.oncomplete = () => {
           ok();
         };
