@@ -345,7 +345,7 @@ Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar
 **Como ficou no jogo (Fase 8), por decisão de deixar a carreira rápida** (doc 01, pilar da agilidade, e o pedido do dono do projeto de um jogo "veloz, para jogar 5 a 10 minutos"):
 
 - **Finanças por temporada**, não por semana: receita, salários e custos entram de uma vez na entressafra (o modelo da seção 8 e a tabela acima dão o total; a divisão semanal fica para depois). O caixa aparece no Escritório e no Clube.
-- **Na entressafra o auxiliar faz a primeira versão do elenco** (draft, renovações, peneira e importados), com as mesmas regras da IA. O técnico muda o que quiser antes da primeira rodada e durante a temporada (Fase 11, abaixo). O draft interativo continua para depois.
+- **Na entressafra o auxiliar faz a primeira versão do elenco** (draft, renovações, peneira e importados), com as mesmas regras da IA. O técnico muda o que quiser antes da primeira rodada e durante a temporada (Fase 11, abaixo). Desde a Fase 12, os calouros podem ser escolhidos à mão.
 
 **Fase 11: o técnico manda no elenco.** O dono do projeto jogou e não achou o que decidir: só avançar. Regras do mercado do técnico:
 
@@ -361,25 +361,25 @@ Medido com o motor real: a Força das ligas segue estável em 60 temporadas (Lig
 
 **Fase 9: 100 temporadas, só com a IA** (`npm run longo`). A Força média de cada liga fica estável, sem ajuste: Liga Nacional 83,7 → 82,2, Liga de Acesso 71,9 → 72,1, Liga Alemã 63,7 → 63,3, Grande Liga Brasileira D1 / D2 / D3 52,6 / 48,7 / 42,7 → 53,4 / 49,1 / 43,8. A Liga Nacional teve 28 campeões diferentes em 100 anos e nenhum time acima do teto. No pior ano, 13 times de todas as ligas fecharam com caixa negativo (as finanças são anuais e o auxiliar corta folha no ano seguinte).
 
-**Fase 12 (planejada): draft e peneira pelo técnico.**
+**Fase 12: draft e peneira pelo técnico.**
 
 - **A pergunta vem todo ano, na hora**: "Escolher os calouros" ou "Deixar com o auxiliar". Não é uma opção escondida em menu, e o técnico pode passar o resto para o auxiliar no meio. O auxiliar escolhe como a IA, sem punição.
-- **Convites antes das escolhas.** Hoje os calouros entram antes de o técnico decidir se muda de clube. A ordem passa a ser convites → escolhas, para ele escolher sempre para o time que vai dirigir.
+- **Convites antes das escolhas.** Antes os calouros entravam primeiro; agora a ordem é convites → escolhas, para o técnico escolher sempre para o time que vai dirigir.
 - **O que cada liga oferece**: Liga Nacional, draft de 7 rodadas na ordem da seção 2; Liga da Primavera, 6 entre 12 dispensados da Liga Nacional; demais ligas, peneira de 5 entre 10 candidatos locais. Pode-se ficar com menos: as vagas que sobram vão para o Mercado.
 - **O que o técnico vê**: posição, idade e a Força em faixa de 8 pontos ("70–78"), centrada na opinião do olheiro, que erra com desvio de 3. A Força real aparece quando as escolhas terminam. (A seção 6 dizia "depois da primeira temporada"; não dá para esconder tanto tempo, porque a escalação automática e a Força do time entregariam o número.)
-- **Turma do draft**: 224 calouros gerados pela regra atual (79 na 1ª rodada, −2,6 por rodada, até −4 dentro dela), com desvio de 2,5 no lugar de 4,5, mais 16 de Força 60. A IA escolhe pela faixa e pela carência do elenco.
+- **Turma do draft**: 224 calouros gerados pela regra atual (79 na 1ª rodada, −2,6 por rodada, até −4 dentro dela), com desvio de 2,5 no lugar de 4,5, mais 16 de Força 60. A IA escolhe pela faixa, com um gosto próprio (desvio de 1) e desconto de 1,5 para quem não supre uma das quatro maiores carências do elenco. Se o técnico deixa tudo com o auxiliar, o draft roda como antes, sem turma.
 - **Contrato** como hoje: 4 anos a 45% do valor de mercado no draft; na peneira, o salário de mercado.
+- **Escolhido à mão não é cortado** pelo auxiliar na montagem do elenco daquele ano. O salário de cada candidato não aparece, porque entregaria a Força.
 - **Fica fora**: troca de escolhas do draft e ficha detalhada de olheiro.
 
-Primeira simulação (protótipo, 50 drafts por linha), Força média por rodada:
+Medido com o motor real (4 carreiras de 20 temporadas na Liga Nacional), Força média por rodada:
 
 | | 1ª | 2ª | 3ª | 4ª | 5ª | 6ª | 7ª |
 |---|---|---|---|---|---|---|---|
-| Meta (regra atual) | 77,0 | 74,4 | 71,8 | 69,2 | 66,6 | 64,0 | 61,4 |
-| Turma com desvio 4,5 | 79,2 | 74,7 | 71,7 | 69,2 | 66,7 | 63,8 | 60,6 |
-| **Turma com desvio 2,5 (proposta)** | 77,1 | 74,0 | 71,6 | 69,3 | 66,7 | 64,3 | 62,0 |
+| Meta (regra do automático) | 77,0 | 74,4 | 71,8 | 69,2 | 66,6 | 64,0 | 61,4 |
+| Draft com o técnico escolhendo | 77,1 | 74,1 | 71,5 | 69,3 | 66,8 | 64,4 | 62,0 |
 
-Quem escolhe sempre a melhor faixa ganha cerca de 0,5 ponto por calouro sobre o auxiliar no draft (até 1,2 nas outras combinações testadas). Na peneira, com 12 candidatos, foram 2,8 pontos; como são reservas 10 pontos abaixo do time, pesa pouco, e a proposta desce para 10 candidatos. Repetir com o motor real.
+Quem leva sempre a melhor faixa ganha 1,5 ponto por calouro sobre o auxiliar no mesmo draft (71,0 contra 69,5). A Força da Liga Nacional segue estável: 83,8 → 84,3 em 60 temporadas escolhendo à mão, com os pesos anteriores da IA, e 84,2 em 20 com os finais. Na peneira são 2,5 pontos por calouro, ou 1,4 na Força de um time da D3 (duas carreiras de 25 temporadas).
 
 ## 7. Reaproveitamento do motor
 

@@ -36,7 +36,7 @@ const REP = {
 } as const;
 
 /** Peneira e reposição (doc 04, seções 6 e 8). */
-const PENEIRA = {
+export const PENEIRA = {
   calouros: 5,
   abaixo: 10,
   reposicao: 5,
@@ -44,7 +44,7 @@ const PENEIRA = {
   dispensadosAbaixo: 3,
 } as const;
 /** Draft da Liga Nacional: Força média do calouro 79 na 1ª rodada, −2,6 por rodada, desvio 4,5. */
-const DRAFT = {
+export const DRAFT = {
   rodadas: 7,
   media: 79,
   queda: 2.6,
@@ -81,11 +81,22 @@ export type MundoGridiron = {
   tetos: Partial<Record<LigaGridiron, number>>;
 };
 
+/** Calouro que o técnico escolheu à mão: a opinião do olheiro e a Força de verdade. */
+export type CalouroEscolhido = {
+  nome: string;
+  posicao: PosicaoGridiron;
+  /** Rodada do draft; null na peneira e entre os dispensados. */
+  rodada: number | null;
+  centro: number;
+  forca: number;
+};
+
 /** O que a entressafra conta ao técnico humano (tela de fim de temporada). */
 export type RelatorioEntressafra = {
   aposentados: string[];
   saida: string[];
   calouros: string[];
+  escolhidos: CalouroEscolhido[];
   importados: string[];
   receita: number;
   saldo: number;
@@ -130,7 +141,7 @@ const aposenta = (rng: Rng, j: JogadorGridiron): boolean => {
   return (i >= 33 && rng.chance(0.35)) || i >= 38;
 };
 
-const novoLocal = (
+export const novoLocal = (
   rng: Rng,
   t: TimeGridiron,
   ano: number,
@@ -214,13 +225,17 @@ const ordemDoDraft = (resumo: ResumoDivisao): string[] => {
     .map((l) => l.timeId);
 };
 
-/** Ajusta o elenco ao plano de posições e ao limite de folha, sem mexer nos importados. */
+/**
+ * Ajusta o elenco ao plano de posições e ao limite de folha, sem mexer nos importados nem em
+ * quem o técnico acabou de escolher.
+ */
 const acertarElenco = (
   rng: Rng,
   t: TimeGridiron,
   ano: number,
   limite: number,
   maximo: number,
+  protegidos: ReadonlySet<string>,
 ): void => {
   const plano = elencoPadrao(t.liga);
   for (const p of POSICOES_GRIDIRON) {
@@ -242,7 +257,7 @@ const acertarElenco = (
     const tit = new Set(
       POSICOES_GRIDIRON.flatMap((p) => melhoresDaPosicao(t.elenco, p, TITULARES[p])),
     );
-    const reservas = t.elenco.filter((j) => !tit.has(j) && !j.importado);
+    const reservas = t.elenco.filter((j) => !tit.has(j) && !j.importado && !protegidos.has(j.id));
     const sai = reservas.reduce<JogadorGridiron | undefined>(
       (pior, j) =>
         pior === undefined ||
@@ -256,7 +271,7 @@ const acertarElenco = (
   }
   for (let guarda = 0; folhaDoTime(t) > limite && guarda < 80; guarda++) {
     const caro = t.elenco
-      .filter((j) => !j.importado)
+      .filter((j) => !j.importado && !protegidos.has(j.id))
       .reduce<JogadorGridiron | undefined>(
         (m, j) => (m === undefined || j.salario > m.salario ? j : m),
         undefined,
@@ -277,18 +292,27 @@ const acertarElenco = (
   }
 };
 
+/** O que a primeira parte da entressafra deixa pronto para as escolhas de calouros. */
+export type FechamentoDaTemporada = {
+  relatorio: RelatorioEntressafra;
+  /** Clubes que ficaram sem técnico. */
+  vagas: string[];
+  /** Ordem do draft da Liga Nacional, uma rodada. */
+  ordem: string[];
+  /** Quem a Liga Nacional não renovou. */
+  livres: JogadorGridiron[];
+};
+
 /**
- * Entressafra das seis ligas (doc 04, seção 6): finanças, reputação e demissões, acesso e
- * rebaixamento, aposentadorias, evolução, renovações, draft ou peneira, mercado livre e importados.
- * O time do humano passa pelas mesmas regras; os importados dele são escolhidos como os da IA e
- * podem ser trocados no Mercado. Devolve o relatório do humano e as vagas de técnico abertas.
+ * Primeira parte da entressafra das seis ligas (doc 04, seção 6): finanças, reputação e
+ * demissões, acesso e rebaixamento, aposentadorias, evolução e renovações. O ano do mundo já vira.
  */
-export const entressafraGridiron = (
+export const fecharTemporadaGridiron = (
   rng: Rng,
   mundo: MundoGridiron,
   resumos: readonly ResumoDivisao[],
   humanoId: string | null,
-): { relatorio: RelatorioEntressafra; vagas: string[] } => {
+): FechamentoDaTemporada => {
   const ano = mundo.ano + 1;
   const times = mundo.times;
   const porId = new Map(times.map((t) => [t.id, t]));
@@ -296,6 +320,7 @@ export const entressafraGridiron = (
     aposentados: [],
     saida: [],
     calouros: [],
+    escolhidos: [],
     importados: [],
     receita: 0,
     saldo: 0,
@@ -387,11 +412,50 @@ export const entressafraGridiron = (
     }
   }
 
-  // 4. Draft da Liga Nacional e mercado livre.
+  mundo.ano = ano;
   const nacional = resumos.find((r) => r.liga === 'US1');
-  if (nacional !== undefined) {
-    const ordem = ordemDoDraft(nacional);
-    for (let rodada = 0; rodada < DRAFT.rodadas; rodada++) {
+  return {
+    relatorio,
+    vagas,
+    ordem: nacional === undefined ? [] : ordemDoDraft(nacional),
+    livres: livresNacional,
+  };
+};
+
+/** As escolhas do técnico, quando ele não deixa tudo com o auxiliar. */
+export type EscolhasFeitas = {
+  /** O draft da Liga Nacional já aconteceu, com os calouros nos elencos. */
+  draftFeito: boolean;
+  /** Quem entra no lugar da peneira ou dos dispensados automáticos; null: o auxiliar escolhe. */
+  novatos: JogadorGridiron[] | null;
+  /** Escolhidos que o auxiliar não pode cortar ao montar o elenco. */
+  protegidos: ReadonlySet<string>;
+};
+const TUDO_AUTOMATICO: EscolhasFeitas = {
+  draftFeito: false,
+  novatos: null,
+  protegidos: new Set(),
+};
+
+/**
+ * Segunda parte da entressafra: draft ou peneira, mercado livre e importados. O time do humano
+ * passa pelas mesmas regras; o que o auxiliar escolher pode ser mudado no Mercado.
+ */
+export const montarElencosGridiron = (
+  rng: Rng,
+  mundo: MundoGridiron,
+  fechamento: Pick<FechamentoDaTemporada, 'relatorio' | 'ordem' | 'livres'>,
+  humanoId: string | null,
+  escolhas: EscolhasFeitas = TUDO_AUTOMATICO,
+): void => {
+  const { ano, times } = mundo;
+  const { relatorio, ordem } = fechamento;
+  const livresNacional = [...fechamento.livres];
+  const porId = new Map(times.map((t) => [t.id, t]));
+
+  // 4. Draft da Liga Nacional e mercado livre.
+  if (ordem.length > 0) {
+    for (let rodada = 0; rodada < DRAFT.rodadas && !escolhas.draftFeito; rodada++) {
       ordem.forEach((id, slot) => {
         const t = porId.get(id);
         if (t === undefined) return;
@@ -437,7 +501,10 @@ export const entressafraGridiron = (
     const lista = daDivisao(times, def.liga, def.divisao);
     for (const t of lista) {
       const limite = limiteDeFolha(t, lista, mundo.tetos);
-      if (def.liga === 'US2') {
+      const protegidos = t.id === humanoId ? escolhas.protegidos : TUDO_AUTOMATICO.protegidos;
+      if (t.id === humanoId && escolhas.novatos !== null) {
+        t.elenco.push(...escolhas.novatos);
+      } else if (def.liga === 'US2') {
         for (let i = 0; i < PENEIRA.dispensados; i++) {
           t.elenco.push(
             novoLocal(
@@ -471,10 +538,10 @@ export const entressafraGridiron = (
         def.liga === 'US1'
           ? LIMITES_ELENCO.nacional
           : POSICOES_GRIDIRON.reduce((s, p) => s + elencoPadrao(def.liga)[p], 0);
-      acertarElenco(rng, t, ano, limite, maximo);
+      acertarElenco(rng, t, ano, limite, maximo, protegidos);
       if (def.importados > 0) {
         const antes = new Set(t.elenco);
-        contratarImportados(rng, t, def.importados + (t.recem ? 2 : 0), ano, limite);
+        contratarImportados(rng, t, def.importados + (t.recem ? 2 : 0), ano, limite, protegidos);
         if (t.id === humanoId)
           relatorio.importados.push(
             ...t.elenco.filter((j) => !antes.has(j)).map((j) => `${j.nome} (${j.posicao})`),
@@ -482,9 +549,21 @@ export const entressafraGridiron = (
       }
     }
   }
+};
 
-  mundo.ano = ano;
-  return { relatorio, vagas };
+/** A entressafra inteira, com o auxiliar escolhendo tudo. */
+export const entressafraGridiron = (
+  rng: Rng,
+  mundo: MundoGridiron,
+  resumos: readonly ResumoDivisao[],
+  humanoId: string | null,
+): void => {
+  montarElencosGridiron(
+    rng,
+    mundo,
+    fecharTemporadaGridiron(rng, mundo, resumos, humanoId),
+    humanoId,
+  );
 };
 
 const degrau = (t: TimeGridiron): number => definicaoDe(t.liga, t.divisao).degrau;

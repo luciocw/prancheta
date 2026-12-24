@@ -7,11 +7,8 @@ import { iniciarNovaTemporada } from '../../src/engine/futebol/jogo/temporada';
 import type { ModoFutebol, SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
 import { forcaDoTime as forcaGridiron } from '../../src/engine/gridiron/jogo/consultas';
 import { novoJogoGridiron, timesDaCarreiraClassica } from '../../src/engine/gridiron/jogo/novo';
-import {
-  concluirSemana,
-  resumosDaTemporada,
-  virarTemporada,
-} from '../../src/engine/gridiron/jogo/semana';
+import { concluirSemana, resumosDaTemporada } from '../../src/engine/gridiron/jogo/semana';
+import { virarTemporada } from '../../src/engine/gridiron/jogo/escolhas';
 import type { SaveGridiron } from '../../src/engine/gridiron/jogo/tipos';
 import { folhaDoTime } from '../../src/engine/gridiron/economia';
 

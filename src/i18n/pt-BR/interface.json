@@ -993,6 +993,44 @@
         "zona": "Joga a decisão do acesso",
         "meta": "Meta: terminar em 1º da região e ganhar a decisão, que vale o acesso à D2."
       }
+    },
+    "escolhas": {
+      "titulo": {
+        "draft": "Draft",
+        "peneira": "Peneira",
+        "dispensados": "Dispensados da Liga Nacional"
+      },
+      "pergunta": "Quem escolhe os calouros?",
+      "sobre": {
+        "draft": "São {{n}} rodadas, e os piores times da temporada escolhem primeiro.",
+        "peneira": "Aparecem {{total}} candidatos da região, e até {{n}} ficam.",
+        "dispensados": "Aparecem {{total}} jogadores que a Liga Nacional dispensou, e até {{n}} ficam."
+      },
+      "faixa": "Você vê a opinião do olheiro, em faixa. A Força de verdade aparece no fim.",
+      "eu": "Escolher os calouros",
+      "deixar": "Deixar com o auxiliar",
+      "vez": "Rodada {{rodada}} · escolha {{n}}",
+      "marcados": "{{n}} de {{total}} marcados",
+      "acabou": "Draft encerrado",
+      "precisa": "Mais fraco em {{posicoes}}",
+      "meus": "Seus: {{nomes}}",
+      "ultimas": "Saíram antes de você: {{nomes}}",
+      "explica": {
+        "draft": "Força é a opinião do olheiro, que erra um pouco. Toque num nome para marcar.",
+        "peneira": "Marque até {{n}}. Se ficar com menos, sobram vagas para o Mercado.",
+        "dispensados": "Marque até {{n}}. Se ficar com menos, sobram vagas para o Mercado."
+      },
+      "colFaixa": "Faixa",
+      "toque": "Toque num calouro",
+      "escolher": "Escolher {{nome}}",
+      "auxiliarTermina": "Auxiliar termina",
+      "auxiliar": "Deixar com o auxiliar",
+      "ninguem": "Não ficar com ninguém",
+      "ficarCom_one": "Ficar com {{count}}",
+      "ficarCom_other": "Ficar com os {{count}}",
+      "verCalouros": "Ver meus calouros",
+      "chegadas": "Quem chegou",
+      "nada": "Ninguém chegou desta vez."
     }
   },
   "leilao": {

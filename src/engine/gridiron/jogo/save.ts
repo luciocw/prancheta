@@ -35,9 +35,14 @@ import {
   type TimeGridiron,
 } from '../tipos';
 import { abrirMercado } from './mercado';
-import type { EstadoDivisao, SaveGridiron } from './tipos';
+import {
+  TIPOS_DE_ESCOLHA,
+  type EntressafraAberta,
+  type EstadoDivisao,
+  type SaveGridiron,
+} from './tipos';
 
-export const VERSAO_GRIDIRON = 2;
+export const VERSAO_GRIDIRON = 3;
 
 const CORES = Object.keys(CORES_UNIFORME).filter((c): c is CorUniforme => c in CORES_UNIFORME);
 const PAISES: readonly PaisOrigem[] = [
@@ -61,7 +66,7 @@ const PAISES: readonly PaisOrigem[] = [
 const liga = umDe(LIGAS_GRIDIRON);
 
 /** Na versão 1 o jogador não tinha escalação à mão nem jogos na temporada. */
-const jogadorDa = (versao: 1 | 2): Validador<JogadorGridiron> =>
+const jogadorDa = (versao: 1 | 2 | 3): Validador<JogadorGridiron> =>
   objeto((ler) => ({
     id: ler('id', texto),
     esporte: ler('esporte', literal('gridiron')),
@@ -78,7 +83,7 @@ const jogadorDa = (versao: 1 | 2): Validador<JogadorGridiron> =>
     jogos: versao === 1 ? 0 : ler('jogos', numero),
   }));
 
-const timeDa = (versao: 1 | 2): Validador<TimeGridiron> =>
+const timeDa = (versao: 1 | 2 | 3): Validador<TimeGridiron> =>
   objeto((ler) => ({
     id: ler('id', texto),
     nome: ler('nome', texto),
@@ -209,52 +214,109 @@ const divisao: Validador<EstadoDivisao> = objeto((ler) => ({
   fim: ler('fim', booleano),
 }));
 
-const relatorio: Validador<RelatorioEntressafra> = objeto((ler) => ({
-  aposentados: ler('aposentados', lista(texto)),
-  saida: ler('saida', lista(texto)),
-  calouros: ler('calouros', lista(texto)),
-  importados: ler('importados', lista(texto)),
-  receita: ler('receita', numero),
-  saldo: ler('saldo', numero),
-  demitido: ler('demitido', booleano),
+const relatorioDa = (versao: 1 | 2 | 3): Validador<RelatorioEntressafra> =>
+  objeto((ler) => ({
+    aposentados: ler('aposentados', lista(texto)),
+    saida: ler('saida', lista(texto)),
+    calouros: ler('calouros', lista(texto)),
+    escolhidos:
+      versao === 3
+        ? ler(
+            'escolhidos',
+            lista(
+              objeto((l) => ({
+                nome: l('nome', texto),
+                posicao: l('posicao', umDe(POSICOES_GRIDIRON)),
+                rodada: l('rodada', ouNulo(numero)),
+                centro: l('centro', numero),
+                forca: l('forca', numero),
+              })),
+            ),
+          )
+        : [],
+    importados: ler('importados', lista(texto)),
+    receita: ler('receita', numero),
+    saldo: ler('saldo', numero),
+    demitido: ler('demitido', booleano),
+  }));
+
+/** Aceita uma versão antiga e já devolve a atual. */
+const atualizar =
+  (versao: 1 | 2): Validador<3> =>
+  (v, c) => {
+    const r = literal(versao)(v, c);
+    return r.ok ? { ok: true, valor: 3 } : r;
+  };
+
+const entressafra: Validador<EntressafraAberta> = objeto((ler) => ({
+  clube: ler('clube', ouNulo(texto)),
+  antes: ler('antes', lista(jogadorDa(3))),
+  ordem: ler('ordem', lista(texto)),
+  livres: ler('livres', lista(jogadorDa(3))),
+  escolha: ler(
+    'escolha',
+    ouNulo(
+      objeto((l) => ({
+        tipo: l('tipo', umDe(TIPOS_DE_ESCOLHA)),
+        candidatos: l(
+          'candidatos',
+          lista(
+            objeto((x) => ({
+              jogador: x('jogador', jogadorDa(3)),
+              centro: x('centro', numero),
+            })),
+          ),
+        ),
+        vagas: l('vagas', numero),
+        vez: l('vez', numero),
+        ultimas: l(
+          'ultimas',
+          lista(
+            objeto((x) => ({
+              timeId: x('timeId', texto),
+              nome: x('nome', texto),
+              posicao: x('posicao', umDe(POSICOES_GRIDIRON)),
+            })),
+          ),
+        ),
+      })),
+    ),
+  ),
 }));
 
-/** Aceita a versão 1 e já devolve a atual. */
-const atualizar: Validador<2> = (v, c) => {
-  const r = literal(1)(v, c);
-  return r.ok ? { ok: true, valor: 2 } : r;
-};
+const versaoDe = (dados: unknown): unknown =>
+  typeof dados === 'object' && dados !== null && 'versao' in dados ? dados.versao : undefined;
 
-const ehVersao1 = (dados: unknown): boolean =>
-  typeof dados === 'object' && dados !== null && 'versao' in dados && dados.versao === 1;
-
-const saveDa = (versao: 1 | 2): Validador<SaveGridiron> =>
+const saveDa = (versao: 1 | 2 | 3): Validador<SaveGridiron> =>
   objeto((ler) => ({
     formato: ler('formato', literal('prancheta-gridiron')),
-    versao: ler('versao', versao === 1 ? atualizar : literal(2)),
+    versao: ler('versao', versao === 3 ? literal(3) : atualizar(versao)),
     semente: ler('semente', texto),
     rng: ler('rng', quadra(numero)),
     ano: ler('ano', numero),
     semana: ler('semana', numero),
-    fase: ler('fase', umDe(['temporada', 'fim'])),
+    fase: ler('fase', umDe(['temporada', 'fim', 'escolhas'])),
     times: ler('times', lista(timeDa(versao))),
     tetos: ler('tetos', tetos),
     tecnico: ler('tecnico', tecnico),
     plano: ler('plano', plano),
     divisoes: ler('divisoes', lista(divisao)),
     posicoesNacional: ler('posicoesNacional', registro(numero)),
-    relatorio: ler('relatorio', ouNulo(relatorio)),
-    livres: versao === 1 ? [] : ler('livres', lista(jogadorDa(2))),
+    relatorio: ler('relatorio', ouNulo(relatorioDa(versao))),
+    livres: versao === 1 ? [] : ler('livres', lista(jogadorDa(3))),
     multas: versao === 1 ? 0 : ler('multas', numero),
     trocas: versao === 1 ? [] : ler('trocas', lista(texto)),
+    entressafra: versao === 3 ? ler('entressafra', ouNulo(entressafra)) : null,
   }));
 
 /**
  * Lê um save do gridiron vindo do aparelho ou de arquivo. A versão 1 (antes do mercado do
- * técnico) ganha a escalação automática e uma lista de agentes livres na hora da leitura.
+ * técnico) ganha a escalação automática e uma lista de agentes livres na hora da leitura; a 2
+ * (antes de o técnico escolher os calouros) só precisa dos campos novos vazios.
  */
 export const lerSaveGridiron = (dados: unknown): Resultado<SaveGridiron> => {
-  if (!ehVersao1(dados)) return saveDa(2)(dados, 'save');
+  const versao = versaoDe(dados);
+  if (versao !== 1) return saveDa(versao === 2 ? 2 : 3)(dados, 'save');
   const lido = saveDa(1)(dados, 'save');
   if (lido.ok) abrirMercado(lido.valor);
   return lido;

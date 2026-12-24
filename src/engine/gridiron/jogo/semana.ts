@@ -2,7 +2,7 @@ import { Rng } from '../../core/rng';
 import type { ResultadoGridiron } from '../classificacao';
 import {
   assumirClube,
-  entressafraGridiron,
+  fecharTemporadaGridiron,
   preencherVagas,
   type MundoGridiron,
 } from '../entressafra';
@@ -21,7 +21,6 @@ import {
 } from '../temporada';
 import type { PlanoDeJogo, Prorrogacao, TimeGridiron } from '../tipos';
 import { abrirMercado, passarSemanaDoMercado } from './mercado';
-import { divisoesDaTemporada } from './novo';
 import type { EstadoDivisao, SaveGridiron } from './tipos';
 
 export type JogoDaSemana = {
@@ -107,7 +106,7 @@ export const concluirSemana = (
   atual: SaveGridiron,
   jogados: readonly ResultadoGridiron[] = [],
 ): SaveGridiron => {
-  if (atual.fase === 'fim') return atual;
+  if (atual.fase !== 'temporada') return atual;
   const save = copiar(atual);
   const rng = new Rng(save.rng);
   const porId = new Map(save.times.map((t) => [t.id, t]));
@@ -186,10 +185,10 @@ export const resumosDaTemporada = (save: SaveGridiron): ResumoDivisao[] =>
   });
 
 /**
- * Vira a temporada: entressafra das seis ligas, história do técnico, demissão, convites e a
- * tabela nova. Só vale quando todas as divisões acabaram.
+ * Encerra a temporada: finanças, acessos, renovações, história do técnico, demissão e convites.
+ * Falta escolher os calouros (`escolhas.ts`). Só vale quando todas as divisões acabaram.
  */
-export const virarTemporada = (atual: SaveGridiron): SaveGridiron => {
+export const encerrarTemporada = (atual: SaveGridiron): SaveGridiron => {
   if (atual.fase !== 'fim') return atual;
   const save = copiar(atual);
   const rng = new Rng(save.rng);
@@ -224,7 +223,12 @@ export const virarTemporada = (atual: SaveGridiron): SaveGridiron => {
     for (const j of meu.elenco) j.escalacao = 'auto';
   }
   const mundo: MundoGridiron = { ano: save.ano, times: save.times, tetos: save.tetos };
-  const { relatorio, vagas } = entressafraGridiron(rng, mundo, resumos, tecnico.timeId);
+  const { relatorio, vagas, ordem, livres } = fecharTemporadaGridiron(
+    rng,
+    mundo,
+    resumos,
+    tecnico.timeId,
+  );
   if (meu !== undefined) {
     tecnico.reputacao = meu.reputacao;
     tecnico.ruins = meu.ruins;
@@ -235,21 +239,13 @@ export const virarTemporada = (atual: SaveGridiron): SaveGridiron => {
   tecnico.convites = preencherVagas(rng, mundo, vagas, campeoes, tecnico, anterior);
   save.ano = mundo.ano;
   save.semana = 0;
-  save.fase = 'temporada';
+  save.fase = 'escolhas';
   save.posicoesNacional = Object.fromEntries(posicoesNacional(resumos));
-  save.divisoes = divisoesDaTemporada(save);
   save.relatorio = relatorio;
+  save.entressafra = { clube: anterior, antes, ordem, livres, escolha: null };
+  save.livres = [];
+  save.multas = 0;
   save.rng = rng.estado();
-  // Quem saiu do elenco sem se aposentar nem assinar com ninguém ainda pode voltar.
-  const empregados = new Set(save.times.flatMap((t) => t.elenco.map((j) => j.id)));
-  abrirMercado(
-    save,
-    relatorio.demitido
-      ? []
-      : antes.filter(
-          (j) => !j.importado && !empregados.has(j.id) && !relatorio.aposentados.includes(j.nome),
-        ),
-  );
   return save;
 };
 
@@ -260,7 +256,8 @@ export const aceitarConvite = (atual: SaveGridiron, timeId: string): SaveGridiro
   const rng = new Rng(save.rng);
   assumirClube(rng, { ano: save.ano, times: save.times, tetos: save.tetos }, save.tecnico, timeId);
   save.rng = rng.estado();
-  abrirMercado(save);
+  // Nas escolhas, o mercado só abre depois dos calouros.
+  if (save.fase === 'temporada') abrirMercado(save);
   return save;
 };
 

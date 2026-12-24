@@ -20,7 +20,8 @@ import {
 } from '../../src/engine/gridiron/jogo/mercado';
 import { novoJogoGridiron, timesDaCarreiraClassica } from '../../src/engine/gridiron/jogo/novo';
 import { lerSaveGridiron } from '../../src/engine/gridiron/jogo/save';
-import { concluirSemana, meuTime, virarTemporada } from '../../src/engine/gridiron/jogo/semana';
+import { concluirSemana, meuTime } from '../../src/engine/gridiron/jogo/semana';
+import { virarTemporada } from '../../src/engine/gridiron/jogo/escolhas';
 import type { SaveGridiron } from '../../src/engine/gridiron/jogo/tipos';
 import type { TimeGridiron } from '../../src/engine/gridiron/tipos';
 import { titulares } from '../../src/engine/gridiron/unidades';
@@ -203,9 +204,17 @@ describe('escalação à mão', () => {
 });
 
 /** Campos que a versão 1 não tinha. */
-const NOVOS: ReadonlySet<string> = new Set(['escalacao', 'jogos', 'livres', 'multas', 'trocas']);
+const NOVOS: ReadonlySet<string> = new Set([
+  'escalacao',
+  'jogos',
+  'livres',
+  'multas',
+  'trocas',
+  'entressafra',
+  'escolhidos',
+]);
 
-describe('save na versão 2', () => {
+describe('save da versão 1', () => {
   it('abre um save da versão 1, com escalação automática e agentes livres', () => {
     const atual = ate(novo(), 3);
     const antigo: unknown = JSON.parse(
@@ -215,7 +224,7 @@ describe('save na versão 2', () => {
     );
     const lido = lerSaveGridiron(antigo);
     if (!lido.ok) throw new Error('não leu');
-    expect(lido.valor.versao).toBe(2);
+    expect(lido.valor.versao).toBe(3);
     expect(lido.valor.semana).toBe(3);
     expect(lido.valor.livres.length).toBeGreaterThan(20);
     expect(meu(lido.valor).elenco.every((j) => j.escalacao === 'auto')).toBe(true);

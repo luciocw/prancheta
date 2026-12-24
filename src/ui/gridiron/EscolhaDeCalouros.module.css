@@ -1,0 +1,43 @@
+.tela p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.vez {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--relevo-escuro);
+  background: var(--cartao);
+}
+
+.acoes {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.acoes select {
+  width: 100%;
+}
+
+.acoes button {
+  flex: none;
+}
+
+.marcado {
+  background: var(--destaque);
+  color: var(--texto-destaque);
+}
+
+.opcoes {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}

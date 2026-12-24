@@ -140,21 +140,23 @@ Pedido do dono do projeto depois de jogar: no futebol americano não havia o que
 
 **Pronto quando**: na primeira semana de uma carreira na D3 há decisões que cabem na folha, um save antigo abre com o mercado cheio, a Força das ligas segue estável e dá para entender pela tela quem sobe e quem cai.
 
-**Feito:** tudo acima (números no doc 04, seção 6). Fica para depois: draft interativo e peneira manual. Falta o dono do projeto jogar uma temporada no celular.
+**Feito:** tudo acima (números no doc 04, seção 6). O draft e a peneira à mão ficaram para a Fase 12. Falta o dono do projeto jogar uma temporada no celular.
 
 ## Fase 12 · Gridiron: draft e peneira pelo técnico
 
-Pedido do dono do projeto: escolher os calouros à mão ou deixar no automático. **Planejada, ainda não construída.** Regras no doc 04, seção 6 ("Fase 12"); telas no doc 06, seção 3.
+Pedido do dono do projeto: escolher os calouros à mão ou deixar no automático. Regras no doc 04, seção 6 ("Fase 12"); telas no doc 06, seção 3.
 
 Ordem de construção:
 
-1. **Motor, virada em duas partes.** Hoje a entressafra roda de uma vez. Ela passa a parar em "escolhas": antes, finanças, acessos, aposentadorias, renovações e convites; depois, draft ou peneira, mercado livre, importados e a tabela nova. O automático usa o mesmo caminho, sem parada.
+1. **Motor, virada em duas partes.** A entressafra rodava de uma vez. Ela passa a parar em "escolhas": antes, finanças, acessos, aposentadorias, renovações e convites; depois, draft ou peneira, mercado livre, importados e a tabela nova. O automático usa o mesmo caminho, sem parada.
 2. **Turma de calouros.** Os 240 nomes do draft e os candidatos da peneira existem antes da escolha, com Força real escondida e faixa do olheiro.
 3. **Save na versão 3**, com migração. O draft pela metade fica salvo: fechar o jogo e voltar continua na mesma escolha.
 4. **Telas**: a pergunta (escolher ou deixar com o auxiliar), o draft e a peneira.
 5. **Calibragem**: Força das ligas em 60 temporadas e quanto vale escolher bem, contra o auxiliar.
 
 **Pronto quando**: dá para fazer um draft inteiro em até dois minutos no celular; o automático leva um toque; a Força média por rodada do draft fica a até 1 ponto da meta do doc 04; escolher bem rende no máximo 1,5 ponto por calouro sobre o auxiliar; um save da versão 2 abre normalmente.
+
+**Feito:** tudo acima (números no doc 04, seção 6). Fica para depois: troca de escolhas do draft e relatório de olheiros. Falta o dono do projeto fazer um draft no celular, para conferir os dois minutos.
 
 ## Lacunas do plano: situação em 10/12/2026
 
