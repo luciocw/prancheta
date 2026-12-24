@@ -4,7 +4,7 @@ import type { Rodada } from '../../core/tipos';
 import type { ResultadoGridiron } from '../classificacao';
 import type { RelatorioEntressafra, TecnicoGridiron } from '../entressafra';
 import type { FaseJogada } from '../playoffs';
-import type { PlanoDeJogo, TimeGridiron } from '../tipos';
+import type { JogadorGridiron, PlanoDeJogo, TimeGridiron } from '../tipos';
 
 /** Uma divisão durante a temporada: tabela, resultados e mata-mata. */
 export type EstadoDivisao = {
@@ -20,7 +20,7 @@ export type EstadoDivisao = {
 
 export type SaveGridiron = {
   formato: 'prancheta-gridiron';
-  versao: 1;
+  versao: 2;
   semente: string;
   rng: EstadoRng;
   ano: number;
@@ -37,4 +37,10 @@ export type SaveGridiron = {
   posicoesNacional: Record<string, number>;
   /** O que aconteceu na última entressafra (mostrado no Escritório). */
   relatorio: RelatorioEntressafra | null;
+  /** Agentes livres e importados disponíveis para o clube do técnico. */
+  livres: JogadorGridiron[];
+  /** Salários deste ano de quem o técnico dispensou: continuam na folha, em milhões. */
+  multas: number;
+  /** Clubes com quem o técnico já trocou nesta temporada. */
+  trocas: string[];
 };

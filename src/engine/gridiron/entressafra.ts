@@ -102,6 +102,9 @@ const daDivisao = (
   divisao: number,
 ): TimeGridiron[] => times.filter((t) => t.liga === liga && t.divisao === divisao);
 
+/** Quem tem até 24 anos e joga ao menos 6 partidas de titular evolui 1 ponto a mais. */
+export const JOVEM_QUE_JOGA = { idade: 24, jogos: 6, bonus: 1 } as const;
+
 /** Idade "de desgaste": QB, K e P envelhecem 3 anos mais devagar. */
 const idadeEfetiva = (j: JogadorGridiron): number =>
   j.idade - (j.posicao === 'QB' || j.posicao === 'K' || j.posicao === 'P' ? 3 : 0);
@@ -116,8 +119,10 @@ export const evoluir = (rng: Rng, j: JogadorGridiron): void => {
         : i <= 31
           ? rng.inteiro(-3, 1)
           : rng.inteiro(-5, -1);
-  j.forca = limitar(j.forca + d, 20, 99);
+  const jogou = i <= JOVEM_QUE_JOGA.idade && j.jogos >= JOVEM_QUE_JOGA.jogos;
+  j.forca = limitar(j.forca + d + (jogou ? JOVEM_QUE_JOGA.bonus : 0), 20, 99);
   j.idade++;
+  j.jogos = 0;
 };
 
 const aposenta = (rng: Rng, j: JogadorGridiron): boolean => {
@@ -154,8 +159,17 @@ const novoLocal = (
   return j;
 };
 
-/** Reputação e demissão de um técnico ao fim da temporada. Devolve true se ele sai. */
-const avaliarTecnico = (rng: Rng, t: TimeGridiron, ap: number, jogos: number): boolean => {
+/**
+ * Reputação e demissão de um técnico ao fim da temporada. Devolve true se ele sai. A troca por
+ * acaso (4% ao ano) é a rotatividade da IA: o humano só cai pela campanha ou pela reputação.
+ */
+const avaliarTecnico = (
+  rng: Rng,
+  t: TimeGridiron,
+  ap: number,
+  jogos: number,
+  humano: boolean,
+): boolean => {
   const nacional = t.liga === 'US1';
   const ruim = nacional ? ap * jogos < 6 : ap < 0.34;
   t.ruins = ruim ? t.ruins + 1 : 0;
@@ -163,7 +177,7 @@ const avaliarTecnico = (rng: Rng, t: TimeGridiron, ap: number, jogos: number): b
     t.ruins = 0;
   } else if (
     t.ruins >= 2 ||
-    rng.chance(0.04) ||
+    (rng.chance(0.04) && !humano) ||
     (!nacional && t.reputacao < 42 && rng.chance(0.2))
   ) {
     return true;
@@ -316,7 +330,7 @@ export const entressafraGridiron = (
       const [fmin, fmax] = def.faixa;
       const alvo = fmax - ((fmax - fmin) * i) / Math.max(1, linhas.length - 1);
       t.prestigio = limitar(0.8 * t.prestigio + 0.2 * alvo, fmin - 6, fmax + 3);
-      if (avaliarTecnico(rng, t, ap, l.jogos)) {
+      if (avaliarTecnico(rng, t, ap, l.jogos, t.id === humanoId)) {
         if (t.id === humanoId) relatorio.demitido = true;
         vagas.push(t.id);
       }

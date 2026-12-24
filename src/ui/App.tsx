@@ -5,6 +5,7 @@ import { ElencoGridiron } from './gridiron/ElencoGridiron';
 import { FimGridiron } from './gridiron/FimGridiron';
 import { GuardaGridiron } from './gridiron/Guarda';
 import { LayoutGridiron } from './gridiron/LayoutGridiron';
+import { MercadoGridiron } from './gridiron/MercadoGridiron';
 import { Plano } from './gridiron/Plano';
 import { Quadro } from './gridiron/Quadro';
 import { RodadaGridiron } from './gridiron/RodadaGridiron';
@@ -72,6 +73,7 @@ const roteador = createHashRouter([
           { index: true, element: <Quadro /> },
           { path: 'elenco', element: <ElencoGridiron /> },
           { path: 'plano', element: <Plano /> },
+          { path: 'mercado', element: <MercadoGridiron /> },
           { path: 'tabela', element: <TabelaGridiron /> },
           { path: 'clube', element: <ClubeGridiron /> },
         ],

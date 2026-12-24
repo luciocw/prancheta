@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { LIGAS_GRIDIRON, type LigaGridiron } from '../../data/tipos';
 import { aproveitamento, type LinhaGridiron } from '../../engine/gridiron/classificacao';
 import { tabelaDaDivisao } from '../../engine/gridiron/jogo/consultas';
-import { sementesDe } from '../../engine/gridiron/jogo/semana';
+import { proximaFase } from '../../engine/gridiron/playoffs';
+import { definicaoDoEstado, sementesDe } from '../../engine/gridiron/jogo/semana';
 import type { EstadoDivisao, SaveGridiron } from '../../engine/gridiron/jogo/tipos';
 import { Escolha } from '../componentes/Escolha';
 import comum from '../componentes/comum.module.css';
@@ -12,7 +13,10 @@ import estilos from '../telas/tabela/Tabela.module.css';
 import { Capacete } from './Capacete';
 import { useMeuGridiron } from './contexto';
 import proprio from './Gridiron.module.css';
+import gestao from './Gestao.module.css';
 import { useNomeDaLiga } from './nomes';
+import { chaveDasRegras } from './regras';
+import { RegrasDaDivisao } from './RegrasDaDivisao';
 
 const pct = (l: LinhaGridiron): string => aproveitamento(l).toFixed(3).replace(/^0/, '');
 
@@ -23,12 +27,14 @@ const Grupo = ({
   linhas,
   destaque,
   classificados,
+  caem,
 }: {
   save: SaveGridiron;
   nome: string | null;
   linhas: readonly LinhaGridiron[];
   destaque: string | null;
   classificados: ReadonlySet<string>;
+  caem: boolean;
 }) => {
   const { t } = useTranslation();
   const porId = new Map(save.times.map((x) => [x.id, x]));
@@ -71,6 +77,7 @@ const Grupo = ({
                   className={
                     [
                       classificados.has(l.timeId) ? tabela.acesso : '',
+                      caem && i === linhas.length - 1 ? tabela.rebaixamento : '',
                       l.timeId === destaque ? tabela.destaque : '',
                     ].join(' ') || undefined
                   }
@@ -115,11 +122,26 @@ const Divisao = ({
   const nomeDaLiga = useNomeDaLiga();
   const porId = new Map(save.times.map((x) => [x.id, x]));
   const grupos = tabelaDaDivisao(save, d);
-  const regular = save.semana < d.semanas.length && !d.fim;
-  const classificados = new Set(regular ? [] : sementesDe(save, d).flat());
+  const def = definicaoDoEstado(d);
+  // Antes do primeiro jogo não há classificação: a marca só confundiria.
+  const comecou = d.resultados.length > 0;
+  const classificados = new Set(comecou ? sementesDe(save, d).flat() : []);
+  const minha =
+    destaque !== null && grupos.some((g) => g.classificacao.some((l) => l.timeId === destaque));
   return (
     <section aria-label={nomeDaLiga(d.liga, d.divisao)}>
       <h2 className={comum.rotulo}>{nomeDaLiga(d.liga, d.divisao)}</h2>
+      <RegrasDaDivisao def={def} aberta={minha && !comecou} />
+      {comecou && (
+        <p className={gestao.legenda}>
+          <span className={tabela.marcaAcesso}>
+            {t(`gridiron.regras.${chaveDasRegras(d.liga, d.divisao)}.zona`)}
+          </span>
+          {def.caem > 0 && (
+            <span className={tabela.marcaRebaixamento}>{t('gridiron.regras.caem')}</span>
+          )}
+        </p>
+      )}
       <div className={estilos.quadro}>
         {grupos.map((g) => (
           <Grupo
@@ -129,11 +151,14 @@ const Divisao = ({
             linhas={g.classificacao}
             destaque={destaque}
             classificados={classificados}
+            caem={comecou && def.caem > 0}
           />
         ))}
       </div>
-      <h3 className={comum.rotulo}>{t('gridiron.tabela.playoffs')}</h3>
-      {d.fases.length === 0 ? (
+      {proximaFase(def.formato, sementesDe(save, d), []) !== null && (
+        <h3 className={comum.rotulo}>{t('gridiron.tabela.playoffs')}</h3>
+      )}
+      {proximaFase(def.formato, sementesDe(save, d), []) === null ? null : d.fases.length === 0 ? (
         <p className={comum.suave}>{t('gridiron.tabela.semPlayoffs')}</p>
       ) : (
         <ul className={proprio.lista}>

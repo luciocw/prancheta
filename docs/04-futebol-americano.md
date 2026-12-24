@@ -345,8 +345,19 @@ Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar
 **Como ficou no jogo (Fase 8), por decisão de deixar a carreira rápida** (doc 01, pilar da agilidade, e o pedido do dono do projeto de um jogo "veloz, para jogar 5 a 10 minutos"):
 
 - **Finanças por temporada**, não por semana: receita, salários e custos entram de uma vez na entressafra (o modelo da seção 8 e a tabela acima dão o total; a divisão semanal fica para depois). O caixa aparece no Escritório e no Clube.
-- **Draft, renovações, mercado livre, peneira e importados são automáticos**: o auxiliar faz pelo técnico, com as mesmas regras da IA (teto ou limite de folha da liga respeitado). O resumo aparece no fim da temporada e na primeira semana ("calouros, importados, aposentados"). As telas interativas de draft, mercado livre e peneira do doc 06 ficam para depois do MVP.
-- **Titulares escolhidos sozinhos**: os melhores disponíveis de cada posição; lesionado sai do time até voltar.
+- **Na entressafra o auxiliar faz a primeira versão do elenco** (draft, renovações, peneira e importados), com as mesmas regras da IA. O técnico muda o que quiser antes da primeira rodada e durante a temporada (Fase 11, abaixo). O draft interativo continua para depois.
+
+**Fase 11: o técnico manda no elenco.** O dono do projeto jogou e não achou o que decidir: só avançar. Regras do mercado do técnico:
+
+- **Agentes livres**: 26 nomes por temporada, na faixa da divisão (Força média 5 abaixo do meio dela, desvio 4), mais quem saiu do elenco na entressafra. Contrato de 1, 2 ou 3 anos (5% e 10% mais caro por ano nos longos). Por semana, cada livre tem 12% de chance de assinar com outro clube, os pedidos caem 10% (até metade do valor de mercado) e há 70% de chance de chegar um nome novo. Abre na semana 1 e fecha no mata-mata.
+- **Importados**: até 5 na lista, contrato de um ano, dentro das vagas da divisão.
+- **Dispensa**: de graça antes da primeira rodada; depois, ao menos metade do salário do ano (mais, conforme a temporada anda) continua na folha. Elenco mínimo de 30 e nunca menos gente que os titulares da posição. Máximo de 45 (53 na Liga Nacional).
+- **Renovação** de quem está no último ano, durante a temporada. Quem não for renovado passa pelo auxiliar na entressafra.
+- **Trocas** um por um dentro da divisão, até a metade da temporada regular (semana 9 na Liga Nacional), uma por clube. O outro clube precisa receber 10% mais valor (posição, Força e idade), não piorar em campo e caber na folha dele.
+- **Escalação à mão**: o técnico fixa um jogador no time ou no banco; o resto é "Melhor escalação". Quem tem até 24 anos (QB, K e P, até 27) e faz 6 jogos ou mais de titular evolui 1 ponto a mais, o que dá motivo para escalar um jovem. Vale para todos os times.
+- **Demissão**: os 4% de troca de técnico por acaso valem só para a IA. Antes, o jogador podia cair por sorteio mesmo com campanha boa.
+
+Medido com o motor real: a Força das ligas segue estável em 60 temporadas (Liga Nacional 83,8 → 83,7; D1 / D2 / D3 do Brasil 52,9 / 48,7 / 42,6 → 53,5 / 50,0 / 45,1). Em 20 carreiras de até 8 temporadas a partir da D3, sem mexer em nada o aproveitamento foi de 53%; contratando os melhores livres, 58%; contratando e trocando sem critério de idade, 54%. A gestão ajuda e não cria dinastia. São amostras pequenas: diferenças de 2 ou 3 pontos são ruído.
 
 **Fase 9: 100 temporadas, só com a IA** (`npm run longo`). A Força média de cada liga fica estável, sem ajuste: Liga Nacional 83,7 → 82,2, Liga de Acesso 71,9 → 72,1, Liga Alemã 63,7 → 63,3, Grande Liga Brasileira D1 / D2 / D3 52,6 / 48,7 / 42,7 → 53,4 / 49,1 / 43,8. A Liga Nacional teve 28 campeões diferentes em 100 anos e nenhum time acima do teto. No pior ano, 13 times de todas as ligas fecharam com caixa negativo (as finanças são anuais e o auxiliar corta folha no ano seguinte).
 

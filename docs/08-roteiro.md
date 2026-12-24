@@ -129,6 +129,19 @@ Branch: `feat/leilao-entre-rodadas`
 
 **Feito:** motor, aviso na mesa, janela, save na versão 5 com migração, vários técnicos e Modo Clássico. A calibragem mudou quatro números do protótipo (abertura, interesse, teto da folha e reserva da IA; doc 02, seção 5) e fechou os três pontos abertos. O protótipo saiu do repositório: virou a tela do jogo. Falta o dono do projeto jogar uma temporada com leilões no celular.
 
+## Fase 11 · Gridiron: gestão do elenco
+
+Pedido do dono do projeto depois de jogar: no futebol americano não havia o que fazer além de avançar.
+
+- Mercado: agentes livres, importados e trocas; renovação e dispensa.
+- Escalação à mão, com motivo para escalar jovens.
+- Regras e meta de cada divisão na tela.
+- Save do gridiron na versão 2, com migração.
+
+**Pronto quando**: na primeira semana de uma carreira na D3 há decisões que cabem na folha, um save antigo abre com o mercado cheio, a Força das ligas segue estável e dá para entender pela tela quem sobe e quem cai.
+
+**Feito:** tudo acima (números no doc 04, seção 6). Fica para depois: draft interativo e peneira manual. Falta o dono do projeto jogar uma temporada no celular.
+
 ## Lacunas do plano: situação em 10/12/2026
 
 | Lacuna | Situação |

@@ -84,6 +84,8 @@ export const criarJogadorGridiron = (p: NovoJogadorGridiron): JogadorGridiron =>
     lesao: 0,
     salario: p.importado ? Math.round(salario * ACRESCIMO_IMPORTADO * 1000) / 1000 : salario,
     contratoAte: p.importado ? p.temporada : p.temporada + p.rng.inteiro(0, 3),
+    escalacao: 'auto',
+    jogos: 0,
   };
 };
 

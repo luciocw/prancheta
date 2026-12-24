@@ -16,6 +16,7 @@ const ABAS = [
   { para: '/gridiron', chave: 'gridiron.abas.quadro', tecla: 'q' },
   { para: '/gridiron/elenco', chave: 'gridiron.abas.elenco', tecla: 'e' },
   { para: '/gridiron/plano', chave: 'gridiron.abas.plano', tecla: 'p' },
+  { para: '/gridiron/mercado', chave: 'gridiron.abas.mercado', tecla: 'm' },
   { para: '/gridiron/tabela', chave: 'gridiron.abas.tabela', tecla: 't' },
   { para: '/gridiron/clube', chave: 'gridiron.abas.clube', tecla: 'c' },
 ] as const;

@@ -34,9 +34,50 @@ test('carreira no gridiron: começa na D3, joga uma semana ao vivo e muda o plan
   await expect(page.getByRole('heading', { name: 'Grande Liga Brasileira D3' })).toBeVisible();
   await page.getByRole('link', { name: 'Clube', exact: true }).click();
   await expect(page.getByText('você está aqui')).toBeVisible();
-  await page.getByRole('link', { name: 'Escritório', exact: true }).click();
+  await page.getByRole('link', { name: 'Início', exact: true }).click();
   await jogarSemana(page);
   await expect(page.getByText('Sem 2')).toBeVisible();
+});
+
+test('gestão no gridiron: dispensa, contrata, escala, vê propostas de troca e as regras', async ({
+  page,
+}) => {
+  await comecarCarreira(page);
+  await expect(page.getByText('Meta: terminar em 1º da região')).toBeVisible();
+  const ficha = page.getByRole('dialog');
+
+  // Abre espaço: dispensar antes da primeira rodada é de graça.
+  await page.getByRole('link', { name: 'Elenco', exact: true }).click();
+  await expect(page.getByText('40 de 45')).toBeVisible();
+  const linhas = page.getByRole('region', { name: 'Ataque' }).getByRole('row');
+  await linhas.nth(3).getByRole('button').click();
+  await ficha.getByRole('button', { name: 'Dispensar' }).click();
+  await expect(ficha.getByText('não custa nada')).toBeVisible();
+  await ficha.getByRole('button', { name: 'Dispensar jogador' }).click();
+  await expect(page.getByText('39 de 45')).toBeVisible();
+
+  // Um reserva vira titular e a melhor escalação desfaz.
+  await page.getByRole('region', { name: 'Defesa' }).getByRole('button').nth(6).click();
+  await ficha.getByRole('button', { name: 'Pôr de titular' }).click();
+  await expect(page.getByText('(fixo)')).toBeVisible();
+  await page.getByRole('button', { name: 'Melhor escalação' }).click();
+  await expect(page.getByText('(fixo)')).toHaveCount(0);
+
+  // Contrata um chutador, que é barato.
+  await page.getByRole('link', { name: 'Mercado', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Posição' }).selectOption('K');
+  await page.getByRole('row').nth(1).getByRole('button').click();
+  await ficha.getByRole('button', { name: 'Contratar' }).click();
+  await expect(page.getByText('40 de 45')).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Posição' }).selectOption('');
+  await page.getByRole('button', { name: 'Trocas' }).click();
+  await page.getByRole('row').nth(4).getByRole('button').click();
+  await expect(ficha).toBeVisible();
+  await ficha.getByRole('button', { name: 'Fechar' }).click();
+
+  await page.getByRole('link', { name: 'Tabela', exact: true }).click();
+  await expect(page.getByText('Os 2 vencedores sobem para a D2')).toBeVisible();
 });
 
 test('joga a temporada inteira do gridiron e vira para a seguinte', async ({ page }) => {

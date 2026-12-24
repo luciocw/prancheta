@@ -6,6 +6,7 @@ import { criarTimesGridiron } from '../geracao';
 import { DIVISOES_GRIDIRON } from '../ligas';
 import { gruposDaDivisao, semanasDaDivisao } from '../temporada';
 import { PLANO_PADRAO } from '../tipos';
+import { abrirMercado } from './mercado';
 import type { EstadoDivisao, SaveGridiron } from './tipos';
 
 /** Reputação com que o técnico humano estreia (doc 04, seção 8: quem chega a uma liga começa perto de 45). */
@@ -51,9 +52,9 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
   if (meu === undefined) throw new Error(`time desconhecido: ${o.timeId}`);
   meu.reputacao = REPUTACAO_INICIAL;
   const base = { times, ano, posicoesNacional: {}, semente: o.semente };
-  return {
+  const save: SaveGridiron = {
     formato: 'prancheta-gridiron',
-    versao: 1,
+    versao: 2,
     semente: o.semente,
     rng: rng.derivar('jogo').estado(),
     ano,
@@ -74,7 +75,12 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
     divisoes: divisoesDaTemporada(base),
     posicoesNacional: {},
     relatorio: null,
+    livres: [],
+    multas: 0,
+    trocas: [],
   };
+  abrirMercado(save);
+  return save;
 };
 
 /** Times da carreira clássica: os 24 da Grande Liga Brasileira D3. */
