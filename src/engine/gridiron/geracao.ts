@@ -100,7 +100,11 @@ export const contratarImportados = (
   temporada: number,
   /** Limite de folha: só entra o importado que cabe (doc 04, seção 8). */
   limite = Number.POSITIVE_INFINITY,
+  /** Quem não pode perder a vaga para um importado. */
+  protegidos: ReadonlySet<string> = new Set(),
 ): void => {
+  const podeSair = (j: JogadorGridiron, p: PosicaoGridiron): boolean =>
+    j.posicao === p && !j.importado && !protegidos.has(j.id);
   const def = definicaoDe(time.liga, time.divisao);
   const folha = (): number => time.elenco.reduce((s, j) => s + j.salario, 0);
   const teto = def.faixa[1];
@@ -110,7 +114,7 @@ export const contratarImportados = (
     for (const posicao of POSICOES_GRIDIRON) {
       const peso = IMPACTO[posicao];
       if (peso === undefined) continue;
-      if (!time.elenco.some((j) => j.posicao === posicao && !j.importado)) continue;
+      if (!time.elenco.some((j) => podeSair(j, posicao))) continue;
       const candidato = criarJogadorGridiron({
         rng,
         id: `${time.id}-imp-${String(temporada)}-${String(i)}-${posicao}`,
@@ -127,7 +131,7 @@ export const contratarImportados = (
       const pior = tit.length >= TITULARES[posicao] ? Math.min(...tit.map((j) => j.forca)) : 20;
       const ganho = ((candidato.forca - pior) * peso) / TITULARES[posicao];
       const saiAqui = time.elenco
-        .filter((j) => j.posicao === posicao && !j.importado)
+        .filter((j) => podeSair(j, posicao))
         .reduce((m, j) => Math.min(m, j.salario), Number.POSITIVE_INFINITY);
       const cabe = folha() - (Number.isFinite(saiAqui) ? saiAqui : 0) + candidato.salario <= limite;
       if (cabe && ganho > 0 && (melhor === null || ganho > melhor.ganho))
@@ -136,7 +140,7 @@ export const contratarImportados = (
     if (melhor === null) return;
     const novo = melhor.jogador;
     const locais = time.elenco
-      .filter((j) => j.posicao === novo.posicao && !j.importado)
+      .filter((j) => podeSair(j, novo.posicao))
       .sort((a, b) => a.forca - b.forca);
     const sai = locais[0];
     time.elenco = time.elenco.filter((j) => j !== sai);

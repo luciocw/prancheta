@@ -154,6 +154,14 @@ Ao fim, resumo com as sete escolhas e os contratos de calouro.
 
 **Fase 11.** Seis abas: Início (antes Escritório), Elenco, Plano, **Mercado** (tecla M), Tabela e Clube. Tocar num jogador do Elenco abre a **ficha** em janela: pôr de titular ou no banco, renovar, procurar troca, dispensar. O Mercado tem agentes livres, importados e trocas, com a folha, as vagas do elenco e as de importado fixas no alto; a coluna "x titular" diz quanto o jogador melhora a posição, e o botão desligado explica o motivo. A Tabela traz as **Regras da divisão** (jogos, mata-mata, quem sobe e cai, desempate, elenco), abertas antes do primeiro jogo, e marca as vagas e o rebaixamento durante toda a temporada. O Início mostra a **meta** da divisão e avisa de reforços que cabem na folha e de contratos acabando.
 
+**Fase 12.** Depois dos convites, um passo novo no fim de temporada com dois botões: "Escolher os calouros" e "Deixar com o auxiliar".
+
+- **Draft**: no alto, a rodada, o número da escolha e o que o time precisa (as três posições mais fracas). As escolhas dos outros clubes passam de uma vez até a sua vez, com as últimas numa linha. A lista filtra por posição; um toque marca o calouro e o rodapé tem "Escolher". Ao lado do filtro, "Auxiliar termina" fecha o resto do draft.
+- **Peneira e dispensados**: a mesma lista, com marcação de quem fica ("3 de 5") e "Confirmar" no rodapé.
+- **No fim**: os escolhidos com a Força revelada ao lado da faixa, e o botão para a nova temporada.
+
+Isto substitui, para estas duas telas, a descrição do começo da seção (escolhas uma por segundo e "Ficar/Dispensar" em cada calouro).
+
 **Carreira.** A escada aparece desenhada como degraus (as três divisões do Brasil e as outras cinco ligas), com o degrau atual marcado e a reputação na liga atual.
 
 ## 3b. Esboços de tela (celular em pé)

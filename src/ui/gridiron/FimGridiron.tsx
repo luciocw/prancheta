@@ -3,27 +3,35 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import {
   aceitarConvite,
+  encerrarTemporada,
   meuTime,
   recusarConvites,
   resumosDaTemporada,
-  virarTemporada,
 } from '../../engine/gridiron/jogo/semana';
+import {
+  concluirEscolhas,
+  iniciarEscolhas,
+  resumoDaEscolha,
+} from '../../engine/gridiron/jogo/escolhas';
 import { useGridiron } from '../../state/gridiron';
 import comum from '../componentes/comum.module.css';
 import { RespiroDoRodape, Rodape } from '../componentes/Rodape';
 import fim from '../telas/fim/FimDeTemporada.module.css';
 import estilos from './Quadro.module.css';
 import { Capacete } from './Capacete';
+import { CalourosRevelados, EscolhaDeCalouros } from './EscolhaDeCalouros';
+import escolhas from './EscolhaDeCalouros.module.css';
 import { useSaveGridiron } from './contexto';
 import proprio from './Gridiron.module.css';
 import { milhoes, useNomeDaLiga } from './nomes';
 
 /** Os passos do fim de temporada, um por tela. */
-type Passo = 'resumo' | 'campeoes' | 'entressafra' | 'convites';
+type Passo = 'resumo' | 'campeoes' | 'entressafra' | 'convites' | 'chegadas';
 
 /**
  * Fim de temporada do gridiron, um passo por tela com o botão fixo no rodapé: a sua campanha, os
- * campeões, o que a entressafra fez e os convites (obrigatórios para quem foi demitido).
+ * campeões, quem saiu, os convites (obrigatórios para quem foi demitido) e os calouros, que o
+ * técnico escolhe ou deixa com o auxiliar.
  */
 export const FimGridiron = () => {
   const { t } = useTranslation();
@@ -31,7 +39,7 @@ export const FimGridiron = () => {
   const save = useSaveGridiron();
   const definir = useGridiron((s) => s.definir);
   const nomeDaLiga = useNomeDaLiga();
-  // Quem recarrega a página depois de virar a temporada cai direto nos convites.
+  // Quem recarrega a página depois de virar a temporada cai nos convites ou nos calouros.
   const [passo, setPasso] = useState<Passo>(save.fase === 'fim' ? 'resumo' : 'convites');
   const porId = new Map(save.times.map((x) => [x.id, x]));
   const eu = meuTime(save);
@@ -113,11 +121,52 @@ export const FimGridiron = () => {
         type="button"
         className={comum.principal}
         onClick={() => {
-          definir(virarTemporada(save));
+          definir(encerrarTemporada(save));
           setPasso('entressafra');
         }}
       >
         {t('gridiron.fim.virar')}
+      </button>,
+    );
+  }
+
+  if (passo === 'chegadas') {
+    const r = save.relatorio;
+    const nada = r === null || r.calouros.length + r.importados.length === 0;
+    return tela(
+      <section className={fim.folha}>
+        <h2 className={comum.rotulo}>{t('gridiron.escolhas.chegadas')}</h2>
+        {nada ? (
+          <p className={comum.suave}>{t('gridiron.escolhas.nada')}</p>
+        ) : (
+          <ul className={fim.divisoes}>
+            {r.calouros.length > 0 && (
+              <li>
+                <strong>{t('gridiron.fim.calouros', { n: r.calouros.length })}</strong>
+                {r.escolhidos.length > 0 ? (
+                  <CalourosRevelados escolhidos={r.escolhidos} />
+                ) : (
+                  <span>{r.calouros.join(', ')}</span>
+                )}
+              </li>
+            )}
+            {r.importados.length > 0 && (
+              <li>
+                <strong>{t('gridiron.fim.importados', { n: r.importados.length })}</strong>
+                <span>{r.importados.join(', ')}</span>
+              </li>
+            )}
+          </ul>
+        )}
+      </section>,
+      <button
+        type="button"
+        className={comum.principal}
+        onClick={() => {
+          void navegar('/gridiron');
+        }}
+      >
+        {t('gridiron.fim.comecar')}
       </button>,
     );
   }
@@ -132,16 +181,6 @@ export const FimGridiron = () => {
           <p className={comum.suave}>{t('gridiron.fim.semRelatorio')}</p>
         ) : (
           <ul className={fim.divisoes}>
-            <li>
-              <strong>{t('gridiron.fim.calouros', { n: r.calouros.length })}</strong>
-              {r.calouros.length > 0 && <span>{r.calouros.join(', ')}</span>}
-            </li>
-            {r.importados.length > 0 && (
-              <li>
-                <strong>{t('gridiron.fim.importados', { n: r.importados.length })}</strong>
-                <span>{r.importados.join(', ')}</span>
-              </li>
-            )}
             {r.aposentados.length + r.saida.length > 0 && (
               <li>
                 <strong>
@@ -158,31 +197,61 @@ export const FimGridiron = () => {
           </ul>
         )}
       </section>,
-      temConvites ? (
-        <button
-          type="button"
-          className={comum.principal}
-          onClick={() => {
-            setPasso('convites');
-          }}
-        >
-          {t('fim.virarPagina')}
-        </button>
-      ) : (
-        <button
-          type="button"
-          className={comum.principal}
-          onClick={() => {
-            void navegar('/gridiron');
-          }}
-        >
-          {t('gridiron.fim.comecar')}
-        </button>
-      ),
+      <button
+        type="button"
+        className={comum.principal}
+        onClick={() => {
+          setPasso('convites');
+        }}
+      >
+        {t('fim.virarPagina')}
+      </button>,
     );
   }
 
-  if (!temConvites) return <Navigate to="/gridiron" replace />;
+  if (!temConvites) {
+    if (save.fase === 'temporada') return <Navigate to="/gridiron" replace />;
+    const irParaChegadas = (): void => {
+      setPasso('chegadas');
+    };
+    if (save.entressafra?.escolha != null) return <EscolhaDeCalouros aoConcluir={irParaChegadas} />;
+    const { tipo, vagas, total } = resumoDaEscolha(eu);
+    return tela(
+      <section className={fim.folha}>
+        <p className={comum.rotulo}>{t(`gridiron.escolhas.titulo.${tipo}`)}</p>
+        <h1 className={fim.manchete}>{t('gridiron.escolhas.pergunta')}</h1>
+        <p>{t(`gridiron.escolhas.sobre.${tipo}`, { n: vagas, total })}</p>
+        <p className={comum.suave}>{t('gridiron.escolhas.faixa')}</p>
+      </section>,
+      <div className={escolhas.opcoes}>
+        <button
+          type="button"
+          className={comum.principal}
+          onClick={() => {
+            definir(iniciarEscolhas(save));
+          }}
+        >
+          {t('gridiron.escolhas.eu')}
+        </button>
+        <button
+          type="button"
+          className={comum.secundario}
+          onClick={() => {
+            definir(concluirEscolhas(save));
+            irParaChegadas();
+          }}
+        >
+          {t('gridiron.escolhas.deixar')}
+        </button>
+      </div>,
+    );
+  }
+
+  // Um save antigo pode ter convites em aberto com a temporada já montada: aí não há calouros.
+  const depoisDosConvites = (): void => {
+    if (save.fase === 'temporada') void navegar('/gridiron');
+    window.scrollTo(0, 0);
+  };
   return tela(
     <section className={estilos.jornal}>
       <h1 className={comum.titulo}>{t('gridiron.fim.convites')}</h1>
@@ -209,7 +278,7 @@ export const FimGridiron = () => {
                 className={comum.secundario}
                 onClick={() => {
                   definir(aceitarConvite(save, c.timeId));
-                  void navegar('/gridiron');
+                  depoisDosConvites();
                 }}
               >
                 {t('gridiron.fim.aceitar')}
@@ -225,7 +294,7 @@ export const FimGridiron = () => {
         className={comum.principal}
         onClick={() => {
           definir(recusarConvites(save));
-          void navegar('/gridiron');
+          depoisDosConvites();
         }}
       >
         {t('gridiron.fim.recusar')}

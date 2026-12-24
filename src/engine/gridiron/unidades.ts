@@ -31,7 +31,11 @@ export const melhoresDaPosicao = (
 export const titulares = (elenco: readonly JogadorGridiron[]): JogadorGridiron[] =>
   POSICOES_GRIDIRON.flatMap((p) => melhoresDaPosicao(elenco, p, TITULARES[p]));
 
-const mediaDaPosicao = (elenco: readonly JogadorGridiron[], posicao: PosicaoGridiron): number => {
+/** Força média dos titulares da posição; vaga sem ninguém conta como 30. */
+export const mediaDaPosicao = (
+  elenco: readonly JogadorGridiron[],
+  posicao: PosicaoGridiron,
+): number => {
   const n = TITULARES[posicao];
   const js = melhoresDaPosicao(elenco, posicao, n);
   let soma = 0;

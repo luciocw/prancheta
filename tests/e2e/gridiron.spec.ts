@@ -89,14 +89,18 @@ test('joga a temporada inteira do gridiron e vira para a seguinte', async ({ pag
   await expect(page.getByText('Campeões')).toBeVisible();
   await page.getByRole('button', { name: 'Começar a próxima temporada' }).click();
   await expect(page.getByText('Entressafra')).toBeVisible();
-  const ir = page.getByRole('button', { name: 'Ir para a nova temporada' });
-  if (await ir.isVisible()) await ir.click();
-  else {
-    await page.getByRole('button', { name: 'Próximo' }).click();
+  await page.getByRole('button', { name: 'Próximo' }).click();
+  // Os convites, quando há, vêm antes dos calouros.
+  const pergunta = page.getByText('Quem escolhe os calouros?');
+  const convites = page.getByRole('heading', { name: 'Convites' });
+  await expect(pergunta.or(convites)).toBeVisible();
+  if (await convites.isVisible()) {
     const ficar = page.getByRole('button', { name: 'Ficar onde estou' });
     if (await ficar.isVisible()) await ficar.click();
     else await page.getByRole('button', { name: 'Aceitar' }).first().click();
   }
+  await page.getByRole('button', { name: 'Deixar com o auxiliar' }).click();
+  await page.getByRole('button', { name: 'Ir para a nova temporada' }).click();
   await expect(page.getByText('Temporada 2')).toBeVisible();
   // A carreira fica salva no aparelho e volta pela Abertura.
   await page.goto('./');

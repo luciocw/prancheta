@@ -54,7 +54,7 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
   const base = { times, ano, posicoesNacional: {}, semente: o.semente };
   const save: SaveGridiron = {
     formato: 'prancheta-gridiron',
-    versao: 2,
+    versao: 3,
     semente: o.semente,
     rng: rng.derivar('jogo').estado(),
     ano,
@@ -78,6 +78,7 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
     livres: [],
     multas: 0,
     trocas: [],
+    entressafra: null,
   };
   abrirMercado(save);
   return save;

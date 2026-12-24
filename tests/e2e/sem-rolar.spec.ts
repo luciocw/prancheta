@@ -105,16 +105,21 @@ test('gridiron: rodada, intervalo e fim de temporada sem rolar', async ({ page }
   await expect(page.getByText('Campeões')).toBeVisible();
   await tocarSemRolar(page, page.getByRole('button', { name: 'Começar a próxima temporada' }));
   await expect(page.getByText('Entressafra')).toBeVisible();
-  const seguir = page.getByRole('button', { name: /^(Próximo|Ir para a nova temporada)$/ });
-  const rotulo = await seguir.textContent();
-  await tocarSemRolar(page, seguir);
+  await tocarSemRolar(page, page.getByRole('button', { name: 'Próximo' }));
   // Com convites, fica onde está; demitido, aceita o primeiro convite.
-  if (rotulo === 'Próximo') {
+  const pergunta = page.getByText('Quem escolhe os calouros?');
+  const convites = page.getByRole('heading', { name: 'Convites' });
+  await expect(pergunta.or(convites)).toBeVisible();
+  if (await convites.isVisible()) {
     const ficar = page.getByRole('button', { name: 'Ficar onde estou' });
     await tocarSemRolar(
       page,
       (await ficar.isVisible()) ? ficar : page.getByRole('button', { name: 'Aceitar' }).first(),
     );
   }
+  await expect(pergunta).toBeVisible();
+  await tocarSemRolar(page, page.getByRole('button', { name: 'Deixar com o auxiliar' }));
+  await expect(page.getByText('Quem chegou')).toBeVisible();
+  await tocarSemRolar(page, page.getByRole('button', { name: 'Ir para a nova temporada' }));
   await expect(page.getByText(/Temporada 2/)).toBeVisible();
 });

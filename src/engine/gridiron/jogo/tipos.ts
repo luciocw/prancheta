@@ -4,7 +4,7 @@ import type { Rodada } from '../../core/tipos';
 import type { ResultadoGridiron } from '../classificacao';
 import type { RelatorioEntressafra, TecnicoGridiron } from '../entressafra';
 import type { FaseJogada } from '../playoffs';
-import type { JogadorGridiron, PlanoDeJogo, TimeGridiron } from '../tipos';
+import type { JogadorGridiron, PlanoDeJogo, PosicaoGridiron, TimeGridiron } from '../tipos';
 
 /** Uma divisão durante a temporada: tabela, resultados e mata-mata. */
 export type EstadoDivisao = {
@@ -18,16 +18,45 @@ export type EstadoDivisao = {
   fim: boolean;
 };
 
+/** Calouro à vista: a Força real fica escondida, e o técnico vê a faixa em volta de `centro`. */
+export type Candidato = { jogador: JogadorGridiron; centro: number };
+
+export const TIPOS_DE_ESCOLHA = ['draft', 'peneira', 'dispensados'] as const;
+
+export type EscolhaDeCalouros = {
+  tipo: (typeof TIPOS_DE_ESCOLHA)[number];
+  candidatos: Candidato[];
+  /** Quantos o técnico pode levar. */
+  vagas: number;
+  /** Draft: escolhas já feitas por todos os clubes. */
+  vez: number;
+  /** Draft: o que os outros clubes levaram desde a última escolha do técnico. */
+  ultimas: { timeId: string; nome: string; posicao: PosicaoGridiron }[];
+};
+
+export type EntressafraAberta = {
+  /** Clube que o técnico dirigia quando a temporada acabou, e quem estava no elenco. */
+  clube: string | null;
+  antes: JogadorGridiron[];
+  ordem: string[];
+  livres: JogadorGridiron[];
+  /** null: o técnico ainda não disse se escolhe ou deixa com o auxiliar. */
+  escolha: EscolhaDeCalouros | null;
+};
+
 export type SaveGridiron = {
   formato: 'prancheta-gridiron';
-  versao: 2;
+  versao: 3;
   semente: string;
   rng: EstadoRng;
   ano: number;
   /** Semana da temporada (0 = primeira); conta também as semanas de mata-mata. */
   semana: number;
-  /** 'fim': todas as divisões acabaram e falta virar a temporada. */
-  fase: 'temporada' | 'fim';
+  /**
+   * 'fim': todas as divisões acabaram e falta virar a temporada. 'escolhas': a temporada virou e
+   * faltam os convites e os calouros.
+   */
+  fase: 'temporada' | 'fim' | 'escolhas';
   times: TimeGridiron[];
   tetos: Partial<Record<LigaGridiron, number>>;
   tecnico: TecnicoGridiron;
@@ -43,4 +72,6 @@ export type SaveGridiron = {
   multas: number;
   /** Clubes com quem o técnico já trocou nesta temporada. */
   trocas: string[];
+  /** O que falta da entressafra enquanto a fase é 'escolhas'. */
+  entressafra: EntressafraAberta | null;
 };

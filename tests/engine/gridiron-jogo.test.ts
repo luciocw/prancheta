@@ -5,8 +5,8 @@ import {
   concluirSemana,
   meuTime,
   pularSemanasSemJogo,
-  virarTemporada,
 } from '../../src/engine/gridiron/jogo/semana';
+import { virarTemporada } from '../../src/engine/gridiron/jogo/escolhas';
 import type { SaveGridiron } from '../../src/engine/gridiron/jogo/tipos';
 import { definicaoDe } from '../../src/engine/gridiron/ligas';
 import { pacoteVazio } from '../../src/data/edicoes';
