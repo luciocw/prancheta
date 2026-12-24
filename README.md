@@ -158,6 +158,9 @@ TypeScript estrito, React 19, Vite, PWA offline, IndexedDB para os saves, Vitest
 | 7 | Gridiron: motor e ligas |
 | 8 | Gridiron: telas, draft, teto salarial |
 | 9 | Revisão geral antes do MVP |
+| 10 | Leilão entre rodadas no futebol |
+| 11 | Gestão do elenco no futebol americano |
+| 12 | Draft e peneira pelo técnico (planejada) |
 
 ## Avisos
 
