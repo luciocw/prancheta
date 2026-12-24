@@ -26,6 +26,7 @@ import type { Confronto, FaseJogada } from '../playoffs';
 import {
   ATAQUES,
   DEFESAS,
+  ESCALACOES,
   POSICOES_GRIDIRON,
   QUARTAS,
   RITMOS,
@@ -33,9 +34,10 @@ import {
   type PlanoDeJogo,
   type TimeGridiron,
 } from '../tipos';
+import { abrirMercado } from './mercado';
 import type { EstadoDivisao, SaveGridiron } from './tipos';
 
-export const VERSAO_GRIDIRON = 1;
+export const VERSAO_GRIDIRON = 2;
 
 const CORES = Object.keys(CORES_UNIFORME).filter((c): c is CorUniforme => c in CORES_UNIFORME);
 const PAISES: readonly PaisOrigem[] = [
@@ -58,43 +60,48 @@ const PAISES: readonly PaisOrigem[] = [
 ];
 const liga = umDe(LIGAS_GRIDIRON);
 
-const jogador: Validador<JogadorGridiron> = objeto((ler) => ({
-  id: ler('id', texto),
-  esporte: ler('esporte', literal('gridiron')),
-  nome: ler('nome', texto),
-  nacionalidade: ler('nacionalidade', umDe(PAISES)),
-  idade: ler('idade', numero),
-  posicao: ler('posicao', umDe(POSICOES_GRIDIRON)),
-  forca: ler('forca', numero),
-  importado: ler('importado', booleano),
-  lesao: ler('lesao', numero),
-  salario: ler('salario', numero),
-  contratoAte: ler('contratoAte', numero),
-}));
+/** Na versão 1 o jogador não tinha escalação à mão nem jogos na temporada. */
+const jogadorDa = (versao: 1 | 2): Validador<JogadorGridiron> =>
+  objeto((ler) => ({
+    id: ler('id', texto),
+    esporte: ler('esporte', literal('gridiron')),
+    nome: ler('nome', texto),
+    nacionalidade: ler('nacionalidade', umDe(PAISES)),
+    idade: ler('idade', numero),
+    posicao: ler('posicao', umDe(POSICOES_GRIDIRON)),
+    forca: ler('forca', numero),
+    importado: ler('importado', booleano),
+    lesao: ler('lesao', numero),
+    salario: ler('salario', numero),
+    contratoAte: ler('contratoAte', numero),
+    escalacao: versao === 1 ? 'auto' : ler('escalacao', umDe(ESCALACOES)),
+    jogos: versao === 1 ? 0 : ler('jogos', numero),
+  }));
 
-const time: Validador<TimeGridiron> = objeto((ler) => ({
-  id: ler('id', texto),
-  nome: ler('nome', texto),
-  sigla: ler('sigla', texto),
-  cidade: ler('cidade', texto),
-  cores: ler('cores', par(umDe(CORES), umDe(CORES))),
-  escudo: ler(
-    'escudo',
-    objeto((l) => ({
-      formato: l('formato', umDe(FORMATOS_ESCUDO)),
-      padrao: l('padrao', umDe(PADROES_ESCUDO)),
-    })),
-  ),
-  liga: ler('liga', liga),
-  divisao: ler('divisao', numero),
-  grupo: ler('grupo', ouNulo(texto)),
-  elenco: ler('elenco', lista(jogador)),
-  reputacao: ler('reputacao', numero),
-  prestigio: ler('prestigio', numero),
-  caixa: ler('caixa', numero),
-  recem: ler('recem', booleano),
-  ruins: ler('ruins', numero),
-}));
+const timeDa = (versao: 1 | 2): Validador<TimeGridiron> =>
+  objeto((ler) => ({
+    id: ler('id', texto),
+    nome: ler('nome', texto),
+    sigla: ler('sigla', texto),
+    cidade: ler('cidade', texto),
+    cores: ler('cores', par(umDe(CORES), umDe(CORES))),
+    escudo: ler(
+      'escudo',
+      objeto((l) => ({
+        formato: l('formato', umDe(FORMATOS_ESCUDO)),
+        padrao: l('padrao', umDe(PADROES_ESCUDO)),
+      })),
+    ),
+    liga: ler('liga', liga),
+    divisao: ler('divisao', numero),
+    grupo: ler('grupo', ouNulo(texto)),
+    elenco: ler('elenco', lista(jogadorDa(versao))),
+    reputacao: ler('reputacao', numero),
+    prestigio: ler('prestigio', numero),
+    caixa: ler('caixa', numero),
+    recem: ler('recem', booleano),
+    ruins: ler('ruins', numero),
+  }));
 
 /** Tetos salariais por liga: só ligas conhecidas, com valor numérico. */
 const tetos: Validador<Partial<Record<LigaGridiron, number>>> = (v, c) => {
@@ -212,28 +219,46 @@ const relatorio: Validador<RelatorioEntressafra> = objeto((ler) => ({
   demitido: ler('demitido', booleano),
 }));
 
-const saveV1: Validador<SaveGridiron> = objeto((ler) => ({
-  formato: ler('formato', literal('prancheta-gridiron')),
-  versao: ler('versao', literal(1)),
-  semente: ler('semente', texto),
-  rng: ler('rng', quadra(numero)),
-  ano: ler('ano', numero),
-  semana: ler('semana', numero),
-  fase: ler('fase', umDe(['temporada', 'fim'])),
-  times: ler('times', lista(time)),
-  tetos: ler('tetos', tetos),
-  tecnico: ler('tecnico', tecnico),
-  plano: ler('plano', plano),
-  divisoes: ler('divisoes', lista(divisao)),
-  posicoesNacional: ler('posicoesNacional', registro(numero)),
-  relatorio: ler('relatorio', ouNulo(relatorio)),
-}));
+/** Aceita a versão 1 e já devolve a atual. */
+const atualizar: Validador<2> = (v, c) => {
+  const r = literal(1)(v, c);
+  return r.ok ? { ok: true, valor: 2 } : r;
+};
+
+const ehVersao1 = (dados: unknown): boolean =>
+  typeof dados === 'object' && dados !== null && 'versao' in dados && dados.versao === 1;
+
+const saveDa = (versao: 1 | 2): Validador<SaveGridiron> =>
+  objeto((ler) => ({
+    formato: ler('formato', literal('prancheta-gridiron')),
+    versao: ler('versao', versao === 1 ? atualizar : literal(2)),
+    semente: ler('semente', texto),
+    rng: ler('rng', quadra(numero)),
+    ano: ler('ano', numero),
+    semana: ler('semana', numero),
+    fase: ler('fase', umDe(['temporada', 'fim'])),
+    times: ler('times', lista(timeDa(versao))),
+    tetos: ler('tetos', tetos),
+    tecnico: ler('tecnico', tecnico),
+    plano: ler('plano', plano),
+    divisoes: ler('divisoes', lista(divisao)),
+    posicoesNacional: ler('posicoesNacional', registro(numero)),
+    relatorio: ler('relatorio', ouNulo(relatorio)),
+    livres: versao === 1 ? [] : ler('livres', lista(jogadorDa(2))),
+    multas: versao === 1 ? 0 : ler('multas', numero),
+    trocas: versao === 1 ? [] : ler('trocas', lista(texto)),
+  }));
 
 /**
- * Lê um save do gridiron vindo do aparelho ou de arquivo. Ainda há uma versão só; a próxima
- * mudança de formato entra aqui como migração em cadeia, como no futebol.
+ * Lê um save do gridiron vindo do aparelho ou de arquivo. A versão 1 (antes do mercado do
+ * técnico) ganha a escalação automática e uma lista de agentes livres na hora da leitura.
  */
-export const lerSaveGridiron = (dados: unknown): Resultado<SaveGridiron> => saveV1(dados, 'save');
+export const lerSaveGridiron = (dados: unknown): Resultado<SaveGridiron> => {
+  if (!ehVersao1(dados)) return saveDa(2)(dados, 'save');
+  const lido = saveDa(1)(dados, 'save');
+  if (lido.ok) abrirMercado(lido.valor);
+  return lido;
+};
 
 /** Distingue os dois esportes num arquivo importado. */
 export const ehSaveGridiron = (dados: unknown): boolean =>

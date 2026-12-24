@@ -8,12 +8,15 @@ import {
   proximoAdversario,
   type Campanha,
 } from '../../engine/gridiron/jogo/consultas';
+import { ganhoNaPosicao, podeContratar, podeRenovar } from '../../engine/gridiron/jogo/mercado';
 import { titulares } from '../../engine/gridiron/unidades';
 import comum from '../componentes/comum.module.css';
 import estilos from './Quadro.module.css';
 import { Capacete } from './Capacete';
 import { useMeuGridiron } from './contexto';
+import gestao from './Gestao.module.css';
 import { ListaDoElenco } from './ListaDoElenco';
+import { chaveDasRegras } from './regras';
 import { milhoes, useNomeDaLiga } from './nomes';
 
 /** Quadro geral da semana no gridiron: meu time, o próximo adversário, dinheiro e elenco. */
@@ -32,7 +35,16 @@ export const Quadro = () => {
       : t('gridiron.quadro.registro', { v: c.vitorias, d: c.derrotas });
   const relatorio = save.relatorio;
   // O substituto entra sozinho, mas o técnico fica sabendo (doc 06, seção 3).
-  const lesionados = titulares(time.elenco).filter((j) => j.lesao > 0);
+  const seSaudaveis = new Set(
+    titulares(time.elenco.map((j) => ({ ...j, lesao: 0 }))).map((j) => j.id),
+  );
+  const lesionados = time.elenco.filter((j) => j.lesao > 0 && seSaudaveis.has(j.id));
+
+  // Só o que cabe na folha e melhora o time: o resto está no Mercado.
+  const reforcos = save.livres.filter(
+    (j) => ganhoNaPosicao(time, j) > 0 && podeContratar(save, j.id, 1).ok,
+  ).length;
+  const vencendo = titulares(time.elenco).filter((j) => podeRenovar(save, j.id, 1).ok).length;
 
   return (
     <div className={estilos.jornal}>
@@ -58,6 +70,8 @@ export const Quadro = () => {
             <dt>{t('gridiron.quadro.tecnico')}</dt>
             <dd>{save.tecnico.nome}</dd>
           </dl>
+          <p>{t(`gridiron.regras.${chaveDasRegras(time.liga, time.divisao)}.meta`)}</p>
+          <Link to="/gridiron/tabela">{t('gridiron.regras.titulo')} ›</Link>
         </section>
 
         {proximo !== null && dele !== null && fortes !== null ? (
@@ -119,8 +133,22 @@ export const Quadro = () => {
         </p>
       )}
 
-      {lesionados.length > 0 && (
-        <ul className={estilos.recados}>
+      {(lesionados.length > 0 || reforcos > 0 || vencendo > 0) && (
+        <ul className={`${estilos.recados} ${gestao.recados}`}>
+          {reforcos > 0 && (
+            <li>
+              <Link to="/gridiron/mercado">
+                {t('gridiron.quadro.reforcos', { count: reforcos })} ›
+              </Link>
+            </li>
+          )}
+          {vencendo > 0 && (
+            <li>
+              <Link to="/gridiron/elenco">
+                {t('gridiron.quadro.vencendo', { count: vencendo })} ›
+              </Link>
+            </li>
+          )}
           {lesionados.map((j) => (
             <li key={j.id}>
               {t('gridiron.quadro.lesao', { nome: j.nome, posicao: j.posicao, count: j.lesao })}

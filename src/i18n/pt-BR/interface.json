@@ -623,9 +623,10 @@
     "divisao": "{{liga}} {{n}}",
     "divisaoBR": "Grande Liga Brasileira D{{n}}",
     "abas": {
-      "quadro": "Escritório",
+      "quadro": "Início",
       "elenco": "Elenco",
       "plano": "Plano",
+      "mercado": "Mercado",
       "tabela": "Tabela",
       "clube": "Clube"
     },
@@ -686,15 +687,22 @@
         "equilibrado": "equilibrada"
       },
       "lesao_one": "{{nome}} ({{posicao}}) está fora por {{count}} semana.",
-      "lesao_other": "{{nome}} ({{posicao}}) está fora por {{count}} semanas."
+      "lesao_other": "{{nome}} ({{posicao}}) está fora por {{count}} semanas.",
+      "reforcos_one": "{{count}} agente livre melhora o seu time e cabe na folha",
+      "reforcos_other": "{{count}} agentes livres melhoram o seu time e cabem na folha",
+      "vencendo_one": "{{count}} titular em fim de contrato: renove antes que ele saia",
+      "vencendo_other": "{{count}} titulares em fim de contrato: renove antes que eles saiam"
     },
     "elenco": {
       "titulares": "Titulares",
       "reservas": "Reservas",
-      "explica": "Os titulares são os melhores de cada posição, escolhidos sozinhos. Lesionado sai do time até voltar.",
+      "explica": "Titulares em negrito. Toque num jogador para escalar, renovar, trocar ou dispensar. Sem escolha sua, entra o mais forte da posição.",
       "ataque": "Ataque",
       "defesa": "Defesa",
-      "especiais": "Especiais"
+      "especiais": "Especiais",
+      "melhor": "Melhor escalação",
+      "fixo": "(fixo)",
+      "banco": "(banco)"
     },
     "plano": {
       "titulo": "Plano de jogo",
@@ -773,7 +781,7 @@
       "linhaHistorico": "{{ano}} · {{time}} · {{divisao}} · {{posicao}}º",
       "titulos": "Títulos: {{n}}",
       "semHistorico": "A primeira temporada ainda não acabou.",
-      "automatico": "Draft, renovações, mercado livre e importados são feitos pelo auxiliar na entressafra, para a carreira andar rápido."
+      "automatico": "Na entressafra o auxiliar renova, traz calouros e importados e deixa a folha no limite. Antes da primeira rodada você pode mudar tudo no Mercado, e dispensar não custa nada."
     },
     "rodada": {
       "quarto": "{{n}}º Q",
@@ -822,7 +830,170 @@
     "abertura": {
       "continuar": "Continuar · futebol americano"
     },
-    "milhoes": "$ {{n}} mi"
+    "milhoes": "$ {{n}} mi",
+    "gestao": {
+      "barra": "Folha e vagas",
+      "espaco": "Espaço na folha",
+      "jogadores": "Elenco",
+      "importados": "Importados",
+      "de": "{{n}} de {{total}}",
+      "posicao": "Posição",
+      "idade": "Idade",
+      "contrato": "Contrato",
+      "ateTemporada": "até a temporada {{n}}",
+      "jogos": "Jogos de titular",
+      "importado": "importado",
+      "todas": "Todas",
+      "posicoes": {
+        "QB": "Quarterback",
+        "RB": "Corredor",
+        "WR": "Recebedor",
+        "TE": "Tight end",
+        "OL": "Linha ofensiva",
+        "DL": "Linha defensiva",
+        "LB": "Linebacker",
+        "DB": "Defensor de passe",
+        "K": "Chutador",
+        "P": "Punter"
+      },
+      "anos_one": "{{count}} ano · {{salario}}",
+      "anos_other": "{{count}} anos · {{salario}}",
+      "aba": {
+        "livres": "Agentes livres",
+        "importados": "Importados",
+        "trocas": "Trocas"
+      },
+      "colTitular": "x titular",
+      "colPede": "Pede",
+      "ninguem": "Ninguém disponível nesta posição.",
+      "explica": {
+        "livres": "A coluna \"x titular\" compara com o titular mais fraco da sua posição. A cada semana os pedidos caem, mas alguém pode assinar com outro clube.",
+        "importados": "Mais fortes e mais caros que os locais, com contrato de um ano. Para trazer outro, abra vaga dispensando um dos seus.",
+        "trocas": "Toque num jogador seu para ver o que os outros clubes oferecem. Vale até a semana {{n}}, uma troca por clube."
+      },
+      "entraNoTime": "Entra de titular: {{n}} pontos mais forte que o seu mais fraco na posição.",
+      "seriaReserva": "Seria reserva no seu time.",
+      "contratarPor": "Contrato e salário por ano",
+      "contratar": "Contratar",
+      "ehTitular": "É titular.",
+      "ehReserva": "É reserva.",
+      "jovem": "Até 24 anos, quem faz {{n}} jogos de titular evolui mais.",
+      "porNoTime": "Pôr de titular",
+      "porNoBanco": "Pôr no banco",
+      "renovar": "Renovar",
+      "renovarPor": "Renovar por mais",
+      "assinar": "Assinar",
+      "procurarTroca": "Procurar troca",
+      "dispensar": "Dispensar",
+      "dispensaGratis": "Antes da primeira rodada, dispensar não custa nada.",
+      "dispensaCusta": "{{valor}} do salário deste ano continuam na sua folha até o fim da temporada.",
+      "confirmarDispensa": "Dispensar jogador",
+      "voltar": "Voltar à ficha",
+      "trocar": "Trocar",
+      "trocarPor": "Trocar por {{nome}}",
+      "resumo": "{{posicao}} · Força {{forca}} · {{idade}} anos · {{salario}}",
+      "timeMelhora": "seu time melhora {{n}}",
+      "timePiora": "seu time piora {{n}}",
+      "timeIgual": "seu time fica igual",
+      "semPropostas": "Nenhum clube quer trocar por ele agora.",
+      "trocasFechadas": "As trocas vão até a semana {{n}}. Agora só na próxima temporada.",
+      "importadoNaoTroca": "Importado não entra em troca.",
+      "lesionadoNaoTroca": "Ninguém troca por jogador lesionado.",
+      "recusa": {
+        "fechado": "O mercado fecha quando acaba a temporada regular e reabre na próxima.",
+        "indisponivel": "Ele não está mais disponível.",
+        "elencoCheio": "Elenco cheio. Dispense alguém antes.",
+        "importados": "Sem vaga de importado. Dispense um dos seus antes.",
+        "minimo": "Não dá: o time ficaria com gente de menos na posição ou no elenco.",
+        "folha": "Falta {{falta}} de espaço na folha."
+      }
+    },
+    "regras": {
+      "titulo": "Regras da divisão",
+      "temporada": "Temporada",
+      "acesso": "Sobe e cai",
+      "desempate": "Desempate",
+      "elenco": "Elenco",
+      "caem": "Cai de divisão",
+      "desempateSimples": "Aproveitamento, confronto direto, saldo de pontos, pontos marcados e sorteio.",
+      "desempateNacional": "Aproveitamento, confronto direto, campanha na divisão, contra adversários em comum e na conferência, força das vitórias e da tabela, saldo e sorteio.",
+      "teto": "Teto salarial igual para todos.",
+      "limite": "O limite de folha depende da receita e do caixa do clube, até {{n}} vez a média da divisão.",
+      "importados_one": "{{count}} importado por time (2 a mais para quem acabou de subir).",
+      "importados_other": "{{count}} importados por time (2 a mais para quem acabou de subir).",
+      "semImportados": "Sem importados.",
+      "carreira": "Você também muda de liga por convite, no fim da temporada: título ou boa reputação abrem portas.",
+      "US1": {
+        "temporada": "32 times em 8 divisões de 4. 17 jogos em 18 semanas.",
+        "mataMata": "14 times: os 8 campeões de divisão e as 3 melhores campanhas restantes de cada conferência. O 1º de cada conferência folga na primeira rodada.",
+        "acesso": "Ninguém sobe nem cai.",
+        "zona": "Vai ao mata-mata",
+        "meta": "Meta: ganhar a divisão ou ficar entre os 7 melhores da conferência."
+      },
+      "US2": {
+        "temporada": "8 times em tabela única, 10 jogos.",
+        "mataMata": "Os 4 melhores jogam semifinal e final.",
+        "acesso": "Ninguém sobe nem cai.",
+        "zona": "Vai ao mata-mata",
+        "meta": "Meta: ficar entre os 4 melhores para jogar o mata-mata."
+      },
+      "MX": {
+        "temporada": "10 times em tabela única, 9 jogos (todos contra todos).",
+        "mataMata": "Os 4 melhores jogam semifinal e final.",
+        "acesso": "Ninguém sobe nem cai.",
+        "zona": "Vai ao mata-mata",
+        "meta": "Meta: ficar entre os 4 melhores para jogar o mata-mata."
+      },
+      "DE1": {
+        "temporada": "14 times em 2 conferências. 12 jogos, ida e volta dentro da conferência.",
+        "mataMata": "Os 4 melhores de cada conferência jogam quartas, cruzando com a outra.",
+        "acesso": "O último de cada conferência cai.",
+        "zona": "Vai ao mata-mata",
+        "meta": "Meta: ficar entre os 4 melhores da conferência e longe do último lugar, que cai."
+      },
+      "DE2": {
+        "temporada": "16 times em 2 conferências. 14 jogos, ida e volta dentro da conferência.",
+        "mataMata": "Não há.",
+        "acesso": "O 1º de cada conferência sobe. Ninguém cai.",
+        "zona": "Sobe",
+        "meta": "Meta: terminar em 1º da conferência, que sobe direto."
+      },
+      "AT1": {
+        "temporada": "8 times em tabela única, 10 jogos.",
+        "mataMata": "Os 4 melhores jogam semifinal e final.",
+        "acesso": "O último cai.",
+        "zona": "Vai ao mata-mata",
+        "meta": "Meta: ficar entre os 4 melhores e longe do último lugar, que cai."
+      },
+      "AT2": {
+        "temporada": "8 times em tabela única, 7 jogos (todos contra todos).",
+        "mataMata": "Os 2 melhores fazem a final.",
+        "acesso": "O campeão sobe. Ninguém cai.",
+        "zona": "Vai à final, que vale o acesso",
+        "meta": "Meta: ficar entre os 2 melhores e ganhar a final, que vale o acesso."
+      },
+      "BR1": {
+        "temporada": "16 times em 2 conferências. 10 jogos: 7 na conferência e 3 contra a outra.",
+        "mataMata": "Os 4 melhores de cada conferência: semifinal, final de conferência e a grande final.",
+        "acesso": "O último de cada conferência cai para a D2.",
+        "zona": "Vai ao mata-mata",
+        "meta": "Meta: ficar entre os 4 melhores da conferência e longe do último lugar, que cai."
+      },
+      "BR2": {
+        "temporada": "16 times em 2 conferências. 10 jogos: 7 na conferência e 3 contra a outra.",
+        "mataMata": "Os 2 melhores de cada conferência fazem a final da conferência. Os vencedores decidem o título.",
+        "acesso": "Quem ganha a final da conferência sobe para a D1. O último de cada conferência cai para a D3.",
+        "zona": "Joga a final da conferência, que vale o acesso",
+        "meta": "Meta: ficar entre os 2 melhores da conferência; quem ganha a final dela sobe para a D1. O último cai."
+      },
+      "BR3": {
+        "temporada": "24 times em 4 regiões de 6. 10 jogos, ida e volta dentro da região.",
+        "mataMata": "O 1º de cada região joga a decisão do acesso: Sul x Sudeste e Nordeste x Centro-Norte.",
+        "acesso": "Os 2 vencedores sobem para a D2. Ninguém cai.",
+        "zona": "Joga a decisão do acesso",
+        "meta": "Meta: terminar em 1º da região e ganhar a decisão, que vale o acesso à D2."
+      }
+    }
   },
   "leilao": {
     "aviso_one": "Leilão: {{count}} jogador",

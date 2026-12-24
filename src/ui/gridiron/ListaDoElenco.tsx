@@ -2,18 +2,48 @@ import { useTranslation } from 'react-i18next';
 import { POSICOES_GRIDIRON, type JogadorGridiron } from '../../engine/gridiron/tipos';
 import { titulares } from '../../engine/gridiron/unidades';
 import comum from '../componentes/comum.module.css';
+import gestao from './Gestao.module.css';
 import estilos from './Quadro.module.css';
 import { milhoes } from './nomes';
 
+const TODOS = (): boolean => true;
+
 const ordem = (j: JogadorGridiron): number => POSICOES_GRIDIRON.indexOf(j.posicao);
 
+/** Titular em negrito; quem o técnico fixou à mão leva a marca. */
+const Nome = ({ j, titular }: { j: JogadorGridiron; titular: boolean }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      {titular ? <strong>{j.nome}</strong> : j.nome}
+      {j.escalacao !== 'auto' && (
+        <span className={gestao.marca}>
+          {' '}
+          {t(j.escalacao === 'titular' ? 'gridiron.elenco.fixo' : 'gridiron.elenco.banco')}
+        </span>
+      )}
+    </>
+  );
+};
+
 /** Elenco numa tabela compacta, por posição: titulares em negrito, lesionados marcados. */
-export const ListaDoElenco = ({ elenco }: { elenco: readonly JogadorGridiron[] }) => {
+export const ListaDoElenco = ({
+  elenco,
+  filtro = TODOS,
+  aoTocar,
+}: {
+  elenco: readonly JogadorGridiron[];
+  filtro?: (j: JogadorGridiron) => boolean;
+  /** Com esta ação, a linha inteira vira um botão. */
+  aoTocar?: (id: string) => void;
+}) => {
   const { t } = useTranslation();
   const titular = new Set(titulares(elenco).map((j) => j.id));
-  const lista = [...elenco].sort((a, b) => ordem(a) - ordem(b) || b.forca - a.forca);
+  const lista = elenco.filter(filtro).sort((a, b) => ordem(a) - ordem(b) || b.forca - a.forca);
   return (
-    <table className={estilos.elenco}>
+    <table
+      className={aoTocar === undefined ? estilos.elenco : `${estilos.elenco} ${gestao.tocavel}`}
+    >
       <thead>
         <tr>
           <th scope="col">{t('gridiron.quadro.colPos')}</th>
@@ -38,7 +68,19 @@ export const ListaDoElenco = ({ elenco }: { elenco: readonly JogadorGridiron[] }
           <tr key={j.id}>
             <td>{j.posicao}</td>
             <td>
-              {titular.has(j.id) ? <strong>{j.nome}</strong> : j.nome}
+              {aoTocar === undefined ? (
+                <Nome j={j} titular={titular.has(j.id)} />
+              ) : (
+                <button
+                  type="button"
+                  className={gestao.nome}
+                  onClick={() => {
+                    aoTocar(j.id);
+                  }}
+                >
+                  <Nome j={j} titular={titular.has(j.id)} />
+                </button>
+              )}
               {j.lesao > 0 && (
                 <span className={comum.aviso} title={t('gridiron.quadro.lesao', { n: j.lesao })}>
                   {' '}

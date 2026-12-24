@@ -16,6 +16,9 @@ export const POSICOES_GRIDIRON = [
 ] as const;
 export type PosicaoGridiron = (typeof POSICOES_GRIDIRON)[number];
 
+/** Quem o técnico fixa no time ou no banco; em 'auto', entra o mais forte disponível. */
+export const ESCALACOES = ['auto', 'titular', 'reserva'] as const;
+
 export type JogadorGridiron = {
   id: string;
   esporte: 'gridiron';
@@ -33,6 +36,9 @@ export type JogadorGridiron = {
   salario: number;
   /** Última temporada do contrato. */
   contratoAte: number;
+  escalacao: (typeof ESCALACOES)[number];
+  /** Jogos como titular nesta temporada (o jovem que joga evolui mais). */
+  jogos: number;
 };
 
 export type TimeGridiron = {

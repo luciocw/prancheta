@@ -78,7 +78,8 @@ export type Folha = { folha: number; limite: number; teto: boolean };
  * em milhões por temporada.
  */
 export const folhaETeto = (save: SaveGridiron, t: TimeGridiron): Folha => ({
-  folha: folhaDoTime(t),
+  // Quem o técnico dispensou neste ano continua na folha até o fim da temporada.
+  folha: folhaDoTime(t) + (t.id === save.tecnico.timeId ? save.multas : 0),
   limite: limiteDeFolha(
     t,
     save.times.filter((x) => x.liga === t.liga && x.divisao === t.divisao),

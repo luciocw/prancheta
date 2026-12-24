@@ -123,6 +123,16 @@
   font-size: 0.6875rem;
 }
 
+@media (max-width: 374px) {
+  .menu {
+    gap: 3px;
+  }
+
+  .menu > a {
+    font-size: 0.875rem;
+  }
+}
+
 @media (min-width: 900px) {
   .menu {
     grid-auto-columns: 150px;

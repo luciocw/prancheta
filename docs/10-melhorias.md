@@ -5,8 +5,8 @@ Lista da Fase 9. Cada item diz o que é e por que ficou de fora. A ordem é uma 
 ## Gridiron
 
 1. **Draft interativo.** Hoje o draft é automático (o time escolhe pelo melhor disponível com ajuste por carência). A versão jogável: tela com a ordem das escolhas, o relatório dos olheiros e troca de escolhas.
-2. **Mercado de agentes livres jogável.** Hoje a renovação e a contratação são automáticas, respeitando o teto. A versão jogável: propor salário e anos, e ver o jogador escolher entre ofertas.
-3. **Peneira e importação manuais** nas ligas de acesso (hoje automáticas).
+2. **Mercado de agentes livres jogável.** Feito na Fase 11 (doc 04, seção 6), com trocas, renovação e dispensa. Falta a disputa por ofertas com outros clubes.
+3. **Peneira manual** nas ligas de acesso (hoje automática). A importação manual foi feita na Fase 11.
 4. **Finanças semanais** (hoje fecham uma vez por temporada). Só vale se trouxer decisão nova; senão é barulho.
 5. **Mudança de plano fora do intervalo**, com custo (por exemplo, um tempo técnico por tempo). Hoje só no intervalo, como no futebol.
 6. **Estatísticas por jogador** (jardas, sacks, interceptações) e prêmios de fim de temporada.

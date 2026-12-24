@@ -11,7 +11,12 @@ import {
 /** Força que um time sem ninguém na posição põe em campo. */
 const FORCA_VAGA = 30;
 
-/** Os melhores disponíveis (sem lesão) da posição, do mais forte ao mais fraco. */
+const PREFERENCIA = { titular: 0, auto: 1, reserva: 2 } as const;
+
+/**
+ * Os escolhidos da posição, sem lesionados: primeiro quem o técnico fixou de titular, depois os
+ * mais fortes e, só se faltar gente, quem ele pôs no banco.
+ */
 export const melhoresDaPosicao = (
   elenco: readonly JogadorGridiron[],
   posicao: PosicaoGridiron,
@@ -19,10 +24,10 @@ export const melhoresDaPosicao = (
 ): JogadorGridiron[] =>
   elenco
     .filter((j) => j.posicao === posicao && j.lesao === 0)
-    .sort((a, b) => b.forca - a.forca)
+    .sort((a, b) => PREFERENCIA[a.escalacao] - PREFERENCIA[b.escalacao] || b.forca - a.forca)
     .slice(0, n);
 
-/** Os 24 titulares, pela "Melhor escalação": os mais fortes disponíveis de cada posição. */
+/** Os 24 titulares: os escolhidos do técnico e, no resto, os mais fortes disponíveis. */
 export const titulares = (elenco: readonly JogadorGridiron[]): JogadorGridiron[] =>
   POSICOES_GRIDIRON.flatMap((p) => melhoresDaPosicao(elenco, p, TITULARES[p]));
 

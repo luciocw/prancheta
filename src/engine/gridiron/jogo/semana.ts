@@ -20,6 +20,7 @@ import {
   type ResumoDivisao,
 } from '../temporada';
 import type { PlanoDeJogo, Prorrogacao, TimeGridiron } from '../tipos';
+import { abrirMercado, passarSemanaDoMercado } from './mercado';
 import { divisoesDaTemporada } from './novo';
 import type { EstadoDivisao, SaveGridiron } from './tipos';
 
@@ -153,6 +154,7 @@ export const concluirSemana = (
   }
   save.semana++;
   save.rng = rng.estado();
+  passarSemanaDoMercado(save);
   if (save.divisoes.every((d) => d.fim)) {
     save.fase = 'fim';
     for (const t of save.times) for (const j of t.elenco) j.lesao = 0;
@@ -215,6 +217,12 @@ export const virarTemporada = (atual: SaveGridiron): SaveGridiron => {
     if (titulo)
       tecnico.titulos.push({ ano: save.ano, timeId: meu.id, liga: meu.liga, divisao: meu.divisao });
   }
+  const antes = meu === undefined ? [] : [...meu.elenco];
+  if (meu !== undefined) {
+    // Os salários de quem foi dispensado também são pagos. A escalação à mão vale por uma temporada.
+    meu.caixa -= save.multas;
+    for (const j of meu.elenco) j.escalacao = 'auto';
+  }
   const mundo: MundoGridiron = { ano: save.ano, times: save.times, tetos: save.tetos };
   const { relatorio, vagas } = entressafraGridiron(rng, mundo, resumos, tecnico.timeId);
   if (meu !== undefined) {
@@ -232,6 +240,16 @@ export const virarTemporada = (atual: SaveGridiron): SaveGridiron => {
   save.divisoes = divisoesDaTemporada(save);
   save.relatorio = relatorio;
   save.rng = rng.estado();
+  // Quem saiu do elenco sem se aposentar nem assinar com ninguém ainda pode voltar.
+  const empregados = new Set(save.times.flatMap((t) => t.elenco.map((j) => j.id)));
+  abrirMercado(
+    save,
+    relatorio.demitido
+      ? []
+      : antes.filter(
+          (j) => !j.importado && !empregados.has(j.id) && !relatorio.aposentados.includes(j.nome),
+        ),
+  );
   return save;
 };
 
@@ -242,6 +260,7 @@ export const aceitarConvite = (atual: SaveGridiron, timeId: string): SaveGridiro
   const rng = new Rng(save.rng);
   assumirClube(rng, { ano: save.ano, times: save.times, tetos: save.tetos }, save.tecnico, timeId);
   save.rng = rng.estado();
+  abrirMercado(save);
   return save;
 };
 

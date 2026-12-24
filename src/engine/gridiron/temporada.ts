@@ -136,9 +136,10 @@ export type Jogar = (
   prorrogacao: Prorrogacao,
 ) => ResultadoGridiron;
 
-/** Lesões dos titulares depois de um jogo (doc 04, seção 8). */
+/** Conta o jogo dos titulares e sorteia as lesões depois da partida (doc 04, seção 8). */
 export const lesionarTitulares = (rng: Rng, t: TimeGridiron, semanasNaTemporada: number): void => {
   for (const j of titulares(t.elenco)) {
+    j.jogos++;
     if (!rng.chance(LESAO.chance)) continue;
     const x = rng.proximo();
     const fora =

@@ -1,0 +1,151 @@
+.folha {
+  position: sticky;
+  top: -12px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--relevo-escuro);
+  background: var(--cartao);
+  font-size: 0.8125rem;
+}
+
+.folha div {
+  display: grid;
+}
+
+.folha dt {
+  color: var(--texto-suave);
+}
+
+.folha dd {
+  margin: 0;
+}
+
+.recados a {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+}
+
+/* Linhas que abrem a ficha: a linha toda é a área de toque. */
+.tocavel tbody tr {
+  position: relative;
+  cursor: pointer;
+}
+
+.tocavel tbody td {
+  height: var(--toque-minimo);
+}
+
+.tocavel tbody tr:hover {
+  background: var(--destaque);
+  color: var(--texto-destaque);
+}
+
+.nome {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.marca {
+  color: var(--texto-suave);
+  font-size: 0.6875rem;
+}
+
+.ganho {
+  color: var(--texto-link);
+  font-weight: 700;
+}
+
+.dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.dados dt {
+  color: var(--texto-suave);
+}
+
+.dados dd {
+  margin: 0;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: end;
+  margin: 10px 0;
+}
+
+.proposta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divisoria);
+  font-size: 0.875rem;
+}
+
+.proposta p {
+  margin: 0;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.melhor {
+  margin-bottom: 12px;
+}
+
+.regras {
+  margin: 0 0 14px;
+}
+
+.regras summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.regras summary::before {
+  content: '▸';
+  margin-right: 6px;
+}
+
+.regras[open] summary::before {
+  content: '▾';
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 6px 0 14px;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
