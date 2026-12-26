@@ -65,19 +65,23 @@ export const ListaDoElenco = ({
       </thead>
       <tbody>
         {lista.map((j) => (
-          <tr key={j.id}>
+          // O botão leva o teclado e o leitor de tela; o toque nele sobe até a linha.
+          <tr
+            key={j.id}
+            onClick={
+              aoTocar === undefined
+                ? undefined
+                : () => {
+                    aoTocar(j.id);
+                  }
+            }
+          >
             <td>{j.posicao}</td>
             <td>
               {aoTocar === undefined ? (
                 <Nome j={j} titular={titular.has(j.id)} />
               ) : (
-                <button
-                  type="button"
-                  className={gestao.nome}
-                  onClick={() => {
-                    aoTocar(j.id);
-                  }}
-                >
+                <button type="button" className={gestao.nome}>
                   <Nome j={j} titular={titular.has(j.id)} />
                 </button>
               )}

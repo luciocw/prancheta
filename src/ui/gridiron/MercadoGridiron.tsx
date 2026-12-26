@@ -153,16 +153,15 @@ const Livres = ({ lista }: { lista: readonly JogadorGridiron[] }) => {
           </thead>
           <tbody>
             {ordenados.map(({ j, ganho }) => (
-              <tr key={j.id}>
+              <tr
+                key={j.id}
+                onClick={() => {
+                  setAberto(j.id);
+                }}
+              >
                 <td>{j.posicao}</td>
                 <td>
-                  <button
-                    type="button"
-                    className={estilos.nome}
-                    onClick={() => {
-                      setAberto(j.id);
-                    }}
-                  >
+                  <button type="button" className={estilos.nome}>
                     {j.nome}
                   </button>
                 </td>
