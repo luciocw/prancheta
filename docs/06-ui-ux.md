@@ -166,6 +166,8 @@ Isto substitui, para estas duas telas, a descrição do começo da seção (esco
 
 **Fase 14.** O Clube mostra as últimas quatro semanas de caixa e o cartão **Investir no clube**, com um botão de preço por setor. O Início avisa quando o caixa paga uma obra. Na escolha dos calouros, "Relatório" vale para o último nome tocado. Na rodada ao vivo, o botão **Tempo** (tecla T) abre a mesma janela de plano do intervalo; fechar sem confirmar não gasta o pedido.
 
+**Fase 15.** O draft abre com "O draft vai começar", a lista das suas escolhas e o botão **Trocar escolha**, que também aparece em cada vez sua. No Mercado, a janela do agente livre avisa quais clubes também o querem; quando um cobre, os botões viram **Cobrir por** e **Desistir**.
+
 **Carreira.** A escada aparece desenhada como degraus (as três divisões do Brasil e as outras cinco ligas), com o degrau atual marcado e a reputação na liga atual.
 
 ## 3b. Esboços de tela (celular em pé)

@@ -52,6 +52,10 @@ export type EscolhaDeCalouros = {
   ultimas: { timeId: string; nome: string; posicao: PosicaoGridiron }[];
   /** Relatórios de olheiro já pedidos. */
   relatorios: number;
+  /** Draft: dono de cada escolha, na ordem (as trocas mudam os donos). */
+  donos: string[];
+  /** Draft: clubes que já trocaram escolhas com o técnico. */
+  parceiros: string[];
 };
 
 export type EntressafraAberta = {

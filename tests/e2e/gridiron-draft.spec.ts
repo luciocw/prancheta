@@ -26,6 +26,15 @@ test('draft: escolhe, fecha o jogo no meio, volta na mesma escolha e o auxiliar 
   await page.goto('./');
   await page.getByRole('button', { name: 'Continuar · futebol americano' }).click();
   await page.getByRole('button', { name: 'Escolher os calouros' }).click();
+  // Antes de começar, desce no draft e ganha uma escolha a mais.
+  await expect(page.getByText('O draft vai começar')).toBeVisible();
+  await page.getByRole('button', { name: 'Trocar escolha' }).click();
+  await page
+    .getByRole('region', { name: 'Descer e ganhar uma escolha' })
+    .getByRole('button')
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Começar o draft' }).click();
   await expect(page.getByText(/^Rodada 1 · escolha/)).toBeVisible();
 
   const primeiro = page.locator('tbody button').first();
@@ -44,7 +53,7 @@ test('draft: escolhe, fecha o jogo no meio, volta na mesma escolha e o auxiliar 
   await expect(page.getByText(`Seus: ${nome}`)).toBeVisible();
 
   await page.getByRole('button', { name: 'Auxiliar termina' }).click();
-  await expect(page.getByText('Calouros: 7')).toBeVisible();
+  await expect(page.getByText('Calouros: 8')).toBeVisible();
   await expect(page.getByRole('cell', { name: nome })).toBeVisible();
   await page.getByRole('button', { name: 'Ir para a nova temporada' }).click();
   await expect(page.getByText(/Temporada 2/)).toBeVisible();

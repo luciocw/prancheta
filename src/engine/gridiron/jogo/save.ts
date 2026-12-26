@@ -18,10 +18,16 @@ import {
   registro,
   texto,
   umDe,
+  type Leitor,
   type Resultado,
   type Validador,
 } from '../../core/validacao';
-import type { ConviteGridiron, RelatorioEntressafra, TecnicoGridiron } from '../entressafra';
+import {
+  DRAFT,
+  type ConviteGridiron,
+  type RelatorioEntressafra,
+  type TecnicoGridiron,
+} from '../entressafra';
 import type { Confronto, FaseJogada } from '../playoffs';
 import {
   ATAQUES,
@@ -257,45 +263,56 @@ const atualizar =
     return r.ok ? { ok: true, valor: 4 } : r;
   };
 
+/** Antes das trocas de escolhas, cada clube escolhia uma vez por rodada, sempre na mesma ordem. */
+const donosSemTrocas = (ler: Leitor, ordem: readonly string[]): string[] =>
+  ler('tipo', umDe(TIPOS_DE_ESCOLHA)) === 'draft'
+    ? Array.from({ length: DRAFT.rodadas }, () => ordem).flat()
+    : [];
+
 const entressafraDa = (versao: Versao): Validador<EntressafraAberta> =>
-  objeto((ler) => ({
-    clube: ler('clube', ouNulo(texto)),
-    antes: ler('antes', lista(jogadorDa(4))),
-    ordem: ler('ordem', lista(texto)),
-    livres: ler('livres', lista(jogadorDa(4))),
-    escolha: ler(
-      'escolha',
-      ouNulo(
-        objeto((l) => ({
-          tipo: l('tipo', umDe(TIPOS_DE_ESCOLHA)),
-          candidatos: l(
-            'candidatos',
-            lista(
-              objeto((x) => ({
-                jogador: x('jogador', jogadorDa(4)),
-                centro: x('centro', numero),
-                geral: x(versao >= 4 ? 'geral' : 'centro', numero),
-                margem: versao >= 4 ? x('margem', numero) : 4,
-              })),
+  objeto((ler) => {
+    const ordem = ler('ordem', lista(texto));
+    return {
+      clube: ler('clube', ouNulo(texto)),
+      antes: ler('antes', lista(jogadorDa(4))),
+      ordem,
+      livres: ler('livres', lista(jogadorDa(4))),
+      escolha: ler(
+        'escolha',
+        ouNulo(
+          objeto((l) => ({
+            tipo: l('tipo', umDe(TIPOS_DE_ESCOLHA)),
+            candidatos: l(
+              'candidatos',
+              lista(
+                objeto((x) => ({
+                  jogador: x('jogador', jogadorDa(4)),
+                  centro: x('centro', numero),
+                  geral: x(versao >= 4 ? 'geral' : 'centro', numero),
+                  margem: versao >= 4 ? x('margem', numero) : 4,
+                })),
+              ),
             ),
-          ),
-          vagas: l('vagas', numero),
-          vez: l('vez', numero),
-          relatorios: versao >= 4 ? l('relatorios', numero) : 0,
-          ultimas: l(
-            'ultimas',
-            lista(
-              objeto((x) => ({
-                timeId: x('timeId', texto),
-                nome: x('nome', texto),
-                posicao: x('posicao', umDe(POSICOES_GRIDIRON)),
-              })),
+            vagas: l('vagas', numero),
+            vez: l('vez', numero),
+            relatorios: versao >= 4 ? l('relatorios', numero) : 0,
+            donos: versao >= 4 ? l('donos', lista(texto)) : donosSemTrocas(l, ordem),
+            parceiros: versao >= 4 ? l('parceiros', lista(texto)) : [],
+            ultimas: l(
+              'ultimas',
+              lista(
+                objeto((x) => ({
+                  timeId: x('timeId', texto),
+                  nome: x('nome', texto),
+                  posicao: x('posicao', umDe(POSICOES_GRIDIRON)),
+                })),
+              ),
             ),
-          ),
-        })),
+          })),
+        ),
       ),
-    ),
-  }));
+    };
+  });
 
 /** Só estatísticas conhecidas, com valor numérico. */
 const numeros: Validador<Numeros> = (v, c) => {

@@ -25,6 +25,11 @@ export const MERCADO = {
   multa: 0.5,
   /** O outro clube quer receber 10% a mais do que dá. */
   agio: 1.1,
+  /**
+   * Disputa: quantos clubes da divisão se mexem por um livre, em média; quantos entram no máximo; e
+   * até quanto a mais pagam. Cerca de metade dos nomes bons é disputada.
+   */
+  disputa: { media: 0.8, clubes: 2, maximo: 0.4, passo: 0.1 },
   /** Contrato mais longo custa mais por ano. */
   fatorAnos: { 1: 1, 2: 1.05, 3: 1.1 },
 } as const;
@@ -187,14 +192,72 @@ export type Recusa =
 export type Permissao = { ok: true } | Recusa;
 
 /** Salário por ano que o jogador pede para assinar por `anos` temporadas. */
-export const pedidoDoLivre = (j: JogadorGridiron, anos: Anos): number =>
-  arredondar(j.salario * MERCADO.fatorAnos[anos]);
+export const pedidoDoLivre = (
+  j: JogadorGridiron,
+  anos: Anos,
+  oferta: number | null = null,
+): number => arredondar(Math.max(j.salario, oferta ?? 0) * MERCADO.fatorAnos[anos]);
 
 /** Importado assina só por um ano. */
 export const anosPossiveis = (j: JogadorGridiron): readonly Anos[] =>
   j.importado ? [1] : [1, 2, 3];
 
-export const podeContratar = (save: SaveGridiron, id: string, anos: Anos): Permissao => {
+export type Rival = { timeId: string; limite: number };
+
+/**
+ * Clubes da divisão que também querem o livre, e até quanto cada um paga por ano. Só entra quem
+ * teria nele um titular e tem espaço na folha. Vale o mesmo sorteio a semana inteira: fechar e
+ * abrir a janela não muda os rivais.
+ */
+export const rivaisPor = (save: SaveGridiron, j: JogadorGridiron): Rival[] => {
+  const t = meuDe(save);
+  if (t === undefined || j.importado) return [];
+  const rng = new Rng(save.rng).derivar(`disputa-${j.id}`);
+  const divisao = colegas(save, t);
+  const { media, clubes, maximo } = MERCADO.disputa;
+  const podem = divisao.filter((x) => {
+    const pior = piorDaPosicao(x, j.posicao);
+    if (x.id === t.id || pior === undefined || !interessa(x, j)) return false;
+    return folhaDoTime(x) - pior.salario + j.salario <= limiteDeFolha(x, divisao, save.tetos);
+  });
+  return podem
+    .filter(() => rng.chance(media / Math.max(2, podem.length)))
+    .slice(0, clubes)
+    .map((x) => ({
+      timeId: x.id,
+      limite: arredondar(j.salario * (1 + maximo * rng.derivar(x.id).proximo())),
+    }));
+};
+
+/** O maior lance de um rival acima do oferecido; null quando ninguém cobre. */
+export const quemCobre = (
+  rivais: readonly Rival[],
+  salarioBase: number,
+  oferta: number,
+): { timeId: string; lance: number } | null => {
+  const passo = salarioBase * MERCADO.disputa.passo;
+  const rival = [...rivais]
+    .sort((a, b) => b.limite - a.limite)
+    .find((r) => r.limite >= oferta + passo / 2);
+  return rival === undefined
+    ? null
+    : { timeId: rival.timeId, lance: arredondar(Math.min(rival.limite, oferta + passo / 2)) };
+};
+
+/** A oferta que cobre o lance de um rival. */
+export const cobrir = (salarioBase: number, lance: number): number =>
+  arredondar(lance + (salarioBase * MERCADO.disputa.passo) / 2);
+
+const piorDaPosicao = (x: TimeGridiron, p: PosicaoGridiron): JogadorGridiron | undefined =>
+  x.elenco.filter((y) => y.posicao === p && !y.importado).sort((a, b) => a.forca - b.forca)[0];
+
+export const podeContratar = (
+  save: SaveGridiron,
+  id: string,
+  anos: Anos,
+  /** Salário por ano, sem o acréscimo do contrato longo; sem ele, vale o que o jogador pede. */
+  oferta: number | null = null,
+): Permissao => {
   const t = meuDe(save);
   const j = save.livres.find((x) => x.id === id);
   if (!mercadoAberto(save)) return { ok: false, motivo: 'fechado' };
@@ -203,12 +266,24 @@ export const podeContratar = (save: SaveGridiron, id: string, anos: Anos): Permi
   const s = situacaoDoElenco(save, t);
   if (s.elenco >= s.maximo) return { ok: false, motivo: 'elencoCheio' };
   if (j.importado && s.importados >= s.vagasImportados) return { ok: false, motivo: 'importados' };
-  const falta = pedidoDoLivre(j, anos) - s.espaco;
+  const falta = pedidoDoLivre(j, anos, oferta) - s.espaco;
   return falta > 0 ? { ok: false, motivo: 'folha', falta } : { ok: true };
 };
 
-export const contratarLivre = (atual: SaveGridiron, id: string, anos: Anos): SaveGridiron => {
-  if (!podeContratar(atual, id, anos).ok) return atual;
+/** Assina com o livre. Se há rivais, a oferta precisa ser maior do que todos pagam. */
+export const contratarLivre = (
+  atual: SaveGridiron,
+  id: string,
+  anos: Anos,
+  oferta: number | null = null,
+): SaveGridiron => {
+  if (!podeContratar(atual, id, anos, oferta).ok) return atual;
+  const livre = atual.livres.find((x) => x.id === id);
+  if (
+    livre === undefined ||
+    quemCobre(rivaisPor(atual, livre), livre.salario, Math.max(livre.salario, oferta ?? 0)) !== null
+  )
+    return atual;
   const save = structuredClone(atual);
   const t = meuDe(save);
   const j = save.livres.find((x) => x.id === id);
@@ -216,9 +291,28 @@ export const contratarLivre = (atual: SaveGridiron, id: string, anos: Anos): Sav
   save.livres = save.livres.filter((x) => x !== j);
   t.elenco.push({
     ...j,
-    salario: pedidoDoLivre(j, anos),
+    salario: pedidoDoLivre(j, anos, oferta),
     contratoAte: save.ano + anos - 1,
   });
+  return save;
+};
+
+/** O técnico desistiu da disputa: o livre assina com o rival pelo último lance dele. */
+export const perderLivre = (
+  atual: SaveGridiron,
+  id: string,
+  timeId: string,
+  lance: number,
+): SaveGridiron => {
+  const livre = atual.livres.find((x) => x.id === id);
+  if (livre === undefined || !rivaisPor(atual, livre).some((r) => r.timeId === timeId))
+    return atual;
+  const save = structuredClone(atual);
+  const x = save.times.find((y) => y.id === timeId);
+  if (x === undefined) return atual;
+  save.livres = save.livres.filter((y) => y.id !== id);
+  const pior = piorDaPosicao(x, livre.posicao);
+  x.elenco = [...x.elenco.filter((y) => y !== pior), { ...livre, salario: lance }];
   return save;
 };
 
