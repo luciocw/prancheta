@@ -229,7 +229,7 @@ describe('save da versão 1', () => {
     );
     const lido = lerSaveGridiron(antigo);
     if (!lido.ok) throw new Error('não leu');
-    expect(lido.valor.versao).toBe(4);
+    expect(lido.valor.versao).toBe(5);
     expect(lido.valor.semana).toBe(3);
     expect(lido.valor.livres.length).toBeGreaterThan(20);
     expect(meu(lido.valor).elenco.every((j) => j.escalacao === 'auto')).toBe(true);

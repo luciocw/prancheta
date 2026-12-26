@@ -102,7 +102,7 @@ export type TemporadaDoJogador = {
 
 export type SaveGridiron = {
   formato: 'prancheta-gridiron';
-  versao: 4;
+  versao: 5;
   semente: string;
   rng: EstadoRng;
   ano: number;

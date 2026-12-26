@@ -76,7 +76,7 @@ const PAISES: readonly PaisOrigem[] = [
   'HU',
   'SK',
 ];
-type Versao = 1 | 2 | 3 | 4;
+type Versao = 1 | 2 | 3 | 4 | 5;
 const liga = umDe(LIGAS_GRIDIRON);
 
 /** Na versão 1 o jogador não tinha escalação à mão nem jogos na temporada. */
@@ -257,10 +257,10 @@ const relatorioDa = (versao: Versao): Validador<RelatorioEntressafra> =>
 
 /** Aceita uma versão antiga e já devolve a atual. */
 const atualizar =
-  (versao: 1 | 2 | 3): Validador<4> =>
+  (versao: 1 | 2 | 3 | 4): Validador<5> =>
   (v, c) => {
     const r = literal(versao)(v, c);
-    return r.ok ? { ok: true, valor: 4 } : r;
+    return r.ok ? { ok: true, valor: 5 } : r;
   };
 
 /** Antes das trocas de escolhas, cada clube escolhia uma vez por rodada, sempre na mesma ordem. */
@@ -296,8 +296,8 @@ const entressafraDa = (versao: Versao): Validador<EntressafraAberta> =>
             vagas: l('vagas', numero),
             vez: l('vez', numero),
             relatorios: versao >= 4 ? l('relatorios', numero) : 0,
-            donos: versao >= 4 ? l('donos', lista(texto)) : donosSemTrocas(l, ordem),
-            parceiros: versao >= 4 ? l('parceiros', lista(texto)) : [],
+            donos: versao >= 5 ? l('donos', lista(texto)) : donosSemTrocas(l, ordem),
+            parceiros: versao >= 5 ? l('parceiros', lista(texto)) : [],
             ultimas: l(
               'ultimas',
               lista(
@@ -373,7 +373,7 @@ const versaoDe = (dados: unknown): unknown =>
 const saveDa = (versao: Versao): Validador<SaveGridiron> =>
   objeto((ler) => ({
     formato: ler('formato', literal('prancheta-gridiron')),
-    versao: ler('versao', versao === 4 ? literal(4) : atualizar(versao)),
+    versao: ler('versao', versao === 5 ? literal(5) : atualizar(versao)),
     semente: ler('semente', texto),
     rng: ler('rng', quadra(numero)),
     ano: ler('ano', numero),
@@ -401,11 +401,12 @@ const saveDa = (versao: Versao): Validador<SaveGridiron> =>
  * Lê um save do gridiron vindo do aparelho ou de arquivo. A versão 1 (antes do mercado do
  * técnico) ganha a escalação automática e uma lista de agentes livres na hora da leitura; a 2
  * (antes de o técnico escolher os calouros) só precisa dos campos novos vazios, e a 3 (antes
- * dos números dos jogadores) também.
+ * dos números dos jogadores) também. A 4 (antes das trocas de escolhas) ganha os donos da ordem.
  */
 export const lerSaveGridiron = (dados: unknown): Resultado<SaveGridiron> => {
   const versao = versaoDe(dados);
-  if (versao !== 1) return saveDa(versao === 2 || versao === 3 ? versao : 4)(dados, 'save');
+  if (versao !== 1)
+    return saveDa(versao === 2 || versao === 3 || versao === 4 ? versao : 5)(dados, 'save');
   const lido = saveDa(1)(dados, 'save');
   if (lido.ok) abrirMercado(lido.valor);
   return lido;

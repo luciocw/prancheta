@@ -431,6 +431,8 @@ Quem leva sempre a melhor faixa ganha 1,5 ponto por calouro sobre o auxiliar no 
 | Descendo sempre que dá | 14 | 4,13 |
 | Subindo sempre que dá | 4 | 3,91 |
 
+O save do futebol americano passou à versão 5: guarda o dono de cada escolha. Num save antigo com o draft pela metade, os donos voltam a ser os da ordem.
+
 Trocar serve para mudar o tipo de turma (mais nomes ou um nome melhor), não para ganhar Força de graça.
 
 **Disputa por agente livre.** Até dois clubes da divisão podem querer o mesmo jogador, desde que ele fosse titular lá e caiba na folha deles. A janela avisa quem são antes da oferta. Se um deles cobrir, o técnico cobre de volta ou desiste, e quem desiste vê o jogador assinar com o rival. Cada rival tem um limite secreto de até 40% acima do pedido. Os rivais são os mesmos a semana toda: fechar e abrir a janela não refaz o sorteio. Importado não tem disputa.

@@ -125,6 +125,12 @@ describe('draft pelo técnico', () => {
     expect(s.relatorio?.escolhidos).toHaveLength(1);
     const lido = lerSaveGridiron(JSON.parse(JSON.stringify(s)));
     expect(lido.ok && lido.valor).toEqual(s);
+    // E gravado na versão 4, antes das trocas de escolhas: os donos voltam a ser os da ordem.
+    const v4: unknown = JSON.parse(JSON.stringify({ ...s, versao: 4 }), (k, v: unknown) =>
+      k === 'donos' || k === 'parceiros' ? undefined : v,
+    );
+    const daQuatro = lerSaveGridiron(v4);
+    expect(daQuatro.ok && daQuatro.valor).toEqual(s);
     // O mesmo draft gravado na versão 3, antes dos números dos jogadores.
     const v3 = {
       ...s,
@@ -203,6 +209,6 @@ describe('entressafra em duas partes', () => {
       relatorio: { ...s.relatorio, escolhidos: undefined },
     };
     const lido = lerSaveGridiron(JSON.parse(JSON.stringify(v2)));
-    expect(lido.ok && [lido.valor.versao, lido.valor.entressafra]).toEqual([4, null]);
+    expect(lido.ok && [lido.valor.versao, lido.valor.entressafra]).toEqual([5, null]);
   });
 });
