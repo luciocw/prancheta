@@ -1,3 +1,10 @@
+import {
+  historiaValida,
+  historiaVazia,
+  retrospectoValido,
+  somarTemporada,
+} from '../../core/historia';
+import { chaveDaLiga } from './recordes';
 import { PAISES_FUTEBOL, type PaisFutebol } from '../../../data/tipos';
 import {
   CORES_UNIFORME,
@@ -459,8 +466,13 @@ const registroTemporada: Validador<RegistroTemporada> = objeto((ler) => ({
   copas: ler('copas', lista(umDe(TIPOS_DE_COPA))),
 }));
 
+/** Formato da versão 7 (Fase 16): sem recordes, retrospectos e desafio. */
+type SaveV7 = Omit<SaveFutebol, 'versao' | 'historia' | 'retrospectos' | 'desafio'> & {
+  versao: 7;
+};
+
 /** Formato da versão 6 (Fase 13): sem peneira, empréstimos e cláusulas. */
-type SaveV6 = Omit<SaveFutebol, 'versao' | 'modo' | 'peneiras' | 'emprestimos' | 'clausulas'> & {
+type SaveV6 = Omit<SaveV7, 'versao' | 'modo' | 'peneiras' | 'emprestimos' | 'clausulas'> & {
   versao: 6;
   modo: ModoV4;
 };
@@ -668,9 +680,8 @@ const garotoDaBase: Validador<GarotoDaBase> = objeto((ler) => ({
   centro: ler('centro', numero),
 }));
 
-const saveV7: Validador<SaveFutebol> = objeto((ler) => ({
+const camposV7 = (ler: Leitor): Omit<SaveV7, 'versao'> => ({
   ...camposV6(ler),
-  versao: ler('versao', literal(7)),
   modo: ler('modo', modo),
   peneiras: ler('peneiras', registro(lista(garotoDaBase))),
   emprestimos: ler('emprestimos', registro(texto)),
@@ -678,6 +689,19 @@ const saveV7: Validador<SaveFutebol> = objeto((ler) => ({
     'clausulas',
     registro(objeto((l) => ({ clubeId: l('clubeId', texto), parte: l('parte', numero) }))),
   ),
+});
+
+const saveV7: Validador<SaveV7> = objeto((ler) => ({
+  ...camposV7(ler),
+  versao: ler('versao', literal(7)),
+}));
+
+const saveV8: Validador<SaveFutebol> = objeto((ler) => ({
+  ...camposV7(ler),
+  versao: ler('versao', literal(8)),
+  historia: ler('historia', historiaValida),
+  retrospectos: ler('retrospectos', registro(retrospectoValido)),
+  desafio: ler('desafio', ouNulo(texto)),
 }));
 
 /** v1 → v2 (Fase 3): finanças dos clubes, mercado e números da temporada dos jogadores. */
@@ -762,13 +786,39 @@ export const migrarV4 = (v4: SaveV4): SaveV5 => ({
 export const migrarV5 = (v5: SaveV5): SaveV6 => ({ ...v5, versao: 6, carreiras: {} });
 
 /** v6 → v7 (Fase 16): peneira, empréstimos e cláusulas vazios; o Clássico antigo segue sem continentais. */
-export const migrarV6 = (v6: SaveV6): SaveFutebol => ({
+export const migrarV6 = (v6: SaveV6): SaveV7 => ({
   ...v6,
   versao: 7,
   modo: v6.modo.tipo === 'classico' ? { ...v6.modo, continental: false } : v6.modo,
   peneiras: {},
   emprestimos: {},
   clausulas: {},
+});
+
+/**
+ * v7 → v8 (Fase 17): o livro de recordes começa com os campeões que o histórico do técnico guardou;
+ * artilheiros, goleadas e retrospectos contam daqui para a frente.
+ */
+export const migrarV7 = (v7: SaveV7): SaveFutebol => ({
+  ...v7,
+  versao: 8,
+  historia: somarTemporada(historiaVazia(), {
+    campeoes: v7.historico.flatMap((h) => {
+      const pais = v7.clubes[h.clubeId]?.pais;
+      if (pais === undefined || h.campeaoDaDivisao === '') return [];
+      const piramide = v7.modo.tipo === 'classico' ? 'CLASSICO' : pais;
+      return [
+        {
+          competicao: chaveDaLiga({ piramide, divisao: h.divisao }),
+          clubeId: h.campeaoDaDivisao,
+        },
+      ];
+    }),
+    marcas: [],
+    placares: [],
+  }),
+  retrospectos: {},
+  desafio: null,
 });
 
 const versaoDe = (dados: unknown): unknown =>
@@ -783,30 +833,39 @@ export const lerSave = (dados: unknown): Resultado<SaveFutebol> => {
   if (versao === 1) {
     const v1 = saveV1(dados, 'save');
     return v1.ok
-      ? { ok: true, valor: migrarV6(migrarV5(migrarV4(migrarV3(migrarV2(migrarV1(v1.valor)))))) }
+      ? {
+          ok: true,
+          valor: migrarV7(migrarV6(migrarV5(migrarV4(migrarV3(migrarV2(migrarV1(v1.valor))))))),
+        }
       : v1;
   }
   if (versao === 2) {
     const v2 = saveV2(dados, 'save');
     return v2.ok
-      ? { ok: true, valor: migrarV6(migrarV5(migrarV4(migrarV3(migrarV2(v2.valor))))) }
+      ? { ok: true, valor: migrarV7(migrarV6(migrarV5(migrarV4(migrarV3(migrarV2(v2.valor)))))) }
       : v2;
   }
   if (versao === 3) {
     const v3 = saveV3(dados, 'save');
-    return v3.ok ? { ok: true, valor: migrarV6(migrarV5(migrarV4(migrarV3(v3.valor)))) } : v3;
+    return v3.ok
+      ? { ok: true, valor: migrarV7(migrarV6(migrarV5(migrarV4(migrarV3(v3.valor))))) }
+      : v3;
   }
   if (versao === 4) {
     const v4 = saveV4(dados, 'save');
-    return v4.ok ? { ok: true, valor: migrarV6(migrarV5(migrarV4(v4.valor))) } : v4;
+    return v4.ok ? { ok: true, valor: migrarV7(migrarV6(migrarV5(migrarV4(v4.valor)))) } : v4;
   }
   if (versao === 5) {
     const v5 = saveV5(dados, 'save');
-    return v5.ok ? { ok: true, valor: migrarV6(migrarV5(v5.valor)) } : v5;
+    return v5.ok ? { ok: true, valor: migrarV7(migrarV6(migrarV5(v5.valor))) } : v5;
   }
   if (versao === 6) {
     const v6 = saveV6(dados, 'save');
-    return v6.ok ? { ok: true, valor: migrarV6(v6.valor) } : v6;
+    return v6.ok ? { ok: true, valor: migrarV7(migrarV6(v6.valor)) } : v6;
   }
-  return saveV7(dados, 'save');
+  if (versao === 7) {
+    const v7 = saveV7(dados, 'save');
+    return v7.ok ? { ok: true, valor: migrarV7(v7.valor) } : v7;
+  }
+  return saveV8(dados, 'save');
 };

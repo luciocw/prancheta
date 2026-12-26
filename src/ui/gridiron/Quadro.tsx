@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { ehClassico } from '../../engine/gridiron/rivais';
+import { useGridiron } from '../../state/gridiron';
 import { SETORES } from '../../engine/gridiron/estrutura';
 import { caixaDeHoje, podeInvestir } from '../../engine/gridiron/jogo/caixa';
 import {
@@ -35,6 +37,8 @@ export const Quadro = () => {
     c.empates > 0
       ? t('gridiron.quadro.registroEmpate', { v: c.vitorias, d: c.derrotas, e: c.empates })
       : t('gridiron.quadro.registro', { v: c.vitorias, d: c.derrotas });
+  const verNovas = useGridiron((s) => s.verNovas);
+  const novas = useGridiron((s) => s.novas);
   const relatorio = save.relatorio;
   // O substituto entra sozinho, mas o técnico fica sabendo (doc 06, seção 3).
   const seSaudaveis = new Set(
@@ -51,6 +55,22 @@ export const Quadro = () => {
 
   return (
     <div className={estilos.jornal}>
+      {save.desafio !== null && (
+        <p className={comum.rotulo}>{t('desafio.naMesa.gridiron', { semana: save.desafio })}</p>
+      )}
+      {novas.length > 0 && (
+        <ul className={`${estilos.recados} ${gestao.recados}`}>
+          <li>
+            <Link to="/gridiron/historia" onClick={verNovas}>
+              ★{' '}
+              {t('recordes.nova', {
+                nomes: novas.map((c) => t(`conquistas.gridiron.${c}.nome`)).join(', '),
+              })}{' '}
+              ›
+            </Link>
+          </li>
+        </ul>
+      )}
       <div className={estilos.painel}>
         <section className={comum.cartao} aria-label={time.nome}>
           <div className={estilos.cabeca}>
@@ -86,6 +106,7 @@ export const Quadro = () => {
                 : proximo.casa
                   ? t('gridiron.quadro.emCasa')
                   : t('gridiron.quadro.fora')}
+              {ehClassico(time.id, proximo.time.id) && ` · ${t('mesa.classico')}`}
               {proximo.mataMata && ` · ${t('gridiron.quadro.mataMata')}`}
             </p>
             <div className={estilos.cabeca}>

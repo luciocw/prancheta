@@ -1,0 +1,30 @@
+.tela {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  max-width: 40rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.nota {
+  margin: 0;
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-size: 2rem;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--divisoria);
+}

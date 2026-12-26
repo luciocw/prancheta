@@ -36,6 +36,8 @@ export const CARREIRA = {
   repSegundo: 4,
   /** No Modo Clássico (38 rodadas), a confiança anda 30/38 por rodada. */
   confiancaClassico: 30 / 38,
+  /** Confiança a mais por vencer um clássico, e a menos por perder. */
+  confiancaRival: 4,
   repAncora: 0.1,
   repSemClube: -2,
   trocaFim: 0.15,
@@ -229,7 +231,10 @@ const demitir = (m: Mundo, clubeId: string, tipo: EventoDeCarreira['tipo']): voi
 };
 
 /** Pontos de cada clube nos jogos de liga da data, com a rodada e o total de rodadas da liga. */
-export type PontosDaData = Map<string, { pontos: number; rodada: number; rodadas: number }>;
+export type PontosDaData = Map<
+  string,
+  { pontos: number; rodada: number; rodadas: number; classico: boolean }
+>;
 
 /**
  * Depois de cada data: confiança da diretoria pelos pontos contra o esperado, demissão por
@@ -253,7 +258,10 @@ export const carreiraDepoisDaData = (
     if (p !== undefined) {
       const { indice, n } = posicaoEsperada(save, c.id);
       const esperado = 2 - (1.3 * indice) / Math.max(1, n - 1);
-      const confianca = Math.max(0, Math.min(100, d.confianca + ganho * (p.pontos - esperado)));
+      // Clássico vale mais para a diretoria, na vitória e na derrota.
+      const rival = !p.classico || p.pontos === 1 ? 0 : p.pontos === 3 ? 1 : -1;
+      const variacao = ganho * (p.pontos - esperado) + CARREIRA.confiancaRival * rival;
+      const confianca = Math.max(0, Math.min(100, d.confianca + variacao));
       d = {
         confianca,
         jogos: d.jogos + 1,

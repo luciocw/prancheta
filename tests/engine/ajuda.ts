@@ -3,9 +3,9 @@ import type { SaveFutebol } from '../../src/engine/futebol/jogo/tipos';
 const sem = (o: object, chaves: string[]): Record<string, unknown> =>
   Object.fromEntries(Object.entries(o).filter(([k]) => !chaves.includes(k)));
 
-/** Um save atual escrito no formato da versão 6 (Fase 13): sem peneira, empréstimos e cláusulas. */
+/** Um save atual escrito no formato da versão 6 (Fase 13): sem peneira, empréstimos, cláusulas e recordes. */
 export const comoV6 = (s: SaveFutebol): Record<string, unknown> => ({
-  ...sem(s, ['peneiras', 'emprestimos', 'clausulas']),
+  ...sem(s, ['peneiras', 'emprestimos', 'clausulas', 'historia', 'retrospectos', 'desafio']),
   versao: 6,
   modo: sem(s.modo, ['continental']),
 });

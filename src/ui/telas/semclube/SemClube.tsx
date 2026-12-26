@@ -25,6 +25,8 @@ export const SemClube = () => {
   const definir = useJogo((s) => s.definir);
   const tecnico = save.tecnicos[save.vez];
   if (tecnico === undefined) return <Navigate to="/" replace />;
+  // No desafio, a demissão encerra a partida: não há convites.
+  if (save.desafio !== null) return <Navigate to="/desafio" replace />;
   if (tecnico.clubeId !== null) return <Navigate to="/jogo" replace />;
   const convites = save.convites.filter((c) => c.tecnicoId === tecnico.id);
   const ultimo = [...save.carreira].reverse().find((e) => e.tecnicoId === tecnico.id);

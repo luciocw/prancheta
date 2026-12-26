@@ -13,7 +13,12 @@ import { lerSaveGridiron } from '../engine/gridiron/jogo/save';
 import type { SaveGridiron } from '../engine/gridiron/jogo/tipos';
 
 export const ESPACOS = ['auto', 'espaco-1', 'espaco-2', 'espaco-3'] as const;
-export type Espaco = (typeof ESPACOS)[number];
+/** O desafio da semana tem espaço próprio: começar um nunca apaga a carreira. */
+export type Espaco = (typeof ESPACOS)[number] | 'desafio';
+
+/** Onde cada save é salvo sozinho. */
+const espacoAutomatico = (save: { desafio: string | null }): 'auto' | 'desafio' =>
+  save.desafio === null ? 'auto' : 'desafio';
 
 export type ResumoDoSave = {
   espaco: Espaco;
@@ -30,8 +35,11 @@ interface Banco extends DBSchema {
   saves: { key: Espaco; value: Registro };
   /** Pacote do editor de times, guardado cru e validado na leitura. */
   edicoes: { key: EsporteDasEdicoes; value: { esporte: EsporteDasEdicoes; dados: unknown } };
-  /** Carreira do gridiron: um espaço automático, validado na leitura. */
-  gridiron: { key: 'auto'; value: { espaco: 'auto'; salvoEm: number; dados: unknown } };
+  /** Carreira e desafio do gridiron, validados na leitura. */
+  gridiron: {
+    key: 'auto' | 'desafio';
+    value: { espaco: 'auto' | 'desafio'; salvoEm: number; dados: unknown };
+  };
 }
 
 let conexao: Promise<IDBPDatabase<Banco>> | null = null;
@@ -97,13 +105,16 @@ export const lerJogo = async (espaco: Espaco): Promise<Leitura> => {
   return lido.ok ? { tipo: 'ok', save: lido.valor } : { tipo: 'invalido', erro: lido.erro };
 };
 
+const ordem = (espaco: Espaco): number => ESPACOS.findIndex((e) => e === espaco);
+
 export const listarSaves = async (): Promise<ResumoDoSave[]> => {
   const db = banco();
   if (db === null) return [];
   const registros = await (await db).getAll('saves');
   return registros
     .map((r) => r.resumo)
-    .sort((a, b) => ESPACOS.indexOf(a.espaco) - ESPACOS.indexOf(b.espaco));
+    .filter((r) => r.espaco !== 'desafio')
+    .sort((a, b) => ordem(a.espaco) - ordem(b.espaco));
 };
 
 export const apagarJogo = async (espaco: Espaco): Promise<void> => {
@@ -119,11 +130,15 @@ export const dadosDoJogo = async (espaco: Espaco): Promise<unknown> => {
   return (await (await db).get('saves', espaco))?.dados ?? null;
 };
 
+/** Salva sozinho a cada passo do jogo, no espaço da carreira ou no do desafio. */
+export const salvarAutomatico = (save: SaveFutebol): Promise<void> =>
+  salvarJogo(espacoAutomatico(save), save);
+
 /** Importa um save de arquivo: só entra se passar pela validação (e pelas migrações). */
 export const importarJogo = async (dados: unknown): Promise<boolean> => {
   const lido = lerSave(dados);
   if (!lido.ok) return false;
-  await salvarJogo('auto', lido.valor);
+  await salvarAutomatico(lido.valor);
   return true;
 };
 
@@ -163,17 +178,21 @@ export const apagarTudo = async (): Promise<void> => {
 export const salvarGridiron = async (save: SaveGridiron): Promise<void> => {
   const db = banco();
   if (db === null) return;
-  await (await db).put('gridiron', { espaco: 'auto', salvoEm: Date.now(), dados: save });
+  await (
+    await db
+  ).put('gridiron', { espaco: espacoAutomatico(save), salvoEm: Date.now(), dados: save });
 };
 
 export type LeituraGridiron =
   { tipo: 'vazio' } | { tipo: 'ok'; save: SaveGridiron } | { tipo: 'invalido'; erro: string };
 
-/** Lê e valida a carreira do gridiron. */
-export const lerGridiron = async (): Promise<LeituraGridiron> => {
+/** Lê e valida a carreira (ou o desafio) do gridiron. */
+export const lerGridiron = async (
+  espaco: 'auto' | 'desafio' = 'auto',
+): Promise<LeituraGridiron> => {
   const db = banco();
   if (db === null) return { tipo: 'vazio' };
-  const registro = await (await db).get('gridiron', 'auto');
+  const registro = await (await db).get('gridiron', espaco);
   if (registro === undefined) return { tipo: 'vazio' };
   const lido = lerSaveGridiron(registro.dados);
   return lido.ok ? { tipo: 'ok', save: lido.valor } : { tipo: 'invalido', erro: lido.erro };

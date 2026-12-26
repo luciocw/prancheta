@@ -1,4 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { retrospectoVazio } from '../../../engine/core/historia';
+import { posicaoNaTabela, tabelaDaLiga } from '../../../engine/futebol/jogo/consultas';
+import { BotaoDeImagem } from '../../componentes/BotaoDeImagem';
+import { Escudo } from '../../componentes/Escudo';
 import { piramideDoClube, piramideDoClubeId } from '../../../engine/futebol/mundo/piramide';
 import { aceitarConvite, recusarConvite } from '../../../engine/futebol/carreira/carreira';
 import { pularDatasSemHumanos } from '../../../engine/futebol/jogo/rodada';
@@ -12,11 +17,13 @@ import estilos from './Clube.module.css';
 export const Carreira = () => {
   const { t } = useTranslation();
   const nomeDaDivisao = useNomeDaDivisao();
-  const { save, tecnico } = useMeuJogo();
+  const { save, tecnico, clube, liga } = useMeuJogo();
   const definir = useJogo((s) => s.definir);
   const historico = save.historico.filter((h) => h.tecnicoId === tecnico.id);
   const titulos = historico.filter((h) => h.posicao === 1);
   const acessos = historico.filter((h) => h.desfecho === 'acesso' && h.posicao !== 1);
+  const copas = historico.reduce((n, h) => n + h.copas.length, 0);
+  const retrospecto = save.retrospectos[tecnico.id] ?? retrospectoVazio();
   const convites = save.convites.filter((c) => c.tecnicoId === tecnico.id);
   const eventos = save.carreira.filter((e) => e.tecnicoId === tecnico.id);
   const nome = (id: string): string => save.clubes[id]?.nome ?? '';
@@ -71,6 +78,38 @@ export const Carreira = () => {
           <strong>{tecnico.nome}</strong> ·{' '}
           {t('clube.reputacao', { n: Math.round(tecnico.reputacao) })}
         </p>
+        <div className={comum.acoes}>
+          <Link to="/jogo/historia" className={comum.secundario}>
+            {t('recordes.titulo')}
+          </Link>
+          <BotaoDeImagem
+            escudo={<Escudo sigla={clube.sigla} cores={clube.cores} escudo={clube.escudo} />}
+            cartao={{
+              titulo: t('imagem.carreira', { nome: tecnico.nome }),
+              nome: clube.nome,
+              cores: clube.cores,
+              linhas: [
+                t('imagem.agora', {
+                  divisao: nomeDaDivisao(liga.piramide, liga.divisao),
+                  posicao: posicaoNaTabela(tabelaDaLiga(save, liga), clube.id),
+                }),
+                ...[...titulos].reverse().map((h) =>
+                  t('carreira.titulo', {
+                    divisao: nomeDaDivisao(piramideDoClubeId(save, h.clubeId), h.divisao),
+                    temporada: h.temporada,
+                    clube: nome(h.clubeId),
+                  }),
+                ),
+              ],
+              numeros: [
+                { rotulo: t('imagem.temporadas'), valor: String(historico.length + 1) },
+                { rotulo: t('imagem.vitorias'), valor: String(retrospecto.vitorias) },
+                { rotulo: t('imagem.titulos'), valor: String(titulos.length + copas) },
+                { rotulo: t('imagem.reputacao'), valor: String(Math.round(tecnico.reputacao)) },
+              ],
+            }}
+          />
+        </div>
         <h3 className={comum.rotulo}>{t('carreira.trofeus')}</h3>
         {titulos.length + acessos.length === 0 ? (
           <p className={comum.suave}>{t('carreira.semTrofeus')}</p>

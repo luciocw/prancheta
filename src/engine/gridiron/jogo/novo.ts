@@ -1,5 +1,6 @@
 import { comEdicao, type PacoteDeEdicoes } from '../../../data/edicoes';
 import { TIMES_GRIDIRON } from '../../../data/gerado/gridiron-times';
+import { historiaVazia, retrospectoVazio } from '../../core/historia';
 import { Rng } from '../../core/rng';
 import { folhaDoTime, tetosIniciais } from '../economia';
 import { criarTimesGridiron } from '../geracao';
@@ -54,6 +55,8 @@ export type OpcoesNovoGridiron = {
   semente: string;
   /** Edições do editor de times (nome, sigla, cidade e cores), aplicadas antes de gerar os elencos. */
   edicoes?: PacoteDeEdicoes;
+  /** Semana do desafio, quando a partida é um desafio. */
+  desafio?: string;
 };
 
 /** Carreira nova: o técnico humano assume o time escolhido (a carreira clássica começa na D3 do Brasil). */
@@ -68,7 +71,7 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
   const base = { times, ano, posicoesNacional: {}, semente: o.semente };
   const save: SaveGridiron = {
     formato: 'prancheta-gridiron',
-    versao: 5,
+    versao: 6,
     semente: o.semente,
     rng: rng.derivar('jogo').estado(),
     ano,
@@ -96,6 +99,9 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
     numeros: {},
     carreiras: {},
     premios: [],
+    historia: historiaVazia(),
+    retrospecto: retrospectoVazio(),
+    desafio: o.desafio ?? null,
     extrato: [],
     estruturas: {},
   };

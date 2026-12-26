@@ -442,6 +442,12 @@ A posição esperada é a ordem de prestígio do clube dentro da divisão no in�
 - **Demissão**: confiança abaixo de 15 por 3 rodadas seguidas, depois da 8ª rodada e até 4 rodadas antes do fim. Ou 12 semanas com o caixa no vermelho.
 - No fim da temporada, o clube da IA cujo técnico está 8 pontos ou mais abaixo do nível pedido troca de técnico com 15% de chance.
 
+### Clássicos (Fase 17)
+
+- Clubes da mesma cidade são todos rivais entre si. Quem está sozinho na cidade forma par com o vizinho de força no estado; se não houver, na região e, por fim, no país. Todo clube tem ao menos um rival. A lista sai dos dados do jogo: editar a cidade de um time não muda os clássicos dele.
+- Em jogo de liga, vencer um clássico rende **4 pontos de confiança a mais**, e perder custa 4 a mais. Empate não muda nada. Vale para todos os clubes, também os da IA.
+- Com o peso em 0 e em 4, a economia fica igual: em seis sementes de seis temporadas, a Força média da divisão 2 variou 1,87 e 1,36. Como ela balança até 3 pontos de uma sorte para outra, a meta de 2,5 passou a valer na média de três sementes.
+
 ### Convites
 
 - Clube com vaga procura o técnico de maior reputação entre os sem clube e os empregados em clubes ao menos 5 pontos menores, desde que ele tenha no mínimo o nível pedido menos 8 (empregado) ou menos 12 (sem clube).
@@ -452,6 +458,12 @@ A posição esperada é a ordem de prestígio do clube dentro da divisão no in�
 ### Sala de troféus
 
 Histórico de temporadas, títulos, acessos, maior goleada, artilheiros.
+
+**Conquistas e recordes (Fase 17).** O livro de recordes soma os campeões de todas as competições e guarda as cinco maiores goleadas e os cinco maiores artilheiros de uma temporada, só da pirâmide do técnico. O retrospecto conta tudo o que o técnico jogou, com os clássicos à parte, a maior vitória e a pior derrota. As 14 conquistas saem do histórico e do retrospecto; nenhuma dá vantagem no jogo.
+
+### Desafio da semana (Fase 17)
+
+Uma temporada curta do Modo Clássico, com o mesmo clube da 4ª divisão e a mesma sorte para todos. A semente sai da semana ISO em UTC, que vira na segunda-feira; não há servidor. As edições do aparelho não entram, para o começo ser igual em todos. **Nota**: pontos da liga, mais 10 pelo acesso e mais 10 pelo título; demissão zera. Pode recomeçar quantas vezes quiser: fica a melhor nota.
 
 ### Calibragem da carreira
 

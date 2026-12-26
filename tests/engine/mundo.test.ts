@@ -248,7 +248,7 @@ describe('save: migração da versão 3', () => {
     const lido = lerSave(comoV3(atual));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(7);
+    expect(lido.valor.versao).toBe(8);
     expect(lido.valor.modo).toEqual({ tipo: 'mundo', pais: 'BR' });
     expect(lido.valor.copas).toEqual({});
     for (const l of Object.values(lido.valor.competicoes)) expect(l.piramide).toBeDefined();

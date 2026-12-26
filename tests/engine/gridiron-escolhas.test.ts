@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  historiaVazia,
+  retrospectoVazio,
+  somarTemporada,
+  type Historia,
+} from '../../src/engine/core/historia';
+import { chaveDaDivisao } from '../../src/engine/gridiron/jogo/recordes';
+import {
   comecarDraft,
   concluirEscolhas,
   daVez,
@@ -54,6 +61,14 @@ const escolha = (s: SaveGridiron) => {
 
 const nacional = encerrada('US1', 1, 'draft');
 const d3 = encerrada('BR', 3, 'peneira');
+
+/** O livro de recordes que um save antigo consegue remontar. */
+const historiaDe = (s: SaveGridiron): Historia =>
+  somarTemporada(historiaVazia(), {
+    campeoes: s.tecnico.titulos.map((x) => ({ competicao: chaveDaDivisao(x), clubeId: x.timeId })),
+    marcas: [],
+    placares: [],
+  });
 
 describe('draft pelo técnico', () => {
   it('são 7 escolhas, uma por rodada, e os calouros ficam no elenco com contrato de 4 anos', () => {
@@ -127,10 +142,12 @@ describe('draft pelo técnico', () => {
     expect(lido.ok && lido.valor).toEqual(s);
     // E gravado na versão 4, antes das trocas de escolhas: os donos voltam a ser os da ordem.
     const v4: unknown = JSON.parse(JSON.stringify({ ...s, versao: 4 }), (k, v: unknown) =>
-      k === 'donos' || k === 'parceiros' ? undefined : v,
+      ['donos', 'parceiros', 'historia', 'retrospecto', 'desafio'].includes(k) ? undefined : v,
     );
     const daQuatro = lerSaveGridiron(v4);
-    expect(daQuatro.ok && daQuatro.valor).toEqual(s);
+    // O livro de recordes também não existia: sobra o que os títulos do técnico contam.
+    const semLivro = { historia: historiaDe(s), retrospecto: retrospectoVazio() };
+    expect(daQuatro.ok && daQuatro.valor).toEqual({ ...s, ...semLivro });
     // O mesmo draft gravado na versão 3, antes dos números dos jogadores.
     const v3 = {
       ...s,
@@ -140,9 +157,18 @@ describe('draft pelo técnico', () => {
       premios: undefined,
       extrato: undefined,
       estruturas: undefined,
+      historia: undefined,
+      retrospecto: undefined,
+      desafio: undefined,
     };
     const antigo = lerSaveGridiron(JSON.parse(JSON.stringify(v3)));
-    expect(antigo.ok && antigo.valor).toEqual({ ...s, numeros: {}, carreiras: {}, premios: [] });
+    expect(antigo.ok && antigo.valor).toEqual({
+      ...s,
+      ...semLivro,
+      numeros: {},
+      carreiras: {},
+      premios: [],
+    });
   });
 });
 
@@ -209,6 +235,6 @@ describe('entressafra em duas partes', () => {
       relatorio: { ...s.relatorio, escolhidos: undefined },
     };
     const lido = lerSaveGridiron(JSON.parse(JSON.stringify(v2)));
-    expect(lido.ok && [lido.valor.versao, lido.valor.entressafra]).toEqual([5, null]);
+    expect(lido.ok && [lido.valor.versao, lido.valor.entressafra]).toEqual([6, null]);
   });
 });

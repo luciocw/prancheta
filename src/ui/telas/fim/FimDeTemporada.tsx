@@ -11,6 +11,9 @@ import {
   objetivoCumprido,
   previaDaReputacao,
 } from '../../../engine/futebol/jogo/temporada';
+import { notaDoDesafio } from '../../../engine/futebol/jogo/desafio';
+import { useDesafio } from '../../../state/desafio';
+import { BotaoDeImagem } from '../../componentes/BotaoDeImagem';
 import { frase } from '../../../i18n/frases';
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
@@ -43,6 +46,16 @@ export const FimDeTemporada = () => {
   const humanos = humanosEmOrdem(save);
 
   const proximaTemporada = (): void => {
+    if (save.desafio !== null) {
+      useDesafio.getState().registrar({
+        semana: save.desafio,
+        esporte: 'futebol',
+        nota: notaDoDesafio(save) ?? 0,
+        clube: save.clubes[humanos[0]?.clubeId ?? '']?.nome ?? '',
+      });
+      void navegar('/desafio');
+      return;
+    }
     definir(iniciarNovaTemporada(save));
     void navegar('/jogo');
   };
@@ -54,6 +67,7 @@ export const FimDeTemporada = () => {
     const minhaLiga = fim.find((f) => f.liga.clubes.includes(clube.id));
     const desfecho = desfechoDoClube(fim, clube.id);
     const posicao = (minhaLiga?.tabela.findIndex((l) => l.clubeId === clube.id) ?? 0) + 1;
+    const linha = minhaLiga?.tabela[posicao - 1];
     const divisaoNova =
       desfecho === 'campeao' || desfecho === 'acesso'
         ? clube.divisao - (minhaLiga?.sobem.includes(clube.id) === true ? 1 : 0)
@@ -86,6 +100,37 @@ export const FimDeTemporada = () => {
           })}
         </p>
         <p>{frase(`fim_de_temporada.${desfecho}`, semente)}</p>
+        {linha !== undefined && (
+          <BotaoDeImagem
+            escudo={<Escudo sigla={clube.sigla} cores={clube.cores} escudo={clube.escudo} />}
+            cartao={{
+              titulo: t('fim.temporada', { n: save.temporada }),
+              nome: clube.nome,
+              cores: clube.cores,
+              linhas: [
+                nomeDaDivisao(piramideDoClube(save.modo, clube), clube.divisao),
+                t(`imagem.desfecho.${desfecho}`),
+                t('imagem.tecnico', { nome: tecnico.nome }),
+              ],
+              numeros: [
+                { rotulo: t('imagem.posicao'), valor: t('mesa.posicao', { n: posicao }) },
+                { rotulo: t('imagem.pontos'), valor: String(linha.pontos) },
+                {
+                  rotulo: t('imagem.campanha'),
+                  valor: t('recordes.registro', {
+                    v: linha.vitorias,
+                    e: linha.empates,
+                    d: linha.derrotas,
+                  }),
+                },
+                {
+                  rotulo: t('imagem.gols'),
+                  valor: `${String(linha.golsPro)}-${String(linha.golsContra)}`,
+                },
+              ],
+            }}
+          />
+        )}
       </section>
     );
   };
@@ -178,7 +223,9 @@ export const FimDeTemporada = () => {
             else setFolha(folha + 1);
           }}
         >
-          {ultima ? t('fim.proximaTemporada') : t('fim.virarPagina')}
+          {ultima
+            ? t(save.desafio === null ? 'fim.proximaTemporada' : 'desafio.verNota')
+            : t('fim.virarPagina')}
         </button>
       </Rodape>
     </main>

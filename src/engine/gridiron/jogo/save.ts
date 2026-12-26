@@ -1,4 +1,13 @@
 import {
+  historiaValida,
+  historiaVazia,
+  retrospectoValido,
+  retrospectoVazio,
+  somarTemporada,
+  type Historia,
+} from '../../core/historia';
+import { chaveDaDivisao } from './recordes';
+import {
   CORES_UNIFORME,
   FORMATOS_ESCUDO,
   PADROES_ESCUDO,
@@ -76,7 +85,7 @@ const PAISES: readonly PaisOrigem[] = [
   'HU',
   'SK',
 ];
-type Versao = 1 | 2 | 3 | 4 | 5;
+type Versao = 1 | 2 | 3 | 4 | 5 | 6;
 const liga = umDe(LIGAS_GRIDIRON);
 
 /** Na versão 1 o jogador não tinha escalação à mão nem jogos na temporada. */
@@ -257,10 +266,10 @@ const relatorioDa = (versao: Versao): Validador<RelatorioEntressafra> =>
 
 /** Aceita uma versão antiga e já devolve a atual. */
 const atualizar =
-  (versao: 1 | 2 | 3 | 4): Validador<5> =>
+  (versao: 1 | 2 | 3 | 4 | 5): Validador<6> =>
   (v, c) => {
     const r = literal(versao)(v, c);
-    return r.ok ? { ok: true, valor: 5 } : r;
+    return r.ok ? { ok: true, valor: 6 } : r;
   };
 
 /** Antes das trocas de escolhas, cada clube escolhia uma vez por rodada, sempre na mesma ordem. */
@@ -370,10 +379,21 @@ const estrutura: Validador<Estrutura> = objeto((ler) => ({
 const versaoDe = (dados: unknown): unknown =>
   typeof dados === 'object' && dados !== null && 'versao' in dados ? dados.versao : undefined;
 
+/** Antes da Fase 17: o livro de recordes começa com os títulos do próprio técnico. */
+const historiaDoHistorico = (ler: Leitor): Historia =>
+  somarTemporada(historiaVazia(), {
+    campeoes: ler('tecnico', tecnico).titulos.map((x) => ({
+      competicao: chaveDaDivisao(x),
+      clubeId: x.timeId,
+    })),
+    marcas: [],
+    placares: [],
+  });
+
 const saveDa = (versao: Versao): Validador<SaveGridiron> =>
   objeto((ler) => ({
     formato: ler('formato', literal('prancheta-gridiron')),
-    versao: ler('versao', versao === 5 ? literal(5) : atualizar(versao)),
+    versao: ler('versao', versao === 6 ? literal(6) : atualizar(versao)),
     semente: ler('semente', texto),
     rng: ler('rng', quadra(numero)),
     ano: ler('ano', numero),
@@ -395,18 +415,25 @@ const saveDa = (versao: Versao): Validador<SaveGridiron> =>
     premios: versao >= 4 ? ler('premios', lista(premiosDaDivisao)) : [],
     extrato: versao >= 4 ? ler('extrato', lista(semanaDeCaixa)) : [],
     estruturas: versao >= 4 ? ler('estruturas', registro(estrutura)) : {},
+    historia: versao >= 6 ? ler('historia', historiaValida) : historiaDoHistorico(ler),
+    retrospecto: versao >= 6 ? ler('retrospecto', retrospectoValido) : retrospectoVazio(),
+    desafio: versao >= 6 ? ler('desafio', ouNulo(texto)) : null,
   }));
 
 /**
  * Lê um save do gridiron vindo do aparelho ou de arquivo. A versão 1 (antes do mercado do
  * técnico) ganha a escalação automática e uma lista de agentes livres na hora da leitura; a 2
  * (antes de o técnico escolher os calouros) só precisa dos campos novos vazios, e a 3 (antes
- * dos números dos jogadores) também. A 4 (antes das trocas de escolhas) ganha os donos da ordem.
+ * dos números dos jogadores) também. A 4 (antes das trocas de escolhas) ganha os donos da ordem, e a 5 (antes dos recordes),
+ * o livro com os títulos do técnico.
  */
 export const lerSaveGridiron = (dados: unknown): Resultado<SaveGridiron> => {
   const versao = versaoDe(dados);
   if (versao !== 1)
-    return saveDa(versao === 2 || versao === 3 || versao === 4 ? versao : 5)(dados, 'save');
+    return saveDa(versao === 2 || versao === 3 || versao === 4 || versao === 5 ? versao : 6)(
+      dados,
+      'save',
+    );
   const lido = saveDa(1)(dados, 'save');
   if (lido.ok) abrirMercado(lido.valor);
   return lido;

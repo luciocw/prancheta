@@ -435,7 +435,7 @@ O save do futebol americano passou à versão 5: guarda o dono de cada escolha. 
 
 Trocar serve para mudar o tipo de turma (mais nomes ou um nome melhor), não para ganhar Força de graça.
 
-**Disputa por agente livre.** Até dois clubes da divisão podem querer o mesmo jogador, desde que ele fosse titular lá e caiba na folha deles. A janela avisa quem são antes da oferta. Se um deles cobrir, o técnico cobre de volta ou desiste, e quem desiste vê o jogador assinar com o rival. Cada rival tem um limite secreto de até 40% acima do pedido. Os rivais são os mesmos a semana toda: fechar e abrir a janela não refaz o sorteio. Importado não tem disputa.
+**Disputa por agente livre.** Até dois clubes da divisão podem querer o mesmo jogador, desde que ele fosse titular lá e caiba na folha deles. A janela avisa quem são antes da oferta. Se um deles cobrir, o técnico cobre de volta ou desiste, e quem desiste vê o jogador assinar com o rival. Cada rival tem um limite secreto de até 40% acima do pedido. Cada lance sobe ao menos $ 1 mil (até a Fase 16, o arredondamento travava a disputa por jogador barato). Os rivais são os mesmos a semana toda: fechar e abrir a janela não refaz o sorteio. Importado não tem disputa.
 
 | | Superliga Brasil | Europa | Liga Nacional |
 |---|---|---|---|
@@ -471,6 +471,14 @@ Só com teto, draft e mercado livre, a simulação mostrou todos os times da Lig
 - Não cria tela nova: aparece como uma barra na tela Carreira.
 
 O futebol usa a mesma ideia, com uma escala mundial de reputação em vez de uma por liga (doc 02, seção 7).
+
+### Clássicos, conquistas e desafio (Fase 17)
+
+- **Clássicos**: times da mesma cidade, ou o vizinho de força no grupo. No fim da temporada, o saldo de clássicos da temporada regular soma até 3 pontos na reputação do técnico, ou tira até 3. Só vale para o time do jogador.
+- **Recordes**: campeões das seis ligas; maiores marcas de passe, corrida, recepção e sacks e maiores placares, só da liga em que o técnico está, porque temporadas de tamanhos diferentes não se comparam.
+- **Conquistas**: 12, da primeira vitória a "Da D3 ao título" e à Liga Nacional.
+- **Desafio da semana**: uma temporada com o mesmo time da D3 para todos. Nota: 5 por vitória, com os playoffs, e 20 pelo título.
+- O save passou à **versão 6** (`historia`, `retrospecto`, `desafio`). Num save antigo, o livro começa com os títulos do próprio técnico.
 
 ### Liga Nacional: resultado da simulação
 

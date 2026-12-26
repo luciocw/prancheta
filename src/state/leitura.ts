@@ -1,7 +1,10 @@
 import type { EsporteDasEdicoes, PacoteDeEdicoes } from '../data/edicoes';
+import type { SaveFutebol } from '../engine/futebol/jogo/tipos';
+import type { SaveGridiron } from '../engine/gridiron/jogo/tipos';
 import {
   lerEdicoes,
   lerGridiron,
+  lerJogo,
   listarSaves,
   type LeituraGridiron,
   type ResumoDoSave,
@@ -32,6 +35,18 @@ export const esquecerEdicoes = (): void => {
   edicoes.clear();
 };
 
+type Desafios = { futebol: SaveFutebol | null; gridiron: SaveGridiron | null };
+let desafios: Promise<Desafios> | null = null;
+
+/** Os desafios em andamento; save estranho conta como desafio não começado. */
+export const lerDesafiosSalvos = (): Promise<Desafios> => {
+  desafios ??= Promise.all([lerJogo('desafio'), lerGridiron('desafio')]).then(([f, g]) => ({
+    futebol: f.tipo === 'ok' ? f.save : null,
+    gridiron: g.tipo === 'ok' ? g.save : null,
+  }));
+  return desafios;
+};
+
 export const lerListaDeSaves = (): Promise<ResumoDoSave[]> => {
   saves ??= listarSaves();
   return saves;
@@ -41,4 +56,5 @@ export const lerListaDeSaves = (): Promise<ResumoDoSave[]> => {
 export const esquecerLeituras = (): void => {
   saves = null;
   gridiron = null;
+  desafios = null;
 };

@@ -4,6 +4,8 @@ import {
   ordemDaData,
   type PontosDaData,
 } from '../carreira/carreira';
+import { retrospectoVazio, somarJogo } from '../../core/historia';
+import { ehClassico } from '../rivais';
 import { Rng, type EstadoRng } from '../../core/rng';
 import { escalacaoDaIA, melhorEscalacao } from '../escalacao';
 import { forcaDoTime } from '../geracao';
@@ -226,6 +228,7 @@ const concluirData = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): Sav
   const rng = new Rng(save.rng).derivar(`efeitos:${save.temporada}:${save.dataAtual}`);
   const renda = new Map<string, Lancamentos>();
   const pontos: PontosDaData = new Map();
+  const retrospectos = { ...save.retrospectos };
   const publico = new Map<string, number>();
   const data = save.calendario[save.dataAtual];
   const divisaoDe = (id: string): number => save.clubes[id]?.divisao ?? 1;
@@ -256,6 +259,7 @@ const concluirData = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): Sav
     ] as const;
     efeitosDaPartida(jogadores, elencos, resultado, rng);
     const marcadores = marcadoresDe(resultado);
+    const classico = ehClassico(partida.mandante, partida.visitante);
     const liga = competicoes[partida.competicaoId];
     const copa = copas[partida.competicaoId];
     if (liga !== undefined) {
@@ -277,11 +281,13 @@ const concluirData = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): Sav
         pontos: gm > gv ? 3 : gm === gv ? 1 : 0,
         rodada: partida.rodada,
         rodadas,
+        classico,
       });
       pontos.set(partida.visitante, {
         pontos: gv > gm ? 3 : gm === gv ? 1 : 0,
         rodada: partida.rodada,
         rodadas,
+        classico,
       });
     } else if (copa !== undefined && partida.copa !== null) {
       copas[copa.id] = {
@@ -294,6 +300,15 @@ const concluirData = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): Sav
     for (const clubeId of [partida.mandante, partida.visitante]) {
       const tecnicoId = save.clubes[clubeId]?.tecnicoId;
       if (tecnicoId !== undefined && save.tecnicos[tecnicoId]?.controle.tipo === 'humano') {
+        const lado = clubeId === partida.mandante ? 0 : 1;
+        retrospectos[tecnicoId] = somarJogo(retrospectos[tecnicoId] ?? retrospectoVazio(), {
+          ano: save.temporada,
+          clubeId,
+          adversarioId: lado === 0 ? partida.visitante : partida.mandante,
+          pro: resultado.gols[lado],
+          contra: resultado.gols[lado === 0 ? 1 : 0],
+          classico,
+        });
         ultimosJogos[tecnicoId] = {
           competicaoId: partida.competicaoId,
           rodada: partida.rodada,
@@ -336,7 +351,7 @@ const concluirData = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): Sav
     comPublico[id] = p === undefined ? c : { ...c, financas: { ...c.financas, ultimoPublico: p } };
   }
   const jogado = fecharSemanas(
-    { ...save, competicoes, copas, ultimosJogos, jogadores, clubes: comPublico },
+    { ...save, competicoes, copas, ultimosJogos, retrospectos, jogadores, clubes: comPublico },
     semana,
     renda,
   );

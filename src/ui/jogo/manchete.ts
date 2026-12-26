@@ -4,6 +4,7 @@ import {
   tabelaDaLiga,
   ultimosResultados,
 } from '../../engine/futebol/jogo/consultas';
+import { ehClassico } from '../../engine/futebol/rivais';
 import type { ResumoDoJogo } from '../../engine/futebol/jogo/tipos';
 import { frase } from '../../i18n/frases';
 import type { MeuJogo } from './contexto';
@@ -47,6 +48,9 @@ export const manchete = (
   const diferenca = pro - contra;
   if (diferenca >= 3) return frase('manchete.goleada_a_favor', semente, vars);
   if (diferenca <= -3) return frase('manchete.goleada_sofrida', semente, vars);
+  const classico = adversario !== undefined && ehClassico(clube.id, adversario.id);
+  if (classico && diferenca !== 0)
+    return frase(`manchete.classico_${diferenca > 0 ? 'vitoria' : 'derrota'}`, semente, vars);
   if (diferenca > 0) {
     const invicto = sequencia(resultados, (r) => r === 'D');
     if (saiuAtras(ultimo, lado)) return frase('manchete.virada', semente, vars);

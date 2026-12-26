@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useJogo } from '../../../state/jogo';
 import { esquecerEdicoes, esquecerLeituras } from '../../../state/leitura';
 import { ehSaveGridiron } from '../../../engine/gridiron/jogo/save';
+import { useDesafio } from '../../../state/desafio';
 import { useGridiron } from '../../../state/gridiron';
 import {
   apagarTudo,
@@ -61,6 +62,7 @@ export const Opcoes = () => {
   const apagar = (): void => {
     iniciar(async () => {
       await apagarTudo();
+      useDesafio.getState().apagar();
       esquecerLeituras();
       esquecerEdicoes();
       sair();

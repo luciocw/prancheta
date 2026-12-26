@@ -155,7 +155,7 @@ describe('save: migração da versão 4', () => {
   it('um save sem leilão é lido e continua jogando', () => {
     const lido = lerSave(JSON.parse(JSON.stringify(comoV4(save))));
     if (!lido.ok) throw new Error(lido.erro);
-    expect(lido.valor).toEqual({ ...save, leiloes: {} });
+    expect(lido.valor).toEqual({ ...save, leiloes: {}, retrospectos: {} });
     expect(restamNoLeilao(lido.valor, ID_HUMANO)).toBe(ECONOMIA.leilao.jogadores);
     expect(simularDataInteira(lido.valor).dataAtual).toBeGreaterThan(save.dataAtual);
   });

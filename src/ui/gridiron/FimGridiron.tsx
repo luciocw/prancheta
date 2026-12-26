@@ -15,6 +15,9 @@ import {
   resumoDaEscolha,
 } from '../../engine/gridiron/jogo/escolhas';
 import { premiosDaDivisao } from '../../engine/gridiron/jogo/premios';
+import { notaDoDesafio } from '../../engine/gridiron/jogo/desafio';
+import { useDesafio } from '../../state/desafio';
+import { BotaoDeImagem } from '../componentes/BotaoDeImagem';
 import { useGridiron } from '../../state/gridiron';
 import comum from '../componentes/comum.module.css';
 import { RespiroDoRodape, Rodape } from '../componentes/Rodape';
@@ -86,6 +89,28 @@ export const FimGridiron = () => {
             </p>
           )}
           {eu !== undefined && <p>{nomeDaLiga(eu.liga, eu.divisao)}</p>}
+          {eu !== undefined && linha !== undefined && (
+            <BotaoDeImagem
+              escudo={<Capacete cores={eu.cores} />}
+              cartao={{
+                titulo: t('gridiron.fim.titulo', { n: save.ano }),
+                nome: eu.nome,
+                cores: eu.cores,
+                linhas: [
+                  nomeDaLiga(eu.liga, eu.divisao),
+                  ...(campeao ? [t('imagem.desfecho.campeao')] : []),
+                  t('imagem.tecnico', { nome: save.tecnico.nome }),
+                ],
+                numeros: [
+                  { rotulo: t('imagem.posicao'), valor: t('mesa.posicao', { n: posicao }) },
+                  {
+                    rotulo: t('imagem.campanha'),
+                    valor: `${String(linha.vitorias)}-${String(linha.derrotas)}`,
+                  },
+                ],
+              }}
+            />
+          )}
         </section>,
         <button
           type="button"
@@ -143,11 +168,21 @@ export const FimGridiron = () => {
         type="button"
         className={comum.principal}
         onClick={() => {
+          if (save.desafio !== null) {
+            useDesafio.getState().registrar({
+              semana: save.desafio,
+              esporte: 'gridiron',
+              nota: notaDoDesafio(save) ?? 0,
+              clube: eu?.nome ?? '',
+            });
+            void navegar('/desafio');
+            return;
+          }
           definir(encerrarTemporada(save));
           setPasso('entressafra');
         }}
       >
-        {t('gridiron.fim.virar')}
+        {t(save.desafio === null ? 'gridiron.fim.virar' : 'desafio.verNota')}
       </button>,
     );
   }

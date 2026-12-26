@@ -91,6 +91,18 @@
       "Na marca da cal, deu {time}",
       "Haja coração: {time} vence nos pênaltis",
       "Pênaltis castigam o {time}"
+    ],
+    "classico_vitoria": [
+      "Clássico é do {time}: {placar}",
+      "{time} vence o rival e a cidade sabe",
+      "Semana de provocação liberada: {time} bate o {adversario}",
+      "No clássico, deu {time}"
+    ],
+    "classico_derrota": [
+      "Clássico dói mais: {time} cai para o {adversario}",
+      "A segunda-feira vai ser longa para a torcida do {time}",
+      "{adversario} leva o clássico e a gozação",
+      "No clássico, deu {adversario}"
     ]
   },
   "relato_futebol": {
