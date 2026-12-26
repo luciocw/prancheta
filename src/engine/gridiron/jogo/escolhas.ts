@@ -10,6 +10,7 @@ import { abrirMercado } from './mercado';
 import { divisoesDaTemporada } from './novo';
 import { limparCarreiras } from './premios';
 import { encerrarTemporada, meuTime } from './semana';
+import { mesmaOferta, ofertasDeEscolha, type OfertaDeEscolha } from './trocaDeEscolhas';
 import type { Candidato, EscolhaDeCalouros, SaveGridiron } from './tipos';
 
 /** Escolha de calouros pelo técnico (doc 04, seção 6, Fase 12). */
@@ -118,12 +119,13 @@ export const resumoDaEscolha = (
 
 const criarEscolha = (rng: Rng, save: SaveGridiron, t: TimeGridiron): EscolhaDeCalouros => {
   const { tipo, vagas, total } = resumoDaEscolha(t);
-  const base = { tipo, vagas, vez: 0, ultimas: [], relatorios: 0 };
+  const base = { tipo, vagas, vez: 0, ultimas: [], relatorios: 0, donos: [], parceiros: [] };
   const { olheiros } = estruturaDe(save, t.id);
   const ordem = save.entressafra?.ordem ?? [];
   if (tipo === 'draft')
     return {
       ...base,
+      donos: Array.from({ length: DRAFT.rodadas }, () => ordem).flat(),
       candidatos: comOlheiros(turmaDoDraft(rng, t, save.ano, ordem.length), olheiros),
     };
   const dispensados = tipo === 'dispensados';
@@ -156,18 +158,24 @@ const criarEscolha = (rng: Rng, save: SaveGridiron, t: TimeGridiron): EscolhaDeC
   };
 };
 
+/** "Rodada 2, escolha 13" a partir do número corrido da escolha. */
+export const rodadaDaEscolha = (
+  i: number,
+  porRodada: number,
+): { rodada: number; slot: number } => ({
+  rodada: Math.floor(i / porRodada) + 1,
+  slot: (i % porRodada) + 1,
+});
+
 /** De quem é a vez no draft; null quando ele acabou. */
 export const daVez = (
   save: SaveGridiron,
 ): { timeId: string; rodada: number; slot: number } | null => {
-  const e = save.entressafra;
-  if (e?.escolha?.tipo !== 'draft' || e.ordem.length === 0) return null;
-  const rodada = Math.floor(e.escolha.vez / e.ordem.length);
-  const slot = e.escolha.vez % e.ordem.length;
-  const timeId = e.ordem[slot];
-  return rodada >= DRAFT.rodadas || timeId === undefined
-    ? null
-    : { timeId, rodada: rodada + 1, slot: slot + 1 };
+  const escolha = save.entressafra?.escolha;
+  const porRodada = save.entressafra?.ordem.length ?? 0;
+  if (escolha?.tipo !== 'draft' || porRodada === 0) return null;
+  const timeId = escolha.donos[escolha.vez];
+  return timeId === undefined ? null : { timeId, ...rodadaDaEscolha(escolha.vez, porRodada) };
 };
 
 const registrarEscolhido = (
@@ -244,7 +252,7 @@ const correrDraft = (rng: Rng, save: SaveGridiron, ateOFim: boolean): void => {
   }
 };
 
-/** O técnico quer escolher: monta a turma e, no draft, corre até a primeira vez dele. */
+/** O técnico quer escolher: monta a turma. O draft espera `comecarDraft`, para dar tempo de trocar escolhas. */
 export const iniciarEscolhas = (atual: SaveGridiron): SaveGridiron => {
   if (atual.fase !== 'escolhas' || atual.entressafra?.escolha !== null) return atual;
   const save = structuredClone(atual);
@@ -252,9 +260,31 @@ export const iniciarEscolhas = (atual: SaveGridiron): SaveGridiron => {
   if (t === undefined || save.entressafra === null) return atual;
   const rng = new Rng(save.rng);
   save.entressafra.escolha = criarEscolha(rng, save, t);
+  save.rng = rng.estado();
+  return save;
+};
+
+/** Os outros clubes escolhem até a vez do técnico. */
+export const comecarDraft = (atual: SaveGridiron): SaveGridiron => {
+  const save = structuredClone(atual);
+  const rng = new Rng(save.rng);
   correrDraft(rng, save, false);
   save.rng = rng.estado();
   return save;
+};
+
+/** Fecha uma troca de escolhas. Se a vez deixou de ser do técnico no meio do draft, ele corre até a próxima. */
+export const trocarEscolhas = (atual: SaveGridiron, oferta: OfertaDeEscolha): SaveGridiron => {
+  if (!ofertasDeEscolha(atual).some((o) => mesmaOferta(o, oferta))) return atual;
+  const eraMinhaVez = daVez(atual)?.timeId === atual.tecnico.timeId;
+  const save = structuredClone(atual);
+  const escolha = save.entressafra?.escolha;
+  const eu = save.tecnico.timeId;
+  if (escolha === null || escolha === undefined || eu === null) return atual;
+  for (const i of oferta.dou) escolha.donos[i] = oferta.timeId;
+  for (const i of oferta.recebo) escolha.donos[i] = eu;
+  escolha.parceiros.push(oferta.timeId);
+  return eraMinhaVez ? comecarDraft(save) : save;
 };
 
 /** A escolha do técnico no draft; depois dela, os outros clubes escolhem até a próxima vez dele. */

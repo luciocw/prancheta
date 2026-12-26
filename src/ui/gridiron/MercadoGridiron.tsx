@@ -2,12 +2,16 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   anosPossiveis,
+  cobrir,
   contratarLivre,
   ganhoNaPosicao,
   mercadoAberto,
   pedidoDoLivre,
+  perderLivre,
   podeContratar,
   prazoDeTroca,
+  quemCobre,
+  rivaisPor,
   situacaoDoElenco,
   trocasAbertas,
   type Anos,
@@ -33,11 +37,30 @@ const Contratar = ({ id, aoFechar }: { id: string; aoFechar: () => void }) => {
   const recusa = useRecusa();
   const [anos, setAnos] = useState<Anos>(1);
   const j = save.livres.find((x) => x.id === id);
+  // Sem lance ainda, vale o que ele pede. O rival que cobrir aparece depois da primeira oferta.
+  const [disputa, setDisputa] = useState<{ timeId: string; lance: number } | null>(null);
+  const rivais = j === undefined ? [] : rivaisPor(save, j);
   if (j === undefined) return null;
-  const permissao = podeContratar(save, id, anos);
+  const oferta = disputa === null ? null : cobrir(j.salario, disputa.lance);
+  const permissao = podeContratar(save, id, anos, oferta);
+  const nomeDe = (timeId: string): string => save.times.find((x) => x.id === timeId)?.nome ?? '';
+  const ofertar = (): void => {
+    const resposta = quemCobre(rivais, j.salario, oferta ?? j.salario);
+    if (resposta !== null) {
+      setDisputa(resposta);
+      return;
+    }
+    definir(contratarLivre(save, id, anos, oferta));
+    aoFechar();
+  };
+  // Sair no meio da disputa é desistir: ele assina com quem deu o último lance.
+  const desistir = (): void => {
+    if (disputa !== null) definir(perderLivre(save, id, disputa.timeId, disputa.lance));
+    aoFechar();
+  };
   const ganho = ganhoNaPosicao(time, j);
   return (
-    <Janela titulo={j.nome} modal aoFechar={aoFechar}>
+    <Janela titulo={j.nome} modal aoFechar={desistir}>
       <div className={comum.pilha}>
         <DadosDoJogador j={j} contrato={false} />
         <p className={ganho > 0 ? undefined : comum.suave}>
@@ -49,21 +72,40 @@ const Contratar = ({ id, aoFechar }: { id: string; aoFechar: () => void }) => {
           legenda={t('gridiron.gestao.contratarPor')}
           anos={anos}
           possiveis={anosPossiveis(j)}
-          salario={(a) => pedidoDoLivre(j, a)}
+          salario={(a) => pedidoDoLivre(j, a, oferta)}
           aoMudar={setAnos}
         />
+        {rivais.length > 0 && disputa === null && (
+          <p className={comum.aviso}>
+            {t('gridiron.gestao.disputado', {
+              clubes: rivais.map((r) => nomeDe(r.timeId)).join(', '),
+            })}
+          </p>
+        )}
+        {disputa !== null && (
+          <p className={comum.aviso} role="status">
+            {t('gridiron.gestao.cobriu', {
+              clube: nomeDe(disputa.timeId),
+              valor: milhoes(disputa.lance),
+            })}
+          </p>
+        )}
         {!permissao.ok && <p className={comum.aviso}>{recusa(permissao)}</p>}
         <button
           type="button"
           className={comum.principal}
           disabled={!permissao.ok}
-          onClick={() => {
-            definir(contratarLivre(save, id, anos));
-            aoFechar();
-          }}
+          onClick={ofertar}
         >
-          {t('gridiron.gestao.contratar')}
+          {disputa === null
+            ? t('gridiron.gestao.contratar')
+            : t('gridiron.gestao.cobrir', { valor: milhoes(pedidoDoLivre(j, anos, oferta)) })}
         </button>
+        {disputa !== null && (
+          <button type="button" className={comum.secundario} onClick={desistir}>
+            {t('gridiron.gestao.desistir')}
+          </button>
+        )}
       </div>
     </Janela>
   );

@@ -12,7 +12,11 @@ import {
   podeDispensar,
   podeRenovar,
   prazoDeTroca,
+  perderLivre,
   propostasDeTroca,
+  quemCobre,
+  cobrir,
+  rivaisPor,
   renovar,
   situacaoDoElenco,
   trocasAbertas,
@@ -57,7 +61,7 @@ describe('agentes livres', () => {
   it('na estreia já há reforço que cabe na folha, e contratar põe o jogador no time', () => {
     const s = comDinheiro(novo());
     const alvo = [...s.livres]
-      .filter((j) => !j.importado)
+      .filter((j) => !j.importado && rivaisPor(s, j).length === 0)
       .sort((a, b) => ganhoNaPosicao(meu(s), b) - ganhoNaPosicao(meu(s), a))[0];
     if (alvo === undefined) throw new Error('sem livre');
     expect(ganhoNaPosicao(meu(s), alvo)).toBeGreaterThan(0);
@@ -81,7 +85,7 @@ describe('agentes livres', () => {
     expect(podeContratar(rico, importado.id, 1)).toMatchObject({ motivo: 'importados' });
     expect(podeContratar(rico, importado.id, 2).ok).toBe(false);
     for (const j of rico.livres.filter((x) => !x.importado).slice(0, 5))
-      rico = contratarLivre(rico, j.id, 1);
+      rico = contratarLivre(rico, j.id, 1, j.salario * 2);
     expect(meu(rico).elenco).toHaveLength(45);
     const outro = rico.livres.find((j) => !j.importado);
     expect(podeContratar(rico, outro?.id ?? '', 1)).toMatchObject({ motivo: 'elencoCheio' });
@@ -225,13 +229,52 @@ describe('save da versão 1', () => {
     );
     const lido = lerSaveGridiron(antigo);
     if (!lido.ok) throw new Error('não leu');
-    expect(lido.valor.versao).toBe(4);
+    expect(lido.valor.versao).toBe(5);
     expect(lido.valor.semana).toBe(3);
     expect(lido.valor.livres.length).toBeGreaterThan(20);
     expect(meu(lido.valor).elenco.every((j) => j.escalacao === 'auto')).toBe(true);
     expect(concluirSemana(lido.valor).semana).toBe(4);
     const volta = lerSaveGridiron(JSON.parse(JSON.stringify(lido.valor)));
     expect(volta).toEqual({ ok: true, valor: lido.valor });
+  });
+});
+
+describe('disputa por agentes livres', () => {
+  const s = comDinheiro(novo());
+  const disputado = s.livres
+    .map((j) => ({ j, rivais: rivaisPor(s, j) }))
+    .find(({ j, rivais }) => quemCobre(rivais, j.salario, j.salario) !== null);
+  if (disputado === undefined) throw new Error('ninguém disputado');
+  const { j, rivais } = disputado;
+
+  it('os rivais são os mesmos a semana inteira, e só há disputa por quem seria titular', () => {
+    expect(rivaisPor(s, j)).toEqual(rivais);
+    expect(s.livres.filter((x) => x.importado).flatMap((x) => rivaisPor(s, x))).toEqual([]);
+  });
+
+  it('pelo preço pedido ele não assina; cobrindo até o fim, assina, em poucos lances', () => {
+    expect(contratarLivre(s, j.id, 1)).toBe(s);
+    let oferta = j.salario;
+    let lances = 0;
+    for (let r = quemCobre(rivais, j.salario, oferta); r !== null; lances++) {
+      oferta = cobrir(j.salario, r.lance);
+      r = quemCobre(rivais, j.salario, oferta);
+    }
+    expect(lances).toBeLessThanOrEqual(5);
+    expect(oferta).toBeLessThanOrEqual(j.salario * 1.5);
+    const d = contratarLivre(s, j.id, 1, oferta);
+    expect(meu(d).elenco.find((x) => x.id === j.id)?.salario).toBeCloseTo(oferta, 2);
+  });
+
+  it('quem desiste vê o jogador assinar com o rival', () => {
+    const r = quemCobre(rivais, j.salario, j.salario);
+    if (r === null) throw new Error('sem rival');
+    const d = perderLivre(s, j.id, r.timeId, r.lance);
+    const antes = s.times.find((t) => t.id === r.timeId)?.elenco.length;
+    const clube = d.times.find((t) => t.id === r.timeId);
+    expect(clube?.elenco).toHaveLength(antes ?? 0);
+    expect(clube?.elenco.find((x) => x.id === j.id)?.salario).toBe(r.lance);
+    expect(d.livres.some((x) => x.id === j.id)).toBe(false);
   });
 });
 

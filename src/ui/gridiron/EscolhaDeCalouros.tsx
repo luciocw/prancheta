@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { pedirRelatorio, podePedirRelatorio, relatorios } from '../../engine/gridiron/jogo/caixa';
 import {
+  comecarDraft,
   concluirEscolhas,
   daVez,
   escolherNoDraft,
@@ -20,6 +21,7 @@ import estilos from './EscolhaDeCalouros.module.css';
 import gestao from './Gestao.module.css';
 import { milhoes } from './nomes';
 import quadro from './Quadro.module.css';
+import { MinhasEscolhas, TrocaDeEscolhas } from './TrocaDeEscolhas';
 
 const textoDaFaixa = (centro: number, margem: number): string =>
   faixaDe(centro, margem).map(String).join('–');
@@ -84,6 +86,7 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
   const definir = useGridiron((s) => s.definir);
   const [marcados, setMarcados] = useState<readonly string[]>([]);
   const [posicao, setPosicao] = useState('');
+  const [trocando, setTrocando] = useState(false);
   const escolha = save.entressafra?.escolha;
   if (escolha === null || escolha === undefined) return null;
 
@@ -93,6 +96,8 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
   const meus = save.relatorio?.escolhidos ?? [];
   const cheio = !draft && marcados.length >= vagas;
   const acabou = draft && vez === null;
+  // Antes do primeiro "Começar", dá para trocar escolhas com calma.
+  const esperando = draft && vez !== null && vez.timeId !== time.id;
 
   const tocar = (id: string): void => {
     if (marcados.includes(id)) setMarcados(marcados.filter((x) => x !== id));
@@ -110,6 +115,14 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
 
   return (
     <main className={`${fim.tela} ${estilos.tela}`}>
+      {trocando && (
+        <TrocaDeEscolhas
+          aoFechar={() => {
+            setTrocando(false);
+            setMarcados([]);
+          }}
+        />
+      )}
       <h1 className={comum.titulo}>{t(`gridiron.escolhas.titulo.${tipo}`)}</h1>
       <div className={estilos.vez}>
         <strong className={comum.numero}>
@@ -117,10 +130,13 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
             ? t('gridiron.escolhas.acabou')
             : vez === null
               ? t('gridiron.escolhas.marcados', { n: marcados.length, total: vagas })
-              : t('gridiron.escolhas.vez', { rodada: vez.rodada, n: vez.slot })}
+              : esperando
+                ? t('gridiron.escolhas.antes')
+                : t('gridiron.escolhas.vez', { rodada: vez.rodada, n: vez.slot })}
         </strong>
         <span>{t('gridiron.escolhas.precisa', { posicoes: necessidades(time).join(' · ') })}</span>
       </div>
+      {esperando && <MinhasEscolhas />}
       {draft && meus.length > 0 && (
         <p>
           {t('gridiron.escolhas.meus', {
@@ -172,6 +188,17 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
             >
               {t(draft ? 'gridiron.escolhas.auxiliarTermina' : 'gridiron.escolhas.auxiliar')}
             </button>
+            {draft && (
+              <button
+                type="button"
+                className={comum.secundario}
+                onClick={() => {
+                  setTrocando(true);
+                }}
+              >
+                {t('gridiron.escolhas.trocarEscolha')}
+              </button>
+            )}
             <button
               type="button"
               className={comum.secundario}
@@ -204,6 +231,17 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
             }}
           >
             {t('gridiron.escolhas.verCalouros')}
+          </button>
+        ) : esperando ? (
+          <button
+            type="button"
+            className={comum.principal}
+            onClick={() => {
+              definir(comecarDraft(save));
+              setMarcados([]);
+            }}
+          >
+            {t('gridiron.escolhas.comecar')}
           </button>
         ) : draft ? (
           <button

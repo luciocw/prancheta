@@ -385,7 +385,7 @@ Medido com o motor real: a Força das ligas segue estável em 60 temporadas (Lig
 - **Turma do draft**: 224 calouros gerados pela regra atual (79 na 1ª rodada, −2,6 por rodada, até −4 dentro dela), com desvio de 2,5 no lugar de 4,5, mais 16 de Força 60. A IA escolhe pela faixa, com um gosto próprio (desvio de 1) e desconto de 1,5 para quem não supre uma das quatro maiores carências do elenco. Se o técnico deixa tudo com o auxiliar, o draft roda como antes, sem turma.
 - **Contrato** como hoje: 4 anos a 45% do valor de mercado no draft; na peneira, o salário de mercado.
 - **Escolhido à mão não é cortado** pelo auxiliar na montagem do elenco daquele ano. O salário de cada candidato não aparece, porque entregaria a Força.
-- **Fica fora**: troca de escolhas do draft e ficha detalhada de olheiro.
+- **Entrou depois**: relatório de olheiro (Fase 14) e troca de escolhas do draft (Fase 15).
 
 Medido com o motor real (4 carreiras de 20 temporadas na Liga Nacional), Força média por rodada:
 
@@ -420,6 +420,29 @@ Quem leva sempre a melhor faixa ganha 1,5 ponto por calouro sobre o auxiliar no 
 | Força dos titulares em relação ao prestígio, Liga Nacional | –0,1 | +1,0 |
 | Força dos titulares em relação ao prestígio, D3 | +1,0 | +0,8 (o dinheiro também conta no limite de folha) |
 | Força média por calouro, Liga Nacional | 71,9 | 74,1 (olheiros no nível 3, com relatórios) |
+
+### Fase 15: trocar escolhas e disputar agentes livres
+
+**Troca de escolhas do draft.** Antes de o draft começar e em cada vez do técnico, até três clubes oferecem descer (a escolha dele por uma mais baixa e uma extra) e até três oferecem subir (a próxima escolha dele e uma mais baixa por uma mais alta). O valor de cada escolha vem da Força média do calouro naquela posição, medida em 24 drafts: 79,6 na primeira, 73,1 na 64ª, 60,8 na última, quase em linha reta. O outro clube sempre recebe 5% a mais do que dá, e cada clube troca uma vez por draft.
+
+| Total de valor dos calouros, média de 14 drafts | Escolhas | Valor |
+|---|---|---|
+| Sem trocar | 7 | 4,70 |
+| Descendo sempre que dá | 14 | 4,13 |
+| Subindo sempre que dá | 4 | 3,91 |
+
+O save do futebol americano passou à versão 5: guarda o dono de cada escolha. Num save antigo com o draft pela metade, os donos voltam a ser os da ordem.
+
+Trocar serve para mudar o tipo de turma (mais nomes ou um nome melhor), não para ganhar Força de graça.
+
+**Disputa por agente livre.** Até dois clubes da divisão podem querer o mesmo jogador, desde que ele fosse titular lá e caiba na folha deles. A janela avisa quem são antes da oferta. Se um deles cobrir, o técnico cobre de volta ou desiste, e quem desiste vê o jogador assinar com o rival. Cada rival tem um limite secreto de até 40% acima do pedido. Os rivais são os mesmos a semana toda: fechar e abrir a janela não refaz o sorteio. Importado não tem disputa.
+
+| | Superliga Brasil | Europa | Liga Nacional |
+|---|---|---|---|
+| Reforços de verdade que são disputados | 54% | 18% | 40% |
+| Quanto se paga a mais, em média | 15% | 5% | 11% |
+
+Na Europa há menos disputa porque os clubes têm menos folga na folha.
 
 ## 7. Reaproveitamento do motor
 

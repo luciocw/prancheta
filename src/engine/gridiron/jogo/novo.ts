@@ -68,7 +68,7 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
   const base = { times, ano, posicoesNacional: {}, semente: o.semente };
   const save: SaveGridiron = {
     formato: 'prancheta-gridiron',
-    versao: 4,
+    versao: 5,
     semente: o.semente,
     rng: rng.derivar('jogo').estado(),
     ano,

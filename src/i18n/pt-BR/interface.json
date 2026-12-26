@@ -919,7 +919,11 @@
         "importados": "Sem vaga de importado. Dispense um dos seus antes.",
         "minimo": "Não dá: o time ficaria com gente de menos na posição ou no elenco.",
         "folha": "Falta {{falta}} de espaço na folha."
-      }
+      },
+      "disputado": "Também querem: {{clubes}}. Eles podem cobrir a sua oferta.",
+      "cobriu": "{{clube}} cobriu: {{valor}} por ano.",
+      "cobrir": "Cobrir por {{valor}}",
+      "desistir": "Desistir"
     },
     "regras": {
       "titulo": "Regras da divisão",
@@ -1047,7 +1051,18 @@
       "relatorio": "Relatório ({{valor}})",
       "relatorios_one": "O relatório do olheiro estreita a faixa do último nome tocado. Resta {{count}}.",
       "relatorios_other": "O relatório do olheiro estreita a faixa do último nome tocado. Restam {{count}}.",
-      "relatorios_zero": "Os relatórios desta temporada acabaram."
+      "relatorios_zero": "Os relatórios desta temporada acabaram.",
+      "numero": "{{rodada}}ª (nº {{n}})",
+      "suas": "Suas escolhas, por rodada: {{lista}}",
+      "trocarEscolha": "Trocar escolha",
+      "semOfertas": "Nenhum clube quer trocar escolhas agora.",
+      "descer": "Descer e ganhar uma escolha",
+      "subir": "Subir pagando com outra escolha",
+      "recebe": "Recebe {{lista}}",
+      "entrega": "{{time}} leva {{lista}}",
+      "trocarCom": "Trocar com {{time}}",
+      "antes": "O draft vai começar",
+      "comecar": "Começar o draft"
     },
     "numeros": {
       "ver": "O que mostrar",

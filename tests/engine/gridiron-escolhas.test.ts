@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
+  comecarDraft,
   concluirEscolhas,
   daVez,
   escolherNoDraft,
   ESCOLHAS,
   iniciarEscolhas,
+  trocarEscolhas,
   resumoDaEscolha,
 } from '../../src/engine/gridiron/jogo/escolhas';
 import { novoJogoGridiron, timesDaCarreiraClassica } from '../../src/engine/gridiron/jogo/novo';
+import {
+  minhasEscolhas,
+  ofertasDeEscolha,
+  valorDaEscolha,
+} from '../../src/engine/gridiron/jogo/trocaDeEscolhas';
 import { lerSaveGridiron } from '../../src/engine/gridiron/jogo/save';
 import {
   aceitarConvite,
@@ -50,7 +57,7 @@ const d3 = encerrada('BR', 3, 'peneira');
 
 describe('draft pelo técnico', () => {
   it('são 7 escolhas, uma por rodada, e os calouros ficam no elenco com contrato de 4 anos', () => {
-    let s = iniciarEscolhas(nacional);
+    let s = comecarDraft(iniciarEscolhas(nacional));
     const rodadas: number[] = [];
     const ids: string[] = [];
     for (let vez = daVez(s); vez !== null; vez = daVez(s)) {
@@ -72,8 +79,36 @@ describe('draft pelo técnico', () => {
     for (const t of s.times.filter((x) => x.liga === 'US1')) expect(t.elenco).toHaveLength(53);
   });
 
-  it('o auxiliar termina no meio, e ninguém repete nem escolhe fora da vez', () => {
+  it('trocar escolhas: o outro clube nunca perde, e o número de escolhas fecha', () => {
     let s = iniciarEscolhas(nacional);
+    const eu = time(s).id;
+    const ofertas = ofertasDeEscolha(s);
+    expect(new Set(ofertas.map((o) => o.tipo))).toEqual(new Set(['descer', 'subir']));
+    const valor = (l: readonly number[]): number => l.reduce((x, i) => x + valorDaEscolha(i), 0);
+    for (const o of ofertas) {
+      expect(valor(o.dou)).toBeGreaterThanOrEqual(valor(o.recebo) * 1.05 - 1e-9);
+      expect(o.dou.every((i) => escolha(s).donos[i] === eu)).toBe(true);
+      expect(o.recebo.every((i) => escolha(s).donos[i] === o.timeId)).toBe(true);
+    }
+    const descer = ofertas.find((o) => o.tipo === 'descer');
+    if (descer === undefined) throw new Error('sem oferta');
+    s = trocarEscolhas(s, descer);
+    expect(minhasEscolhas(s)).toHaveLength(8);
+    expect(trocarEscolhas(s, descer)).toBe(s);
+    expect(ofertasDeEscolha(s).some((o) => o.timeId === descer.timeId)).toBe(false);
+    // Na minha vez, descer passa a vez e o draft corre até a próxima.
+    s = comecarDraft(s);
+    const naVez = ofertasDeEscolha(s).find((o) => o.tipo === 'descer');
+    if (naVez !== undefined) s = trocarEscolhas(s, naVez);
+    expect(daVez(s)?.timeId).toBe(eu);
+    const quantas = minhasEscolhas(s).length;
+    s = concluirEscolhas(s);
+    expect(s.relatorio?.escolhidos).toHaveLength(quantas);
+    for (const t of s.times.filter((x) => x.liga === 'US1')) expect(t.elenco).toHaveLength(53);
+  });
+
+  it('o auxiliar termina no meio, e ninguém repete nem escolhe fora da vez', () => {
+    let s = comecarDraft(iniciarEscolhas(nacional));
     const primeiro = escolha(s).candidatos[3]?.jogador.id ?? '';
     s = escolherNoDraft(s, primeiro);
     expect(escolherNoDraft(s, primeiro)).toBe(s);
@@ -85,11 +120,17 @@ describe('draft pelo técnico', () => {
   });
 
   it('o draft pela metade passa pelo save e continua igual', () => {
-    let s = iniciarEscolhas(nacional);
+    let s = comecarDraft(iniciarEscolhas(nacional));
     s = escolherNoDraft(s, s.entressafra?.escolha?.candidatos[0]?.jogador.id ?? '');
     expect(s.relatorio?.escolhidos).toHaveLength(1);
     const lido = lerSaveGridiron(JSON.parse(JSON.stringify(s)));
     expect(lido.ok && lido.valor).toEqual(s);
+    // E gravado na versão 4, antes das trocas de escolhas: os donos voltam a ser os da ordem.
+    const v4: unknown = JSON.parse(JSON.stringify({ ...s, versao: 4 }), (k, v: unknown) =>
+      k === 'donos' || k === 'parceiros' ? undefined : v,
+    );
+    const daQuatro = lerSaveGridiron(v4);
+    expect(daQuatro.ok && daQuatro.valor).toEqual(s);
     // O mesmo draft gravado na versão 3, antes dos números dos jogadores.
     const v3 = {
       ...s,
@@ -168,6 +209,6 @@ describe('entressafra em duas partes', () => {
       relatorio: { ...s.relatorio, escolhidos: undefined },
     };
     const lido = lerSaveGridiron(JSON.parse(JSON.stringify(v2)));
-    expect(lido.ok && [lido.valor.versao, lido.valor.entressafra]).toEqual([4, null]);
+    expect(lido.ok && [lido.valor.versao, lido.valor.entressafra]).toEqual([5, null]);
   });
 });
