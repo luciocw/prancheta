@@ -7,7 +7,6 @@ import { objetivoDoClube } from '../../../engine/futebol/jogo/consultas';
 import {
   desfechoDoClube,
   fimDasLigas,
-  iniciarNovaTemporada,
   objetivoCumprido,
   previaDaReputacao,
 } from '../../../engine/futebol/jogo/temporada';
@@ -15,7 +14,9 @@ import { notaDoDesafio } from '../../../engine/futebol/jogo/desafio';
 import { useDesafio } from '../../../state/desafio';
 import { BotaoDeImagem } from '../../componentes/BotaoDeImagem';
 import { frase } from '../../../i18n/frases';
-import { useJogo } from '../../../state/jogo';
+import { calcular as noMotor } from '../../../worker/motor';
+import { BotaoDeAvancar } from '../../componentes/BotaoDeAvancar';
+import { useCalculoFutebol } from '../../jogo/useCalculo';
 import { Escudo } from '../../componentes/Escudo';
 import comum from '../../componentes/comum.module.css';
 import { RespiroDoRodape, Rodape } from '../../componentes/Rodape';
@@ -36,7 +37,7 @@ export const FimDeTemporada = () => {
   const navegar = useNavigate();
   const nomeDaDivisao = useNomeDaDivisao();
   const save = useSave();
-  const definir = useJogo((s) => s.definir);
+  const { ocupado, calcular } = useCalculoFutebol();
   const [folha, setFolha] = useState(0);
   if (save.situacao !== 'fimDeTemporada') return <Navigate to="/jogo" replace />;
 
@@ -56,8 +57,16 @@ export const FimDeTemporada = () => {
       void navegar('/desafio');
       return;
     }
-    definir(iniciarNovaTemporada(save));
-    void navegar('/jogo');
+    calcular(
+      () =>
+        noMotor(
+          (m) => m.novaTemporada(save),
+          (aqui) => aqui.novaTemporada(save),
+        ),
+      () => {
+        void navegar('/jogo');
+      },
+    );
   };
 
   const folhaDoClube = (tecnicoId: string) => {
@@ -215,10 +224,10 @@ export const FimDeTemporada = () => {
       {folhas[folha]}
       <RespiroDoRodape />
       <Rodape>
-        <button
-          type="button"
-          className={comum.principal}
-          onClick={() => {
+        <BotaoDeAvancar
+          ocupado={ocupado}
+          aguarde="temporada"
+          aoTocar={() => {
             if (ultima) proximaTemporada();
             else setFolha(folha + 1);
           }}
@@ -226,7 +235,7 @@ export const FimDeTemporada = () => {
           {ultima
             ? t(save.desafio === null ? 'fim.proximaTemporada' : 'desafio.verNota')
             : t('fim.virarPagina')}
-        </button>
+        </BotaoDeAvancar>
       </Rodape>
     </main>
   );

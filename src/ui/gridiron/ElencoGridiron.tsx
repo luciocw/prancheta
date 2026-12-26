@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { melhorEscalacao } from '../../engine/gridiron/jogo/mercado';
 import type { PosicaoGridiron } from '../../engine/gridiron/tipos';
 import { useGridiron } from '../../state/gridiron';
+import { DicaDoAuxiliar } from '../componentes/DicaDoAuxiliar';
 import comum from '../componentes/comum.module.css';
 import { BarraDaFolha } from './BarraDaFolha';
 import { useMeuGridiron } from './contexto';
@@ -25,6 +26,7 @@ export const ElencoGridiron = () => {
   const aMao = time.elenco.some((j) => j.escalacao !== 'auto');
   return (
     <div>
+      <DicaDoAuxiliar dica="gridiron_elenco" temporada={save.ano} />
       {aberto !== null && (
         <FichaGridiron
           id={aberto}

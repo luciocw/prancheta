@@ -8,6 +8,7 @@ import {
 } from '../../src/data/edicoes';
 import { TIMES_FUTEBOL } from '../../src/data/gerado/futebol-times';
 import { novoJogo } from '../../src/engine/futebol/jogo/novo';
+import { ATALHOS_PADRAO } from '../../src/state/atalhos';
 import { lerPreferencias } from '../../src/state/preferencias';
 
 const ids = { futebol: new Set(TIMES_FUTEBOL.map((t) => t.id)), gridiron: new Set<string>() };
@@ -85,6 +86,7 @@ describe('preferências', () => {
       som: false,
       velocidade: 4,
       menosMovimento: false,
+      atalhos: ATALHOS_PADRAO,
     });
     expect(
       lerPreferencias({ tema: 'escuro', som: true, velocidade: 4, menosMovimento: true }),
@@ -93,6 +95,7 @@ describe('preferências', () => {
       som: true,
       velocidade: 4,
       menosMovimento: true,
+      atalhos: ATALHOS_PADRAO,
     });
   });
 });

@@ -18,9 +18,12 @@ const jogarSemana = async (page: Page): Promise<void> => {
     await page.getByRole('button', { name: 'Segundo tempo' }).click();
     await page.getByRole('button', { name: 'Pular' }).click();
     await page.getByRole('button', { name: 'Concluir semana' }).click();
+    // A semana é calculada fora da tela: a rodada só sai de cena quando ela termina.
+    await expect(page).not.toHaveURL(/rodada/u);
     return;
   }
   await page.getByRole('button', { name: 'Avançar semana' }).click();
+  await expect(page.getByText('Passando a semana…')).toHaveCount(0);
 };
 
 test('carreira no gridiron: começa na D3, joga uma semana ao vivo e muda o plano', async ({

@@ -1,10 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: 'tests/e2e',
   timeout: 60_000,
   use: { baseURL: 'http://localhost:4173/prancheta/', trace: 'off' },
-  projects: [{ name: 'celular', use: { ...devices['Pixel 7'] } }],
+  snapshotPathTemplate: '{testDir}/imagens/{arg}{ext}',
+  // Um texto que muda de lugar passa disto; a diferença de fontes entre computadores, não.
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
+  projects: [
+    { name: 'celular', testDir: 'tests/e2e', use: { ...devices['Pixel 7'] } },
+    // Compara as telas principais com `tests/telas/imagens`. Para gravar as novas:
+    // `npm run telas -- --update-snapshots`.
+    {
+      name: 'telas',
+      testDir: 'tests/telas',
+      use: { colorScheme: 'light', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' },
+    },
+  ],
   webServer: {
     command: 'npx vite preview --port 4173 --strictPort',
     url: 'http://localhost:4173/prancheta/',

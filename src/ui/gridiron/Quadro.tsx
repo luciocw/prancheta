@@ -14,6 +14,7 @@ import {
 } from '../../engine/gridiron/jogo/consultas';
 import { ganhoNaPosicao, podeContratar, podeRenovar } from '../../engine/gridiron/jogo/mercado';
 import { titulares } from '../../engine/gridiron/unidades';
+import { DicaDoAuxiliar } from '../componentes/DicaDoAuxiliar';
 import comum from '../componentes/comum.module.css';
 import estilos from './Quadro.module.css';
 import { Capacete } from './Capacete';
@@ -55,6 +56,7 @@ export const Quadro = () => {
 
   return (
     <div className={estilos.jornal}>
+      <DicaDoAuxiliar dica="gridiron_inicio" temporada={save.ano} />
       {save.desafio !== null && (
         <p className={comum.rotulo}>{t('desafio.naMesa.gridiron', { semana: save.desafio })}</p>
       )}

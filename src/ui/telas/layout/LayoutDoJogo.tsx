@@ -14,14 +14,15 @@ import { useMeuJogo } from '../../jogo/contexto';
 import { NomeDaDivisao } from '../../jogo/NomeDaDivisao';
 import { useState } from 'react';
 import { useAtalhos, useTeclado } from '../../jogo/teclado';
+import { usePreferencias } from '../../../state/preferencias';
 import { AjudaDoTeclado } from '../../componentes/AjudaDoTeclado';
 import estilos from './LayoutDoJogo.module.css';
 
 const ABAS = [
-  { para: '/jogo', chave: 'abas.mesa', tecla: 'q' },
-  { para: '/jogo/tabela', chave: 'abas.tabela', tecla: 't' },
-  { para: '/jogo/mercado', chave: 'abas.mercado', tecla: 'm' },
-  { para: '/jogo/clube', chave: 'abas.clube', tecla: 'c' },
+  { para: '/jogo', chave: 'abas.mesa', acao: 'mesa' },
+  { para: '/jogo/tabela', chave: 'abas.tabela', acao: 'tabela' },
+  { para: '/jogo/mercado', chave: 'abas.mercado', acao: 'mercado' },
+  { para: '/jogo/clube', chave: 'abas.clube', acao: 'clube' },
 ] as const;
 
 /**
@@ -47,6 +48,7 @@ export const LayoutDoJogo = () => {
       : null,
   );
   // Atalhos de teclado (doc 06, seção 5): uma letra por aba, J joga, O abre as opções, ? mostra a lista.
+  const teclas = usePreferencias((p) => p.atalhos);
   const [ajuda, setAjuda] = useState(false);
   const jogar = fimDeTemporada ? '/fim' : pronta ? destinoDoJogar : null;
   const ir = (para: string) => () => {
@@ -57,11 +59,11 @@ export const LayoutDoJogo = () => {
     if (local.pathname !== '/jogo') void navegar('/jogo');
   };
   const atalhos = {
-    ...Object.fromEntries(ABAS.map((a) => [a.tecla, ir(a.para)])),
-    j: jogar === null ? null : ir(jogar),
-    o: ir('/opcoes'),
-    // E (de Elenco) continua valendo para quem já se acostumou.
-    e: ir('/jogo'),
+    ...Object.fromEntries(ABAS.map((a) => [teclas[a.acao], ir(a.para)])),
+    [teclas.jogar]: jogar === null ? null : ir(jogar),
+    [teclas.opcoes]: ir('/opcoes'),
+    // A letra do Elenco também abre a mesa: no futebol, é lá que ele fica.
+    [teclas.elenco]: ir('/jogo'),
     '?': () => {
       setAjuda((v) => !v);
     },
@@ -82,10 +84,10 @@ export const LayoutDoJogo = () => {
             setAjuda(false);
           }}
           atalhos={[
-            ...ABAS.map((a) => ({ tecla: a.tecla.toUpperCase(), texto: t(a.chave) })),
-            { tecla: 'J', texto: t('botao.jogar') },
+            ...ABAS.map((a) => ({ tecla: teclas[a.acao].toUpperCase(), texto: t(a.chave) })),
+            { tecla: teclas.jogar.toUpperCase(), texto: t('botao.jogar') },
             { tecla: t('teclado.espaco'), texto: t('botao.jogar') },
-            { tecla: 'O', texto: t('teclado.opcoes') },
+            { tecla: teclas.opcoes.toUpperCase(), texto: t('teclado.opcoes') },
             { tecla: '↑ ↓', texto: t('teclado.lista') },
             { tecla: '?', texto: t('teclado.titulo') },
           ]}
@@ -115,12 +117,12 @@ export const LayoutDoJogo = () => {
             key={a.para}
             to={a.para}
             end
-            aria-keyshortcuts={a.tecla.toUpperCase()}
+            aria-keyshortcuts={teclas[a.acao].toUpperCase()}
             className={comum.secundario}
           >
             {t(a.chave)}
             <kbd className={estilos.tecla} aria-hidden="true">
-              {a.tecla.toUpperCase()}
+              {teclas[a.acao].toUpperCase()}
             </kbd>
           </NavLink>
         ))}

@@ -38,3 +38,28 @@
   outline: 3px solid var(--amarelo-cartao);
   outline-offset: 2px;
 }
+
+.atalhos {
+  display: none;
+}
+
+@media (hover: hover) and (min-width: 900px) {
+  .atalhos {
+    display: grid;
+  }
+}
+
+.teclas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.teclas label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  align-items: center;
+}

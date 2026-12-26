@@ -14,16 +14,11 @@ import {
   type JogoAoVivo,
   type RodadaGridiron as Rodada,
 } from '../../engine/gridiron/jogo/aoVivo';
-import {
-  autoriasDaPartida,
-  concluirSemana,
-  pularSemanasSemJogo,
-} from '../../engine/gridiron/jogo/semana';
+import { autoriasDaPartida } from '../../engine/gridiron/jogo/semana';
 import type { SaveGridiron } from '../../engine/gridiron/jogo/tipos';
 import type { EventoGridiron } from '../../engine/gridiron/partida';
 import type { PlanoDeJogo, TimeGridiron } from '../../engine/gridiron/tipos';
 import { CORES_UNIFORME } from '../../data/paleta';
-import { useGridiron } from '../../state/gridiron';
 import {
   usePreferencias,
   VELOCIDADES_PADRAO,
@@ -33,6 +28,9 @@ import { AjudaDoTeclado } from '../componentes/AjudaDoTeclado';
 import comum from '../componentes/comum.module.css';
 import { Janela } from '../componentes/Janela';
 import { RespiroDoRodape, Rodape } from '../componentes/Rodape';
+import { calcular as noMotor } from '../../worker/motor';
+import { BotaoDeAvancar } from '../componentes/BotaoDeAvancar';
+import { useCalculoGridiron } from '../jogo/useCalculo';
 import { useAtalhos } from '../jogo/teclado';
 import rodadaCss from './Rodada.module.css';
 import { Capacete } from './Capacete';
@@ -75,7 +73,6 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const { t } = useTranslation();
   const navegar = useNavigate();
   const { save, time: eu } = useMeuGridiron();
-  const definir = useGridiron((s) => s.definir);
   const padrao = usePreferencias((p) => p.velocidade);
   const [velocidade, setVelocidade] = useState<VelocidadePadrao>(padrao);
   const [s, setS] = useState(0);
@@ -139,10 +136,20 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
     setParada('rodando');
   };
 
+  const teclas = usePreferencias((p) => p.atalhos);
+  const { ocupado, calcular } = useCalculoGridiron();
   const concluir = (): void => {
-    const depois = pularSemanasSemJogo(concluirSemana(save, jogosProntos(rodada)));
-    definir(depois);
-    void navegar(depois.fase === 'fim' ? '/gridiron/fim' : '/gridiron');
+    const jogados = jogosProntos(rodada);
+    calcular(
+      () =>
+        noMotor(
+          (m) => m.passarSemana(save, jogados),
+          (aqui) => aqui.passarSemana(save, jogados),
+        ),
+      (depois) => {
+        void navegar(depois.fase === 'fim' ? '/gridiron/fim' : '/gridiron');
+      },
+    );
   };
 
   useAtalhos({
@@ -154,8 +161,8 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         },
       ]),
     ),
-    p: parada === 'rodando' ? pular : null,
-    t: podeTempo ? abrirTempo : null,
+    [teclas.pular]: parada === 'rodando' ? pular : null,
+    [teclas.tempo]: podeTempo ? abrirTempo : null,
     ' ':
       parada === 'fim'
         ? concluir
@@ -196,8 +203,8 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
               tecla: String(v),
               texto: t('teclado.velocidade', { n: v }),
             })),
-            { tecla: 'P', texto: t('teclado.pular') },
-            { tecla: 'T', texto: t('gridiron.rodada.pedirTempo') },
+            { tecla: teclas.pular.toUpperCase(), texto: t('teclado.pular') },
+            { tecla: teclas.tempo.toUpperCase(), texto: t('gridiron.rodada.pedirTempo') },
             { tecla: t('teclado.espaco'), texto: t('teclado.seguir') },
             { tecla: '?', texto: t('teclado.titulo') },
           ]}
@@ -266,9 +273,9 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
       <RespiroDoRodape />
       <Rodape escuro>
         {parada === 'fim' ? (
-          <button type="button" className={comum.principal} onClick={concluir}>
+          <BotaoDeAvancar ocupado={ocupado} aguarde="semana" aoTocar={concluir}>
             {t('gridiron.rodada.concluir')}
-          </button>
+          </BotaoDeAvancar>
         ) : (
           <div className={rodadaCss.velocidades} role="group" aria-label={t('rodada.velocidade')}>
             <button type="button" onClick={abrirTempo} disabled={!podeTempo}>

@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useJogo } from '../../../state/jogo';
 import { esquecerEdicoes, esquecerLeituras } from '../../../state/leitura';
 import { ehSaveGridiron } from '../../../engine/gridiron/jogo/save';
+import { useDicas } from '../../../state/dicas';
 import { useDesafio } from '../../../state/desafio';
 import { useGridiron } from '../../../state/gridiron';
 import {
@@ -18,6 +19,7 @@ import { Escolha } from '../../componentes/Escolha';
 import comum from '../../componentes/comum.module.css';
 import { baixarJson, lerArquivoJson } from '../../jogo/arquivo';
 import { tocar } from '../../som';
+import { AtalhosDeTeclado } from './AtalhosDeTeclado';
 import estilos from './Opcoes.module.css';
 
 type Aviso = 'exportado' | 'importado' | 'importInvalido' | 'semSave' | 'apagado' | null;
@@ -26,6 +28,8 @@ type Aviso = 'exportado' | 'importado' | 'importInvalido' | 'semSave' | 'apagado
 export const Opcoes = () => {
   const { t } = useTranslation();
   const p = usePreferencias();
+  const temDicaLida = useDicas((d) => d.lidas.length > 0);
+  const zerarDicas = useDicas((d) => d.zerar);
   const sair = useJogo((s) => s.sair);
   const sairGridiron = useGridiron((s) => s.sair);
   const [aviso, setAviso] = useState<Aviso>(null);
@@ -63,6 +67,7 @@ export const Opcoes = () => {
     iniciar(async () => {
       await apagarTudo();
       useDesafio.getState().apagar();
+      zerarDicas();
       esquecerLeituras();
       esquecerEdicoes();
       sair();
@@ -127,11 +132,21 @@ export const Opcoes = () => {
             p.mudar({ menosMovimento: v === 'sim' });
           }}
         />
+        <button
+          type="button"
+          className={comum.secundario}
+          disabled={!temDicaLida}
+          onClick={zerarDicas}
+        >
+          {t(temDicaLida ? 'opcoes.dicasDeNovo' : 'opcoes.dicasLigadas')}
+        </button>
         <div>
           <p className={comum.rotulo}>{t('opcoes.idioma')}</p>
           <p>{t('opcoes.portugues')}</p>
         </div>
       </section>
+
+      <AtalhosDeTeclado />
 
       <section className={`${comum.cartao} ${estilos.secao}`}>
         <h2 className={comum.rotulo}>{t('opcoes.dados')}</h2>

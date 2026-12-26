@@ -8,9 +8,12 @@ import {
   recusarConvite,
 } from '../../../engine/futebol/carreira/carreira';
 import { forcaDoClube } from '../../../engine/futebol/jogo/consultas';
-import { pularDatasSemHumanos, simularDataInteira } from '../../../engine/futebol/jogo/rodada';
+import { pularDatasSemHumanos } from '../../../engine/futebol/jogo/rodada';
 import { useJogo } from '../../../state/jogo';
 import { Escudo } from '../../componentes/Escudo';
+import { calcular as noMotor } from '../../../worker/motor';
+import { BotaoDeAvancar } from '../../componentes/BotaoDeAvancar';
+import { useCalculoFutebol } from '../../jogo/useCalculo';
 import comum from '../../componentes/comum.module.css';
 import { RespiroDoRodape, Rodape } from '../../componentes/Rodape';
 import { useSave } from '../../jogo/contexto';
@@ -23,6 +26,7 @@ export const SemClube = () => {
   const navegar = useNavigate();
   const save = useSave();
   const definir = useJogo((s) => s.definir);
+  const { ocupado, calcular } = useCalculoFutebol();
   const tecnico = save.tecnicos[save.vez];
   if (tecnico === undefined) return <Navigate to="/" replace />;
   // No desafio, a demissão encerra a partida: não há convites.
@@ -44,7 +48,12 @@ export const SemClube = () => {
       return;
     }
     // Ninguém com time: a rodada corre sem humanos, e chegam convites novos.
-    definir(simularDataInteira(save));
+    calcular(() =>
+      noMotor(
+        (m) => m.dataInteira(save),
+        (aqui) => aqui.dataInteira(save),
+      ),
+    );
   };
 
   return (
@@ -126,9 +135,9 @@ export const SemClube = () => {
             {t('layout.fimDeTemporada')}
           </Link>
         ) : (
-          <button type="button" className={comum.principal} onClick={esperar}>
+          <BotaoDeAvancar ocupado={ocupado} aguarde="semana" aoTocar={esperar}>
             {t('semClube.esperar')}
-          </button>
+          </BotaoDeAvancar>
         )}
       </Rodape>
     </main>

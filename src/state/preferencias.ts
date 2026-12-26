@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { ATALHOS_PADRAO, lerAtalhos, type Atalhos } from './atalhos';
 
 export const TEMAS = ['auto', 'claro', 'escuro'] as const;
 export type Tema = (typeof TEMAS)[number];
@@ -13,9 +14,17 @@ export type Preferencias = {
   velocidade: VelocidadePadrao;
   /** Desliga piscadas e viradas de placar, além da preferência do sistema. */
   menosMovimento: boolean;
+  /** A letra de cada atalho de teclado. */
+  atalhos: Atalhos;
 };
 
-const PADRAO: Preferencias = { tema: 'auto', som: false, velocidade: 4, menosMovimento: false };
+const PADRAO: Preferencias = {
+  tema: 'auto',
+  som: false,
+  velocidade: 4,
+  menosMovimento: false,
+  atalhos: ATALHOS_PADRAO,
+};
 const CHAVE = 'prancheta:preferencias';
 
 const ehTema = (x: unknown): x is Tema => TEMAS.some((t) => t === x);
@@ -34,6 +43,7 @@ export const lerPreferencias = (dados: unknown): Preferencias => {
     som: typeof som === 'boolean' ? som : PADRAO.som,
     velocidade: ehVelocidade(velocidade) ? velocidade : PADRAO.velocidade,
     menosMovimento: typeof menos === 'boolean' ? menos : PADRAO.menosMovimento,
+    atalhos: lerAtalhos(campo('atalhos')),
   };
 };
 
@@ -73,6 +83,7 @@ export const usePreferencias = create<EstadoDasPreferencias>((set, get) => {
         som: parcial.som ?? atual.som,
         velocidade: parcial.velocidade ?? atual.velocidade,
         menosMovimento: parcial.menosMovimento ?? atual.menosMovimento,
+        atalhos: parcial.atalhos ?? atual.atalhos,
       };
       set(novas);
       aplicar(novas);

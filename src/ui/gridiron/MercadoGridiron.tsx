@@ -18,6 +18,7 @@ import {
 } from '../../engine/gridiron/jogo/mercado';
 import { POSICOES_GRIDIRON, type JogadorGridiron } from '../../engine/gridiron/tipos';
 import { useGridiron } from '../../state/gridiron';
+import { DicaDoAuxiliar } from '../componentes/DicaDoAuxiliar';
 import comum from '../componentes/comum.module.css';
 import { Escolha } from '../componentes/Escolha';
 import { Janela } from '../componentes/Janela';
@@ -206,6 +207,7 @@ export const MercadoGridiron = () => {
           }}
         />
       )}
+      <DicaDoAuxiliar dica="gridiron_mercado" temporada={save.ano} />
       <BarraDaFolha />
       <Escolha
         legenda={t('gridiron.abas.mercado')}
