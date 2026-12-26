@@ -100,6 +100,9 @@ const herancaDe = (save: SaveFutebol, fim: readonly FimDaLiga[]): HerancaDaTempo
     campeaoDaCopa,
     campeaoDasAmericas:
       Object.values(save.copas).find((c) => c.copa === 'americas')?.campeao ?? null,
+    classificacaoGeral: [...fim]
+      .sort((a, b) => a.liga.divisao - b.liga.divisao)
+      .flatMap((f) => f.tabela.map((l) => l.clubeId)),
   };
 };
 

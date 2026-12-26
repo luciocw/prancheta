@@ -104,7 +104,7 @@ describe('100 temporadas de cada modo (Fase 9)', () => {
   });
 
   it('futebol, Modo Clássico de 8 divisões', () => {
-    const r = futebol({ tipo: 'classico', divisoes: 8 }, 'CLASSICO', 8);
+    const r = futebol({ tipo: 'classico', divisoes: 8, continental: false }, 'CLASSICO', 8);
     console.log(
       'Clássico · Força por divisão no início:',
       r.inicio.map((f) => f.toFixed(1)).join(' · '),

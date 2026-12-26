@@ -85,6 +85,8 @@ export type HerancaDaTemporada = {
   campeaoDaCopa: ReadonlyMap<PaisFutebol, string>;
   /** Campeão da Taça das Américas, que defende o título. */
   campeaoDasAmericas: string | null;
+  /** Modo Clássico: a pirâmide inteira, do campeão da 1ª divisão ao último da última. */
+  classificacaoGeral: readonly string[];
 };
 
 const VAGAS_AMERICAS: readonly [PaisFutebol, number][] = [
@@ -116,6 +118,9 @@ const VAGAS_EUROPA2: readonly [PaisFutebol, number][] = [
   ['PT', 4],
 ];
 
+/** No Clássico há clubes da 2ª à 4ª divisão nas continentais: com o prêmio cheio, ficariam ricos demais. */
+const PREMIO_CONTINENTAL_CLASSICO = 0.25;
+
 export const ID_GRANDE_COPA = 'grande-copa';
 export const ID_INTERCONTINENTAL = 'intercontinental';
 export const idDaCopaNacional = (pais: PaisFutebol): string => `copa-${pais.toLowerCase()}`;
@@ -123,6 +128,52 @@ export const idDaSupercopa = (pais: PaisFutebol): string => `supercopa-${pais.to
 
 const porPrestigio = (clubes: readonly ClubeFutebol[]): string[] =>
   [...clubes].sort((a, b) => b.prestigio - a.prestigio).map((c) => c.id);
+
+const PAISES_DAS_AMERICAS: ReadonlySet<PaisFutebol> = new Set(['BR', 'AR', 'UY', 'CL', 'CO']);
+
+/**
+ * Copas continentais do Modo Clássico (opção do Novo jogo): os 16 melhores de cada continente na
+ * classificação geral da pirâmide, e os dois campeões na Taça dos Dois Mundos.
+ */
+const continentaisDoClassico = (
+  rng: Rng,
+  clubes: readonly ClubeFutebol[],
+  divisaoDe: DivisaoDe,
+  heranca: HerancaDaTemporada,
+): CompeticaoCopa[] => {
+  const pais = new Map(clubes.map((c) => [c.id, c.pais]));
+  const copa = (tipo: 'americas' | 'campeoes'): CompeticaoCopa =>
+    criarCopaComGrupos({
+      id: tipo,
+      copa: tipo,
+      pais: null,
+      clubes: heranca.classificacaoGeral
+        .filter((id) => {
+          const p = pais.get(id);
+          return p !== undefined && PAISES_DAS_AMERICAS.has(p) === (tipo === 'americas');
+        })
+        .slice(0, 16),
+      rng: rng.derivar(tipo),
+      divisaoDe,
+      fator: PREMIO_CONTINENTAL_CLASSICO,
+      semanas: SEMANAS_DAS_COPAS.classicoContinental,
+    });
+  return [
+    copa('americas'),
+    copa('campeoes'),
+    criarFinalUnica({
+      id: ID_INTERCONTINENTAL,
+      copa: 'intercontinental',
+      pais: null,
+      clubes: [],
+      rng: rng.derivar('intercontinental'),
+      divisaoDe,
+      fator: PREMIO_CONTINENTAL_CLASSICO,
+      semana: SEMANAS_DAS_COPAS.classicoIntercontinental,
+      premio: 5_000_000,
+    }),
+  ];
+};
 
 /**
  * Copas da temporada (doc 03, seções 2, 3 e 7). As continentais só existem no Modo Mundo,
@@ -158,6 +209,8 @@ export const criarCopas = (
         semanas: todas.map(semana),
       }),
     );
+    if (modo.continental && duracao === 'completa')
+      for (const c of continentaisDoClassico(rng, clubes, divisaoDe, heranca)) add(c);
     return copas;
   }
 
@@ -321,7 +374,14 @@ export const herancaInicial = (clubes: readonly ClubeFutebol[]): HerancaDaTempor
     if (c.divisao !== 1) continue;
     primeiraDivisao.set(c.pais, [...(primeiraDivisao.get(c.pais) ?? []), c.id]);
   }
-  return { primeiraDivisao, campeaoDaCopa: new Map(), campeaoDasAmericas: null };
+  return {
+    primeiraDivisao,
+    campeaoDaCopa: new Map(),
+    campeaoDasAmericas: null,
+    classificacaoGeral: [...clubes]
+      .sort((a, b) => a.divisao - b.divisao || b.prestigio - a.prestigio)
+      .map((c) => c.id),
+  };
 };
 
 /**

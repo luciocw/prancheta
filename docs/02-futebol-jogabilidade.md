@@ -54,6 +54,7 @@ Elenco: mínimo 16, máximo 30. Elenco inicial gerado com 22 jogadores (3 G, 7 D
 
 - Aposentadoria: 25% de chance por ano a partir dos 35, certa aos 40.
 - Todo clube recebe 2 juvenis de 17–19 anos por temporada, com Força 15 pontos abaixo do nível do clube (desvio de 4). Chegam ao nível de titular por volta dos 23.
+- **Peneira do técnico (Fase 16).** O clube do técnico recebe seis garotos e fica com dois. A tela mostra a Força numa faixa de 9 pontos, pela opinião de um olheiro que erra 3 (desvio). Quem jogar sem escolher deixa a decisão com o auxiliar, que fica com os dois de melhor opinião. Os garotos nascem 17 pontos abaixo do nível do clube, em vez de 15: com a escolha, a Força dos que sobem fica perto da de antes. O contrato inicial é de 3 temporadas.
 - Valores calibrados por simulação de 20 temporadas (seção 6): a Força média das divisões não infla nem cai.
 
 ## 3. Escalação e tática
@@ -216,6 +217,15 @@ Jogos de outros países (que o jogador não está vendo) usam um modelo resumido
 - **Venda de emergência**: qualquer jogador pode ser vendido "para o exterior" na hora por 60% do valor. É a válvula que impede espiral de dívida.
 - **Janelas**: não existem. O mercado fica aberto a temporada toda, como no original.
 - **Renovação**: contrato de 1 a 4 temporadas. No fim do contrato o jogador pede aumento; sem acordo, sai de graça.
+
+### Empréstimo e cláusula de venda futura (Fase 16)
+
+Números em `ECONOMIA.emprestimo` e `ECONOMIA.clausula`.
+
+- **Trazer emprestado**: até três reservas de até 23 anos de outros clubes, de 6 pontos abaixo a 4 acima do seu time. Paga 10% do valor na hora e o salário toda semana. A lista tem oito nomes e muda a cada temporada.
+- **Emprestar um jovem seu**: até três, para um clube em que ele seria titular e que consegue pagar o salário. Não há taxa. Você ainda pode renovar o contrato dele.
+- **Regras dos dois lados**: a janela vai até a metade da temporada; o emprestado não pode ser vendido, dispensado nem ir a leilão; todos voltam na virada, com um recado de quantos jogos fizeram.
+- **Cláusula de venda futura**: ao aceitar uma proposta, dá para receber menos agora e ficar com 20% da próxima venda. O desconto é o que essa parte rende em média (medido em 6 temporadas): 16% até 21 anos, 8% até 24 e 6% depois. Vale uma vez e se perde se o próprio vendedor recomprar o jogador.
 
 ### Leilão entre rodadas
 

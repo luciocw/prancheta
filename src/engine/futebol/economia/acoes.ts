@@ -3,7 +3,7 @@ import type { ClubeFutebol, SaveFutebol } from '../jogo/tipos';
 import type { JogadorFutebol } from '../tipos';
 import { salarioPedido } from '../valores';
 import { lancarAvulso, receitaAnualEstimada } from './financas';
-import { transferir, valorDoJogador } from './mercado';
+import { quitarClausula, transferir, valorDoJogador } from './mercado';
 import { ECONOMIA, ingressoSugerido } from './parametros';
 import { estruturaComAporte, proximaAmpliacao } from './virada';
 
@@ -21,6 +21,10 @@ export type Motivo =
   | 'obraEmAndamento'
   | 'estadioNoMaximo'
   | 'deLeilao'
+  | 'emprestado'
+  | 'limiteDeEmprestimos'
+  | 'janelaFechada'
+  | 'soJovens'
   | 'naoEncontrado';
 
 export type Acao = { ok: true; save: SaveFutebol } | { ok: false; motivo: Motivo };
@@ -99,6 +103,7 @@ export const porAVenda = (save: SaveFutebol, jogadorId: string, preco: number | 
   const j = save.jogadores[jogadorId];
   if (j === undefined) return recusa('naoEncontrado');
   if (j.deLeilao && preco !== null) return recusa('deLeilao');
+  if (save.emprestimos[jogadorId] !== undefined) return recusa('emprestado');
   return {
     ok: true,
     save: {
@@ -113,15 +118,39 @@ export const porAVenda = (save: SaveFutebol, jogadorId: string, preco: number | 
   };
 };
 
-export const aceitarProposta = (save: SaveFutebol, propostaId: string): Acao => {
+/** Quanto o técnico abre mão agora para ter a cláusula de venda futura, pela idade do jogador. */
+export const descontoDaClausula = (idade: number): number => {
+  const { ate21, ate24, depois } = ECONOMIA.clausula.desconto;
+  return idade <= 21 ? ate21 : idade <= 24 ? ate24 : depois;
+};
+
+export const valorComClausula = (valor: number, idade: number): number =>
+  Math.round(valor * (1 - descontoDaClausula(idade)));
+
+/** Vende para quem fez a proposta: pelo valor cheio, ou por menos e uma parte da próxima venda. */
+export const aceitarProposta = (
+  save: SaveFutebol,
+  propostaId: string,
+  comClausula = false,
+): Acao => {
   const p = save.propostas.find((x) => x.id === propostaId);
   const j = p === undefined ? undefined : save.jogadores[p.jogadorId];
   const vendedor = p === undefined ? undefined : donoDe(save, p.jogadorId);
   if (p === undefined || j === undefined || vendedor === undefined) return recusa('naoEncontrado');
   if (vendedor.elenco.length <= ECONOMIA.elencoMinimo) return recusa('elencoMinimo');
+  const valor = comClausula ? valorComClausula(p.valor, j.idade) : p.valor;
+  const vendido = transferir(save, p.jogadorId, p.clubeId, valor, salarioPedido(j.forca), 3);
   return {
     ok: true,
-    save: transferir(save, p.jogadorId, p.clubeId, p.valor, salarioPedido(j.forca), 3),
+    save: comClausula
+      ? {
+          ...vendido,
+          clausulas: {
+            ...vendido.clausulas,
+            [j.id]: { clubeId: vendedor.id, parte: ECONOMIA.clausula.parte },
+          },
+        }
+      : vendido,
   };
 };
 
@@ -139,6 +168,7 @@ const saida = (
   const clube = donoDe(save, jogadorId);
   const j = save.jogadores[jogadorId];
   if (clube === undefined || j === undefined) return recusa('naoEncontrado');
+  if (save.emprestimos[jogadorId] !== undefined) return recusa('emprestado');
   if (clube.elenco.length <= ECONOMIA.elencoMinimo) return recusa('elencoMinimo');
   const elenco = clube.elenco.filter((id) => id !== jogadorId);
   const escalacao =
@@ -151,11 +181,14 @@ const saida = (
         };
   const jogadores = { ...save.jogadores };
   Reflect.deleteProperty(jogadores, jogadorId);
+  const clausulas = { ...save.clausulas };
+  Reflect.deleteProperty(clausulas, jogadorId);
   return {
     ok: true,
     save: {
       ...save,
       jogadores,
+      clausulas,
       clubes: {
         ...save.clubes,
         [clube.id]: {
@@ -178,7 +211,12 @@ export const venderParaExterior = (save: SaveFutebol, jogadorId: string): Acao =
   const j = save.jogadores[jogadorId];
   if (j === undefined) return recusa('naoEncontrado');
   if (j.deLeilao) return recusa('deLeilao');
-  return saida(save, jogadorId, valorNoExterior(j), 'vendas');
+  return saida(
+    quitarClausula(save, jogadorId, valorNoExterior(j)),
+    jogadorId,
+    valorNoExterior(j),
+    'vendas',
+  );
 };
 
 /** Dispensa: multa de 4 semanas de salário. */

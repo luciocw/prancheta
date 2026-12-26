@@ -161,8 +161,11 @@ const Formulario = ({ edicoes }: { edicoes: PacoteDeEdicoes }) => {
   const [tipo, setTipo] = useState<ModoFutebol['tipo']>('mundo');
   const [pais, setPais] = useState<PaisFutebol>('BR');
   const [divisoes, setDivisoes] = useState<4 | 8>(4);
+  const [continental, setContinental] = useState(false);
   const modo: ModoFutebol =
-    tipo === 'classico' ? { tipo: 'classico', divisoes } : { tipo: 'mundo', pais };
+    tipo === 'classico'
+      ? { tipo: 'classico', divisoes, continental: continental && duracao === 'completa' }
+      : { tipo: 'mundo', pais };
   // Trocar de modo ou de país desfaz as escolhas livres de clube.
   const semClubes = (): void => {
     setCadastros(cadastros.map((c) => ({ ...c, clubeId: null })));
@@ -256,6 +259,22 @@ const Formulario = ({ edicoes }: { edicoes: PacoteDeEdicoes }) => {
                 { valor: 'oito', rotulo: t('novo.oito') },
               ]}
             />
+          )}
+          {tipo === 'classico' && duracao === 'completa' && (
+            <>
+              <Escolha
+                legenda={t('novo.continentais')}
+                valor={continental ? 'com' : 'sem'}
+                aoMudar={(v) => {
+                  setContinental(v === 'com');
+                }}
+                opcoes={[
+                  { valor: 'sem', rotulo: t('novo.semContinentais') },
+                  { valor: 'com', rotulo: t('novo.comContinentais') },
+                ]}
+              />
+              {continental && <p className={comum.suave}>{t('novo.explicaContinentais')}</p>}
+            </>
           )}
           {cadastros.map((c, i) => (
             <CadastroDeTecnico

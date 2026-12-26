@@ -44,3 +44,9 @@
 .preco {
   text-align: right;
 }
+
+/* No empréstimo, a linha não abre nada: o botão de trazer ocupa a última coluna. */
+.emprestimo {
+  grid-template-columns: 24px 1fr auto 32px minmax(72px, auto);
+  cursor: default;
+}

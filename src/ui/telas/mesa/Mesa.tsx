@@ -74,6 +74,13 @@ export const Mesa = () => {
             <span aria-hidden="true">›</span>
           </Link>
         )}
+        {save.peneiras[clube.id] !== undefined && (
+          <Link to="/jogo/base" className={`${estilos.recado} ${estilos.leilao}`}>
+            <span aria-hidden="true">✎</span>
+            <span>{t('base.aviso')}</span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
         {recados.length > 0 && (
           <ul className={estilos.recados} aria-label={t('mesa.recados')}>
             {recados.slice(0, 3).map((r) => (

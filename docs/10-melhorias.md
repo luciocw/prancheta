@@ -13,9 +13,9 @@ Lista da Fase 9. Cada item diz o que é e por que ficou de fora. A ordem é uma 
 
 ## Futebol
 
-1. **Copas continentais no Modo Clássico**, como opção (hoje só no Modo Mundo).
-2. **Empréstimos** de jogadores e cláusula de venda futura.
-3. **Categorias de base** com revelação anual escolhida pelo jogador (hoje a base gera jovens automaticamente).
+1. **Copas continentais no Modo Clássico**, como opção. Feito na Fase 16 (doc 03, seção 7).
+2. **Empréstimos** de jogadores e cláusula de venda futura. Feito na Fase 16 (doc 02, seção 5).
+3. **Categorias de base** com revelação anual escolhida pelo jogador. Feito na Fase 16 (doc 02, seção 2).
 4. **Histórico do jogador** (clubes, gols, títulos) numa ficha. Feito na Fase 13, nos dois esportes.
 
 ## Mods e compartilhamento

@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
   aceitarProposta,
+  descontoDaClausula,
   fazerOferta,
   recusarProposta,
   salarioParaAssinar,
 } from '../../../engine/futebol/economia/acoes';
+import { ECONOMIA } from '../../../engine/futebol/economia/parametros';
 import { folhaDoClube } from '../../../engine/futebol/economia/semana';
 import type { ItemDoMercado } from '../../../engine/futebol/jogo/tipos';
 import type { JogadorFutebol, PosicaoFutebol } from '../../../engine/futebol/tipos';
@@ -14,9 +16,10 @@ import { useJogo } from '../../../state/jogo';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { dinheiro, lerValor } from '../../jogo/dinheiro';
+import { Emprestimos } from './Emprestimos';
 import estilos from './Mercado.module.css';
 
-const ABAS = ['disponiveis', 'meusAVenda', 'propostas'] as const;
+const ABAS = ['disponiveis', 'meusAVenda', 'propostas', 'emprestimos'] as const;
 type Aba = (typeof ABAS)[number];
 const POSICOES: readonly PosicaoFutebol[] = ['G', 'D', 'M', 'A'];
 const TETOS = [0, 250_000, 1_000_000, 5_000_000, 20_000_000] as const;
@@ -202,6 +205,8 @@ export const Mercado = () => {
           </ul>
         ))}
 
+      {aba === 'emprestimos' && <Emprestimos />}
+
       {aba === 'propostas' && <Propostas />}
 
       <p className={`${comum.suave} ${comum.numero}`}>
@@ -220,6 +225,11 @@ const Propostas = () => {
   const definir = useJogo((s) => s.definir);
   const [mensagem, setMensagem] = useState<string | null>(null);
   const propostas = save.propostas.filter((p) => clube.elenco.includes(p.jogadorId));
+  const vender = (id: string, comClausula: boolean): void => {
+    const r = aceitarProposta(save, id, comClausula);
+    if (r.ok) definir(r.save);
+    setMensagem(t(r.ok ? 'clube.feito' : `motivo.${r.motivo}`));
+  };
   return (
     <>
       {propostas.length === 0 ? (
@@ -240,16 +250,22 @@ const Propostas = () => {
                   type="button"
                   className={comum.secundario}
                   onClick={() => {
-                    const r = aceitarProposta(save, p.id);
-                    if (!r.ok) {
-                      setMensagem(t(`motivo.${r.motivo}`));
-                      return;
-                    }
-                    definir(r.save);
-                    setMensagem(t('clube.feito'));
+                    vender(p.id, false);
                   }}
                 >
                   {t('mercado.aceitar')}
+                </button>
+                <button
+                  type="button"
+                  className={comum.secundario}
+                  onClick={() => {
+                    vender(p.id, true);
+                  }}
+                >
+                  {t('mercado.aceitarComClausula', {
+                    menos: descontoDaClausula(save.jogadores[p.jogadorId]?.idade ?? 30) * 100,
+                    parte: ECONOMIA.clausula.parte * 100,
+                  })}
                 </button>
                 <button
                   type="button"

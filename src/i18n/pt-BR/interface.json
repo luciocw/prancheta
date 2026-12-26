@@ -167,7 +167,11 @@
     "explicaClassico": "Uma pirâmide só, com clubes de todos os países, e a Grande Copa para todos.",
     "divisoes": "Divisões",
     "quatro": "4 divisões",
-    "oito": "8 divisões"
+    "oito": "8 divisões",
+    "continentais": "Copas continentais",
+    "semContinentais": "Sem",
+    "comContinentais": "Com",
+    "explicaContinentais": "Os 16 melhores clubes de cada continente na pirâmide jogam a Taça das Américas ou a Taça do Velho Continente."
   },
   "sorteio": {
     "chamada": "Sorteando o seu clube…",
@@ -294,7 +298,9 @@
     "aceita": "Negócio fechado. {{nome}} é do seu elenco.",
     "contraproposta": "O clube pede {{valor}}. Quer mandar de novo?",
     "usarContraproposta": "Oferecer {{valor}}",
-    "rodape": "Caixa {{saldo}} · Folha {{folha}}/sem"
+    "rodape": "Caixa {{saldo}} · Folha {{folha}}/sem",
+    "emprestimos": "Empréstimos",
+    "aceitarComClausula": "{{menos}}% a menos + {{parte}}% da próxima venda"
   },
   "clube": {
     "carreira": "Carreira",
@@ -382,7 +388,11 @@
     "obraEmAndamento": "Já tem uma obra em andamento.",
     "estadioNoMaximo": "O estádio já está no tamanho máximo.",
     "naoEncontrado": "Não deu: o jogador ou a proposta não estão mais disponíveis.",
-    "deLeilao": "Jogador de leilão não pode ser vendido."
+    "deLeilao": "Jogador de leilão não pode ser vendido.",
+    "emprestado": "Ele está emprestado. Só no fim da temporada.",
+    "limiteDeEmprestimos": "Você já tem três empréstimos. É o limite.",
+    "janelaFechada": "Os empréstimos vão até a metade da temporada.",
+    "soJovens": "Só jogadores de até 23 anos podem ser emprestados."
   },
   "ficha": {
     "titulo": "Ficha do jogador",
@@ -1187,5 +1197,32 @@
       "M": "Meio-campista",
       "A": "Atacante"
     }
+  },
+  "base": {
+    "titulo": "Peneira da base",
+    "aviso": "A base tem garotos para você ver. Escolha quem sobe.",
+    "explica": "São {{total}} garotos e {{vagas}} vagas. A faixa é a opinião do olheiro, que erra um pouco. Se você jogar sem escolher, o auxiliar decide.",
+    "posicao": "Pos",
+    "nome": "Nome",
+    "idade": "Id",
+    "faixa": "Força",
+    "subir": "Subir os escolhidos ({{n}} de {{vagas}})",
+    "auxiliar": "Deixar com o auxiliar"
+  },
+  "emprestimo": {
+    "explica": "Jovens até o fim da temporada: você paga a taxa agora e o salário toda semana. Você tem {{n}} de {{limite}}.",
+    "nenhum": "Nenhum clube quer emprestar alguém agora.",
+    "trazer": "Trazer · {{valor}}",
+    "trazerNome": "Trazer {{nome}} emprestado",
+    "chegou": "{{nome}} chegou emprestado até o fim da temporada.",
+    "cedidos": "Seus jogadores emprestados",
+    "comoCeder": "Para emprestar um jovem seu, abra a ficha dele.",
+    "jogos_one": "{{count}} jogo",
+    "jogos_other": "{{count}} jogos",
+    "ceder": "Emprestar",
+    "explicaCeder": "Ele seria titular nestes clubes, que pagam o salário. Volta no fim da temporada.",
+    "semInteressados": "Nenhum clube quer este jogador agora.",
+    "jogaNo": "Emprestado ao {{clube}} até o fim da temporada.",
+    "veioDo": "Veio emprestado do {{clube}} até o fim da temporada."
   }
 }

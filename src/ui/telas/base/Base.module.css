@@ -1,0 +1,40 @@
+.garotos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.garotos th {
+  padding: 4px 6px;
+  text-align: left;
+  font-size: 0.75rem;
+}
+
+.garotos td {
+  height: var(--toque-minimo);
+  padding: 0 6px;
+  border-top: 1px solid var(--divisoria);
+  font-variant-numeric: tabular-nums;
+}
+
+.garotos th:nth-child(n + 3),
+.garotos td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.garotos td button {
+  width: 100%;
+  min-height: var(--toque-minimo);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.garotos tr[data-marcado='true'] {
+  background: var(--destaque);
+  color: var(--texto-destaque);
+}

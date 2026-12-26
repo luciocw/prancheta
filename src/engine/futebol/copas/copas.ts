@@ -18,6 +18,9 @@ export const SEMANAS_DAS_COPAS = {
   nacional: [4, 9, 15, 21, 27, 32],
   grande4: [4, 9, 14, 19, 25, 31, 37],
   grande8: [3, 7, 11, 16, 21, 26, 32, 38],
+  /** Copas continentais do Modo Clássico, nas semanas que a Grande Copa deixa livres. */
+  classicoContinental: [5, 8, 10, 13, 15, 18, 20, 23, 28, 30, 41],
+  classicoIntercontinental: 42,
   gruposPrincipal: [6, 8, 11, 13, 16, 18],
   quartasPrincipal: [20, 23],
   semisPrincipal: [25, 28],
@@ -212,7 +215,12 @@ export const criarFinalUnica = (
 };
 
 /** Copa continental principal: 4 grupos de 4, quartas e semifinais em ida e volta, final única. */
-export const criarCopaComGrupos = (b: BaseDaCopa): CompeticaoCopa => {
+export const criarCopaComGrupos = (
+  b: BaseDaCopa & {
+    /** Seis datas de grupos, quartas (2), semifinais (2) e final. */
+    semanas?: readonly number[];
+  },
+): CompeticaoCopa => {
   const ordem = b.rng.embaralhar(b.clubes.slice(0, 16));
   const grupos: GrupoDeCopa[] = [0, 1, 2, 3].map((g) => {
     const clubes = ordem.slice(g * 4, g * 4 + 4);
@@ -227,14 +235,20 @@ export const criarCopaComGrupos = (b: BaseDaCopa): CompeticaoCopa => {
     confrontos: [],
   }));
   const s = SEMANAS_DAS_COPAS;
+  const semanas = b.semanas ?? [
+    ...s.gruposPrincipal,
+    ...s.quartasPrincipal,
+    ...s.semisPrincipal,
+    s.finalPrincipal,
+  ];
   const etapas: EtapaDaCopa[] = [
-    ...s.gruposPrincipal.map((semana, rodada): EtapaDaCopa => ({
+    ...semanas.slice(0, 6).map((semana, rodada): EtapaDaCopa => ({
       tipo: 'grupo',
       rodada,
       semana,
       meio: true,
     })),
-    ...etapasDasFases(fases, [...s.quartasPrincipal, ...s.semisPrincipal, s.finalPrincipal], true),
+    ...etapasDasFases(fases, semanas.slice(6), true),
   ];
   return {
     id: b.id,
