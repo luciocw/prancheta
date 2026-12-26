@@ -85,7 +85,13 @@ test('gestão no gridiron: dispensa, contrata, escala, vê propostas de troca e 
   await page.getByRole('combobox', { name: 'Posição' }).selectOption('K');
   await page.getByRole('row').nth(1).getByRole('button').click();
   await ficha.getByRole('button', { name: 'Contratar' }).click();
-  await expect(page.getByText('40 de 45')).toBeVisible();
+  // Um rival pode disputar o jogador: cobre os lances até ele desistir.
+  const contratado = page.getByText('40 de 45');
+  const cobrir = ficha.getByRole('button', { name: /^Cobrir/ });
+  await expect(async () => {
+    if (await cobrir.isVisible()) await cobrir.click({ timeout: 1000 });
+    await expect(contratado).toBeVisible({ timeout: 200 });
+  }).toPass();
 
   await page.getByRole('combobox', { name: 'Posição' }).selectOption('');
   await page.getByRole('button', { name: 'Trocas' }).click();
