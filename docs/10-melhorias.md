@@ -7,16 +7,16 @@ Lista da Fase 9. Cada item diz o que é e por que ficou de fora. A ordem é uma 
 1. **Draft interativo.** Feito na Fase 12 (doc 08), com a opção de deixar no automático. Ficam para depois a troca de escolhas e o relatório de olheiros.
 2. **Mercado de agentes livres jogável.** Feito na Fase 11 (doc 04, seção 6), com trocas, renovação e dispensa. Falta a disputa por ofertas com outros clubes.
 3. **Peneira manual.** Feita na Fase 12, com a opção de deixar no automático. A importação manual foi feita na Fase 11.
-4. **Finanças semanais** (hoje fecham uma vez por temporada). Só vale se trouxer decisão nova; senão é barulho.
-5. **Mudança de plano fora do intervalo**, com custo (por exemplo, um tempo técnico por tempo). Hoje só no intervalo, como no futebol.
-6. **Estatísticas por jogador** (jardas, sacks, interceptações) e prêmios de fim de temporada.
+4. **Finanças semanais.** Feito na Fase 14, junto com onde gastar o caixa.
+5. **Mudança de plano fora do intervalo.** Feito na Fase 14: um pedido de tempo por tempo de jogo.
+6. **Estatísticas por jogador** e prêmios de fim de temporada. Feito na Fase 13.
 
 ## Futebol
 
 1. **Copas continentais no Modo Clássico**, como opção (hoje só no Modo Mundo).
 2. **Empréstimos** de jogadores e cláusula de venda futura.
 3. **Categorias de base** com revelação anual escolhida pelo jogador (hoje a base gera jovens automaticamente).
-4. **Histórico do jogador** (clubes, gols, títulos) numa ficha.
+4. **Histórico do jogador** (clubes, gols, títulos) numa ficha. Feito na Fase 13, nos dois esportes.
 
 ## Mods e compartilhamento
 

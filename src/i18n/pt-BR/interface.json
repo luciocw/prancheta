@@ -405,7 +405,11 @@
     "cancelar": "Cancelar",
     "naoEhSeu": "Este jogador não é do seu elenco.",
     "abrir": "Ficha de {{nome}}",
-    "deLeilao": "Veio de leilão: não pode ser vendido. Dá para renovar, dispensar ou esperar o contrato acabar."
+    "deLeilao": "Veio de leilão: não pode ser vendido. Dá para renovar, dispensar ou esperar o contrato acabar.",
+    "temporadas": "Temporadas",
+    "temporadaPassada": "Temporada {{n}} · {{clube}} · Força {{forca}}: {{jogos}} jogos, {{gols}} gols",
+    "campeao": "campeão",
+    "total": "No total: {{jogos}} jogos, {{gols}} gols"
   },
   "carreira": {
     "convites": "Convites",
@@ -691,7 +695,8 @@
       "reforcos_one": "{{count}} agente livre melhora o seu time e cabe na folha",
       "reforcos_other": "{{count}} agentes livres melhoram o seu time e cabem na folha",
       "vencendo_one": "{{count}} titular em fim de contrato: renove antes que ele saia",
-      "vencendo_other": "{{count}} titulares em fim de contrato: renove antes que eles saiam"
+      "vencendo_other": "{{count}} titulares em fim de contrato: renove antes que eles saiam",
+      "obra": "O caixa paga uma obra no clube"
     },
     "elenco": {
       "titulares": "Titulares",
@@ -798,7 +803,15 @@
       "golAnunciado": "Pontos de {{time}}. {{casa}} {{pc}} a {{pf}} {{fora}}.",
       "semJogo": "Sem jogo seu nesta semana.",
       "avancar": "Avançar semana",
-      "outros": "Outros jogos da divisão"
+      "outros": "Outros jogos da divisão",
+      "tdDePasse": "TD de {{n}} jardas, {{passador}} para {{autor}}",
+      "tdDeCorrida": "TD de {{n}} jardas, corrida de {{autor}}",
+      "fgDeQuem": "Field goal de {{n}}, {{autor}}",
+      "interceptado": "Passe interceptado por {{autor}}",
+      "tempo": "Tempo",
+      "pedirTempo": "Pedir tempo",
+      "explicaTempo": "Um pedido por tempo de jogo. O plano novo vale a partir da próxima campanha.",
+      "voltarAoJogo": "Voltar ao jogo"
     },
     "fim": {
       "titulo": "Fim da temporada {{n}}",
@@ -1030,7 +1043,88 @@
       "ficarCom_other": "Ficar com os {{count}}",
       "verCalouros": "Ver meus calouros",
       "chegadas": "Quem chegou",
-      "nada": "Ninguém chegou desta vez."
+      "nada": "Ninguém chegou desta vez.",
+      "relatorio": "Relatório ({{valor}})",
+      "relatorios_one": "O relatório do olheiro estreita a faixa do último nome tocado. Resta {{count}}.",
+      "relatorios_other": "O relatório do olheiro estreita a faixa do último nome tocado. Restam {{count}}.",
+      "relatorios_zero": "Os relatórios desta temporada acabaram."
+    },
+    "numeros": {
+      "ver": "O que mostrar",
+      "tabela": "Tabela",
+      "lideres": "Líderes",
+      "nome": {
+        "passe": "Jardas de passe",
+        "corrida": "Jardas de corrida",
+        "recebido": "Jardas recebidas",
+        "td": "Touchdowns",
+        "sacks": "Sacks",
+        "interceptacoes": "Interceptações",
+        "fg": "Field goals"
+      },
+      "linha": {
+        "passe_one": "{{n}} jarda de passe",
+        "passe_other": "{{n}} jardas de passe",
+        "tdPasse_one": "{{n}} passe para TD",
+        "tdPasse_other": "{{n}} passes para TD",
+        "interceptado_one": "{{n}} passe interceptado",
+        "interceptado_other": "{{n}} passes interceptados",
+        "corrida_one": "{{n}} jarda de corrida",
+        "corrida_other": "{{n}} jardas de corrida",
+        "recebido_one": "{{n}} jarda recebida",
+        "recebido_other": "{{n}} jardas recebidas",
+        "td_one": "{{n}} TD",
+        "td_other": "{{n}} TDs",
+        "sacks_one": "{{n}} sack",
+        "sacks_other": "{{n}} sacks",
+        "interceptacoes_one": "{{n}} interceptação",
+        "interceptacoes_other": "{{n}} interceptações",
+        "fg_one": "{{n}} field goal",
+        "fg_other": "{{n}} field goals"
+      },
+      "semJogos": "Os líderes aparecem depois da primeira semana.",
+      "carreira": "Temporadas",
+      "campeao": "campeão",
+      "atual_one": "Esta temporada · {{count}} jogo de titular",
+      "atual_other": "Esta temporada · {{count}} jogos de titular",
+      "temporada_one": "Temporada {{ano}} · {{time}} · Força {{forca}} · {{count}} jogo",
+      "temporada_other": "Temporada {{ano}} · {{time}} · Força {{forca}} · {{count}} jogos",
+      "premiosDaTemporada": "Prêmios da temporada",
+      "premio": {
+        "melhor": "Melhor jogador",
+        "defensor": "Melhor defensor",
+        "revelacao": "Revelação (até 23 anos)",
+        "selecao": "Seleção da temporada"
+      }
+    },
+    "caixa": {
+      "semSemanas": "As entradas e saídas de cada semana aparecem aqui.",
+      "semana": "Sem",
+      "cotas": "Cotas",
+      "bilheteria": "Bilheteria",
+      "gastos": "Gastos",
+      "saldo": "Saldo",
+      "ano": "No ano até agora: sobraram {{valor}}. Prêmios entram no fim da temporada.",
+      "anoNegativo": "No ano até agora: faltaram {{valor}}. Prêmios entram no fim da temporada.",
+      "obras": "Investir no clube",
+      "explica": "O caixa tem {{valor}}. A obra fica pronta na hora e vale enquanto você dirigir este clube.",
+      "nivel": "{{n}} de {{total}}",
+      "completo": "Completo",
+      "investirEm": "Investir {{valor}} em {{nome}}",
+      "setor": {
+        "ct": {
+          "nome": "Centro de treino",
+          "efeito": "Mais chance de quem tem até 28 anos evoluir na virada."
+        },
+        "olheiros": {
+          "nome": "Olheiros",
+          "efeito": "Faixas mais certas e mais relatórios na escolha dos calouros."
+        },
+        "estadio": {
+          "nome": "Estádio",
+          "efeito": "Mais bilheteria em cada jogo em casa."
+        }
+      }
     }
   },
   "leilao": {

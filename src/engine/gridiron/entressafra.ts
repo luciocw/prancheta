@@ -11,6 +11,7 @@ import {
   receitaBase,
   temTeto,
 } from './economia';
+import { ESTRUTURA, type Estrutura } from './estrutura';
 import { contratarImportados, criarJogadorGridiron, paisDoTime, salarioDeMercado } from './geracao';
 import { definicaoDe, DIVISOES_GRIDIRON } from './ligas';
 import { TITULARES } from './parametros';
@@ -79,6 +80,8 @@ export type MundoGridiron = {
   ano: number;
   times: TimeGridiron[];
   tetos: Partial<Record<LigaGridiron, number>>;
+  /** O que os clubes construíram; quem não aparece não tem nada. */
+  estruturas?: Readonly<Record<string, Estrutura>>;
 };
 
 /** Calouro que o técnico escolheu à mão: a opinião do olheiro e a Força de verdade. */
@@ -88,6 +91,7 @@ export type CalouroEscolhido = {
   /** Rodada do draft; null na peneira e entre os dispensados. */
   rodada: number | null;
   centro: number;
+  margem: number;
   forca: number;
 };
 
@@ -341,10 +345,13 @@ export const fecharTemporadaGridiron = (
       if (t === undefined) return;
       const ap = aproveitamento(l);
       const base = receitaBase(t);
-      const receita = temTeto(t.liga)
-        ? receitaMedia
-        : base * (0.9 + 0.2 * ap) +
-          (r.campeao === t.id ? receitaMedia * ECONOMIA.premioCampeao : 0);
+      const estadio = (mundo.estruturas?.[t.id]?.estadio ?? 0) * ESTRUTURA.estadio * base;
+      const receita =
+        estadio +
+        (temTeto(t.liga)
+          ? receitaMedia
+          : base * (0.9 + 0.2 * ap) +
+            (r.campeao === t.id ? receitaMedia * ECONOMIA.premioCampeao : 0));
       t.caixa =
         Math.round((t.caixa + receita - folhaDoTime(t) - ECONOMIA.operacional * base) * 1000) /
         1000;
@@ -381,6 +388,7 @@ export const fecharTemporadaGridiron = (
   const livresNacional: JogadorGridiron[] = [];
   for (const t of times) {
     const humano = t.id === humanoId;
+    const ct = mundo.estruturas?.[t.id]?.ct ?? 0;
     const fica: JogadorGridiron[] = [];
     const vencidos: JogadorGridiron[] = [];
     for (const j of t.elenco) {
@@ -390,6 +398,8 @@ export const fecharTemporadaGridiron = (
         continue;
       }
       evoluir(rng, j);
+      if (ct > 0 && j.idade <= ESTRUTURA.idadeDoCt && rng.chance(ESTRUTURA.ct * ct))
+        j.forca = limitar(j.forca + 1, 20, 99);
       if (j.importado && j.contratoAte < ano) continue;
       if (j.contratoAte < ano) vencidos.push(j);
       else fica.push(j);

@@ -1,11 +1,12 @@
 import { comEdicao, type PacoteDeEdicoes } from '../../../data/edicoes';
 import { TIMES_GRIDIRON } from '../../../data/gerado/gridiron-times';
 import { Rng } from '../../core/rng';
-import { tetosIniciais } from '../economia';
+import { folhaDoTime, tetosIniciais } from '../economia';
 import { criarTimesGridiron } from '../geracao';
 import { DIVISOES_GRIDIRON } from '../ligas';
 import { gruposDaDivisao, semanasDaDivisao } from '../temporada';
-import { PLANO_PADRAO } from '../tipos';
+import { PLANO_PADRAO, type TimeGridiron } from '../tipos';
+import { folhaETeto } from './consultas';
 import { abrirMercado } from './mercado';
 import type { EstadoDivisao, SaveGridiron } from './tipos';
 
@@ -34,6 +35,19 @@ export const divisoesDaTemporada = (
   });
 };
 
+/** Parte do limite que a folha do clube do técnico pode ocupar na estreia. */
+const FOLHA_NA_ESTREIA = 0.95;
+
+/**
+ * Um em cada cinco elencos sorteados passa do limite de folha, e o técnico começaria sem poder
+ * contratar ninguém. No clube dele, os salários encolhem na mesma proporção até sobrar espaço.
+ */
+const caberNaFolha = (time: TimeGridiron, limite: number): void => {
+  const fator = (limite * FOLHA_NA_ESTREIA) / folhaDoTime(time);
+  if (fator >= 1) return;
+  for (const j of time.elenco) j.salario = Math.floor(j.salario * fator * 10_000) / 10_000;
+};
+
 export type OpcoesNovoGridiron = {
   nomeTecnico: string;
   timeId: string;
@@ -54,7 +68,7 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
   const base = { times, ano, posicoesNacional: {}, semente: o.semente };
   const save: SaveGridiron = {
     formato: 'prancheta-gridiron',
-    versao: 3,
+    versao: 4,
     semente: o.semente,
     rng: rng.derivar('jogo').estado(),
     ano,
@@ -79,7 +93,13 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
     multas: 0,
     trocas: [],
     entressafra: null,
+    numeros: {},
+    carreiras: {},
+    premios: [],
+    extrato: [],
+    estruturas: {},
   };
+  caberNaFolha(meu, folhaETeto(save, meu).limite);
   abrirMercado(save);
   return save;
 };

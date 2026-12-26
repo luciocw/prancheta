@@ -37,6 +37,8 @@ Uma **semana** tem um jogo de liga e, em algumas semanas, um jogo de copa no mei
 
 Faixas de Força média do elenco titular por divisão (Brasil): A 68–86, B 58–68, C 50–59, D 42–51. As faixas dos outros países estão no doc 03. A ordem dos times em `data/futebol-times.csv` define quem é mais forte dentro da divisão.
 
+**Ficha com carreira (Fase 13).** Quem está ou já esteve num clube de técnico humano guarda uma linha por temporada: clube, Força, jogos, gols e se foi campeão (da divisão ou de copa). Os outros jogadores não têm ficha, para o save não crescer sem fim.
+
 Elenco: mínimo 16, máximo 30. Elenco inicial gerado com 22 jogadores (3 G, 7 D, 7 M, 5 A).
 
 ### Evolução (no fim da temporada)

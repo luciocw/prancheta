@@ -15,6 +15,7 @@ import { valorDoJogador } from '../../../engine/futebol/economia/mercado';
 import { useJogo } from '../../../state/jogo';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
+import estilos from './Ficha.module.css';
 import { dinheiro, lerValor } from '../../jogo/dinheiro';
 
 type Confirmar = 'fora' | 'dispensa' | null;
@@ -45,6 +46,7 @@ export const Ficha = () => {
     </button>
   );
   if (j === undefined) return voltar;
+  const passadas = [...(save.carreiras[j.id] ?? [])].reverse();
   const meu = clube.elenco.includes(j.id);
 
   const aplicar = (r: Acao, ok: string, sair = false): void => {
@@ -69,7 +71,30 @@ export const Ficha = () => {
         <p>{t('ficha.contrato', { n: j.contratoAte })}</p>
         <p className={comum.numero}>{t('ficha.salario', { valor: dinheiro(j.salario) })}</p>
         <p className={comum.numero}>{t('ficha.valor', { valor: dinheiro(valorDoJogador(j)) })}</p>
-        <p>{t('ficha.temporada', { jogos: j.jogos, gols: j.gols })}</p>
+        <h3 className={comum.rotulo}>{t('ficha.temporadas')}</h3>
+        <ul className={estilos.carreira}>
+          <li>{t('ficha.temporada', { jogos: j.jogos, gols: j.gols })}</li>
+          {passadas.map((c) => (
+            <li key={c.temporada}>
+              {t('ficha.temporadaPassada', {
+                n: c.temporada,
+                clube: save.clubes[c.clubeId]?.nome ?? '',
+                forca: c.forca,
+                jogos: c.jogos,
+                gols: c.gols,
+              })}
+              {c.titulo && ` · ${t('ficha.campeao')}`}
+            </li>
+          ))}
+        </ul>
+        {passadas.length > 0 && (
+          <p className={comum.numero}>
+            {t('ficha.total', {
+              jogos: passadas.reduce((s, c) => s + c.jogos, j.jogos),
+              gols: passadas.reduce((s, c) => s + c.gols, j.gols),
+            })}
+          </p>
+        )}
       </section>
 
       {!meu ? (

@@ -23,6 +23,7 @@ import comum from '../componentes/comum.module.css';
 import { Escolha } from '../componentes/Escolha';
 import { Janela } from '../componentes/Janela';
 import { Capacete } from './Capacete';
+import { CarreiraDoJogador } from './Numeros';
 import { useMeuGridiron } from './contexto';
 import estilos from './Gestao.module.css';
 import { milhoes } from './nomes';
@@ -47,8 +48,6 @@ export const DadosDoJogador = ({ j, contrato }: { j: JogadorGridiron; contrato: 
           <dd className={comum.numero}>{milhoes(j.salario)}</dd>
           <dt>{t('gridiron.gestao.contrato')}</dt>
           <dd>{t('gridiron.gestao.ateTemporada', { n: j.contratoAte })}</dd>
-          <dt>{t('gridiron.gestao.jogos')}</dt>
-          <dd className={comum.numero}>{j.jogos}</dd>
         </>
       )}
     </dl>
@@ -198,6 +197,7 @@ export const FichaGridiron = ({
               {j.idade <= JOVEM_QUE_JOGA.idade &&
                 ` ${t('gridiron.gestao.jovem', { n: JOVEM_QUE_JOGA.jogos })}`}
             </p>
+            <CarreiraDoJogador save={save} jogadorId={j.id} jogos={j.jogos} />
             <div className={comum.acoes}>
               <button
                 type="button"

@@ -258,7 +258,7 @@ export type RegistroTemporada = {
 };
 
 export type SaveFutebol = {
-  versao: 5;
+  versao: 6;
   esporte: 'futebol';
   modo: ModoFutebol;
   duracao: 'completa' | 'curta';
@@ -287,6 +287,19 @@ export type SaveFutebol = {
   /** Técnico humano com o aparelho na mão (vários técnicos no mesmo aparelho). */
   vez: string;
   carreira: EventoDeCarreira[];
+  /** Temporadas passadas de quem está ou já esteve num clube de técnico humano. */
+  carreiras: Record<string, TemporadaDoJogador[]>;
+};
+
+/** Uma temporada na ficha do jogador. */
+export type TemporadaDoJogador = {
+  temporada: number;
+  clubeId: string;
+  jogos: number;
+  gols: number;
+  forca: number;
+  /** Campeão da divisão ou de uma copa. */
+  titulo: boolean;
 };
 
 export type Noticia = {

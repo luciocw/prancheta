@@ -158,6 +158,23 @@ Ordem de construção:
 
 **Feito:** tudo acima (números no doc 04, seção 6). Fica para depois: troca de escolhas do draft e relatório de olheiros. Falta o dono do projeto fazer um draft no celular, para conferir os dois minutos.
 
+## Fases 13 a 18 · Pedido do dono do projeto (26/12/2026)
+
+Da lista de 27 ideias, o dono do projeto escolheu 23. Ficaram para depois: vários técnicos no gridiron, idiomas, lojas, mais países e sincronizar aparelhos.
+
+| Fase | O que entra | Pronto quando |
+|---|---|---|
+| 13 | Números por jogador e prêmios no gridiron; ficha com carreira nos dois esportes | As médias da Liga Nacional batem com o doc 04, seção 5.5, e a calibragem não muda |
+| 14 | Gridiron: gastar o caixa, finanças por semana, relatório de olheiros e pedido de tempo | A Força das ligas em 60 temporadas fica na faixa do doc 04 |
+| 15 | Gridiron: trocar escolhas do draft e disputar agentes livres | Nenhuma troca ou disputa vira dinheiro ou Força de graça |
+| 16 | Futebol: peneira da base, empréstimo, cláusula de venda futura e copas continentais no Clássico | A economia do doc 02 continua nas metas |
+| 17 | Recordes, clássicos, conquistas, campanha em imagem e desafio semanal | O mesmo desafio dá o mesmo começo em dois aparelhos |
+| 18 | Dicas na primeira temporada, virada sem travar, testes de tela por imagem e atalhos configuráveis | A tela responde durante a virada em aparelho lento |
+
+**Fase 13, feito:** tudo acima. De quebra, uma correção: um em cada cinco clubes da D3 começava acima do limite de folha, sem poder contratar ninguém; agora o clube do técnico estreia com 5% de folga. Falta o dono do projeto conferir no celular.
+
+**Fase 14, feito:** tudo acima (números no doc 04, seção 6).
+
 ## Lacunas do plano: situação em 10/12/2026
 
 | Lacuna | Situação |

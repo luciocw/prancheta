@@ -6,13 +6,20 @@ import {
   lancesAte,
   placarAte,
   prepararRodadaGridiron,
-  resultadosDaRodada,
+  jogosProntos,
+  pedirTempo,
+  podePedirTempo,
   segundoTempo,
   ultimaCampanha,
   type JogoAoVivo,
   type RodadaGridiron as Rodada,
 } from '../../engine/gridiron/jogo/aoVivo';
-import { concluirSemana, pularSemanasSemJogo } from '../../engine/gridiron/jogo/semana';
+import {
+  autoriasDaPartida,
+  concluirSemana,
+  pularSemanasSemJogo,
+} from '../../engine/gridiron/jogo/semana';
+import type { SaveGridiron } from '../../engine/gridiron/jogo/tipos';
 import type { EventoGridiron } from '../../engine/gridiron/partida';
 import type { PlanoDeJogo, TimeGridiron } from '../../engine/gridiron/tipos';
 import { CORES_UNIFORME } from '../../data/paleta';
@@ -38,7 +45,7 @@ const SEGUNDOS_DE_JOGO_POR_SEGUNDO = 60;
 const PASSO_MS = 100;
 const INTERVALO = 1800;
 
-type Parada = 'rodando' | 'intervalo' | 'fim';
+type Parada = 'rodando' | 'tempo' | 'intervalo' | 'fim';
 
 /** "2º Q 08:31"; depois de 60 minutos, prorrogação. */
 const useTextoDoRelogio = (): ((s: number) => string) => {
@@ -74,6 +81,8 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   const [s, setS] = useState(0);
   const [parada, setParada] = useState<Parada>('rodando');
   const [plano, setPlano] = useState<PlanoDeJogo>(save.plano);
+  /** O plano com que o time está jogando agora. */
+  const vigente = rodada.vigente;
   const [ajuda, setAjuda] = useState(false);
   const textoDoRelogio = useTextoDoRelogio();
   const noIntervalo = rodada.andamento !== null;
@@ -116,8 +125,22 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
     setParada('rodando');
   };
 
+  const podeTempo = parada === 'rodando' && podePedirTempo(rodada, s);
+  const abrirTempo = (): void => {
+    setParada('tempo');
+  };
+  const fecharTempo = (): void => {
+    aoMudar(pedirTempo(rodada, s, plano));
+    setParada('rodando');
+  };
+  // Fechar sem mudar nada não gasta o pedido.
+  const desistirDoTempo = (): void => {
+    setPlano(vigente);
+    setParada('rodando');
+  };
+
   const concluir = (): void => {
-    const depois = pularSemanasSemJogo(concluirSemana(save, resultadosDaRodada(rodada)));
+    const depois = pularSemanasSemJogo(concluirSemana(save, jogosProntos(rodada)));
     definir(depois);
     void navegar(depois.fase === 'fim' ? '/gridiron/fim' : '/gridiron');
   };
@@ -132,7 +155,15 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
       ]),
     ),
     p: parada === 'rodando' ? pular : null,
-    ' ': parada === 'fim' ? concluir : parada === 'intervalo' ? voltarAoJogo : null,
+    t: podeTempo ? abrirTempo : null,
+    ' ':
+      parada === 'fim'
+        ? concluir
+        : parada === 'intervalo'
+          ? voltarAoJogo
+          : parada === 'tempo'
+            ? fecharTempo
+            : null,
     enter: parada === 'fim' ? concluir : null,
     '?': () => {
       setAjuda((a) => !a);
@@ -166,6 +197,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
               texto: t('teclado.velocidade', { n: v }),
             })),
             { tecla: 'P', texto: t('teclado.pular') },
+            { tecla: 'T', texto: t('gridiron.rodada.pedirTempo') },
             { tecla: t('teclado.espaco'), texto: t('teclado.seguir') },
             { tecla: '?', texto: t('teclado.titulo') },
           ]}
@@ -206,7 +238,13 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
       </p>
 
       {meu !== undefined && (
-        <Lances jogo={meu} s={s} casa={porId.get(meu.jogo.casa)} fora={porId.get(meu.jogo.fora)} />
+        <Lances
+          save={save}
+          jogo={meu}
+          s={s}
+          casa={porId.get(meu.jogo.casa)}
+          fora={porId.get(meu.jogo.fora)}
+        />
       )}
 
       {outros.length > 0 && (
@@ -233,6 +271,9 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           </button>
         ) : (
           <div className={rodadaCss.velocidades} role="group" aria-label={t('rodada.velocidade')}>
+            <button type="button" onClick={abrirTempo} disabled={!podeTempo}>
+              {t('gridiron.rodada.tempo')}
+            </button>
             {VELOCIDADES_PADRAO.map((v) => (
               <button
                 key={v}
@@ -256,6 +297,22 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
           </div>
         )}
       </Rodape>
+
+      {parada === 'tempo' && (
+        <Janela
+          modal
+          titulo={t('gridiron.rodada.pedirTempo')}
+          aoFechar={desistirDoTempo}
+          rodape={
+            <button type="button" className={comum.principal} onClick={fecharTempo}>
+              {t('gridiron.rodada.voltarAoJogo')}
+            </button>
+          }
+        >
+          <p className={comum.suave}>{t('gridiron.rodada.explicaTempo')}</p>
+          <EscolhaDoPlano plano={plano} aoMudar={setPlano} />
+        </Janela>
+      )}
 
       {/* O intervalo abre sozinho, numa janela com o plano do 2º tempo e o botão sempre à vista. */}
       {parada === 'intervalo' && (
@@ -338,11 +395,13 @@ const Placar = ({
 
 /** Os lances do jogo do técnico, do mais novo para o mais antigo. */
 const Lances = ({
+  save,
   jogo,
   s,
   casa,
   fora,
 }: {
+  save: SaveGridiron;
   jogo: JogoAoVivo;
   s: number;
   casa: TimeGridiron | undefined;
@@ -352,12 +411,32 @@ const Lances = ({
   const textoDoRelogio = useTextoDoRelogio();
   const lances = lancesAte(jogo, s).reverse();
   if (lances.length === 0) return null;
-  const texto = (e: EventoGridiron): string =>
-    e.tipo === 'td'
-      ? t('gridiron.rodada.tdDe', { n: e.jardas })
-      : e.tipo === 'fg'
+  // O mesmo sorteio que fecha a semana: quem aparece aqui é quem ganha os números.
+  const autorias =
+    casa === undefined || fora === undefined
+      ? []
+      : autoriasDaPartida(save, casa, fora, jogo.eventos);
+  const texto = (e: EventoGridiron): string => {
+    const autoria = autorias[jogo.eventos.indexOf(e)];
+    const autor = autoria?.autor?.nome;
+    if (e.tipo === 'td') {
+      if (autor === undefined) return t('gridiron.rodada.tdDe', { n: e.jardas });
+      return e.aereo
+        ? t('gridiron.rodada.tdDePasse', {
+            n: e.jardas,
+            autor,
+            passador: autoria?.passador?.nome ?? '',
+          })
+        : t('gridiron.rodada.tdDeCorrida', { n: e.jardas, autor });
+    }
+    if (e.tipo === 'fg')
+      return autor === undefined
         ? t('gridiron.rodada.fgDe', { n: e.jardas })
-        : t('gridiron.rodada.perda');
+        : t('gridiron.rodada.fgDeQuem', { n: e.jardas, autor });
+    return autor === undefined
+      ? t('gridiron.rodada.perda')
+      : t('gridiron.rodada.interceptado', { autor });
+  };
   return (
     <ul className={proprio.lances} aria-label={t('rodada.lances')}>
       {lances.map((e) => (

@@ -58,7 +58,7 @@ describe('save: migração da versão 1', () => {
     const lido = lerSave(JSON.parse(JSON.stringify(v1)));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(5);
+    expect(lido.valor.versao).toBe(6);
     expect(meu(lido.valor).financas.capacidade).toBeGreaterThan(1000);
     expect(
       Object.values(lido.valor.jogadores).every((j) => j.aVenda === null && j.jogos === 0),

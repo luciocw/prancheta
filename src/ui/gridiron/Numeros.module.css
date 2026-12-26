@@ -1,0 +1,61 @@
+.listas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 14px 20px;
+}
+
+.lider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meu {
+  background: var(--destaque);
+  color: var(--texto-destaque);
+}
+
+.premios {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.premios li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.premios li > div {
+  display: grid;
+}
+
+.selecao {
+  margin: 0;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.selecao span {
+  white-space: nowrap;
+}
+
+.carreira {
+  display: grid;
+  gap: 6px;
+  max-height: 30dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.carreira li {
+  display: grid;
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { pedirRelatorio, podePedirRelatorio, relatorios } from '../../engine/gridiron/jogo/caixa';
 import {
   concluirEscolhas,
   daVez,
@@ -17,9 +18,11 @@ import fim from '../telas/fim/FimDeTemporada.module.css';
 import { useMeuGridiron } from './contexto';
 import estilos from './EscolhaDeCalouros.module.css';
 import gestao from './Gestao.module.css';
+import { milhoes } from './nomes';
 import quadro from './Quadro.module.css';
 
-const textoDaFaixa = (centro: number): string => faixaDe(centro).map(String).join('–');
+const textoDaFaixa = (centro: number, margem: number): string =>
+  faixaDe(centro, margem).map(String).join('–');
 
 const ListaDeCandidatos = ({
   candidatos,
@@ -46,7 +49,7 @@ const ListaDeCandidatos = ({
         </tr>
       </thead>
       <tbody>
-        {candidatos.map(({ jogador: j, centro }) => {
+        {candidatos.map(({ jogador: j, centro, margem }) => {
           const marcado = marcados.includes(j.id);
           return (
             <tr key={j.id} className={marcado ? estilos.marcado : undefined}>
@@ -65,7 +68,7 @@ const ListaDeCandidatos = ({
                 </button>
               </td>
               <td className={quadro.num}>{j.idade}</td>
-              <td className={quadro.num}>{textoDaFaixa(centro)}</td>
+              <td className={quadro.num}>{textoDaFaixa(centro, margem)}</td>
             </tr>
           );
         })}
@@ -100,6 +103,9 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
     definir(concluirEscolhas(save, ids));
     aoConcluir();
   };
+  // O relatório vale para o último nome tocado.
+  const ultimoMarcado = marcados.at(-1);
+  const relatorio = relatorios(save);
   const alvo = candidatos.find((c) => c.jogador.id === marcados[0]);
 
   return (
@@ -166,7 +172,20 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
             >
               {t(draft ? 'gridiron.escolhas.auxiliarTermina' : 'gridiron.escolhas.auxiliar')}
             </button>
+            <button
+              type="button"
+              className={comum.secundario}
+              disabled={ultimoMarcado === undefined || !podePedirRelatorio(save, ultimoMarcado)}
+              onClick={() => {
+                if (ultimoMarcado !== undefined) definir(pedirRelatorio(save, ultimoMarcado));
+              }}
+            >
+              {t('gridiron.escolhas.relatorio', { valor: milhoes(relatorio.custo) })}
+            </button>
           </div>
+          <p className={comum.suave}>
+            {t('gridiron.escolhas.relatorios', { count: relatorio.restam })}
+          </p>
           <ListaDeCandidatos
             candidatos={candidatos.filter((c) => posicao === '' || c.jogador.posicao === posicao)}
             marcados={marcados}
@@ -242,7 +261,7 @@ export const CalourosRevelados = ({ escolhidos }: { escolhidos: readonly Calouro
           <tr key={`${String(e.rodada)}-${e.nome}`}>
             <td>{e.posicao}</td>
             <td>{e.nome}</td>
-            <td className={quadro.num}>{textoDaFaixa(e.centro)}</td>
+            <td className={quadro.num}>{textoDaFaixa(e.centro, e.margem)}</td>
             <td className={`${quadro.num} ${e.forca > e.centro ? gestao.ganho : ''}`}>{e.forca}</td>
           </tr>
         ))}

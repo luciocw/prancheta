@@ -305,7 +305,22 @@ O que ficou para a Fase 8: teto salarial, draft, peneira, evolução e reputaç�
 
 ### 5.4 Rodada ao vivo
 
-Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar e o relato das campanhas ("TD de 34 jardas", "Field goal de 41", "Interceptação"). ~~O jogador pode pedir pausa para mudar o plano.~~ **Como ficou (Fase 8):** sem pausa, como no futebol revisto; o plano muda só no intervalo e vale para o segundo tempo daquele jogo. A rodada mostra os jogos da divisão do técnico. Em 1× dura um minuto (60 segundos de jogo por segundo); em 4×, 15 segundos.
+Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar e o relato das campanhas ("TD de 34 jardas", "Field goal de 41", "Interceptação"). ~~O jogador pode pedir pausa para mudar o plano.~~ **Como ficou:** o plano muda no intervalo (Fase 8) e num pedido de tempo por tempo de jogo (Fase 14), e vale só para aquele jogo. A rodada mostra os jogos da divisão do técnico. Em 1× dura um minuto (60 segundos de jogo por segundo); em 4×, 15 segundos.
+
+### 5.5 Números dos jogadores e prêmios (Fase 13)
+
+O jogo continua decidido pelas forças das unidades. Os números vêm depois: cada campanha guarda as jardas pelo ar e pelo chão, e um sorteio à parte diz quem lançou, recebeu, correu, derrubou ou interceptou. Por isso nenhum placar nem calibragem mudou. O mesmo sorteio dá os nomes nos lances da rodada ao vivo.
+
+| Por time e jogo | Liga Nacional no motor | Meta |
+|---|---|---|
+| Jardas de passe | 217 | 195 a 240 |
+| Jardas de corrida | 118 | 100 a 135 |
+| Sacks | 2,4 | 1,9 a 2,9 |
+| Interceptações | 0,8 | cerca de 0,8 |
+
+- **O que se conta**: jardas de passe, corrida e recepção, TDs, passes para TD, interceptações sofridas e feitas, sacks e field goals. Só a temporada regular vale, e zera na virada.
+- **Prêmios por divisão**: melhor jogador (números do ataque, com peso da campanha do time), melhor defensor, revelação (até 23 anos) e a seleção da temporada, com os 24 titulares.
+- **Ficha com carreira**: uma linha por temporada (time, Força, jogos, números, título e prêmios) para quem está ou já esteve no seu clube. Os outros não têm ficha, para o save não crescer sem fim.
 
 ## 6. O que muda na gestão
 
@@ -380,6 +395,31 @@ Medido com o motor real (4 carreiras de 20 temporadas na Liga Nacional), Força 
 | Draft com o técnico escolhendo | 77,1 | 74,1 | 71,5 | 69,3 | 66,8 | 64,4 | 62,0 |
 
 Quem leva sempre a melhor faixa ganha 1,5 ponto por calouro sobre o auxiliar no mesmo draft (71,0 contra 69,5). A Força da Liga Nacional segue estável: 83,8 → 84,3 em 60 temporadas escolhendo à mão, com os pesos anteriores da IA, e 84,2 em 20 com os finais. Na peneira são 2,5 pontos por calouro, ou 1,4 na Força de um time da D3 (duas carreiras de 25 temporadas).
+
+### Fase 14: gastar o caixa, semanas de caixa, relatórios e pedido de tempo
+
+**Semanas de caixa.** O total da temporada não mudou: a receita só passou a chegar aos poucos. Metade vem em cotas iguais por semana, 40% em bilheteria (só nos jogos em casa), e o resto, que depende da campanha e do título, no fechamento. Folha e gastos do clube saem por semana. O limite de folha usa o caixa do começo do ano, para não oscilar a cada rodada.
+
+**Investir no clube.** Três setores com três níveis cada. O preço é uma fração da receita base do clube: 8%, 16% e 28%. A obra fica pronta na hora, e só o clube do técnico investe.
+
+| Setor | Efeito por nível |
+|---|---|
+| Centro de treino | 10% de chance de cada jogador de até 28 anos ganhar 1 ponto na virada |
+| Olheiros | Some um sexto do erro da opinião geral; a faixa vai de ±4 para ±3, ±3 e ±2; mais 2 relatórios |
+| Estádio | Mais 4% da receita base em bilheteria por temporada |
+
+**Relatório de olheiro.** Na escolha dos calouros, 5 relatórios (mais 2 por nível), a 0,5% da receita base cada. A faixa daquele nome cai para ±1. Os outros clubes seguem a opinião geral e não ganham nada com os seus olheiros.
+
+**Pedido de tempo.** Um por tempo de jogo, fora da prorrogação. A campanha em curso termina com o plano antigo; as seguintes usam o novo. O que já apareceu na tela não muda.
+
+**Medidas** (4 clubes, 9 temporadas):
+
+| | Sem investir | Investindo tudo |
+|---|---|---|
+| Tempo para completar os 9 níveis | – | 6 a 9 temporadas |
+| Força dos titulares em relação ao prestígio, Liga Nacional | –0,1 | +1,0 |
+| Força dos titulares em relação ao prestígio, D3 | +1,0 | +0,8 (o dinheiro também conta no limite de folha) |
+| Força média por calouro, Liga Nacional | 71,9 | 74,1 (olheiros no nível 3, com relatórios) |
 
 ## 7. Reaproveitamento do motor
 
