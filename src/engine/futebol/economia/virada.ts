@@ -13,6 +13,8 @@ import { forcaPelaOrdem, salarioPedido } from '../valores';
 import { capacidadePeloPrestigio, lancarAvulso } from './financas';
 import { ehHumano } from './mercado';
 import { ECONOMIA, premioDoCampeao } from './parametros';
+import { devolverEmprestados } from './emprestimos';
+import { garotosDaBase } from './base';
 import { fecharSemanas } from './semana';
 
 /** Classificação final de cada divisão, já com quem sobe e quem cai. */
@@ -82,10 +84,12 @@ export const viradaEconomica = (
       premios.set(id, { premios: Math.round(premio * escala) });
     });
   }
-  const pago = fecharSemanas(save, semanasDaTemporada(save.modo, save.duracao), premios);
+  const contas = fecharSemanas(save, semanasDaTemporada(save.modo, save.duracao), premios);
+  const pago = devolverEmprestados(contas);
   const clubes: Record<string, ClubeFutebol> = {};
   const jogadores: Record<string, JogadorFutebol> = { ...pago.jogadores };
   const noticias: Noticia[] = [];
+  const peneiras: SaveFutebol['peneiras'] = {};
   let contador = pago.contador;
   const metadeDosJogos =
     Math.max(1, ...Object.values(pago.competicoes).map((l) => l.rodadas.length)) / 2;
@@ -174,6 +178,13 @@ export const viradaEconomica = (
         });
         continue;
       }
+      if (humano && save.emprestimos[jid] === id)
+        noticias.push({
+          tecnicoId: c.tecnicoId,
+          chave: 'recado.voltou',
+          vars: { jogador: j.nome, jogos: j.jogos, forca },
+          para: `/jogo/jogador/${jid}`,
+        });
       jogadores[jid] = {
         ...j,
         forca,
@@ -207,22 +218,28 @@ export const viradaEconomica = (
     };
     const contar = (p: PosicaoFutebol): number =>
       elenco.filter((x) => jogadores[x]?.posicao === p).length;
-    for (let k = 0; k < ECONOMIA.juvenis; k++) {
+    if (humano)
+      // O técnico escolhe na peneira; até lá os garotos não contam no elenco.
+      peneiras[id] = garotosDaBase(
+        rng,
+        { ...c, financas: f },
+        elenco.map((x) => jogadores[x]).filter((j): j is JogadorFutebol => j !== undefined),
+        alvo,
+        save.temporada + 1,
+        () => {
+          contador += 1;
+          return `j${String(contador)}`;
+        },
+      );
+    for (let k = 0; !humano && k < ECONOMIA.juvenis; k++) {
       const falta = POSICOES.reduce((a, b) =>
         PLANO_ELENCO[b] - contar(b) > PLANO_ELENCO[a] - contar(a) ? b : a,
       );
-      const j = novo(
+      novo(
         falta,
         rng.gauss(alvo - ECONOMIA.juvenilAbaixo + f.estrutura, ECONOMIA.juvenilDesvio),
         rng.inteiro(17, 19),
       );
-      if (humano)
-        noticias.push({
-          tecnicoId: c.tecnicoId,
-          chave: 'recado.juvenil',
-          vars: { jogador: j.nome },
-          para: '/jogo',
-        });
     }
     for (const p of POSICOES) {
       while (contar(p) < XI_REFERENCIA[p] + 1) novo(p, rng.gauss(alvo - 8, 3), rng.inteiro(22, 29));
@@ -270,6 +287,10 @@ export const viradaEconomica = (
     semanaPaga: 0,
     mercado: [],
     propostas: [],
+    peneiras,
+    clausulas: Object.fromEntries(
+      Object.entries(pago.clausulas).filter(([id]) => jogadores[id] !== undefined),
+    ),
     noticias,
   };
 };

@@ -266,6 +266,21 @@ describe('disputa por agentes livres', () => {
     expect(meu(d).elenco.find((x) => x.id === j.id)?.salario).toBeCloseTo(oferta, 2);
   });
 
+  it('a disputa sempre acaba, também por jogador barato, em que o lance é arredondado', () => {
+    for (let mil = 1; mil <= 400; mil++) {
+      const salario = mil / 1000 + 0.0004;
+      const rival = [{ timeId: 'x', limite: Math.round(salario * 1.4 * 1000) / 1000 }];
+      let oferta = salario;
+      let lances = 0;
+      for (let r = quemCobre(rival, salario, oferta); r !== null && lances < 20; lances++) {
+        expect(r.lance).toBeGreaterThan(oferta);
+        oferta = cobrir(salario, r.lance);
+        r = quemCobre(rival, salario, oferta);
+      }
+      expect(lances).toBeLessThanOrEqual(5);
+    }
+  });
+
   it('quem desiste vê o jogador assinar com o rival', () => {
     const r = quemCobre(rivais, j.salario, j.salario);
     if (r === null) throw new Error('sem rival');

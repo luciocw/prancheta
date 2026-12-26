@@ -117,7 +117,11 @@ const medir = (modo: ModoFutebol, divisoes: number, semente: number) => {
 describe('leilão em todas as divisões (Pronto quando da Fase 10)', () => {
   it.each([
     { modo: { tipo: 'mundo', pais: 'BR' } as const, divisoes: 4, semente: 2026 },
-    { modo: { tipo: 'classico', divisoes: 8 } as const, divisoes: 8, semente: 77 },
+    {
+      modo: { tipo: 'classico', divisoes: 8, continental: false } as const,
+      divisoes: 8,
+      semente: 77,
+    },
   ])('$modo.tipo: as metas de economia continuam passando', ({ modo, divisoes, semente }) => {
     const r = medir(modo, divisoes, semente);
     expect(r.noVermelho).toBeLessThan(r.elencos.length * 0.05);

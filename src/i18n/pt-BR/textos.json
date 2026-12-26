@@ -182,7 +182,9 @@
     "convite": ["O {adversario} quer você no comando. A resposta é sua."],
     "sem_recados": ["Semana tranquila. Aproveite."],
     "venda_forcada": ["Caixa no vermelho há semanas: a diretoria vendeu {jogador} por {valor}."],
-    "saiu_de_graca": ["O contrato de {jogador} acabou e ele foi embora de graça."]
+    "saiu_de_graca": ["O contrato de {jogador} acabou e ele foi embora de graça."],
+    "clausula": ["Cláusula de venda: {jogador} foi vendido de novo e entraram {valor}."],
+    "voltou": ["{jogador} voltou do empréstimo: {jogos} jogos, Força {forca}."]
   },
   "diretoria": {
     "confianca_alta": [

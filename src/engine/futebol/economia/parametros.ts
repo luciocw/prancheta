@@ -52,6 +52,24 @@ export const ECONOMIA = {
   estrangeirosPorDivisao: 4,
   listaMinima: 30,
   listaMaxima: 60,
+  /** Peneira da base do técnico humano: com a escolha pela opinião, dá a mesma Força de antes. */
+  peneira: { garotos: 6, abaixo: 17, erro: 3, margem: 4 },
+  /** Empréstimo de jovens até o fim da temporada. */
+  emprestimo: {
+    idade: 23,
+    limite: 3,
+    ofertas: 8,
+    interessados: 3,
+    taxa: 0.1,
+    /** Quem é oferecido fica perto do nível do time: de 6 abaixo a 4 acima. */
+    abaixo: 6,
+    acima: 4,
+  },
+  /**
+   * Cláusula de venda futura: o vendedor recebe menos agora e uma parte da próxima venda. O
+   * desconto por idade é o que a parte rende em média (medido em 6 temporadas).
+   */
+  clausula: { parte: 0.2, desconto: { ate21: 0.16, ate24: 0.08, depois: 0.06 } },
   /** Leilão entre rodadas (doc 02, seção 5). */
   leilao: {
     jogadores: 2,

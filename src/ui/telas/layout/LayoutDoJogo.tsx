@@ -135,7 +135,11 @@ export const LayoutDoJogo = () => {
         ) : (
           <Janela
             key={local.pathname}
-            titulo={aberta === undefined ? t('ficha.titulo') : t(aberta.chave)}
+            titulo={
+              aberta !== undefined
+                ? t(aberta.chave)
+                : t(local.pathname === '/jogo/base' ? 'base.titulo' : 'ficha.titulo')
+            }
             aoFechar={fecharJanela}
           >
             <Outlet />

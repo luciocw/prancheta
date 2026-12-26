@@ -179,7 +179,7 @@ describe('Modo Clássico', () => {
       const inicial = novoJogo({
         semente: 3,
         tecnicos: [{ nome: 'A', inicio: { tipo: 'sorteio' } }],
-        modo: { tipo: 'classico', divisoes },
+        modo: { tipo: 'classico', divisoes, continental: false },
         duracao: 'completa',
       });
       expect(Object.keys(inicial.clubes)).toHaveLength(20 * divisoes);
@@ -202,6 +202,41 @@ describe('Modo Clássico', () => {
     });
 });
 
+describe('Modo Clássico com copas continentais', () => {
+  it('16 clubes de cada continente, sem duas copas no mesmo dia, até a Taça dos Dois Mundos', () => {
+    const inicial = novoJogo({
+      semente: 3,
+      tecnicos: [{ nome: 'A', inicio: { tipo: 'sorteio' } }],
+      modo: { tipo: 'classico', divisoes: 4, continental: true },
+      duracao: 'completa',
+    });
+    expect(Object.keys(inicial.copas).sort()).toEqual([
+      'americas',
+      'campeoes',
+      'grande-copa',
+      'intercontinental',
+    ]);
+    const americas = ['BR', 'AR', 'UY', 'CL', 'CO'];
+    for (const [id, daAmerica] of [
+      ['americas', true],
+      ['campeoes', false],
+    ] as const) {
+      const clubes = existe(inicial.copas[id]).grupos.flatMap((g) => g.clubes);
+      expect(new Set(clubes).size).toBe(16);
+      for (const c of clubes)
+        expect(americas.includes(existe(inicial.clubes[c]).pais)).toBe(daAmerica);
+    }
+    for (const d of inicial.calendario) {
+      const ids = d.compromissos.map((c) => c.competicaoId);
+      expect(ids.includes('grande-copa') && ids.includes('americas')).toBe(false);
+      expect(ids.some((x) => x.startsWith('liga')) && ids.includes('intercontinental')).toBe(false);
+    }
+    const fim = jogarTemporada(inicial);
+    for (const c of Object.values(fim.copas)) expect(c.campeao).not.toBeNull();
+    expect(Object.keys(iniciarNovaTemporada(fim).copas)).toHaveLength(4);
+  });
+});
+
 describe('save: migração da versão 3', () => {
   it('lê o formato da Fase 4 e continua jogando', () => {
     const atual = novoJogo({
@@ -213,7 +248,7 @@ describe('save: migração da versão 3', () => {
     const lido = lerSave(comoV3(atual));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(6);
+    expect(lido.valor.versao).toBe(7);
     expect(lido.valor.modo).toEqual({ tipo: 'mundo', pais: 'BR' });
     expect(lido.valor.copas).toEqual({});
     for (const l of Object.values(lido.valor.competicoes)) expect(l.piramide).toBeDefined();

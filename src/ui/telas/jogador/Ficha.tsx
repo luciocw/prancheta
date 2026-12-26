@@ -11,6 +11,7 @@ import {
   venderParaExterior,
   type Acao,
 } from '../../../engine/futebol/economia/acoes';
+import { ceder, impedeCeder, interessadosEm } from '../../../engine/futebol/economia/emprestimos';
 import { valorDoJogador } from '../../../engine/futebol/economia/mercado';
 import { useJogo } from '../../../state/jogo';
 import comum from '../../componentes/comum.module.css';
@@ -18,7 +19,7 @@ import { useMeuJogo } from '../../jogo/contexto';
 import estilos from './Ficha.module.css';
 import { dinheiro, lerValor } from '../../jogo/dinheiro';
 
-type Confirmar = 'fora' | 'dispensa' | null;
+type Confirmar = 'fora' | 'dispensa' | 'ceder' | null;
 
 /** Ficha do jogador (doc 06, Elenco): dados, contrato, temporada e ações de gestão. */
 export const Ficha = () => {
@@ -47,7 +48,13 @@ export const Ficha = () => {
   );
   if (j === undefined) return voltar;
   const passadas = [...(save.carreiras[j.id] ?? [])].reverse();
-  const meu = clube.elenco.includes(j.id);
+  const donoId = save.emprestimos[j.id];
+  // Emprestado para cá não é meu; cedido por mim continua meu, mas só dá para renovar.
+  const meu = donoId === undefined ? clube.elenco.includes(j.id) : donoId === clube.id;
+  const onde = Object.values(save.clubes).find((c) => c.elenco.includes(j.id));
+  const motivoDeCeder = impedeCeder(save, clube.id, j.id);
+
+  const interessados = confirmar === 'ceder' ? interessadosEm(save, clube.id, j.id) : [];
 
   const aplicar = (r: Acao, ok: string, sair = false): void => {
     if (!r.ok) {
@@ -70,6 +77,13 @@ export const Ficha = () => {
         </p>
         <p>{t('ficha.contrato', { n: j.contratoAte })}</p>
         <p className={comum.numero}>{t('ficha.salario', { valor: dinheiro(j.salario) })}</p>
+        {donoId !== undefined && (
+          <p>
+            {t(donoId === clube.id ? 'emprestimo.jogaNo' : 'emprestimo.veioDo', {
+              clube: (donoId === clube.id ? onde : save.clubes[donoId])?.nome ?? '',
+            })}
+          </p>
+        )}
         <p className={comum.numero}>{t('ficha.valor', { valor: dinheiro(valorDoJogador(j)) })}</p>
         <h3 className={comum.rotulo}>{t('ficha.temporadas')}</h3>
         <ul className={estilos.carreira}>
@@ -112,7 +126,7 @@ export const Ficha = () => {
             {t('ficha.renovar', { n: 3, valor: dinheiro(salarioParaRenovar(j)) })}
           </button>
 
-          {j.deLeilao ? (
+          {donoId !== undefined ? null : j.deLeilao ? (
             <p>{t('ficha.deLeilao')}</p>
           ) : (
             <div className={comum.acoes}>
@@ -154,8 +168,45 @@ export const Ficha = () => {
             </div>
           )}
 
-          {confirmar === null ? (
+          {donoId !== undefined ? null : confirmar === 'ceder' ? (
+            <div className={comum.pilha} role="group" aria-label={t('emprestimo.ceder')}>
+              <p>{t('emprestimo.explicaCeder')}</p>
+              {interessados.length === 0 && <p>{t('emprestimo.semInteressados')}</p>}
+              {interessados.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={comum.secundario}
+                  onClick={() => {
+                    aplicar(ceder(save, clube.id, j.id, c.id), t('clube.feito'));
+                  }}
+                >
+                  {c.nome}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={comum.secundario}
+                onClick={() => {
+                  setConfirmar(null);
+                }}
+              >
+                {t('ficha.cancelar')}
+              </button>
+            </div>
+          ) : confirmar === null ? (
             <div className={comum.acoes}>
+              {motivoDeCeder === null && (
+                <button
+                  type="button"
+                  className={comum.secundario}
+                  onClick={() => {
+                    setConfirmar('ceder');
+                  }}
+                >
+                  {t('emprestimo.ceder')}
+                </button>
+              )}
               {!j.deLeilao && (
                 <button
                   type="button"

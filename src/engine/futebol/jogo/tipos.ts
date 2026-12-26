@@ -134,7 +134,8 @@ export type JogoDisputado = {
 export type Piramide = PaisFutebol | 'CLASSICO';
 
 export type ModoFutebol =
-  { tipo: 'mundo'; pais: PaisFutebol } | { tipo: 'classico'; divisoes: 4 | 8 };
+  | { tipo: 'mundo'; pais: PaisFutebol }
+  | { tipo: 'classico'; divisoes: 4 | 8; continental: boolean };
 
 export type CompeticaoLiga = {
   id: string;
@@ -258,7 +259,7 @@ export type RegistroTemporada = {
 };
 
 export type SaveFutebol = {
-  versao: 6;
+  versao: 7;
   esporte: 'futebol';
   modo: ModoFutebol;
   duracao: 'completa' | 'curta';
@@ -289,7 +290,18 @@ export type SaveFutebol = {
   carreira: EventoDeCarreira[];
   /** Temporadas passadas de quem está ou já esteve num clube de técnico humano. */
   carreiras: Record<string, TemporadaDoJogador[]>;
+  /** Garotos à espera da escolha, por clube de técnico humano. */
+  peneiras: Record<string, GarotoDaBase[]>;
+  /** Jogador emprestado → clube dono, para onde ele volta na virada. */
+  emprestimos: Record<string, string>;
+  /** Jogador vendido com cláusula → quem recebe parte da próxima venda. */
+  clausulas: Record<string, ClausulaDeVenda>;
 };
+
+/** Candidato da base, com a Força que o olheiro acha que ele tem. */
+export type GarotoDaBase = { jogador: JogadorFutebol; centro: number };
+
+export type ClausulaDeVenda = { clubeId: string; parte: number };
 
 /** Uma temporada na ficha do jogador. */
 export type TemporadaDoJogador = {

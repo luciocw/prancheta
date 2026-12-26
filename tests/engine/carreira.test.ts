@@ -169,7 +169,7 @@ describe('save: migração da versão 2 para a 3', () => {
     const lido = lerSave(JSON.parse(JSON.stringify(v2)));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(6);
+    expect(lido.valor.versao).toBe(7);
     expect(lido.valor.vez).toBe(ID_HUMANO);
     expect(meu(lido.valor).diretoria.confianca).toBe(50);
     expect(lido.valor.historico[0]?.desfecho).toBe('acesso');

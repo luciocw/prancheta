@@ -149,7 +149,7 @@ describe('economia do Modo Clássico (8 divisões, 6 temporadas)', () => {
       novoJogo({
         semente: 77,
         tecnicos: [{ nome: 'IA', inicio: { tipo: 'sorteio' } }],
-        modo: { tipo: 'classico', divisoes: 8 },
+        modo: { tipo: 'classico', divisoes: 8, continental: false },
         duracao: 'completa',
       }),
     );

@@ -137,7 +137,7 @@ describe('leilão entre rodadas (Fase 10)', () => {
           { nome: 'A', inicio: { tipo: 'sorteio' } },
           { nome: 'B', inicio: { tipo: 'sorteio' } },
         ],
-        modo: { tipo: 'classico', divisoes: 4 },
+        modo: { tipo: 'classico', divisoes: 4, continental: false },
         duracao: 'curta',
       }),
     );

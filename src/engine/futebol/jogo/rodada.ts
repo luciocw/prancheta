@@ -28,6 +28,7 @@ import {
 } from '../copas/copas';
 import { ID_INTERCONTINENTAL } from '../mundo/competicoes';
 import { simularRapida } from '../rapida';
+import { encerrarPeneiras } from '../economia/base';
 import { encerrarLeiloes } from '../economia/leilao';
 import { depoisDaSemana } from '../economia/mercado';
 import { somarLancamentos } from '../economia/financas';
@@ -344,14 +345,22 @@ const concluirData = (save: SaveFutebol, jogadas: readonly PartidaJogada[]): Sav
     clubes[id] = { ...c, moral: moralDoClube(jogado, c) };
   // O leilão que o técnico não abriu se resolve depois dos jogos: as partidas usaram os elencos de antes.
   const comLeilao = encerrarLeiloes({ ...jogado, clubes });
-  const comCarreira = carreiraDepoisDaData(comLeilao, pontos, save);
+  // A peneira espera o primeiro jogo do técnico; as datas que passam sozinhas não a fecham.
+  const base = dataTemHumano(save)
+    ? encerrarPeneiras(comLeilao)
+    : { save: comLeilao, noticias: [] };
+  const comCarreira = carreiraDepoisDaData(base.save, pontos, save);
   const depois = depoisDaSemana({
     ...comCarreira,
     dataAtual,
     situacao: dataAtual >= save.calendario.length ? 'fimDeTemporada' : 'emAndamento',
   });
   // A próxima data começa com o primeiro da fila dos técnicos humanos.
-  return { ...depois, vez: ordemDaData(depois)[0] ?? save.vez };
+  return {
+    ...depois,
+    noticias: [...base.noticias, ...depois.noticias],
+    vez: ordemDaData(depois)[0] ?? save.vez,
+  };
 };
 
 const jogarTudo = (save: SaveFutebol): SaveFutebol => {

@@ -28,6 +28,9 @@ type Rascunho = {
   clubes: Record<string, ClubeFutebol>;
   jogadores: Record<string, JogadorFutebol>;
   contador: number;
+  clausulas: SaveFutebol['clausulas'];
+  /** Recados que a sessão gera (cláusula de venda paga). */
+  noticias: Noticia[];
 };
 
 const rascunho = (save: SaveFutebol): Rascunho => ({
@@ -35,6 +38,8 @@ const rascunho = (save: SaveFutebol): Rascunho => ({
   clubes: { ...save.clubes },
   jogadores: { ...save.jogadores },
   contador: save.contador,
+  clausulas: { ...save.clausulas },
+  noticias: [],
 });
 
 const fechar = (r: Rascunho, extra: Partial<SaveFutebol> = {}): SaveFutebol => ({
@@ -42,6 +47,9 @@ const fechar = (r: Rascunho, extra: Partial<SaveFutebol> = {}): SaveFutebol => (
   clubes: r.clubes,
   jogadores: r.jogadores,
   contador: r.contador,
+  clausulas: Object.fromEntries(
+    Object.entries(r.clausulas).filter(([id]) => r.jogadores[id] !== undefined),
+  ),
   ...extra,
 });
 
@@ -79,7 +87,11 @@ export const carencia = (
   return { posicao, pior: Math.min(...xi[posicao].map((j) => j.forca), 99) };
 };
 
-const titularesIds = (elenco: readonly JogadorFutebol[]): Set<string> =>
+/** Quem veio de leilão ou está emprestado não pode ser vendido nem dispensado. */
+const preso = (r: Rascunho, j: JogadorFutebol): boolean =>
+  j.deLeilao || r.save.emprestimos[j.id] !== undefined;
+
+export const titularesIds = (elenco: readonly JogadorFutebol[]): Set<string> =>
   new Set(Object.values(titularesPorPosicao(elenco)).flatMap((l) => l.map((j) => j.id)));
 
 /** Tira o jogador do clube; se era do humano, refaz a escalação sem ele. */
@@ -115,6 +127,33 @@ const pagar = (
   };
 };
 
+/** Numa venda com cláusula, o vendedor repassa a parte combinada a quem vendeu antes. */
+const pagarClausula = (
+  r: Rascunho,
+  jogadorId: string,
+  vendedorId: string,
+  compradorId: string | null,
+  preco: number,
+): void => {
+  const c = r.clausulas[jogadorId];
+  if (c === undefined) return;
+  Reflect.deleteProperty(r.clausulas, jogadorId);
+  const valor = Math.round(preco * c.parte);
+  const recebe = r.clubes[c.clubeId];
+  // Quem recompra o próprio jogador não recebe nada.
+  if (recebe === undefined || c.clubeId === compradorId || c.clubeId === vendedorId || valor <= 0)
+    return;
+  pagar(r, vendedorId, 'vendas', -valor);
+  pagar(r, c.clubeId, 'vendas', valor);
+  if (ehHumano(r.save, recebe))
+    r.noticias.push({
+      tecnicoId: recebe.tecnicoId,
+      chave: 'recado.clausula',
+      vars: { jogador: r.jogadores[jogadorId]?.nome ?? '', valor },
+      para: '/jogo/clube',
+    });
+};
+
 /** Venda para o exterior: 60% do valor, na hora. O jogador sai do jogo. */
 const venderParaFora = (r: Rascunho, clubeId: string, jogadorId: string): number => {
   const j = r.jogadores[jogadorId];
@@ -122,8 +161,22 @@ const venderParaFora = (r: Rascunho, clubeId: string, jogadorId: string): number
   const valor = j.deLeilao ? 0 : Math.round(valorDoJogador(j) * ECONOMIA.vendaExterior);
   tirarDoClube(r, clubeId, jogadorId);
   pagar(r, clubeId, 'vendas', valor);
+  pagarClausula(r, jogadorId, clubeId, null, valor);
   Reflect.deleteProperty(r.jogadores, jogadorId);
   return valor;
+};
+
+/** A cláusula numa venda que o próprio técnico faz para o exterior. */
+export const quitarClausula = (
+  save: SaveFutebol,
+  jogadorId: string,
+  preco: number,
+): SaveFutebol => {
+  const dono = Object.values(save.clubes).find((c) => c.elenco.includes(jogadorId));
+  if (dono === undefined || save.clausulas[jogadorId] === undefined) return save;
+  const r = rascunho(save);
+  pagarClausula(r, jogadorId, dono.id, null, preco);
+  return fechar(r, { noticias: [...save.noticias, ...r.noticias] });
 };
 
 /** Passa o jogador de um clube (ou de fora) para outro. */
@@ -140,6 +193,7 @@ export const transferir = (
   return fechar(r, {
     mercado: save.mercado.filter((m) => m.jogadorId !== jogadorId),
     propostas: save.propostas.filter((p) => p.jogadorId !== jogadorId),
+    noticias: [...save.noticias, ...r.noticias],
   });
 };
 
@@ -158,6 +212,7 @@ const mover = (
   if (de !== undefined) {
     tirarDoClube(r, de.id, jogadorId);
     pagar(r, de.id, 'vendas', preco);
+    pagarClausula(r, jogadorId, de.id, paraId, preco);
   }
   pagar(r, paraId, 'compras', -preco);
   const destino = r.clubes[paraId] ?? para;
@@ -273,11 +328,11 @@ const montarLista = (r: Rascunho, rng: Rng): ItemDoMercado[] => {
     const elenco = elencoDo(r, c);
     if (ehHumano(r.save, c)) {
       for (const j of elenco)
-        if (j.aVenda !== null) lista.push({ jogadorId: j.id, clubeId: c.id, preco: j.aVenda });
+        if (j.aVenda !== null && !preso(r, j))
+          lista.push({ jogadorId: j.id, clubeId: c.id, preco: j.aVenda });
       continue;
     }
-    // Quem veio de leilão não pode ser vendido.
-    const vendaveis = elenco.filter((j) => !j.deLeilao);
+    const vendaveis = elenco.filter((j) => !preso(r, j));
     const excesso = Math.min(elenco.length - 24, vendaveis.length);
     const baratos = [...vendaveis].sort((a, b) => valorDoJogador(a) - valorDoJogador(b));
     for (const j of baratos.slice(0, Math.max(0, excesso)))
@@ -316,9 +371,10 @@ const sessaoDaIA = (
       if (folha(r, c) <= limite) break;
       const elenco = elencoDo(r, c);
       const tit = titularesIds(elenco);
-      const reservas = elenco.filter((j) => !tit.has(j.id));
+      const livres = elenco.filter((j) => r.save.emprestimos[j.id] === undefined);
+      const reservas = livres.filter((j) => !tit.has(j.id));
       const cheio = elenco.length > ECONOMIA.elencoMinimoIA;
-      const alvos = reservas.length > 0 && cheio ? reservas : elenco;
+      const alvos = reservas.length > 0 && cheio ? reservas : livres;
       const caro = alvos.reduce<JogadorFutebol | undefined>(
         (a, j) => (a === undefined || j.salario > a.salario ? j : a),
         undefined,
@@ -450,7 +506,7 @@ const vendaForcada = (r: Rascunho, noticias: Noticia[]): void => {
     const s = c.financas.semanasNoVermelho;
     if (s < ECONOMIA.semanasNoVermelhoVenda || s % ECONOMIA.semanasNoVermelhoVenda !== 0) continue;
     if (c.elenco.length <= ECONOMIA.elencoMinimo) continue;
-    const elenco = elencoDo(r, c).filter((j) => !j.deLeilao);
+    const elenco = elencoDo(r, c).filter((j) => !preso(r, j));
     if (elenco.length === 0) continue;
     const alvo = elenco.reduce((a, j) => (valorDoJogador(j) > valorDoJogador(a) ? j : a));
     const valor = venderParaFora(r, c.id, alvo.id);
@@ -521,7 +577,7 @@ export const depoisDaSemana = (save: SaveFutebol): SaveFutebol => {
   return fechar(r, {
     mercado: lista.filter((m) => r.jogadores[m.jogadorId] !== undefined),
     propostas: vivas,
-    noticias,
+    noticias: [...r.noticias, ...noticias],
   });
 };
 
@@ -538,5 +594,6 @@ export const mercadoDoInicio = (save: SaveFutebol): SaveFutebol => {
   return fechar(r, {
     mercado: lista.slice(0, Math.round(ECONOMIA.listaMaxima * escalaDoMundo(r.save))),
     propostas,
+    noticias: [...save.noticias, ...r.noticias],
   });
 };

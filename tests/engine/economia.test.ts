@@ -58,7 +58,7 @@ describe('save: migração da versão 1', () => {
     const lido = lerSave(JSON.parse(JSON.stringify(v1)));
     expect(lido.ok).toBe(true);
     if (!lido.ok) return;
-    expect(lido.valor.versao).toBe(6);
+    expect(lido.valor.versao).toBe(7);
     expect(meu(lido.valor).financas.capacidade).toBeGreaterThan(1000);
     expect(
       Object.values(lido.valor.jogadores).every((j) => j.aVenda === null && j.jogos === 0),
@@ -231,7 +231,7 @@ describe('banco, estádio e estrutura', () => {
 });
 
 describe('virada de temporada', () => {
-  it('envelhece o elenco, traz 2 juvenis e paga prêmios', () => {
+  it('envelhece o elenco, abre a peneira da base e paga prêmios', () => {
     // Semente em que o técnico, sem mexer no time, chega ao fim da temporada empregado.
     let s = novoJogo({
       semente: 10,
@@ -243,15 +243,17 @@ describe('virada de temporada', () => {
     const antes = meu(s);
     const nova = iniciarNovaTemporada(s);
     const depois = meu(nova);
-    const juvenis = depois.elenco
-      .filter((id) => !antes.elenco.includes(id))
-      .map((id) => nova.jogadores[id]);
-    expect(juvenis.filter((j) => j !== undefined && j.idade <= 19)).toHaveLength(2);
+    expect(nova.peneiras[depois.id]?.map((g) => g.jogador.idade <= 19)).toEqual(
+      Array(6).fill(true),
+    );
     const veterano = antes.elenco.find((id) => depois.elenco.includes(id)) ?? '';
     expect(nova.jogadores[veterano]?.idade).toBe((s.jogadores[veterano]?.idade ?? 0) + 1);
     expect(
       depois.financas.extrato.some((l) => l.temporada === 1 && (l.lancamentos.premios ?? 0) > 0),
     ).toBe(true);
-    expect(nova.noticias.some((n) => n.chave === 'recado.juvenil')).toBe(true);
+    // Sem escolha, o auxiliar sobe dois depois do primeiro jogo.
+    const jogou = simularDataInteira(nova);
+    expect(jogou.peneiras).toEqual({});
+    expect(jogou.noticias.filter((n) => n.chave === 'recado.juvenil')).toHaveLength(2);
   });
 });

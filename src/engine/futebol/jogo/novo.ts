@@ -155,7 +155,7 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
 
   return pularDatasSemHumanos(
     mercadoDoInicio({
-      versao: 6,
+      versao: 7,
       esporte: 'futebol',
       modo: o.modo,
       duracao: o.duracao,
@@ -186,6 +186,9 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
       vez: ID_HUMANO,
       carreira: [],
       carreiras: {},
+      peneiras: {},
+      emprestimos: {},
+      clausulas: {},
     }),
   );
 };

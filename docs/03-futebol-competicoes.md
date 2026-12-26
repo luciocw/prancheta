@@ -182,7 +182,8 @@ Decisão do dono do projeto: **4 divisões de 20 times** como padrão, com a op�
 | Acesso e rebaixamento | 3 sobem e 3 caem entre divisões vizinhas |
 | Grande Copa | todos os clubes, jogo único; mando do time de divisão mais baixa nas duas primeiras fases e sorteio depois, como na Copa Nacional; fase preliminar leva de 80 a 64 (ou de 160 a 128); final em campo neutro |
 | Calendário | 42 semanas; copa no meio de semana em 7 datas (8 com 8 divisões) |
-| Copas continentais | não existem neste modo |
+| Copas continentais | opção do Novo jogo, desligada por padrão, só na temporada completa (Fase 16). Os 16 melhores clubes de cada continente na classificação geral da pirâmide jogam a Taça das Américas ou a Taça do Velho Continente, em grupos e mata-mata; os campeões se enfrentam na Taça dos Dois Mundos. Não há segundo escalão. O prêmio é 25% do que vale no Modo Mundo, porque clubes da 2ª à 4ª divisão também entram |
+| Semanas das continentais | grupos 5, 8, 10, 13, 15 e 18; quartas 20 e 23; semifinais 28 e 30; final 41; Dois Mundos 42. Nenhuma cai junto com a Grande Copa |
 | Início padrão | sorteio de um time da última divisão |
 | Economia, mercado, carreira | as mesmas regras do Modo Mundo (doc 02) |
 

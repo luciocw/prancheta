@@ -229,24 +229,29 @@ export const rivaisPor = (save: SaveGridiron, j: JogadorGridiron): Rival[] => {
     }));
 };
 
+/**
+ * Meio passo da disputa: um lance do rival ou uma resposta. Arredonda sempre para cima
+ * ($ 1 mil no mínimo): com salário baixo, o lance ficaria parado para sempre.
+ */
+const meioPasso = (salarioBase: number): number =>
+  Math.ceil((salarioBase * MERCADO.disputa.passo * 1000) / 2) / 1000;
+
 /** O maior lance de um rival acima do oferecido; null quando ninguém cobre. */
 export const quemCobre = (
   rivais: readonly Rival[],
   salarioBase: number,
   oferta: number,
 ): { timeId: string; lance: number } | null => {
-  const passo = salarioBase * MERCADO.disputa.passo;
-  const rival = [...rivais]
-    .sort((a, b) => b.limite - a.limite)
-    .find((r) => r.limite >= oferta + passo / 2);
+  const minimo = oferta + meioPasso(salarioBase);
+  const rival = [...rivais].sort((a, b) => b.limite - a.limite).find((r) => r.limite >= minimo);
   return rival === undefined
     ? null
-    : { timeId: rival.timeId, lance: arredondar(Math.min(rival.limite, oferta + passo / 2)) };
+    : { timeId: rival.timeId, lance: arredondar(Math.min(rival.limite, minimo)) };
 };
 
 /** A oferta que cobre o lance de um rival. */
 export const cobrir = (salarioBase: number, lance: number): number =>
-  arredondar(lance + (salarioBase * MERCADO.disputa.passo) / 2);
+  arredondar(lance + meioPasso(salarioBase));
 
 const piorDaPosicao = (x: TimeGridiron, p: PosicaoGridiron): JogadorGridiron | undefined =>
   x.elenco.filter((y) => y.posicao === p && !y.importado).sort((a, b) => a.forca - b.forca)[0];

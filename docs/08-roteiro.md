@@ -177,6 +177,8 @@ Da lista de 27 ideias, o dono do projeto escolheu 23. Ficaram para depois: vári
 
 **Fase 15, feito:** tudo acima (números no doc 04, seção 6).
 
+**Fase 16, feito:** tudo acima (números no doc 02, seções 2 e 5, e doc 03, seção 7).
+
 ## Lacunas do plano: situação em 10/12/2026
 
 | Lacuna | Situação |
