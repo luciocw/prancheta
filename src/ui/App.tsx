@@ -4,6 +4,7 @@ import { ClubeGridiron } from './gridiron/ClubeGridiron';
 import { ElencoGridiron } from './gridiron/ElencoGridiron';
 import { FimGridiron } from './gridiron/FimGridiron';
 import { GuardaGridiron } from './gridiron/Guarda';
+import { HistoriaGridiron } from './gridiron/HistoriaGridiron';
 import { LayoutGridiron } from './gridiron/LayoutGridiron';
 import { MercadoGridiron } from './gridiron/MercadoGridiron';
 import { Plano } from './gridiron/Plano';
@@ -14,6 +15,8 @@ import { Abertura } from './telas/abertura/Abertura';
 import { Carregar } from './telas/carregar/Carregar';
 import { Editor } from './telas/editor/Editor';
 import { Clube } from './telas/clube/Clube';
+import { Desafio } from './telas/desafio/Desafio';
+import { Historia } from './telas/historia/Historia';
 import { Laboratorio } from './telas/depuracao/Laboratorio';
 import { Ficha } from './telas/jogador/Ficha';
 import { FimDeTemporada } from './telas/fim/FimDeTemporada';
@@ -37,6 +40,7 @@ const roteador = createHashRouter([
   { path: '/laboratorio', element: <Laboratorio /> },
   { path: '/editor', element: <Editor /> },
   { path: '/opcoes', element: <Opcoes /> },
+  { path: '/desafio', element: <Desafio /> },
   {
     element: <Guarda />,
     children: [
@@ -59,6 +63,7 @@ const roteador = createHashRouter([
           { path: 'jogador/:id', element: <Ficha /> },
           { path: 'base', element: <Base /> },
           { path: 'leilao', element: <Leilao /> },
+          { path: 'historia', element: <Historia /> },
         ],
       },
     ],
@@ -78,6 +83,7 @@ const roteador = createHashRouter([
           { path: 'mercado', element: <MercadoGridiron /> },
           { path: 'tabela', element: <TabelaGridiron /> },
           { path: 'clube', element: <ClubeGridiron /> },
+          { path: 'historia', element: <HistoriaGridiron /> },
         ],
       },
     ],

@@ -158,11 +158,14 @@ describe('peneira da base e save', () => {
     const lido = lerSave(JSON.parse(JSON.stringify(cheio)));
     expect(lido.ok && lido.valor).toEqual(cheio);
     const antigo = lerSave(JSON.parse(JSON.stringify(comoV6(cheio))));
-    expect(antigo.ok && antigo.valor).toEqual({
+    if (!antigo.ok) throw new Error(antigo.erro);
+    // O livro de recordes é remontado pelo histórico (historia.test.ts).
+    expect({ ...antigo.valor, historia: nova.historia }).toEqual({
       ...nova,
       peneiras: {},
       emprestimos: {},
       clausulas: {},
+      retrospectos: {},
     });
   });
 });

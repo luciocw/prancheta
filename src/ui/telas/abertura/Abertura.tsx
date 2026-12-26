@@ -57,6 +57,9 @@ const Menu = () => {
       >
         {t('abertura.novoJogo')}
       </Link>
+      <Link to="/desafio" className={estilos.secundario}>
+        {t('desafio.titulo')}
+      </Link>
       {saves.length > 0 && (
         <Link to="/carregar" className={estilos.secundario}>
           {t('abertura.carregar')}

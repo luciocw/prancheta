@@ -6,6 +6,7 @@ import {
   type FimDeLiga,
 } from '../carreira/carreira';
 import type { JogadorFutebol } from '../tipos';
+import { historiaDaTemporada } from './recordes';
 import { zerarParaTemporada } from './jogadores';
 import { fichasDaTemporada, semFichasPerdidas } from './fichas';
 import { Rng } from '../../core/rng';
@@ -184,6 +185,12 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     ultimosJogos: {},
     historico,
     carreiras: semFichasPerdidas(virada),
+    historia: historiaDaTemporada(
+      save,
+      fim.flatMap((f) =>
+        f.tabela[0] === undefined ? [] : [{ liga: f.liga, clubeId: f.tabela[0].clubeId }],
+      ),
+    ),
   };
   const comTecnicos = rodaDosTecnicos(nova);
   return pularDatasSemHumanos(

@@ -211,7 +211,8 @@
     "colForca": "F",
     "colSalario": "Salário",
     "colIdade": "Idade",
-    "colGols": "Gols"
+    "colGols": "Gols",
+    "classico": "Clássico"
   },
   "elenco": {
     "titulo": "Elenco",
@@ -1224,5 +1225,203 @@
     "semInteressados": "Nenhum clube quer este jogador agora.",
     "jogaNo": "Emprestado ao {{clube}} até o fim da temporada.",
     "veioDo": "Veio emprestado do {{clube}} até o fim da temporada."
+  },
+  "desafio": {
+    "titulo": "Desafio da semana",
+    "voltar": "‹ Voltar",
+    "nome": "Seu nome de técnico",
+    "explica": "Toda segunda-feira sai um desafio novo: uma temporada com o mesmo time e a mesma sorte para todo mundo. Sua carreira fica guardada à parte.",
+    "futebol": "Futebol",
+    "gridiron": "Futebol americano",
+    "sobre": {
+      "futebol": "Uma temporada rápida, de 19 rodadas, com um time da 4ª divisão do Modo Clássico.",
+      "gridiron": "Uma temporada com um time da D3 da Grande Liga Brasileira."
+    },
+    "conta": {
+      "futebol": "Nota: os pontos da liga, mais 10 pelo acesso e mais 10 pelo título. Demissão zera.",
+      "gridiron": "Nota: 5 por vitória e mais 20 pelo título."
+    },
+    "comecar": "Começar o desafio",
+    "continuar": "Continuar o desafio",
+    "deNovo": "Começar de novo",
+    "nota_one": "{{count}} ponto",
+    "nota_other": "{{count}} pontos",
+    "verNota": "Ver a nota",
+    "rotuloNota": "Nota",
+    "rotuloSemana": "Semana",
+    "convite": "Mesmo time, mesma sorte. Faz melhor?",
+    "anteriores": "Semanas anteriores",
+    "naMesa": {
+      "futebol": "Desafio {{semana}} · pontos da liga, +10 pelo acesso, +10 pelo título",
+      "gridiron": "Desafio {{semana}} · 5 por vitória, +20 pelo título"
+    },
+    "abrindo": "Abrindo os desafios…"
+  },
+  "imagem": {
+    "compartilhar": "Compartilhar imagem",
+    "assinatura": "Prancheta · Você escala. A rodada decide.",
+    "baixada": "Imagem salva nos downloads.",
+    "erro": "Não deu para gerar a imagem neste aparelho.",
+    "carreira": "A carreira de {{nome}}",
+    "agora": "{{divisao}} · {{posicao}}º lugar",
+    "campeao": "Campeão · {{divisao}} · temporada {{ano}} · {{time}}",
+    "tecnico": "Técnico: {{nome}}",
+    "temporadas": "Temporadas",
+    "vitorias": "Vitórias",
+    "titulos": "Títulos",
+    "reputacao": "Reputação",
+    "posicao": "Posição",
+    "pontos": "Pontos",
+    "campanha": "Campanha",
+    "gols": "Gols",
+    "desfecho": {
+      "campeao": "Campeão!",
+      "acesso": "Subiu de divisão!",
+      "meio": "Segue na divisão",
+      "rebaixado": "Caiu, mas volta"
+    }
+  },
+  "recordes": {
+    "titulo": "Conquistas e recordes",
+    "conquistas": "Conquistas · {{n}} de {{total}}",
+    "conquistada": "Conquistada",
+    "porConquistar": "Por conquistar",
+    "nova": "Conquista: {{nomes}}",
+    "retrospecto": "Seu retrospecto",
+    "jogos": "Jogos",
+    "classicos": "Clássicos",
+    "melhor": "Maior vitória",
+    "pior": "Pior derrota",
+    "registro": "{{v}}V {{e}}E {{d}}D",
+    "placar": "{{vencedor}} {{pro}} × {{contra}} {{perdedor}}",
+    "vazio": "Os maiores campeões, os artilheiros e as goleadas aparecem aqui no fim da primeira temporada.",
+    "campeoes": "Maiores campeões",
+    "competicao": "Competição",
+    "titulos_one": "{{count}} título",
+    "titulos_other": "{{count}} títulos",
+    "artilheiros": "Artilheiros numa temporada",
+    "goleadas": "Maiores goleadas",
+    "autor": "{{nome}} · {{clube}} · temporada {{ano}}",
+    "ano": "temporada {{n}}",
+    "marcas": {
+      "passe": "Jardas de passe numa temporada",
+      "corrida": "Jardas de corrida numa temporada",
+      "recebido": "Jardas recebidas numa temporada",
+      "sacks": "Sacks numa temporada"
+    },
+    "aba": {
+      "conquistas": "Conquistas",
+      "recordes": "Recordes"
+    }
+  },
+  "conquistas": {
+    "futebol": {
+      "primeiraVitoria": {
+        "nome": "Primeiros três pontos",
+        "como": "Vença um jogo"
+      },
+      "classico": {
+        "nome": "Dono da cidade",
+        "como": "Vença um clássico"
+      },
+      "goleada": {
+        "nome": "Mão cheia",
+        "como": "Vença por 5 gols ou mais"
+      },
+      "acesso": {
+        "nome": "Degrau acima",
+        "como": "Suba de divisão"
+      },
+      "titulo": {
+        "nome": "Volta olímpica",
+        "como": "Ganhe um campeonato"
+      },
+      "copa": {
+        "nome": "Mata-mata",
+        "como": "Ganhe uma copa nacional"
+      },
+      "elite": {
+        "nome": "Entre os grandes",
+        "como": "Suba e dispute uma temporada inteira na primeira divisão"
+      },
+      "campeaoDaElite": {
+        "nome": "Topo da tabela",
+        "como": "Ganhe a primeira divisão"
+      },
+      "daUltimaAoTopo": {
+        "nome": "De baixo até o alto",
+        "como": "Comece na última divisão e ganhe a primeira"
+      },
+      "continental": {
+        "nome": "Além da fronteira",
+        "como": "Ganhe uma copa continental"
+      },
+      "mundo": {
+        "nome": "Dono do mundo",
+        "como": "Vença a decisão entre os campeões dos continentes"
+      },
+      "tri": {
+        "nome": "Tricampeão",
+        "como": "Ganhe três campeonatos seguidos"
+      },
+      "dezTemporadas": {
+        "nome": "Casa de treinador",
+        "como": "Complete 10 temporadas"
+      },
+      "centena": {
+        "nome": "Cem vitórias",
+        "como": "Vença 100 jogos"
+      }
+    },
+    "gridiron": {
+      "primeiraVitoria": {
+        "nome": "Bola na mão",
+        "como": "Vença um jogo"
+      },
+      "classico": {
+        "nome": "Rival batido",
+        "como": "Vença um clássico"
+      },
+      "atropelo": {
+        "nome": "Rolo compressor",
+        "como": "Vença por 35 pontos ou mais"
+      },
+      "titulo": {
+        "nome": "Banho de isotônico",
+        "como": "Ganhe um título"
+      },
+      "daD3AoTitulo": {
+        "nome": "Da D3 ao título",
+        "como": "Comece na D3 e ganhe a D1 da Grande Liga Brasileira"
+      },
+      "exterior": {
+        "nome": "Passaporte carimbado",
+        "como": "Dirija um time de outro país"
+      },
+      "ligaNacional": {
+        "nome": "Horário nobre",
+        "como": "Dirija um time da Liga Nacional"
+      },
+      "campeaoNacional": {
+        "nome": "Anel no dedo",
+        "como": "Ganhe a Liga Nacional"
+      },
+      "invicto": {
+        "nome": "Temporada perfeita",
+        "como": "Termine a temporada regular sem perder"
+      },
+      "bi": {
+        "nome": "Bicampeão",
+        "como": "Ganhe dois títulos seguidos"
+      },
+      "dezTemporadas": {
+        "nome": "Dez anos de prancheta",
+        "como": "Complete 10 temporadas"
+      },
+      "centena": {
+        "nome": "Cem vitórias",
+        "como": "Vença 100 jogos"
+      }
+    }
   }
 }

@@ -1,4 +1,5 @@
 import type { LigaGridiron } from '../../../data/tipos';
+import type { Historia, Retrospecto } from '../../core/historia';
 import type { EstadoRng } from '../../core/rng';
 import type { Rodada } from '../../core/tipos';
 import type { ResultadoGridiron } from '../classificacao';
@@ -102,7 +103,7 @@ export type TemporadaDoJogador = {
 
 export type SaveGridiron = {
   formato: 'prancheta-gridiron';
-  versao: 5;
+  versao: 6;
   semente: string;
   rng: EstadoRng;
   ano: number;
@@ -140,4 +141,10 @@ export type SaveGridiron = {
   estruturas: Record<string, Estrutura>;
   /** Prêmios da divisão do técnico, uma entrada por temporada. */
   premios: PremiosDaDivisao[];
+  /** Livro de recordes: campeões, marcas e goleadas (Fase 17). */
+  historia: Historia;
+  /** Tudo o que o técnico já jogou. */
+  retrospecto: Retrospecto;
+  /** Semana do desafio ("2026-S52"); null numa carreira comum. */
+  desafio: string | null;
 };

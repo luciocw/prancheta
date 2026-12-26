@@ -5,6 +5,7 @@ import { comEdicao, type PacoteDeEdicoes } from '../../../data/edicoes';
 import { TIMES_FUTEBOL } from '../../../data/gerado/futebol-times';
 import { CLUBES_CLASSICO } from '../../../data/gerado/classico';
 import type { TimeFutebolDados } from '../../../data/tipos';
+import { historiaVazia } from '../../core/historia';
 import { gerarNome } from '../../core/nomes';
 import { Rng } from '../../core/rng';
 import { melhorEscalacao, sortearEstilo } from '../escalacao';
@@ -28,6 +29,8 @@ export type OpcoesNovoJogo = {
   duracao: SaveFutebol['duracao'];
   /** Pacote do editor de times (doc 06): nomes, cores e escudos trocados pelo jogador. */
   edicoes?: PacoteDeEdicoes;
+  /** Semana do desafio, quando a partida é um desafio. */
+  desafio?: string;
 };
 
 export const ID_HUMANO = 'humano-1';
@@ -155,7 +158,7 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
 
   return pularDatasSemHumanos(
     mercadoDoInicio({
-      versao: 7,
+      versao: 8,
       esporte: 'futebol',
       modo: o.modo,
       duracao: o.duracao,
@@ -189,6 +192,9 @@ export const novoJogo = (o: OpcoesNovoJogo): SaveFutebol => {
       peneiras: {},
       emprestimos: {},
       clausulas: {},
+      historia: historiaVazia(),
+      retrospectos: {},
+      desafio: o.desafio ?? null,
     }),
   );
 };

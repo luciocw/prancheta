@@ -1,5 +1,6 @@
 import type { CorUniforme } from '../../../data/paleta';
 import type { Escudo, PaisFutebol } from '../../../data/tipos';
+import type { Historia, Retrospecto } from '../../core/historia';
 import type { EstadoRng } from '../../core/rng';
 import type { Moral, Rodada } from '../../core/tipos';
 import type { Escalacao, EstiloFutebol, JogadorFutebol } from '../tipos';
@@ -259,7 +260,7 @@ export type RegistroTemporada = {
 };
 
 export type SaveFutebol = {
-  versao: 7;
+  versao: 8;
   esporte: 'futebol';
   modo: ModoFutebol;
   duracao: 'completa' | 'curta';
@@ -296,6 +297,12 @@ export type SaveFutebol = {
   emprestimos: Record<string, string>;
   /** Jogador vendido com cláusula → quem recebe parte da próxima venda. */
   clausulas: Record<string, ClausulaDeVenda>;
+  /** Livro de recordes: campeões, artilheiros e goleadas (Fase 17). */
+  historia: Historia;
+  /** Tudo o que cada técnico humano já jogou. */
+  retrospectos: Record<string, Retrospecto>;
+  /** Semana do desafio ("2026-S52"); null numa carreira comum. */
+  desafio: string | null;
 };
 
 /** Candidato da base, com a Força que o olheiro acha que ele tem. */

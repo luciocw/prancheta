@@ -12,6 +12,7 @@ import {
   tabelaDaLiga,
   ultimosResultados,
 } from '../../../engine/futebol/jogo/consultas';
+import { ehClassico } from '../../../engine/futebol/rivais';
 import { restamNoLeilao } from '../../../engine/futebol/economia/leilao';
 import { escalacaoValida } from '../../../engine/futebol/jogo/rodada';
 import {
@@ -56,6 +57,8 @@ export const Mesa = () => {
   const { save, clube, tecnico, liga } = meu;
   const recados = useRecados(meu);
   const noLeilao = restamNoLeilao(save, tecnico.id);
+  const verNovas = useJogo((s) => s.verNovas);
+  const novas = useJogo((s) => s.novas).filter((n) => n.tecnicoId === tecnico.id);
   const elenco = elencoDe(save, clube);
   const folha = elenco.reduce((soma, j) => soma + j.salario, 0);
 
@@ -67,6 +70,24 @@ export const Mesa = () => {
             {manchete(meu, (pro, contra) => t('mesa.placar', { pro, contra }))}
           </h2>
         </section>
+        {save.desafio !== null && (
+          <p className={comum.rotulo}>{t('desafio.naMesa.futebol', { semana: save.desafio })}</p>
+        )}
+        {novas.length > 0 && (
+          <Link
+            to="/jogo/historia"
+            className={`${estilos.recado} ${estilos.leilao}`}
+            onClick={verNovas}
+          >
+            <span aria-hidden="true">★</span>
+            <span>
+              {t('recordes.nova', {
+                nomes: novas.map((n) => t(`conquistas.futebol.${n.conquista}.nome`)).join(', '),
+              })}
+            </span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
         {noLeilao > 0 && (
           <Link to="/jogo/leilao" className={`${estilos.recado} ${estilos.leilao}`}>
             <span aria-hidden="true">$</span>
@@ -157,7 +178,10 @@ const ProximoJogo = () => {
   return (
     <section className={estilos.jogo} aria-label={t('mesa.proximoJogo')}>
       <Faixa time={rival} tamanho="media" />
-      <strong>{t(`mesa.${mando}`)}</strong>
+      <strong>
+        {t(`mesa.${mando}`)}
+        {ehClassico(clube.id, rival.id) && ` · ${t('mesa.classico')}`}
+      </strong>
       <p>
         {nomeDaCompeticao(save, jogo.competicaoId, jogo.rodada)}
         {ligaDele !== undefined &&

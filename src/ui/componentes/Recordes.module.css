@@ -1,0 +1,64 @@
+.tela {
+  display: grid;
+  gap: 12px;
+}
+
+.conquistas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conquista {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0 6px;
+  align-content: start;
+  padding: 6px 8px;
+  border: 1px solid var(--divisoria);
+}
+
+.conquista > :first-child {
+  grid-row: span 2;
+  align-self: center;
+  font-size: 1.125rem;
+}
+
+.conquista > :last-child {
+  font-size: 0.875rem;
+}
+
+.feita {
+  border-color: var(--texto);
+  background: var(--destaque);
+  color: var(--texto-destaque);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--divisoria);
+}
+
+.dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.dados dd {
+  margin: 0;
+  text-align: right;
+}

@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { caixaDeHoje } from '../../engine/gridiron/jogo/caixa';
-import { folhaETeto } from '../../engine/gridiron/jogo/consultas';
+import { campanhaDo, folhaETeto } from '../../engine/gridiron/jogo/consultas';
 import { DIVISOES_GRIDIRON } from '../../engine/gridiron/ligas';
+import { Link } from 'react-router';
+import { BotaoDeImagem } from '../componentes/BotaoDeImagem';
+import { Capacete } from './Capacete';
 import comum from '../componentes/comum.module.css';
 import estilos from './Quadro.module.css';
 import { Obras, SemanasDeCaixa } from './CaixaDoClube';
@@ -63,6 +66,41 @@ export const ClubeGridiron = () => {
       <section className={comum.cartao}>
         <h2 className={comum.rotulo}>{t('gridiron.clube.historico')}</h2>
         <p>{t('gridiron.clube.titulos', { n: save.tecnico.titulos.length })}</p>
+        <div className={comum.acoes}>
+          <Link to="/gridiron/historia" className={comum.secundario}>
+            {t('recordes.titulo')}
+          </Link>
+          <BotaoDeImagem
+            escudo={<Capacete cores={time.cores} />}
+            cartao={{
+              titulo: t('imagem.carreira', { nome: save.tecnico.nome }),
+              nome: time.nome,
+              cores: time.cores,
+              linhas: [
+                t('imagem.agora', {
+                  divisao: nomeDaLiga(time.liga, time.divisao),
+                  posicao: campanhaDo(save, time).posicao,
+                }),
+                ...[...save.tecnico.titulos].reverse().map((x) =>
+                  t('imagem.campeao', {
+                    divisao: nomeDaLiga(x.liga, x.divisao),
+                    ano: x.ano,
+                    time: porId.get(x.timeId)?.nome ?? '',
+                  }),
+                ),
+              ],
+              numeros: [
+                {
+                  rotulo: t('imagem.temporadas'),
+                  valor: String(save.tecnico.historico.length + 1),
+                },
+                { rotulo: t('imagem.vitorias'), valor: String(save.retrospecto.vitorias) },
+                { rotulo: t('imagem.titulos'), valor: String(save.tecnico.titulos.length) },
+                { rotulo: t('imagem.reputacao'), valor: String(Math.round(time.reputacao)) },
+              ],
+            }}
+          />
+        </div>
         {save.tecnico.historico.length === 0 ? (
           <p className={comum.suave}>{t('gridiron.clube.semHistorico')}</p>
         ) : (

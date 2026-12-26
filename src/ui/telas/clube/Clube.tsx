@@ -37,28 +37,30 @@ export const Clube = () => {
       <Banco />
       <Estadio />
       <Estrutura />
-      <section className={comum.cartao}>
-        <h2 className={comum.rotulo}>{t('clube.salvar')}</h2>
-        <p className={comum.suave}>{t('clube.explicaSalvar')}</p>
-        <div className={estilos.espacos}>
-          {MANUAIS.map((e, i) => (
-            <button
-              key={e}
-              type="button"
-              className={comum.secundario}
-              disabled={salvando}
-              onClick={() => {
-                salvar(e);
-              }}
-            >
-              {t('clube.espaco', { n: i + 1 })}
-            </button>
-          ))}
-        </div>
-        {salvo !== null && (
-          <p role="status">{t('clube.salvoEm', { n: MANUAIS.indexOf(salvo) + 1 })}</p>
-        )}
-      </section>
+      {save.desafio === null && (
+        <section className={comum.cartao}>
+          <h2 className={comum.rotulo}>{t('clube.salvar')}</h2>
+          <p className={comum.suave}>{t('clube.explicaSalvar')}</p>
+          <div className={estilos.espacos}>
+            {MANUAIS.map((e, i) => (
+              <button
+                key={e}
+                type="button"
+                className={comum.secundario}
+                disabled={salvando}
+                onClick={() => {
+                  salvar(e);
+                }}
+              >
+                {t('clube.espaco', { n: i + 1 })}
+              </button>
+            ))}
+          </div>
+          {salvo !== null && (
+            <p role="status">{t('clube.salvoEm', { n: MANUAIS.indexOf(salvo) + 1 })}</p>
+          )}
+        </section>
+      )}
       <section className={comum.cartao}>
         <button
           type="button"

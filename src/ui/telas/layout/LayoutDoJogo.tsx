@@ -138,7 +138,13 @@ export const LayoutDoJogo = () => {
             titulo={
               aberta !== undefined
                 ? t(aberta.chave)
-                : t(local.pathname === '/jogo/base' ? 'base.titulo' : 'ficha.titulo')
+                : t(
+                    local.pathname === '/jogo/base'
+                      ? 'base.titulo'
+                      : local.pathname === '/jogo/historia'
+                        ? 'recordes.titulo'
+                        : 'ficha.titulo',
+                  )
             }
             aoFechar={fecharJanela}
           >

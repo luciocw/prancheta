@@ -179,6 +179,8 @@ Da lista de 27 ideias, o dono do projeto escolheu 23. Ficaram para depois: vári
 
 **Fase 16, feito:** tudo acima (números no doc 02, seções 2 e 5, e doc 03, seção 7).
 
+**Fase 17, feito:** tudo acima (números no doc 02, seção 7, e doc 04, seção 8).
+
 ## Lacunas do plano: situação em 10/12/2026
 
 | Lacuna | Situação |
@@ -200,6 +202,4 @@ Da lista de 27 ideias, o dono do projeto escolheu 23. Ficaram para depois: vári
 
 - Inglês e espanhol.
 - Publicação em lojas (empacotar com Capacitor ou similar) e Steam.
-- Modo desafio semanal com semente compartilhada.
 - Mais países e divisões por pacotes de dados.
-- Estatísticas históricas e recordes.

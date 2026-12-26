@@ -166,6 +166,8 @@ Isto substitui, para estas duas telas, a descrição do começo da seção (esco
 
 **Fase 14.** O Clube mostra as últimas quatro semanas de caixa e o cartão **Investir no clube**, com um botão de preço por setor. O Início avisa quando o caixa paga uma obra. Na escolha dos calouros, "Relatório" vale para o último nome tocado. Na rodada ao vivo, o botão **Tempo** (tecla T) abre a mesma janela de plano do intervalo; fechar sem confirmar não gasta o pedido.
 
+**Fase 17.** Na Abertura entra **Desafio da semana**. Na aba Clube, os botões **Conquistas e recordes** (duas abas: conquistas; retrospecto, maiores campeões, artilheiros e goleadas) e **Compartilhar imagem**, que também aparece no fim da temporada e no desafio: abre o menu de compartilhar do aparelho ou, onde ele não aceita imagem, baixa o arquivo. Conquista nova vira aviso amarelo na Mesa. O próximo jogo mostra **Clássico** ao lado do mando, e a manchete muda depois dele.
+
 **Fase 16.** No futebol, a virada deixa na Mesa o aviso amarelo da **Peneira da base**: uma tabela de seis garotos em que se tocam dois nomes, ou **Deixar com o auxiliar**. O Mercado ganha a aba **Empréstimos** (quem dá para trazer e quem está fora), a ficha ganha **Emprestar**, e cada proposta traz um segundo botão com a cláusula de venda futura. No Novo jogo, o Clássico tem a escolha **Copas continentais**.
 
 **Fase 15.** O draft abre com "O draft vai começar", a lista das suas escolhas e o botão **Trocar escolha**, que também aparece em cada vez sua. No Mercado, a janela do agente livre avisa quais clubes também o querem; quando um cobre, os botões viram **Cobrir por** e **Desistir**.

@@ -121,6 +121,7 @@ O escudo fica no topo do jogo, no sorteio, no editor e no troféu. O gridiron co
 - Ícones de traço com espessura constante e pontas arredondadas, como desenhados a canetão. Conjunto base: Lucide, ajustado.
 - Pequenos rabiscos decorativos (setas, círculos em volta de números, sublinhados tortos) para destacar informação, usados com parcimônia.
 - Textura de papel muito sutil no fundo (ruído a 3% de opacidade). Sem sombras realistas, sem gradientes, sem vidro fosco.
+- **Cartão da campanha (Fase 17)**: imagem de 1080 × 1350 em papel e gramado, com a faixa nas cores do time, o escudo, o nome e até quatro números. Só tokens e fontes da marca.
 - Cantos retos. Botões e janelas têm relevo de 2 px (luz em cima e à esquerda, sombra embaixo e à direita) e contorno em Tinta; apertado, o relevo inverte. Cartões têm só borda fina, sem sombra.
 
 ## 8. Movimento

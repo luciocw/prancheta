@@ -1,3 +1,6 @@
+import { somarJogo } from '../../core/historia';
+import { ehClassico } from '../rivais';
+import { historiaDaTemporada, saldoDeClassicos } from './recordes';
 import { Rng } from '../../core/rng';
 import type { ResultadoGridiron } from '../classificacao';
 import {
@@ -147,6 +150,21 @@ export const concluirSemana = (
       }
       return resultado;
     });
+    const meuResultado = resultados.find(
+      (r) => r.mandante === save.tecnico.timeId || r.visitante === save.tecnico.timeId,
+    );
+    if (meuResultado !== undefined) {
+      const { mandante, visitante, pontosMandante, pontosVisitante } = meuResultado;
+      const emCasa = mandante === save.tecnico.timeId;
+      save.retrospecto = somarJogo(save.retrospecto, {
+        ano: save.ano,
+        clubeId: emCasa ? mandante : visitante,
+        adversarioId: emCasa ? visitante : mandante,
+        pro: emCasa ? pontosMandante : pontosVisitante,
+        contra: emCasa ? pontosVisitante : pontosMandante,
+        classico: ehClassico(mandante, visitante),
+      });
+    }
     if (regular) {
       d.resultados.push(...resultados);
     } else {
@@ -238,6 +256,8 @@ export const encerrarTemporada = (atual: SaveGridiron): SaveGridiron => {
   const premios = divisao === undefined ? null : premiosDaDivisao(save, divisao);
   if (premios !== null) save.premios.push(premios);
   registrarCarreiras(save, premios, new Set(campeoes));
+  save.historia = historiaDaTemporada(save, resumos, meu?.liga ?? null);
+  const classicos = meu === undefined ? 0 : saldoDeClassicos(save, meu.id);
   save.numeros = {};
   const antes = meu === undefined ? [] : [...meu.elenco];
   if (meu !== undefined) {
@@ -258,6 +278,8 @@ export const encerrarTemporada = (atual: SaveGridiron): SaveGridiron => {
     tecnico.timeId,
   );
   if (meu !== undefined) {
+    // Clássico pesa na reputação: um ponto por vitória ou derrota de saldo, até 3.
+    meu.reputacao = Math.max(1, Math.min(99, meu.reputacao + classicos));
     tecnico.reputacao = meu.reputacao;
     tecnico.ruins = meu.ruins;
   }
