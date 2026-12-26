@@ -12,6 +12,7 @@ import { definicaoDe } from '../../src/engine/gridiron/ligas';
 import { pacoteVazio } from '../../src/data/edicoes';
 import {
   prepararRodadaGridiron,
+  jogosProntos,
   resultadosDaRodada,
   segundoTempo,
 } from '../../src/engine/gridiron/jogo/aoVivo';
@@ -150,7 +151,7 @@ describe('rodada ao vivo do gridiron', () => {
     expect(resultadosDaRodada(fim)).toEqual(resultadosDaRodada(outra));
     const meu = fim.jogos[fim.meu ?? 0];
     expect(meu?.eventos.at(-1)?.segundo).toBeGreaterThan(3000);
-    const depois = concluirSemana(save, resultadosDaRodada(fim));
+    const depois = concluirSemana(save, jogosProntos(fim));
     const d = depois.divisoes.find((x) => x.liga === 'BR' && x.divisao === 3);
     expect(d?.resultados.slice(-fim.jogos.length)).toEqual(resultadosDaRodada(fim));
   });

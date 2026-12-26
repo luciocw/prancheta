@@ -86,6 +86,8 @@ test('joga a temporada inteira do gridiron e vira para a seguinte', async ({ pag
   const fim = page.getByText('Fim da temporada 1');
   for (let i = 0; i < 30 && !(await fim.isVisible()); i++) await jogarSemana(page);
   await page.getByRole('button', { name: 'Próximo' }).click();
+  await expect(page.getByText('Melhor jogador')).toBeVisible();
+  await page.getByRole('button', { name: 'Próximo' }).click();
   await expect(page.getByText('Campeões')).toBeVisible();
   await page.getByRole('button', { name: 'Começar a próxima temporada' }).click();
   await expect(page.getByText('Entressafra')).toBeVisible();

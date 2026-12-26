@@ -6,6 +6,7 @@ import { type JogadorGridiron, type PosicaoGridiron, type TimeGridiron } from '.
 import { forcaTitulares, mediaDaPosicao } from '../unidades';
 import { abrirMercado } from './mercado';
 import { divisoesDaTemporada } from './novo';
+import { limparCarreiras } from './premios';
 import { encerrarTemporada, meuTime } from './semana';
 import type { Candidato, EscolhaDeCalouros, SaveGridiron } from './tipos';
 
@@ -302,6 +303,7 @@ export const concluirEscolhas = (
           (j) => !j.importado && !empregados.has(j.id) && !relatorio.aposentados.includes(j.nome),
         ),
   );
+  limparCarreiras(save);
   return save;
 };
 

@@ -18,6 +18,7 @@ import {
   trocasAbertas,
   valorDeTroca,
 } from '../../src/engine/gridiron/jogo/mercado';
+import { folhaETeto } from '../../src/engine/gridiron/jogo/consultas';
 import { novoJogoGridiron, timesDaCarreiraClassica } from '../../src/engine/gridiron/jogo/novo';
 import { lerSaveGridiron } from '../../src/engine/gridiron/jogo/save';
 import { concluirSemana, meuTime } from '../../src/engine/gridiron/jogo/semana';
@@ -224,12 +225,22 @@ describe('save da versão 1', () => {
     );
     const lido = lerSaveGridiron(antigo);
     if (!lido.ok) throw new Error('não leu');
-    expect(lido.valor.versao).toBe(3);
+    expect(lido.valor.versao).toBe(4);
     expect(lido.valor.semana).toBe(3);
     expect(lido.valor.livres.length).toBeGreaterThan(20);
     expect(meu(lido.valor).elenco.every((j) => j.escalacao === 'auto')).toBe(true);
     expect(concluirSemana(lido.valor).semana).toBe(4);
     const volta = lerSaveGridiron(JSON.parse(JSON.stringify(lido.valor)));
     expect(volta).toEqual({ ok: true, valor: lido.valor });
+  });
+});
+
+describe('estreia', () => {
+  it('o clube do técnico sempre começa com espaço na folha', () => {
+    for (const t of timesDaCarreiraClassica()) {
+      const s = novoJogoGridiron({ nomeTecnico: 'T', timeId: t.id, semente: 'e0' });
+      const { folha, limite } = folhaETeto(s, meu(s));
+      expect(folha).toBeLessThanOrEqual(limite * 0.95);
+    }
   });
 });

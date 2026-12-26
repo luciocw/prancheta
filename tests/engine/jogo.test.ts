@@ -118,6 +118,24 @@ describe('jogo do futebol: uma temporada da Série D', () => {
     expect(nova.temporada).toBe(2);
     expect(nova.situacao).toBe('emAndamento');
     expect(nova.historico.some((h) => h.tecnicoId === ID_HUMANO && h.temporada === 1)).toBe(true);
+    // A ficha guarda a temporada de quem era do meu elenco e continua no jogo.
+    for (const id of clube.elenco) {
+      const antes = fim.jogadores[id];
+      if (nova.jogadores[id] === undefined) expect(nova.carreiras[id]).toBeUndefined();
+      else
+        expect(nova.carreiras[id]).toEqual([
+          {
+            temporada: 1,
+            clubeId: clube.id,
+            jogos: antes?.jogos,
+            gols: antes?.gols,
+            forca: antes?.forca,
+            titulo: ligas.some((f) => f.tabela[0]?.clubeId === clube.id),
+          },
+        ]);
+    }
+    const lido = lerSave(JSON.parse(JSON.stringify(nova)));
+    expect(lido.ok && lido.valor.carreiras).toEqual(nova.carreiras);
     const divisaoNova = nova.clubes[clube.id]?.divisao;
     expect(divisaoNova).toBe(desfecho === 'meio' ? 4 : 3);
     for (const liga of Object.values(nova.competicoes)) {

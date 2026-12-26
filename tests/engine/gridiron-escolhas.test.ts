@@ -85,9 +85,15 @@ describe('draft pelo técnico', () => {
   });
 
   it('o draft pela metade passa pelo save e continua igual', () => {
-    const s = iniciarEscolhas(nacional);
+    let s = iniciarEscolhas(nacional);
+    s = escolherNoDraft(s, s.entressafra?.escolha?.candidatos[0]?.jogador.id ?? '');
+    expect(s.relatorio?.escolhidos).toHaveLength(1);
     const lido = lerSaveGridiron(JSON.parse(JSON.stringify(s)));
     expect(lido.ok && lido.valor).toEqual(s);
+    // O mesmo draft gravado na versão 3, antes dos números dos jogadores.
+    const v3 = { ...s, versao: 3, numeros: undefined, carreiras: undefined, premios: undefined };
+    const antigo = lerSaveGridiron(JSON.parse(JSON.stringify(v3)));
+    expect(antigo.ok && antigo.valor).toEqual({ ...s, numeros: {}, carreiras: {}, premios: [] });
   });
 });
 
@@ -148,9 +154,12 @@ describe('entressafra em duas partes', () => {
       ...s,
       versao: 2,
       entressafra: undefined,
+      numeros: undefined,
+      carreiras: undefined,
+      premios: undefined,
       relatorio: { ...s.relatorio, escolhidos: undefined },
     };
     const lido = lerSaveGridiron(JSON.parse(JSON.stringify(v2)));
-    expect(lido.ok && [lido.valor.versao, lido.valor.entressafra]).toEqual([3, null]);
+    expect(lido.ok && [lido.valor.versao, lido.valor.entressafra]).toEqual([4, null]);
   });
 });

@@ -12,7 +12,7 @@ import {
 } from '../partida';
 import type { PlanoDeJogo, TimeGridiron } from '../tipos';
 import { unidadesDoTime } from '../unidades';
-import { jogosDaMinhaDivisao, rngDaRodada, type JogoDaSemana } from './semana';
+import { jogosDaMinhaDivisao, rngDaRodada, type JogoDaSemana, type JogoPronto } from './semana';
 import type { SaveGridiron } from './tipos';
 
 /** Um jogo da rodada ao vivo: os eventos que já existem e, no fim, o placar final. */
@@ -126,7 +126,7 @@ export const ultimaCampanha = (j: JogoAoVivo, t: number): EventoGridiron | undef
 export const duracaoDaRodada = (r: RodadaGridiron): number =>
   Math.max(3600, ...r.jogos.flatMap((j) => j.eventos.map((e) => e.segundo)));
 
-/** Resultados da rodada no formato da tabela, para fechar a semana. */
+/** Resultados da rodada no formato da tabela. */
 export const resultadosDaRodada = (r: RodadaGridiron): ResultadoGridiron[] =>
   r.jogos.map((j) => ({
     mandante: j.jogo.casa,
@@ -134,3 +134,7 @@ export const resultadosDaRodada = (r: RodadaGridiron): ResultadoGridiron[] =>
     pontosMandante: j.placar[0],
     pontosVisitante: j.placar[1],
   }));
+
+/** Os jogos da rodada com as campanhas, para fechar a semana. */
+export const jogosProntos = (r: RodadaGridiron): JogoPronto[] =>
+  resultadosDaRodada(r).map((x, i) => ({ ...x, eventos: r.jogos[i]?.eventos ?? [] }));

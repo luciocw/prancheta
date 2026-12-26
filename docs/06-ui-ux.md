@@ -162,6 +162,8 @@ Ao fim, resumo com as sete escolhas e os contratos de calouro.
 
 Isto substitui, para estas duas telas, a descrição do começo da seção (escolhas uma por segundo e "Ficar/Dispensar" em cada calouro).
 
+**Fase 13.** A Tabela ganha a escolha **Tabela / Líderes**: os cinco primeiros de cada estatística, com os seus em destaque. A ficha do jogador mostra os números da temporada e as temporadas passadas. Os lances da rodada ao vivo dão nome a quem fez ("TD de 34 jardas, Lelê para Feijão"). O fim de temporada ganha a folha **Prêmios da temporada**, antes dos campeões.
+
 **Carreira.** A escada aparece desenhada como degraus (as três divisões do Brasil e as outras cinco ligas), com o degrau atual marcado e a reputação na liga atual.
 
 ## 3b. Esboços de tela (celular em pé)

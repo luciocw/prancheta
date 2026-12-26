@@ -19,7 +19,7 @@ import {
 import { planoDaIA } from './ia';
 import { DIVISOES_GRIDIRON, type DefinicaoDivisao } from './ligas';
 import { LESAO } from './parametros';
-import { simularPartidaGridiron } from './partida';
+import { simularPartidaGridiron, type EventoGridiron } from './partida';
 import {
   classificadosPorChave,
   desfecho,
@@ -160,6 +160,8 @@ export const jogadorDePartidas = (
   times: ReadonlyMap<string, TimeGridiron>,
   semanasNaTemporada: number,
   planoFixo?: { timeId: string; plano: PlanoDeJogo },
+  /** Chamado antes das lesões, com os titulares que jogaram. */
+  aoJogar?: (casa: TimeGridiron, fora: TimeGridiron, eventos: readonly EventoGridiron[]) => void,
 ): Jogar => {
   return (casa, fora, neutro, prorrogacao) => {
     const a = times.get(casa);
@@ -174,6 +176,7 @@ export const jogadorDePartidas = (
       mando: !neutro,
       prorrogacao,
     });
+    aoJogar?.(a, b, p.eventos);
     lesionarTitulares(rng, a, semanasNaTemporada);
     lesionarTitulares(rng, b, semanasNaTemporada);
     return {

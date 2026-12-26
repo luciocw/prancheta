@@ -405,7 +405,11 @@
     "cancelar": "Cancelar",
     "naoEhSeu": "Este jogador não é do seu elenco.",
     "abrir": "Ficha de {{nome}}",
-    "deLeilao": "Veio de leilão: não pode ser vendido. Dá para renovar, dispensar ou esperar o contrato acabar."
+    "deLeilao": "Veio de leilão: não pode ser vendido. Dá para renovar, dispensar ou esperar o contrato acabar.",
+    "temporadas": "Temporadas",
+    "temporadaPassada": "Temporada {{n}} · {{clube}} · Força {{forca}}: {{jogos}} jogos, {{gols}} gols",
+    "campeao": "campeão",
+    "total": "No total: {{jogos}} jogos, {{gols}} gols"
   },
   "carreira": {
     "convites": "Convites",
@@ -798,7 +802,11 @@
       "golAnunciado": "Pontos de {{time}}. {{casa}} {{pc}} a {{pf}} {{fora}}.",
       "semJogo": "Sem jogo seu nesta semana.",
       "avancar": "Avançar semana",
-      "outros": "Outros jogos da divisão"
+      "outros": "Outros jogos da divisão",
+      "tdDePasse": "TD de {{n}} jardas, {{passador}} para {{autor}}",
+      "tdDeCorrida": "TD de {{n}} jardas, corrida de {{autor}}",
+      "fgDeQuem": "Field goal de {{n}}, {{autor}}",
+      "interceptado": "Passe interceptado por {{autor}}"
     },
     "fim": {
       "titulo": "Fim da temporada {{n}}",
@@ -1031,6 +1039,54 @@
       "verCalouros": "Ver meus calouros",
       "chegadas": "Quem chegou",
       "nada": "Ninguém chegou desta vez."
+    },
+    "numeros": {
+      "ver": "O que mostrar",
+      "tabela": "Tabela",
+      "lideres": "Líderes",
+      "nome": {
+        "passe": "Jardas de passe",
+        "corrida": "Jardas de corrida",
+        "recebido": "Jardas recebidas",
+        "td": "Touchdowns",
+        "sacks": "Sacks",
+        "interceptacoes": "Interceptações",
+        "fg": "Field goals"
+      },
+      "linha": {
+        "passe_one": "{{n}} jarda de passe",
+        "passe_other": "{{n}} jardas de passe",
+        "tdPasse_one": "{{n}} passe para TD",
+        "tdPasse_other": "{{n}} passes para TD",
+        "interceptado_one": "{{n}} passe interceptado",
+        "interceptado_other": "{{n}} passes interceptados",
+        "corrida_one": "{{n}} jarda de corrida",
+        "corrida_other": "{{n}} jardas de corrida",
+        "recebido_one": "{{n}} jarda recebida",
+        "recebido_other": "{{n}} jardas recebidas",
+        "td_one": "{{n}} TD",
+        "td_other": "{{n}} TDs",
+        "sacks_one": "{{n}} sack",
+        "sacks_other": "{{n}} sacks",
+        "interceptacoes_one": "{{n}} interceptação",
+        "interceptacoes_other": "{{n}} interceptações",
+        "fg_one": "{{n}} field goal",
+        "fg_other": "{{n}} field goals"
+      },
+      "semJogos": "Os líderes aparecem depois da primeira semana.",
+      "carreira": "Temporadas",
+      "campeao": "campeão",
+      "atual_one": "Esta temporada · {{count}} jogo de titular",
+      "atual_other": "Esta temporada · {{count}} jogos de titular",
+      "temporada_one": "Temporada {{ano}} · {{time}} · Força {{forca}} · {{count}} jogo",
+      "temporada_other": "Temporada {{ano}} · {{time}} · Força {{forca}} · {{count}} jogos",
+      "premiosDaTemporada": "Prêmios da temporada",
+      "premio": {
+        "melhor": "Melhor jogador",
+        "defensor": "Melhor defensor",
+        "revelacao": "Revelação (até 23 anos)",
+        "selecao": "Seleção da temporada"
+      }
     }
   },
   "leilao": {

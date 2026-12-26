@@ -1,0 +1,10 @@
+.carreira {
+  display: grid;
+  gap: 4px;
+  max-height: 30dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.875rem;
+}

@@ -7,6 +7,8 @@ import {
   type MundoGridiron,
 } from '../entressafra';
 import { definicaoDe, type DefinicaoDivisao } from '../ligas';
+import { autoriasDoJogo, somarCreditos, type Autoria } from '../numeros';
+import type { EventoGridiron } from '../partida';
 import { proximaFase, type Confronto } from '../playoffs';
 import {
   classificarDivisao,
@@ -21,6 +23,7 @@ import {
 } from '../temporada';
 import type { PlanoDeJogo, Prorrogacao, TimeGridiron } from '../tipos';
 import { abrirMercado, passarSemanaDoMercado } from './mercado';
+import { premiosDaDivisao, registrarCarreiras } from './premios';
 import type { EstadoDivisao, SaveGridiron } from './tipos';
 
 export type JogoDaSemana = {
@@ -94,6 +97,18 @@ export const meuJogo = (save: SaveGridiron): JogoDaSemana | null => {
   return jogosDaMinhaDivisao(save).find((j) => j.casa === id || j.fora === id) ?? null;
 };
 
+/** Jogo que a rodada ao vivo já jogou, com as campanhas (delas saem os números dos jogadores). */
+export type JogoPronto = ResultadoGridiron & { eventos: readonly EventoGridiron[] };
+
+/** Quem fez o quê em cada campanha do jogo: igual na rodada ao vivo e no fechamento da semana. */
+export const autoriasDaPartida = (
+  save: SaveGridiron,
+  casa: TimeGridiron,
+  fora: TimeGridiron,
+  eventos: readonly EventoGridiron[],
+): Autoria[] =>
+  autoriasDoJogo(rngDaRodada(save).derivar(`numeros-${casa.id}`), casa, fora, eventos);
+
 /** Sorteios da rodada ao vivo: derivados do estado do save, sem consumi-lo. */
 export const rngDaRodada = (save: SaveGridiron): Rng =>
   new Rng(save.rng).derivar(`ao-vivo-${String(save.ano)}-${String(save.semana)}`);
@@ -104,7 +119,7 @@ export const rngDaRodada = (save: SaveGridiron): Rng =>
  */
 export const concluirSemana = (
   atual: SaveGridiron,
-  jogados: readonly ResultadoGridiron[] = [],
+  jogados: readonly JogoPronto[] = [],
 ): SaveGridiron => {
   if (atual.fase !== 'temporada') return atual;
   const save = copiar(atual);
@@ -120,15 +135,22 @@ export const concluirSemana = (
     }
     const regular = save.semana < d.semanas.length;
     if (!regular && d.sementes === null) d.sementes = sementesDe(save, d);
-    const jogar = jogadorDePartidas(rng, porId, d.semanas.length, planoFixo);
+    // Como nos prêmios de verdade, só a temporada regular conta.
+    const contar = (casa: TimeGridiron, fora: TimeGridiron, e: readonly EventoGridiron[]): void => {
+      if (regular) somarCreditos(save.numeros, autoriasDaPartida(atual, casa, fora, e));
+    };
+    const jogar = jogadorDePartidas(rng, porId, d.semanas.length, planoFixo, contar);
     const resultados = jogos.map((j) => {
       const pronto = jogados.find((r) => r.mandante === j.casa && r.visitante === j.fora);
       if (pronto === undefined) return jogar(j.casa, j.fora, j.neutro, j.prorrogacao);
-      for (const id of [j.casa, j.fora]) {
-        const t = porId.get(id);
-        if (t !== undefined) lesionarTitulares(rng, t, d.semanas.length);
+      const { eventos, ...resultado } = pronto;
+      const [casa, fora] = [porId.get(j.casa), porId.get(j.fora)];
+      if (casa !== undefined && fora !== undefined) {
+        contar(casa, fora, eventos);
+        lesionarTitulares(rng, casa, d.semanas.length);
+        lesionarTitulares(rng, fora, d.semanas.length);
       }
-      return pronto;
+      return resultado;
     });
     if (regular) {
       d.resultados.push(...resultados);
@@ -216,6 +238,12 @@ export const encerrarTemporada = (atual: SaveGridiron): SaveGridiron => {
     if (titulo)
       tecnico.titulos.push({ ano: save.ano, timeId: meu.id, liga: meu.liga, divisao: meu.divisao });
   }
+  const campeoes = resumos.flatMap((r) => (r.campeao === null ? [] : [r.campeao]));
+  const divisao = meu === undefined ? undefined : divisaoDoTime(save, meu);
+  const premios = divisao === undefined ? null : premiosDaDivisao(save, divisao);
+  if (premios !== null) save.premios.push(premios);
+  registrarCarreiras(save, premios, new Set(campeoes));
+  save.numeros = {};
   const antes = meu === undefined ? [] : [...meu.elenco];
   if (meu !== undefined) {
     // Os salários de quem foi dispensado também são pagos. A escalação à mão vale por uma temporada.
@@ -235,7 +263,6 @@ export const encerrarTemporada = (atual: SaveGridiron): SaveGridiron => {
   }
   const anterior = tecnico.timeId;
   if (relatorio.demitido) tecnico.timeId = null;
-  const campeoes = resumos.flatMap((r) => (r.campeao === null ? [] : [r.campeao]));
   tecnico.convites = preencherVagas(rng, mundo, vagas, campeoes, tecnico, anterior);
   save.ano = mundo.ano;
   save.semana = 0;

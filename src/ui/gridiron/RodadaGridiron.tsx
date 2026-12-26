@@ -6,13 +6,18 @@ import {
   lancesAte,
   placarAte,
   prepararRodadaGridiron,
-  resultadosDaRodada,
+  jogosProntos,
   segundoTempo,
   ultimaCampanha,
   type JogoAoVivo,
   type RodadaGridiron as Rodada,
 } from '../../engine/gridiron/jogo/aoVivo';
-import { concluirSemana, pularSemanasSemJogo } from '../../engine/gridiron/jogo/semana';
+import {
+  autoriasDaPartida,
+  concluirSemana,
+  pularSemanasSemJogo,
+} from '../../engine/gridiron/jogo/semana';
+import type { SaveGridiron } from '../../engine/gridiron/jogo/tipos';
 import type { EventoGridiron } from '../../engine/gridiron/partida';
 import type { PlanoDeJogo, TimeGridiron } from '../../engine/gridiron/tipos';
 import { CORES_UNIFORME } from '../../data/paleta';
@@ -117,7 +122,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   };
 
   const concluir = (): void => {
-    const depois = pularSemanasSemJogo(concluirSemana(save, resultadosDaRodada(rodada)));
+    const depois = pularSemanasSemJogo(concluirSemana(save, jogosProntos(rodada)));
     definir(depois);
     void navegar(depois.fase === 'fim' ? '/gridiron/fim' : '/gridiron');
   };
@@ -206,7 +211,13 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
       </p>
 
       {meu !== undefined && (
-        <Lances jogo={meu} s={s} casa={porId.get(meu.jogo.casa)} fora={porId.get(meu.jogo.fora)} />
+        <Lances
+          save={save}
+          jogo={meu}
+          s={s}
+          casa={porId.get(meu.jogo.casa)}
+          fora={porId.get(meu.jogo.fora)}
+        />
       )}
 
       {outros.length > 0 && (
@@ -338,11 +349,13 @@ const Placar = ({
 
 /** Os lances do jogo do técnico, do mais novo para o mais antigo. */
 const Lances = ({
+  save,
   jogo,
   s,
   casa,
   fora,
 }: {
+  save: SaveGridiron;
   jogo: JogoAoVivo;
   s: number;
   casa: TimeGridiron | undefined;
@@ -352,12 +365,32 @@ const Lances = ({
   const textoDoRelogio = useTextoDoRelogio();
   const lances = lancesAte(jogo, s).reverse();
   if (lances.length === 0) return null;
-  const texto = (e: EventoGridiron): string =>
-    e.tipo === 'td'
-      ? t('gridiron.rodada.tdDe', { n: e.jardas })
-      : e.tipo === 'fg'
+  // O mesmo sorteio que fecha a semana: quem aparece aqui é quem ganha os números.
+  const autorias =
+    casa === undefined || fora === undefined
+      ? []
+      : autoriasDaPartida(save, casa, fora, jogo.eventos);
+  const texto = (e: EventoGridiron): string => {
+    const autoria = autorias[jogo.eventos.indexOf(e)];
+    const autor = autoria?.autor?.nome;
+    if (e.tipo === 'td') {
+      if (autor === undefined) return t('gridiron.rodada.tdDe', { n: e.jardas });
+      return e.aereo
+        ? t('gridiron.rodada.tdDePasse', {
+            n: e.jardas,
+            autor,
+            passador: autoria?.passador?.nome ?? '',
+          })
+        : t('gridiron.rodada.tdDeCorrida', { n: e.jardas, autor });
+    }
+    if (e.tipo === 'fg')
+      return autor === undefined
         ? t('gridiron.rodada.fgDe', { n: e.jardas })
-        : t('gridiron.rodada.perda');
+        : t('gridiron.rodada.fgDeQuem', { n: e.jardas, autor });
+    return autor === undefined
+      ? t('gridiron.rodada.perda')
+      : t('gridiron.rodada.interceptado', { autor });
+  };
   return (
     <ul className={proprio.lances} aria-label={t('rodada.lances')}>
       {lances.map((e) => (

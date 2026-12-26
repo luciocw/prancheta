@@ -35,14 +35,19 @@ import {
   type TimeGridiron,
 } from '../tipos';
 import { abrirMercado } from './mercado';
+import { ESTATISTICAS, type Numeros } from '../numeros';
 import {
+  PREMIOS,
   TIPOS_DE_ESCOLHA,
   type EntressafraAberta,
   type EstadoDivisao,
+  type Homenageado,
+  type PremiosDaDivisao,
   type SaveGridiron,
+  type TemporadaDoJogador,
 } from './tipos';
 
-export const VERSAO_GRIDIRON = 3;
+export const VERSAO_GRIDIRON = 4;
 
 const CORES = Object.keys(CORES_UNIFORME).filter((c): c is CorUniforme => c in CORES_UNIFORME);
 const PAISES: readonly PaisOrigem[] = [
@@ -63,10 +68,11 @@ const PAISES: readonly PaisOrigem[] = [
   'HU',
   'SK',
 ];
+type Versao = 1 | 2 | 3 | 4;
 const liga = umDe(LIGAS_GRIDIRON);
 
 /** Na versão 1 o jogador não tinha escalação à mão nem jogos na temporada. */
-const jogadorDa = (versao: 1 | 2 | 3): Validador<JogadorGridiron> =>
+const jogadorDa = (versao: Versao): Validador<JogadorGridiron> =>
   objeto((ler) => ({
     id: ler('id', texto),
     esporte: ler('esporte', literal('gridiron')),
@@ -83,7 +89,7 @@ const jogadorDa = (versao: 1 | 2 | 3): Validador<JogadorGridiron> =>
     jogos: versao === 1 ? 0 : ler('jogos', numero),
   }));
 
-const timeDa = (versao: 1 | 2 | 3): Validador<TimeGridiron> =>
+const timeDa = (versao: Versao): Validador<TimeGridiron> =>
   objeto((ler) => ({
     id: ler('id', texto),
     nome: ler('nome', texto),
@@ -214,13 +220,13 @@ const divisao: Validador<EstadoDivisao> = objeto((ler) => ({
   fim: ler('fim', booleano),
 }));
 
-const relatorioDa = (versao: 1 | 2 | 3): Validador<RelatorioEntressafra> =>
+const relatorioDa = (versao: Versao): Validador<RelatorioEntressafra> =>
   objeto((ler) => ({
     aposentados: ler('aposentados', lista(texto)),
     saida: ler('saida', lista(texto)),
     calouros: ler('calouros', lista(texto)),
     escolhidos:
-      versao === 3
+      versao >= 3
         ? ler(
             'escolhidos',
             lista(
@@ -242,17 +248,17 @@ const relatorioDa = (versao: 1 | 2 | 3): Validador<RelatorioEntressafra> =>
 
 /** Aceita uma versão antiga e já devolve a atual. */
 const atualizar =
-  (versao: 1 | 2): Validador<3> =>
+  (versao: 1 | 2 | 3): Validador<4> =>
   (v, c) => {
     const r = literal(versao)(v, c);
-    return r.ok ? { ok: true, valor: 3 } : r;
+    return r.ok ? { ok: true, valor: 4 } : r;
   };
 
 const entressafra: Validador<EntressafraAberta> = objeto((ler) => ({
   clube: ler('clube', ouNulo(texto)),
-  antes: ler('antes', lista(jogadorDa(3))),
+  antes: ler('antes', lista(jogadorDa(4))),
   ordem: ler('ordem', lista(texto)),
-  livres: ler('livres', lista(jogadorDa(3))),
+  livres: ler('livres', lista(jogadorDa(4))),
   escolha: ler(
     'escolha',
     ouNulo(
@@ -262,7 +268,7 @@ const entressafra: Validador<EntressafraAberta> = objeto((ler) => ({
           'candidatos',
           lista(
             objeto((x) => ({
-              jogador: x('jogador', jogadorDa(3)),
+              jogador: x('jogador', jogadorDa(4)),
               centro: x('centro', numero),
             })),
           ),
@@ -284,13 +290,52 @@ const entressafra: Validador<EntressafraAberta> = objeto((ler) => ({
   ),
 }));
 
+/** Só estatísticas conhecidas, com valor numérico. */
+const numeros: Validador<Numeros> = (v, c) => {
+  const r = registro(numero)(v, c);
+  if (!r.ok) return r;
+  const saida: Numeros = {};
+  for (const e of ESTATISTICAS) {
+    const x = r.valor[e];
+    if (x !== undefined) saida[e] = x;
+  }
+  return { ok: true, valor: saida };
+};
+
+const temporadaDoJogador: Validador<TemporadaDoJogador> = objeto((ler) => ({
+  ano: ler('ano', numero),
+  timeId: ler('timeId', texto),
+  jogos: ler('jogos', numero),
+  forca: ler('forca', numero),
+  numeros: ler('numeros', numeros),
+  titulo: ler('titulo', booleano),
+  premios: ler('premios', lista(umDe(PREMIOS))),
+}));
+
+const homenageado: Validador<Homenageado> = objeto((ler) => ({
+  jogadorId: ler('jogadorId', texto),
+  nome: ler('nome', texto),
+  posicao: ler('posicao', umDe(POSICOES_GRIDIRON)),
+  timeId: ler('timeId', texto),
+}));
+
+const premiosDaDivisao: Validador<PremiosDaDivisao> = objeto((ler) => ({
+  ano: ler('ano', numero),
+  liga: ler('liga', liga),
+  divisao: ler('divisao', numero),
+  melhor: ler('melhor', homenageado),
+  defensor: ler('defensor', homenageado),
+  revelacao: ler('revelacao', ouNulo(homenageado)),
+  selecao: ler('selecao', lista(homenageado)),
+}));
+
 const versaoDe = (dados: unknown): unknown =>
   typeof dados === 'object' && dados !== null && 'versao' in dados ? dados.versao : undefined;
 
-const saveDa = (versao: 1 | 2 | 3): Validador<SaveGridiron> =>
+const saveDa = (versao: Versao): Validador<SaveGridiron> =>
   objeto((ler) => ({
     formato: ler('formato', literal('prancheta-gridiron')),
-    versao: ler('versao', versao === 3 ? literal(3) : atualizar(versao)),
+    versao: ler('versao', versao === 4 ? literal(4) : atualizar(versao)),
     semente: ler('semente', texto),
     rng: ler('rng', quadra(numero)),
     ano: ler('ano', numero),
@@ -303,20 +348,24 @@ const saveDa = (versao: 1 | 2 | 3): Validador<SaveGridiron> =>
     divisoes: ler('divisoes', lista(divisao)),
     posicoesNacional: ler('posicoesNacional', registro(numero)),
     relatorio: ler('relatorio', ouNulo(relatorioDa(versao))),
-    livres: versao === 1 ? [] : ler('livres', lista(jogadorDa(3))),
+    livres: versao === 1 ? [] : ler('livres', lista(jogadorDa(4))),
     multas: versao === 1 ? 0 : ler('multas', numero),
     trocas: versao === 1 ? [] : ler('trocas', lista(texto)),
-    entressafra: versao === 3 ? ler('entressafra', ouNulo(entressafra)) : null,
+    entressafra: versao >= 3 ? ler('entressafra', ouNulo(entressafra)) : null,
+    numeros: versao >= 4 ? ler('numeros', registro(numeros)) : {},
+    carreiras: versao >= 4 ? ler('carreiras', registro(lista(temporadaDoJogador))) : {},
+    premios: versao >= 4 ? ler('premios', lista(premiosDaDivisao)) : [],
   }));
 
 /**
  * Lê um save do gridiron vindo do aparelho ou de arquivo. A versão 1 (antes do mercado do
  * técnico) ganha a escalação automática e uma lista de agentes livres na hora da leitura; a 2
- * (antes de o técnico escolher os calouros) só precisa dos campos novos vazios.
+ * (antes de o técnico escolher os calouros) só precisa dos campos novos vazios, e a 3 (antes
+ * dos números dos jogadores) também.
  */
 export const lerSaveGridiron = (dados: unknown): Resultado<SaveGridiron> => {
   const versao = versaoDe(dados);
-  if (versao !== 1) return saveDa(versao === 2 ? 2 : 3)(dados, 'save');
+  if (versao !== 1) return saveDa(versao === 2 || versao === 3 ? versao : 4)(dados, 'save');
   const lido = saveDa(1)(dados, 'save');
   if (lido.ok) abrirMercado(lido.valor);
   return lido;

@@ -7,6 +7,7 @@ import {
 } from '../carreira/carreira';
 import type { JogadorFutebol } from '../tipos';
 import { zerarParaTemporada } from './jogadores';
+import { fichasDaTemporada, semFichasPerdidas } from './fichas';
 import { Rng } from '../../core/rng';
 import type { LinhaTabela } from '../../core/tabela';
 import {
@@ -143,8 +144,12 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
       });
     });
   }
+  const campeoes = new Set([
+    ...fim.flatMap((f) => (f.tabela[0] === undefined ? [] : [f.tabela[0].clubeId])),
+    ...copasGanhas.keys(),
+  ]);
   const virada = viradaEconomica(
-    comReputacao,
+    { ...comReputacao, carreiras: fichasDaTemporada(save, campeoes) },
     fim.map((f) => ({
       piramide: f.liga.piramide,
       divisao: f.liga.divisao,
@@ -175,6 +180,7 @@ export const iniciarNovaTemporada = (save: SaveFutebol): SaveFutebol => {
     ),
     ultimosJogos: {},
     historico,
+    carreiras: semFichasPerdidas(virada),
   };
   const comTecnicos = rodaDosTecnicos(nova);
   return pularDatasSemHumanos(

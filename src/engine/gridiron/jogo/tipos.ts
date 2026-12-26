@@ -3,6 +3,7 @@ import type { EstadoRng } from '../../core/rng';
 import type { Rodada } from '../../core/tipos';
 import type { ResultadoGridiron } from '../classificacao';
 import type { RelatorioEntressafra, TecnicoGridiron } from '../entressafra';
+import type { Numeros } from '../numeros';
 import type { FaseJogada } from '../playoffs';
 import type { JogadorGridiron, PlanoDeJogo, PosicaoGridiron, TimeGridiron } from '../tipos';
 
@@ -44,9 +45,41 @@ export type EntressafraAberta = {
   escolha: EscolhaDeCalouros | null;
 };
 
+export const PREMIOS = ['melhor', 'defensor', 'revelacao', 'selecao'] as const;
+export type Premio = (typeof PREMIOS)[number];
+
+export type Homenageado = {
+  jogadorId: string;
+  nome: string;
+  posicao: PosicaoGridiron;
+  timeId: string;
+};
+
+export type PremiosDaDivisao = {
+  ano: number;
+  liga: LigaGridiron;
+  divisao: number;
+  melhor: Homenageado;
+  defensor: Homenageado;
+  /** Melhor jogador de até 23 anos. */
+  revelacao: Homenageado | null;
+  /** Os 24 melhores, um time inteiro. */
+  selecao: Homenageado[];
+};
+
+export type TemporadaDoJogador = {
+  ano: number;
+  timeId: string;
+  jogos: number;
+  forca: number;
+  numeros: Numeros;
+  titulo: boolean;
+  premios: Premio[];
+};
+
 export type SaveGridiron = {
   formato: 'prancheta-gridiron';
-  versao: 3;
+  versao: 4;
   semente: string;
   rng: EstadoRng;
   ano: number;
@@ -74,4 +107,10 @@ export type SaveGridiron = {
   trocas: string[];
   /** O que falta da entressafra enquanto a fase é 'escolhas'. */
   entressafra: EntressafraAberta | null;
+  /** Números da temporada regular em curso, por jogador, nas seis ligas. */
+  numeros: Record<string, Numeros>;
+  /** Temporadas passadas de quem está ou já esteve no clube do técnico. */
+  carreiras: Record<string, TemporadaDoJogador[]>;
+  /** Prêmios da divisão do técnico, uma entrada por temporada. */
+  premios: PremiosDaDivisao[];
 };

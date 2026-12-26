@@ -102,6 +102,8 @@ test('gridiron: rodada, intervalo e fim de temporada sem rolar', async ({ page }
 
   await expect(page.getByText('Fim da temporada 1')).toBeVisible();
   await tocarSemRolar(page, page.getByRole('button', { name: 'Próximo' }));
+  await expect(page.getByText('Prêmios da temporada')).toBeVisible();
+  await tocarSemRolar(page, page.getByRole('button', { name: 'Próximo' }));
   await expect(page.getByText('Campeões')).toBeVisible();
   await tocarSemRolar(page, page.getByRole('button', { name: 'Começar a próxima temporada' }));
   await expect(page.getByText('Entressafra')).toBeVisible();

@@ -60,6 +60,7 @@ import type {
   RegistroTemporada,
   ResumoDoJogo,
   SaveFutebol,
+  TemporadaDoJogador,
   TecnicoFutebol,
 } from './tipos';
 
@@ -440,8 +441,11 @@ const registroTemporada: Validador<RegistroTemporada> = objeto((ler) => ({
   copas: ler('copas', lista(umDe(TIPOS_DE_COPA))),
 }));
 
+/** Formato da versão 5 (Fase 10): sem a ficha com carreira. */
+type SaveV5 = Omit<SaveFutebol, 'versao' | 'carreiras'> & { versao: 5 };
+
 /** Formato da versão 4 (Fase 5): sem leilão. */
-type SaveV4 = Omit<SaveFutebol, 'versao' | 'jogadores' | 'leiloes'> & {
+type SaveV4 = Omit<SaveV5, 'versao' | 'jogadores' | 'leiloes'> & {
   versao: 4;
   jogadores: Record<string, JogadorV4>;
 };
@@ -605,11 +609,30 @@ const saveV4: Validador<SaveV4> = objeto((ler) => ({
   versao: ler('versao', literal(4)),
 }));
 
-const saveV5: Validador<SaveFutebol> = objeto((ler) => ({
+const camposV5 = (ler: Leitor): Omit<SaveV5, 'versao'> => ({
   ...camposV4(ler),
-  versao: ler('versao', literal(5)),
   jogadores: ler('jogadores', registro(jogador)),
   leiloes: ler('leiloes', registro(numero)),
+});
+
+const saveV5: Validador<SaveV5> = objeto((ler) => ({
+  ...camposV5(ler),
+  versao: ler('versao', literal(5)),
+}));
+
+const temporadaDoJogador: Validador<TemporadaDoJogador> = objeto((ler) => ({
+  temporada: ler('temporada', numero),
+  clubeId: ler('clubeId', texto),
+  jogos: ler('jogos', numero),
+  gols: ler('gols', numero),
+  forca: ler('forca', numero),
+  titulo: ler('titulo', booleano),
+}));
+
+const saveV6: Validador<SaveFutebol> = objeto((ler) => ({
+  ...camposV5(ler),
+  versao: ler('versao', literal(6)),
+  carreiras: ler('carreiras', registro(lista(temporadaDoJogador))),
 }));
 
 /** v1 → v2 (Fase 3): finanças dos clubes, mercado e números da temporada dos jogadores. */
@@ -681,7 +704,7 @@ export const migrarV3 = (v3: SaveV3): SaveV4 => ({
 });
 
 /** v4 → v5 (Fase 10): leilão entre rodadas. Ninguém no save antigo veio de leilão. */
-export const migrarV4 = (v4: SaveV4): SaveFutebol => ({
+export const migrarV4 = (v4: SaveV4): SaveV5 => ({
   ...v4,
   versao: 5,
   jogadores: Object.fromEntries(
@@ -689,6 +712,9 @@ export const migrarV4 = (v4: SaveV4): SaveFutebol => ({
   ),
   leiloes: {},
 });
+
+/** v5 → v6 (Fase 13): ficha do jogador com as temporadas passadas, que começa vazia. */
+export const migrarV5 = (v5: SaveV5): SaveFutebol => ({ ...v5, versao: 6, carreiras: {} });
 
 const versaoDe = (dados: unknown): unknown =>
   typeof dados === 'object' && dados !== null && 'versao' in dados ? dados.versao : undefined;
@@ -701,19 +727,25 @@ export const lerSave = (dados: unknown): Resultado<SaveFutebol> => {
   const versao = versaoDe(dados);
   if (versao === 1) {
     const v1 = saveV1(dados, 'save');
-    return v1.ok ? { ok: true, valor: migrarV4(migrarV3(migrarV2(migrarV1(v1.valor)))) } : v1;
+    return v1.ok
+      ? { ok: true, valor: migrarV5(migrarV4(migrarV3(migrarV2(migrarV1(v1.valor))))) }
+      : v1;
   }
   if (versao === 2) {
     const v2 = saveV2(dados, 'save');
-    return v2.ok ? { ok: true, valor: migrarV4(migrarV3(migrarV2(v2.valor))) } : v2;
+    return v2.ok ? { ok: true, valor: migrarV5(migrarV4(migrarV3(migrarV2(v2.valor)))) } : v2;
   }
   if (versao === 3) {
     const v3 = saveV3(dados, 'save');
-    return v3.ok ? { ok: true, valor: migrarV4(migrarV3(v3.valor)) } : v3;
+    return v3.ok ? { ok: true, valor: migrarV5(migrarV4(migrarV3(v3.valor))) } : v3;
   }
   if (versao === 4) {
     const v4 = saveV4(dados, 'save');
-    return v4.ok ? { ok: true, valor: migrarV4(v4.valor) } : v4;
+    return v4.ok ? { ok: true, valor: migrarV5(migrarV4(v4.valor)) } : v4;
   }
-  return saveV5(dados, 'save');
+  if (versao === 5) {
+    const v5 = saveV5(dados, 'save');
+    return v5.ok ? { ok: true, valor: migrarV5(v5.valor) } : v5;
+  }
+  return saveV6(dados, 'save');
 };

@@ -11,6 +11,7 @@ import comum from '../componentes/comum.module.css';
 import tabela from '../componentes/TabelaLiga.module.css';
 import estilos from '../telas/tabela/Tabela.module.css';
 import { Capacete } from './Capacete';
+import { LideresDaDivisao } from './Numeros';
 import { useMeuGridiron } from './contexto';
 import proprio from './Gridiron.module.css';
 import gestao from './Gestao.module.css';
@@ -192,8 +193,10 @@ const Divisao = ({
 /** Tabela do gridiron: a minha liga inteira e, num seletor, as outras cinco. */
 export const TabelaGridiron = () => {
   const { t } = useTranslation();
+  const nomeDaLiga = useNomeDaLiga();
   const { save, time } = useMeuGridiron();
   const [liga, setLiga] = useState<LigaGridiron>(time.liga);
+  const [ver, setVer] = useState<'tabela' | 'lideres'>('tabela');
   const divisoes = save.divisoes
     .filter((d) => d.liga === liga)
     // A minha divisão vem primeiro; as outras da liga, em ordem, embaixo.
@@ -210,9 +213,28 @@ export const TabelaGridiron = () => {
         aoMudar={setLiga}
         opcoes={LIGAS_GRIDIRON.map((l) => ({ valor: l, rotulo: t(`gridiron.liga.${l}`) }))}
       />
-      {divisoes.map((d) => (
-        <Divisao key={`${d.liga}-${String(d.divisao)}`} save={save} d={d} destaque={time.id} />
-      ))}
+      <Escolha
+        legenda={t('gridiron.numeros.ver')}
+        valor={ver}
+        aoMudar={setVer}
+        opcoes={[
+          { valor: 'tabela', rotulo: t('gridiron.numeros.tabela') },
+          { valor: 'lideres', rotulo: t('gridiron.numeros.lideres') },
+        ]}
+      />
+      {divisoes.map((d) =>
+        ver === 'tabela' ? (
+          <Divisao key={`${d.liga}-${String(d.divisao)}`} save={save} d={d} destaque={time.id} />
+        ) : (
+          <section
+            key={`${d.liga}-${String(d.divisao)}`}
+            aria-label={nomeDaLiga(d.liga, d.divisao)}
+          >
+            <h2 className={comum.rotulo}>{nomeDaLiga(d.liga, d.divisao)}</h2>
+            <LideresDaDivisao save={save} d={d} destaque={time.id} />
+          </section>
+        ),
+      )}
     </div>
   );
 };

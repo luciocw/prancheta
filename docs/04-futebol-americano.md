@@ -307,6 +307,21 @@ O que ficou para a Fase 8: teto salarial, draft, peneira, evolução e reputaç�
 
 Mesmo formato do futebol: todos os jogos da rodada correndo juntos, com o placar e o relato das campanhas ("TD de 34 jardas", "Field goal de 41", "Interceptação"). ~~O jogador pode pedir pausa para mudar o plano.~~ **Como ficou (Fase 8):** sem pausa, como no futebol revisto; o plano muda só no intervalo e vale para o segundo tempo daquele jogo. A rodada mostra os jogos da divisão do técnico. Em 1× dura um minuto (60 segundos de jogo por segundo); em 4×, 15 segundos.
 
+### 5.5 Números dos jogadores e prêmios (Fase 13)
+
+O jogo continua decidido pelas forças das unidades. Os números vêm depois: cada campanha guarda as jardas pelo ar e pelo chão, e um sorteio à parte diz quem lançou, recebeu, correu, derrubou ou interceptou. Por isso nenhum placar nem calibragem mudou. O mesmo sorteio dá os nomes nos lances da rodada ao vivo.
+
+| Por time e jogo | Liga Nacional no motor | Meta |
+|---|---|---|
+| Jardas de passe | 217 | 195 a 240 |
+| Jardas de corrida | 118 | 100 a 135 |
+| Sacks | 2,4 | 1,9 a 2,9 |
+| Interceptações | 0,8 | cerca de 0,8 |
+
+- **O que se conta**: jardas de passe, corrida e recepção, TDs, passes para TD, interceptações sofridas e feitas, sacks e field goals. Só a temporada regular vale, e zera na virada.
+- **Prêmios por divisão**: melhor jogador (números do ataque, com peso da campanha do time), melhor defensor, revelação (até 23 anos) e a seleção da temporada, com os 24 titulares.
+- **Ficha com carreira**: uma linha por temporada (time, Força, jogos, números, título e prêmios) para quem está ou já esteve no seu clube. Os outros não têm ficha, para o save não crescer sem fim.
+
 ## 6. O que muda na gestão
 
 - **Teto salarial** (Liga Nacional e da Primavera): a folha não pode passar do teto. O jogo bloqueia a contratação e mostra quanto falta. O teto é a folha média da liga no início do save.

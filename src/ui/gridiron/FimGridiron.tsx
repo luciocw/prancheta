@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import {
   aceitarConvite,
+  divisaoDoTime,
   encerrarTemporada,
   meuTime,
   recusarConvites,
@@ -13,6 +14,7 @@ import {
   iniciarEscolhas,
   resumoDaEscolha,
 } from '../../engine/gridiron/jogo/escolhas';
+import { premiosDaDivisao } from '../../engine/gridiron/jogo/premios';
 import { useGridiron } from '../../state/gridiron';
 import comum from '../componentes/comum.module.css';
 import { RespiroDoRodape, Rodape } from '../componentes/Rodape';
@@ -21,12 +23,13 @@ import estilos from './Quadro.module.css';
 import { Capacete } from './Capacete';
 import { CalourosRevelados, EscolhaDeCalouros } from './EscolhaDeCalouros';
 import escolhas from './EscolhaDeCalouros.module.css';
+import { Premios } from './Numeros';
 import { useSaveGridiron } from './contexto';
 import proprio from './Gridiron.module.css';
 import { milhoes, useNomeDaLiga } from './nomes';
 
 /** Os passos do fim de temporada, um por tela. */
-type Passo = 'resumo' | 'campeoes' | 'entressafra' | 'convites' | 'chegadas';
+type Passo = 'resumo' | 'premios' | 'campeoes' | 'entressafra' | 'convites' | 'chegadas';
 
 /**
  * Fim de temporada do gridiron, um passo por tela com o botão fixo no rodapé: a sua campanha, os
@@ -63,6 +66,8 @@ export const FimGridiron = () => {
     const posicao = (grupo?.classificacao.findIndex((l) => l.timeId === eu?.id) ?? -1) + 1;
     const linha = grupo?.classificacao.find((l) => l.timeId === eu?.id);
     const campeao = eu !== undefined && meu?.campeao === eu.id;
+    const divisao = eu === undefined ? undefined : divisaoDoTime(save, eu);
+    const premios = divisao === undefined ? null : premiosDaDivisao(save, divisao);
 
     if (passo === 'resumo')
       return tela(
@@ -81,6 +86,23 @@ export const FimGridiron = () => {
             </p>
           )}
           {eu !== undefined && <p>{nomeDaLiga(eu.liga, eu.divisao)}</p>}
+        </section>,
+        <button
+          type="button"
+          className={comum.principal}
+          onClick={() => {
+            setPasso(premios === null ? 'campeoes' : 'premios');
+          }}
+        >
+          {t('fim.virarPagina')}
+        </button>,
+      );
+
+    if (passo === 'premios' && premios !== null)
+      return tela(
+        <section className={fim.folha}>
+          <h2 className={comum.titulo}>{t('gridiron.numeros.premiosDaTemporada')}</h2>
+          <Premios save={save} premios={premios} />
         </section>,
         <button
           type="button"
