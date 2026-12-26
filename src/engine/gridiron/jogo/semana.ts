@@ -23,6 +23,8 @@ import {
 } from '../temporada';
 import type { PlanoDeJogo, Prorrogacao, TimeGridiron } from '../tipos';
 import { abrirMercado, passarSemanaDoMercado } from './mercado';
+import { semanaDeCaixa } from './caixa';
+import { divisaoDoTime, meuTime, minhaDivisao } from './clube';
 import { premiosDaDivisao, registrarCarreiras } from './premios';
 import type { EstadoDivisao, SaveGridiron } from './tipos';
 
@@ -35,21 +37,12 @@ export type JogoDaSemana = {
   confronto: Confronto | null;
 };
 
+export { divisaoDoTime, meuTime, minhaDivisao } from './clube';
+
 const copiar = (save: SaveGridiron): SaveGridiron => structuredClone(save);
 
 export const definicaoDoEstado = (d: Pick<EstadoDivisao, 'liga' | 'divisao'>): DefinicaoDivisao =>
   definicaoDe(d.liga, d.divisao);
-
-export const meuTime = (save: SaveGridiron): TimeGridiron | undefined =>
-  save.tecnico.timeId === null ? undefined : save.times.find((t) => t.id === save.tecnico.timeId);
-
-export const divisaoDoTime = (save: SaveGridiron, t: TimeGridiron): EstadoDivisao | undefined =>
-  save.divisoes.find((d) => d.liga === t.liga && d.divisao === t.divisao);
-
-export const minhaDivisao = (save: SaveGridiron): EstadoDivisao | undefined => {
-  const t = meuTime(save);
-  return t === undefined ? undefined : divisaoDoTime(save, t);
-};
 
 /** Cabeças de chave da divisão (calculados quando acaba a temporada regular). */
 export const sementesDe = (save: SaveGridiron, d: EstadoDivisao): string[][] => {
@@ -123,6 +116,8 @@ export const concluirSemana = (
 ): SaveGridiron => {
   if (atual.fase !== 'temporada') return atual;
   const save = copiar(atual);
+  const semana = semanaDeCaixa(atual);
+  if (semana !== null) save.extrato.push(semana);
   const rng = new Rng(save.rng);
   const porId = new Map(save.times.map((t) => [t.id, t]));
   const planoFixo =
@@ -250,7 +245,12 @@ export const encerrarTemporada = (atual: SaveGridiron): SaveGridiron => {
     meu.caixa -= save.multas;
     for (const j of meu.elenco) j.escalacao = 'auto';
   }
-  const mundo: MundoGridiron = { ano: save.ano, times: save.times, tetos: save.tetos };
+  const mundo: MundoGridiron = {
+    ano: save.ano,
+    times: save.times,
+    tetos: save.tetos,
+    estruturas: save.estruturas,
+  };
   const { relatorio, vagas, ordem, livres } = fecharTemporadaGridiron(
     rng,
     mundo,
@@ -272,6 +272,7 @@ export const encerrarTemporada = (atual: SaveGridiron): SaveGridiron => {
   save.entressafra = { clube: anterior, antes, ordem, livres, escolha: null };
   save.livres = [];
   save.multas = 0;
+  save.extrato = [];
   save.rng = rng.estado();
   return save;
 };
@@ -283,6 +284,7 @@ export const aceitarConvite = (atual: SaveGridiron, timeId: string): SaveGridiro
   const rng = new Rng(save.rng);
   assumirClube(rng, { ano: save.ano, times: save.times, tetos: save.tetos }, save.tecnico, timeId);
   save.rng = rng.estado();
+  save.extrato = [];
   // Nas escolhas, o mercado só abre depois dos calouros.
   if (save.fase === 'temporada') abrirMercado(save);
   return save;

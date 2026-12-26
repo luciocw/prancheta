@@ -173,6 +173,8 @@ Da lista de 27 ideias, o dono do projeto escolheu 23. Ficaram para depois: vári
 
 **Fase 13, feito:** tudo acima. De quebra, uma correção: um em cada cinco clubes da D3 começava acima do limite de folha, sem poder contratar ninguém; agora o clube do técnico estreia com 5% de folga. Falta o dono do projeto conferir no celular.
 
+**Fase 14, feito:** tudo acima (números no doc 04, seção 6).
+
 ## Lacunas do plano: situação em 10/12/2026
 
 | Lacuna | Situação |

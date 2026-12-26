@@ -164,6 +164,8 @@ Isto substitui, para estas duas telas, a descrição do começo da seção (esco
 
 **Fase 13.** A Tabela ganha a escolha **Tabela / Líderes**: os cinco primeiros de cada estatística, com os seus em destaque. A ficha do jogador mostra os números da temporada e as temporadas passadas. Os lances da rodada ao vivo dão nome a quem fez ("TD de 34 jardas, Lelê para Feijão"). O fim de temporada ganha a folha **Prêmios da temporada**, antes dos campeões.
 
+**Fase 14.** O Clube mostra as últimas quatro semanas de caixa e o cartão **Investir no clube**, com um botão de preço por setor. O Início avisa quando o caixa paga uma obra. Na escolha dos calouros, "Relatório" vale para o último nome tocado. Na rodada ao vivo, o botão **Tempo** (tecla T) abre a mesma janela de plano do intervalo; fechar sem confirmar não gasta o pedido.
+
 **Carreira.** A escada aparece desenhada como degraus (as três divisões do Brasil e as outras cinco ligas), com o degrau atual marcado e a reputação na liga atual.
 
 ## 3b. Esboços de tela (celular em pé)

@@ -91,7 +91,15 @@ describe('draft pelo técnico', () => {
     const lido = lerSaveGridiron(JSON.parse(JSON.stringify(s)));
     expect(lido.ok && lido.valor).toEqual(s);
     // O mesmo draft gravado na versão 3, antes dos números dos jogadores.
-    const v3 = { ...s, versao: 3, numeros: undefined, carreiras: undefined, premios: undefined };
+    const v3 = {
+      ...s,
+      versao: 3,
+      numeros: undefined,
+      carreiras: undefined,
+      premios: undefined,
+      extrato: undefined,
+      estruturas: undefined,
+    };
     const antigo = lerSaveGridiron(JSON.parse(JSON.stringify(v3)));
     expect(antigo.ok && antigo.valor).toEqual({ ...s, numeros: {}, carreiras: {}, premios: [] });
   });

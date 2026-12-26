@@ -35,6 +35,7 @@ import {
   type TimeGridiron,
 } from '../tipos';
 import { abrirMercado } from './mercado';
+import type { Estrutura } from '../estrutura';
 import { ESTATISTICAS, type Numeros } from '../numeros';
 import {
   PREMIOS,
@@ -44,6 +45,7 @@ import {
   type Homenageado,
   type PremiosDaDivisao,
   type SaveGridiron,
+  type SemanaDeCaixa,
   type TemporadaDoJogador,
 } from './tipos';
 
@@ -235,6 +237,7 @@ const relatorioDa = (versao: Versao): Validador<RelatorioEntressafra> =>
                 posicao: l('posicao', umDe(POSICOES_GRIDIRON)),
                 rodada: l('rodada', ouNulo(numero)),
                 centro: l('centro', numero),
+                margem: versao >= 4 ? l('margem', numero) : 4,
                 forca: l('forca', numero),
               })),
             ),
@@ -254,41 +257,45 @@ const atualizar =
     return r.ok ? { ok: true, valor: 4 } : r;
   };
 
-const entressafra: Validador<EntressafraAberta> = objeto((ler) => ({
-  clube: ler('clube', ouNulo(texto)),
-  antes: ler('antes', lista(jogadorDa(4))),
-  ordem: ler('ordem', lista(texto)),
-  livres: ler('livres', lista(jogadorDa(4))),
-  escolha: ler(
-    'escolha',
-    ouNulo(
-      objeto((l) => ({
-        tipo: l('tipo', umDe(TIPOS_DE_ESCOLHA)),
-        candidatos: l(
-          'candidatos',
-          lista(
-            objeto((x) => ({
-              jogador: x('jogador', jogadorDa(4)),
-              centro: x('centro', numero),
-            })),
+const entressafraDa = (versao: Versao): Validador<EntressafraAberta> =>
+  objeto((ler) => ({
+    clube: ler('clube', ouNulo(texto)),
+    antes: ler('antes', lista(jogadorDa(4))),
+    ordem: ler('ordem', lista(texto)),
+    livres: ler('livres', lista(jogadorDa(4))),
+    escolha: ler(
+      'escolha',
+      ouNulo(
+        objeto((l) => ({
+          tipo: l('tipo', umDe(TIPOS_DE_ESCOLHA)),
+          candidatos: l(
+            'candidatos',
+            lista(
+              objeto((x) => ({
+                jogador: x('jogador', jogadorDa(4)),
+                centro: x('centro', numero),
+                geral: x(versao >= 4 ? 'geral' : 'centro', numero),
+                margem: versao >= 4 ? x('margem', numero) : 4,
+              })),
+            ),
           ),
-        ),
-        vagas: l('vagas', numero),
-        vez: l('vez', numero),
-        ultimas: l(
-          'ultimas',
-          lista(
-            objeto((x) => ({
-              timeId: x('timeId', texto),
-              nome: x('nome', texto),
-              posicao: x('posicao', umDe(POSICOES_GRIDIRON)),
-            })),
+          vagas: l('vagas', numero),
+          vez: l('vez', numero),
+          relatorios: versao >= 4 ? l('relatorios', numero) : 0,
+          ultimas: l(
+            'ultimas',
+            lista(
+              objeto((x) => ({
+                timeId: x('timeId', texto),
+                nome: x('nome', texto),
+                posicao: x('posicao', umDe(POSICOES_GRIDIRON)),
+              })),
+            ),
           ),
-        ),
-      })),
+        })),
+      ),
     ),
-  ),
-}));
+  }));
 
 /** Só estatísticas conhecidas, com valor numérico. */
 const numeros: Validador<Numeros> = (v, c) => {
@@ -329,6 +336,20 @@ const premiosDaDivisao: Validador<PremiosDaDivisao> = objeto((ler) => ({
   selecao: ler('selecao', lista(homenageado)),
 }));
 
+const semanaDeCaixa: Validador<SemanaDeCaixa> = objeto((ler) => ({
+  semana: ler('semana', numero),
+  cotas: ler('cotas', numero),
+  bilheteria: ler('bilheteria', numero),
+  folha: ler('folha', numero),
+  operacional: ler('operacional', numero),
+}));
+
+const estrutura: Validador<Estrutura> = objeto((ler) => ({
+  ct: ler('ct', numero),
+  olheiros: ler('olheiros', numero),
+  estadio: ler('estadio', numero),
+}));
+
 const versaoDe = (dados: unknown): unknown =>
   typeof dados === 'object' && dados !== null && 'versao' in dados ? dados.versao : undefined;
 
@@ -351,10 +372,12 @@ const saveDa = (versao: Versao): Validador<SaveGridiron> =>
     livres: versao === 1 ? [] : ler('livres', lista(jogadorDa(4))),
     multas: versao === 1 ? 0 : ler('multas', numero),
     trocas: versao === 1 ? [] : ler('trocas', lista(texto)),
-    entressafra: versao >= 3 ? ler('entressafra', ouNulo(entressafra)) : null,
+    entressafra: versao >= 3 ? ler('entressafra', ouNulo(entressafraDa(versao))) : null,
     numeros: versao >= 4 ? ler('numeros', registro(numeros)) : {},
     carreiras: versao >= 4 ? ler('carreiras', registro(lista(temporadaDoJogador))) : {},
     premios: versao >= 4 ? ler('premios', lista(premiosDaDivisao)) : [],
+    extrato: versao >= 4 ? ler('extrato', lista(semanaDeCaixa)) : [],
+    estruturas: versao >= 4 ? ler('estruturas', registro(estrutura)) : {},
   }));
 
 /**

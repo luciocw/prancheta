@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
+import { caixaDeHoje } from '../../engine/gridiron/jogo/caixa';
 import { folhaETeto } from '../../engine/gridiron/jogo/consultas';
 import { DIVISOES_GRIDIRON } from '../../engine/gridiron/ligas';
 import comum from '../componentes/comum.module.css';
 import estilos from './Quadro.module.css';
+import { Obras, SemanasDeCaixa } from './CaixaDoClube';
 import { useMeuGridiron } from './contexto';
 import proprio from './Gridiron.module.css';
 import { milhoes, useNomeDaLiga } from './nomes';
@@ -22,7 +24,7 @@ export const ClubeGridiron = () => {
         <h2 className={comum.rotulo}>{t('gridiron.clube.financas')}</h2>
         <dl className={estilos.dados}>
           <dt>{t('gridiron.clube.caixa')}</dt>
-          <dd className={comum.numero}>{milhoes(time.caixa)}</dd>
+          <dd className={comum.numero}>{milhoes(caixaDeHoje(save))}</dd>
           <dt>{t('gridiron.clube.folha')}</dt>
           <dd className={comum.numero}>{milhoes(folha)}</dd>
           <dt>{t(teto ? 'gridiron.clube.teto' : 'gridiron.clube.limite')}</dt>
@@ -34,8 +36,11 @@ export const ClubeGridiron = () => {
           <dt>{t('gridiron.clube.prestigio')}</dt>
           <dd className={comum.numero}>{Math.round(time.prestigio)}</dd>
         </dl>
+        <SemanasDeCaixa />
         <p className={comum.suave}>{t('gridiron.clube.automatico')}</p>
       </section>
+
+      <Obras />
 
       <section className={comum.cartao}>
         <h2 className={comum.rotulo}>{t('gridiron.clube.escada')}</h2>

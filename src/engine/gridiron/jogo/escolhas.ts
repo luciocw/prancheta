@@ -1,9 +1,11 @@
 import { Rng } from '../../core/rng';
+import { ESTRUTURA } from '../estrutura';
 import { elencoPadrao } from '../economia';
 import { DRAFT, montarElencosGridiron, novoLocal, PENEIRA } from '../entressafra';
 import { definicaoDe } from '../ligas';
 import { type JogadorGridiron, type PosicaoGridiron, type TimeGridiron } from '../tipos';
 import { forcaTitulares, mediaDaPosicao } from '../unidades';
+import { estruturaDe } from './caixa';
 import { abrirMercado } from './mercado';
 import { divisoesDaTemporada } from './novo';
 import { limparCarreiras } from './premios';
@@ -12,9 +14,8 @@ import type { Candidato, EscolhaDeCalouros, SaveGridiron } from './tipos';
 
 /** Escolha de calouros pelo técnico (doc 04, seção 6, Fase 12). */
 export const ESCOLHAS = {
-  /** O olheiro erra a Força com este desvio; a faixa mostrada tem 4 pontos para cada lado. */
+  /** A opinião geral erra a Força com este desvio; a faixa sem olheiros tem 4 pontos por lado. */
   olheiro: 3,
-  meiaFaixa: 4,
   /** Turma do draft: desvio de cada calouro em volta da rodada dele, e os que sobram. */
   desvio: 2.5,
   sobras: 16,
@@ -30,9 +31,9 @@ export const ESCOLHAS = {
 /** Ninguém escolhe chutador no draft: K e P chegam pelo Mercado. */
 export const POSICOES_DE_CALOURO = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB'] as const;
 
-export const faixaDe = (centro: number): readonly [number, number] => [
-  Math.max(1, centro - ESCOLHAS.meiaFaixa),
-  Math.min(99, centro + ESCOLHAS.meiaFaixa),
+export const faixaDe = (centro: number, margem: number): readonly [number, number] => [
+  Math.max(1, centro - margem),
+  Math.min(99, centro + margem),
 ];
 
 /** As posições mais fracas do time, da pior para a melhor. */
@@ -56,10 +57,25 @@ const sortearPosicao = (rng: Rng, t: TimeGridiron): PosicaoGridiron => {
   return POSICOES_DE_CALOURO[rng.indicePonderado(POSICOES_DE_CALOURO.map((p) => plano[p]))] ?? 'OL';
 };
 
-const candidato = (rng: Rng, jogador: JogadorGridiron): Candidato => ({
-  jogador,
-  centro: Math.max(5, Math.min(95, Math.round(jogador.forca + rng.gauss(0, ESCOLHAS.olheiro)))),
-});
+const candidato = (rng: Rng, jogador: JogadorGridiron): Candidato => {
+  const geral = Math.max(
+    5,
+    Math.min(95, Math.round(jogador.forca + rng.gauss(0, ESCOLHAS.olheiro))),
+  );
+  return { jogador, geral, centro: geral, margem: ESTRUTURA.margens[0] };
+};
+
+/** Os olheiros do clube corrigem parte do erro da opinião geral. */
+const comOlheiros = (candidatos: Candidato[], nivel: number): Candidato[] =>
+  porFaixa(
+    candidatos.map((c) => ({
+      ...c,
+      centro: Math.round(
+        c.geral + (c.jogador.forca - c.geral) * Math.min(1, nivel * ESTRUTURA.olheiros),
+      ),
+      margem: ESTRUTURA.margens[nivel] ?? ESTRUTURA.margens[0],
+    })),
+  );
 
 const porFaixa = (c: Candidato[]): Candidato[] => c.sort((a, b) => b.centro - a.centro);
 
@@ -102,10 +118,14 @@ export const resumoDaEscolha = (
 
 const criarEscolha = (rng: Rng, save: SaveGridiron, t: TimeGridiron): EscolhaDeCalouros => {
   const { tipo, vagas, total } = resumoDaEscolha(t);
-  const base = { tipo, vagas, vez: 0, ultimas: [] };
+  const base = { tipo, vagas, vez: 0, ultimas: [], relatorios: 0 };
+  const { olheiros } = estruturaDe(save, t.id);
   const ordem = save.entressafra?.ordem ?? [];
   if (tipo === 'draft')
-    return { ...base, candidatos: turmaDoDraft(rng, t, save.ano, ordem.length) };
+    return {
+      ...base,
+      candidatos: comOlheiros(turmaDoDraft(rng, t, save.ano, ordem.length), olheiros),
+    };
   const dispensados = tipo === 'dispensados';
   const faixa = definicaoDe(t.liga, t.divisao).faixa;
   const media = dispensados
@@ -116,7 +136,7 @@ const criarEscolha = (rng: Rng, save: SaveGridiron, t: TimeGridiron): EscolhaDeC
   const precisa = necessidades(t, Math.ceil(total / 2));
   return {
     ...base,
-    candidatos: porFaixa(
+    candidatos: comOlheiros(
       Array.from({ length: total }, (_, i) =>
         candidato(
           rng,
@@ -131,6 +151,7 @@ const criarEscolha = (rng: Rng, save: SaveGridiron, t: TimeGridiron): EscolhaDeC
           ),
         ),
       ),
+      olheiros,
     ),
   };
 };
@@ -151,7 +172,7 @@ export const daVez = (
 
 const registrarEscolhido = (
   save: SaveGridiron,
-  { jogador, centro }: Candidato,
+  { jogador, centro, margem }: Candidato,
   rodada: number | null,
 ): void => {
   const r = save.relatorio;
@@ -164,6 +185,7 @@ const registrarEscolhido = (
     posicao: jogador.posicao,
     rodada,
     centro,
+    margem,
     forca: jogador.forca,
   });
 };
@@ -199,7 +221,7 @@ const preferidoDaIA = (
   let melhor: { nota: number; c: Candidato } | undefined;
   for (const c of candidatos) {
     const nota =
-      c.centro +
+      c.geral +
       rng.gauss(0, ESCOLHAS.gosto) -
       (faltam.has(c.jogador.posicao) ? 0 : ESCOLHAS.semCarencia);
     if (melhor === undefined || nota > melhor.nota) melhor = { nota, c };

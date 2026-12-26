@@ -45,7 +45,7 @@ const FOLHA_NA_ESTREIA = 0.95;
 const caberNaFolha = (time: TimeGridiron, limite: number): void => {
   const fator = (limite * FOLHA_NA_ESTREIA) / folhaDoTime(time);
   if (fator >= 1) return;
-  for (const j of time.elenco) j.salario = Math.floor(j.salario * fator);
+  for (const j of time.elenco) j.salario = Math.floor(j.salario * fator * 10_000) / 10_000;
 };
 
 export type OpcoesNovoGridiron = {
@@ -96,6 +96,8 @@ export const novoJogoGridiron = (o: OpcoesNovoGridiron): SaveGridiron => {
     numeros: {},
     carreiras: {},
     premios: [],
+    extrato: [],
+    estruturas: {},
   };
   caberNaFolha(meu, folhaETeto(save, meu).limite);
   abrirMercado(save);

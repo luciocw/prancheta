@@ -241,6 +241,8 @@ describe('estreia', () => {
       const s = novoJogoGridiron({ nomeTecnico: 'T', timeId: t.id, semente: 'e0' });
       const { folha, limite } = folhaETeto(s, meu(s));
       expect(folha).toBeLessThanOrEqual(limite * 0.95);
+      expect(folha).toBeGreaterThan(limite * 0.7);
+      expect(meu(s).elenco.every((j) => j.salario > 0)).toBe(true);
     }
   });
 });

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { SETORES } from '../../engine/gridiron/estrutura';
+import { caixaDeHoje, podeInvestir } from '../../engine/gridiron/jogo/caixa';
 import {
   campanhaDo,
   folhaETeto,
@@ -44,6 +46,7 @@ export const Quadro = () => {
   const reforcos = save.livres.filter(
     (j) => ganhoNaPosicao(time, j) > 0 && podeContratar(save, j.id, 1).ok,
   ).length;
+  const obra = SETORES.some((x) => podeInvestir(save, x));
   const vencendo = titulares(time.elenco).filter((j) => podeRenovar(save, j.id, 1).ok).length;
 
   return (
@@ -114,7 +117,7 @@ export const Quadro = () => {
       </div>
 
       <p className={`${estilos.faixa} ${comum.numero}`}>
-        <span>{t('gridiron.quadro.caixa', { valor: milhoes(time.caixa) })}</span>
+        <span>{t('gridiron.quadro.caixa', { valor: milhoes(caixaDeHoje(save)) })}</span>
         <span>
           {t(teto ? 'gridiron.quadro.folhaTeto' : 'gridiron.quadro.folha', {
             folha: milhoes(folha),
@@ -133,7 +136,7 @@ export const Quadro = () => {
         </p>
       )}
 
-      {(lesionados.length > 0 || reforcos > 0 || vencendo > 0) && (
+      {(lesionados.length > 0 || reforcos > 0 || vencendo > 0 || obra) && (
         <ul className={`${estilos.recados} ${gestao.recados}`}>
           {reforcos > 0 && (
             <li>
@@ -147,6 +150,11 @@ export const Quadro = () => {
               <Link to="/gridiron/elenco">
                 {t('gridiron.quadro.vencendo', { count: vencendo })} ›
               </Link>
+            </li>
+          )}
+          {obra && (
+            <li>
+              <Link to="/gridiron/clube">{t('gridiron.quadro.obra')} ›</Link>
             </li>
           )}
           {lesionados.map((j) => (

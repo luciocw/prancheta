@@ -277,20 +277,30 @@ const registrar = (
   });
 };
 
+/** Planos novos a partir de um segundo do jogo (pedido de tempo): a campanha em curso termina com os antigos. */
+export type MudancaDePlano = {
+  segundo: number;
+  planos: readonly [PlanoDeJogo, PlanoDeJogo];
+};
+
 /** Joga o próximo tempo de 30 minutos com os planos dados. */
 export const jogarTempo = (
   rng: Rng,
   e: EstadoPartidaGridiron,
   planos: readonly [PlanoDeJogo, PlanoDeJogo] = [PLANO_PADRAO, PLANO_PADRAO],
+  mudanca: MudancaDePlano | null = null,
 ): void => {
   if (e.tempos >= 2) return;
   const metade = e.tempos;
-  const { u, lances } = preparar(e, planos);
+  const antes = preparar(e, planos);
+  const depois = mudanca === null ? antes : preparar(e, mudanca.planos);
   let relogio = 1800;
   let posse: Lado = metade === 0 ? e.primeiro : e.primeiro === 0 ? 1 : 0;
   let jarda: number = G.jardaInicial;
   while (relogio > 0) {
     const outro: Lado = posse === 0 ? 1 : 0;
+    const mudou = mudanca !== null && metade * 1800 + 1800 - relogio >= mudanca.segundo;
+    const { u, lances } = mudou ? depois : antes;
     const dif = e.pts[posse] - e.pts[outro];
     const fim = metade === 1 && relogio <= G.fimDeJogo;
     const modo: Modo = fim ? (dif <= 0 && dif >= -3 ? 1 : dif < -3 ? 2 : 0) : 0;
@@ -312,8 +322,9 @@ export const encerrarPartidaGridiron = (
   e: EstadoPartidaGridiron,
   regra: Prorrogacao = 'nenhuma',
   planos: readonly [PlanoDeJogo, PlanoDeJogo] = [PLANO_PADRAO, PLANO_PADRAO],
+  mudanca: MudancaDePlano | null = null,
 ): PartidaGridiron => {
-  while (e.tempos < 2) jogarTempo(rng, e, planos);
+  while (e.tempos < 2) jogarTempo(rng, e, planos, mudanca);
   const pts = e.pts;
   if (pts[0] !== pts[1] || regra === 'nenhuma') {
     return {
@@ -323,7 +334,7 @@ export const encerrarPartidaGridiron = (
       eventos: e.eventos,
     };
   }
-  const { u, lances } = preparar(e, planos);
+  const { u, lances } = preparar(e, mudanca?.planos ?? planos);
   let relogio = regra === 'nflRegular' ? G.segundosProrrogacaoNfl : Number.POSITIVE_INFINITY;
   let posse: Lado = rng.chance(0.5) ? 1 : 0;
   let jarda: number = G.jardaInicial;

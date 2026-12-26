@@ -39,6 +39,23 @@ test('carreira no gridiron: começa na D3, joga uma semana ao vivo e muda o plan
   await expect(page.getByText('Sem 2')).toBeVisible();
 });
 
+test('pedido de tempo: muda o plano no meio do jogo, uma vez por tempo', async ({ page }) => {
+  await comecarCarreira(page);
+  await page.getByRole('link', { name: 'JOGAR', exact: true }).click();
+  const tempo = page.getByRole('button', { name: 'Tempo', exact: true });
+  await tempo.click();
+  const janela = page.getByRole('dialog', { name: 'Pedir tempo' });
+  // Fechar não gasta o pedido.
+  await janela.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await tempo.click();
+  await janela.getByRole('button', { name: 'Aéreo' }).click();
+  await janela.getByRole('button', { name: 'Voltar ao jogo' }).click();
+  await expect(tempo).toBeDisabled();
+  await page.getByRole('button', { name: 'Pular' }).click();
+  await page.getByRole('button', { name: 'Segundo tempo' }).click();
+  await expect(tempo).toBeEnabled();
+});
+
 test('gestão no gridiron: dispensa, contrata, escala, vê propostas de troca e as regras', async ({
   page,
 }) => {

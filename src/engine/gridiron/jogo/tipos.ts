@@ -3,6 +3,7 @@ import type { EstadoRng } from '../../core/rng';
 import type { Rodada } from '../../core/tipos';
 import type { ResultadoGridiron } from '../classificacao';
 import type { RelatorioEntressafra, TecnicoGridiron } from '../entressafra';
+import type { Estrutura } from '../estrutura';
 import type { Numeros } from '../numeros';
 import type { FaseJogada } from '../playoffs';
 import type { JogadorGridiron, PlanoDeJogo, PosicaoGridiron, TimeGridiron } from '../tipos';
@@ -20,7 +21,23 @@ export type EstadoDivisao = {
 };
 
 /** Calouro à vista: a Força real fica escondida, e o técnico vê a faixa em volta de `centro`. */
-export type Candidato = { jogador: JogadorGridiron; centro: number };
+export type Candidato = {
+  jogador: JogadorGridiron;
+  /** Opinião geral, que os outros clubes usam. */
+  geral: number;
+  /** Opinião do olheiro do técnico, e quantos pontos a faixa tem para cada lado. */
+  centro: number;
+  margem: number;
+};
+
+/** Entradas e saídas de uma semana da temporada regular, em milhões. */
+export type SemanaDeCaixa = {
+  semana: number;
+  cotas: number;
+  bilheteria: number;
+  folha: number;
+  operacional: number;
+};
 
 export const TIPOS_DE_ESCOLHA = ['draft', 'peneira', 'dispensados'] as const;
 
@@ -33,6 +50,8 @@ export type EscolhaDeCalouros = {
   vez: number;
   /** Draft: o que os outros clubes levaram desde a última escolha do técnico. */
   ultimas: { timeId: string; nome: string; posicao: PosicaoGridiron }[];
+  /** Relatórios de olheiro já pedidos. */
+  relatorios: number;
 };
 
 export type EntressafraAberta = {
@@ -111,6 +130,10 @@ export type SaveGridiron = {
   numeros: Record<string, Numeros>;
   /** Temporadas passadas de quem está ou já esteve no clube do técnico. */
   carreiras: Record<string, TemporadaDoJogador[]>;
+  /** Semanas de caixa do clube do técnico na temporada em curso. */
+  extrato: SemanaDeCaixa[];
+  /** O que cada clube construiu (só os que o técnico dirigiu). */
+  estruturas: Record<string, Estrutura>;
   /** Prêmios da divisão do técnico, uma entrada por temporada. */
   premios: PremiosDaDivisao[];
 };

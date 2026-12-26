@@ -37,6 +37,12 @@ export type RodadaGridiron = {
   andamento: EstadoPartidaGridiron | null;
   planoDele: PlanoDeJogo;
   rng: EstadoRng;
+  /** Começo do tempo em curso: o pedido de tempo joga de novo a partir daqui. */
+  largada: { estado: EstadoPartidaGridiron; rng: EstadoRng; plano: PlanoDeJogo } | null;
+  /** O pedido de tempo deste tempo já foi gasto. */
+  pediuTempo: boolean;
+  /** Plano com que o time do técnico está jogando. */
+  vigente: PlanoDeJogo;
 };
 
 const porId = (save: SaveGridiron): Map<string, TimeGridiron> =>
@@ -57,6 +63,7 @@ export const prepararRodadaGridiron = (save: SaveGridiron): RodadaGridiron => {
   let meuLado: Lado = 0;
   let andamento: EstadoPartidaGridiron | null = null;
   let planoDele = save.plano;
+  let largada: RodadaGridiron['largada'] = null;
   const rngMeu = rng.derivar('meu');
   const jogos = jogosDaMinhaDivisao(save).map((jogo, i): JogoAoVivo => {
     const a = times.get(jogo.casa);
@@ -69,6 +76,11 @@ export const prepararRodadaGridiron = (save: SaveGridiron): RodadaGridiron => {
       meuLado = jogo.casa === meuId ? 0 : 1;
       planoDele = meuLado === 0 ? planoDaIA(rngMeu, ub, ua) : planoDaIA(rngMeu, ua, ub);
       andamento = iniciarPartidaGridiron(rngMeu, ua, ub, !jogo.neutro);
+      largada = {
+        estado: structuredClone(andamento),
+        rng: rngMeu.estado(),
+        plano: save.plano,
+      };
       jogarTempo(rngMeu, andamento, planos(meuLado, save.plano, planoDele));
       return { jogo, eventos: [...andamento.eventos], placar: [0, 0], prorrogacao: false };
     }
@@ -80,26 +92,78 @@ export const prepararRodadaGridiron = (save: SaveGridiron): RodadaGridiron => {
     });
     return { jogo, eventos: p.eventos, placar: p.placar, prorrogacao: p.prorrogacao };
   });
-  return { jogos, meu, meuLado, andamento, planoDele, rng: rngMeu.estado() };
+  return {
+    jogos,
+    meu,
+    meuLado,
+    andamento,
+    planoDele,
+    rng: rngMeu.estado(),
+    largada,
+    pediuTempo: false,
+    vigente: save.plano,
+  };
 };
 
-/** Segundo tempo (e prorrogação) do jogo do técnico, com o plano escolhido no intervalo. */
-export const segundoTempo = (r: RodadaGridiron, plano: PlanoDeJogo): RodadaGridiron => {
-  if (r.meu === null || r.andamento === null) return r;
-  const rng = new Rng(r.rng);
-  const estado = structuredClone(r.andamento);
-  const meu = r.jogos[r.meu];
+/** Joga do começo do segundo tempo ao fim, com ou sem mudança de plano no meio. */
+const ateOFim = (
+  r: RodadaGridiron,
+  largada: NonNullable<RodadaGridiron['largada']>,
+  mudanca: { segundo: number; plano: PlanoDeJogo } | null,
+): RodadaGridiron => {
+  const meu = r.meu === null ? undefined : r.jogos[r.meu];
   if (meu === undefined) return r;
+  const rng = new Rng(largada.rng);
   const p = encerrarPartidaGridiron(
     rng,
-    estado,
+    structuredClone(largada.estado),
     meu.jogo.prorrogacao,
-    planos(r.meuLado, plano, r.planoDele),
+    planos(r.meuLado, largada.plano, r.planoDele),
+    mudanca === null
+      ? null
+      : { segundo: mudanca.segundo, planos: planos(r.meuLado, mudanca.plano, r.planoDele) },
   );
   const jogos = r.jogos.map((j, i) =>
     i === r.meu ? { ...j, eventos: p.eventos, placar: p.placar, prorrogacao: p.prorrogacao } : j,
   );
-  return { ...r, jogos, andamento: null, rng: rng.estado() };
+  return { ...r, jogos, andamento: null, rng: rng.estado(), largada };
+};
+
+/** Segundo tempo (e prorrogação) do jogo do técnico, com o plano escolhido no intervalo. */
+export const segundoTempo = (r: RodadaGridiron, plano: PlanoDeJogo): RodadaGridiron =>
+  r.meu === null || r.andamento === null
+    ? r
+    : {
+        ...ateOFim(r, { estado: r.andamento, rng: r.rng, plano }, null),
+        pediuTempo: false,
+        vigente: plano,
+      };
+
+/** Um pedido por tempo de jogo; na prorrogação não há. */
+export const podePedirTempo = (r: RodadaGridiron, segundo: number): boolean =>
+  r.largada !== null && !r.pediuTempo && segundo < (r.andamento === null ? 3600 : 1800);
+
+/**
+ * Pedido de tempo no segundo dado: o que já apareceu na tela fica como está, a campanha em curso
+ * termina com o plano antigo, e as seguintes usam o novo.
+ */
+export const pedirTempo = (
+  r: RodadaGridiron,
+  segundo: number,
+  plano: PlanoDeJogo,
+): RodadaGridiron => {
+  const { largada } = r;
+  if (largada === null || !podePedirTempo(r, segundo)) return r;
+  if (r.andamento === null)
+    return { ...ateOFim(r, largada, { segundo, plano }), pediuTempo: true, vigente: plano };
+  const rng = new Rng(largada.rng);
+  const estado = structuredClone(largada.estado);
+  jogarTempo(rng, estado, planos(r.meuLado, largada.plano, r.planoDele), {
+    segundo,
+    planos: planos(r.meuLado, plano, r.planoDele),
+  });
+  const jogos = r.jogos.map((j, i) => (i === r.meu ? { ...j, eventos: [...estado.eventos] } : j));
+  return { ...r, jogos, andamento: estado, rng: rng.estado(), pediuTempo: true, vigente: plano };
 };
 
 /** Placar de um jogo até o segundo `t` de jogo. */

@@ -695,7 +695,8 @@
       "reforcos_one": "{{count}} agente livre melhora o seu time e cabe na folha",
       "reforcos_other": "{{count}} agentes livres melhoram o seu time e cabem na folha",
       "vencendo_one": "{{count}} titular em fim de contrato: renove antes que ele saia",
-      "vencendo_other": "{{count}} titulares em fim de contrato: renove antes que eles saiam"
+      "vencendo_other": "{{count}} titulares em fim de contrato: renove antes que eles saiam",
+      "obra": "O caixa paga uma obra no clube"
     },
     "elenco": {
       "titulares": "Titulares",
@@ -806,7 +807,11 @@
       "tdDePasse": "TD de {{n}} jardas, {{passador}} para {{autor}}",
       "tdDeCorrida": "TD de {{n}} jardas, corrida de {{autor}}",
       "fgDeQuem": "Field goal de {{n}}, {{autor}}",
-      "interceptado": "Passe interceptado por {{autor}}"
+      "interceptado": "Passe interceptado por {{autor}}",
+      "tempo": "Tempo",
+      "pedirTempo": "Pedir tempo",
+      "explicaTempo": "Um pedido por tempo de jogo. O plano novo vale a partir da próxima campanha.",
+      "voltarAoJogo": "Voltar ao jogo"
     },
     "fim": {
       "titulo": "Fim da temporada {{n}}",
@@ -1038,7 +1043,11 @@
       "ficarCom_other": "Ficar com os {{count}}",
       "verCalouros": "Ver meus calouros",
       "chegadas": "Quem chegou",
-      "nada": "Ninguém chegou desta vez."
+      "nada": "Ninguém chegou desta vez.",
+      "relatorio": "Relatório ({{valor}})",
+      "relatorios_one": "O relatório do olheiro estreita a faixa do último nome tocado. Resta {{count}}.",
+      "relatorios_other": "O relatório do olheiro estreita a faixa do último nome tocado. Restam {{count}}.",
+      "relatorios_zero": "Os relatórios desta temporada acabaram."
     },
     "numeros": {
       "ver": "O que mostrar",
@@ -1086,6 +1095,35 @@
         "defensor": "Melhor defensor",
         "revelacao": "Revelação (até 23 anos)",
         "selecao": "Seleção da temporada"
+      }
+    },
+    "caixa": {
+      "semSemanas": "As entradas e saídas de cada semana aparecem aqui.",
+      "semana": "Sem",
+      "cotas": "Cotas",
+      "bilheteria": "Bilheteria",
+      "gastos": "Gastos",
+      "saldo": "Saldo",
+      "ano": "No ano até agora: sobraram {{valor}}. Prêmios entram no fim da temporada.",
+      "anoNegativo": "No ano até agora: faltaram {{valor}}. Prêmios entram no fim da temporada.",
+      "obras": "Investir no clube",
+      "explica": "O caixa tem {{valor}}. A obra fica pronta na hora e vale enquanto você dirigir este clube.",
+      "nivel": "{{n}} de {{total}}",
+      "completo": "Completo",
+      "investirEm": "Investir {{valor}} em {{nome}}",
+      "setor": {
+        "ct": {
+          "nome": "Centro de treino",
+          "efeito": "Mais chance de quem tem até 28 anos evoluir na virada."
+        },
+        "olheiros": {
+          "nome": "Olheiros",
+          "efeito": "Faixas mais certas e mais relatórios na escolha dos calouros."
+        },
+        "estadio": {
+          "nome": "Estádio",
+          "efeito": "Mais bilheteria em cada jogo em casa."
+        }
       }
     }
   },
