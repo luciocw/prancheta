@@ -13,7 +13,13 @@ export default defineConfig({
     {
       name: 'telas',
       testDir: 'tests/telas',
-      use: { colorScheme: 'light', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' },
+      use: {
+        colorScheme: 'light',
+        locale: 'pt-BR',
+        timezoneId: 'America/Sao_Paulo',
+        // Letras desenhadas do mesmo jeito em qualquer computador, sem os ajustes do sistema.
+        launchOptions: { args: ['--font-render-hinting=none', '--disable-lcd-text'] },
+      },
     },
   ],
   webServer: {
