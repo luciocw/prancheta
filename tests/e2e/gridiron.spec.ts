@@ -46,7 +46,7 @@ test('pedido de tempo: muda o plano no meio do jogo, uma vez por tempo', async (
   await tempo.click();
   const janela = page.getByRole('dialog', { name: 'Pedir tempo' });
   // Fechar não gasta o pedido.
-  await janela.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await janela.getByRole('button', { name: 'Fechar janela' }).click();
   await tempo.click();
   await janela.getByRole('button', { name: 'Aéreo' }).click();
   await janela.getByRole('button', { name: 'Voltar ao jogo' }).click();
