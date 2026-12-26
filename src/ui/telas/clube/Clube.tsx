@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { useJogo } from '../../../state/jogo';
 import { esquecerLeituras } from '../../../state/leitura';
 import { salvarJogo, type Espaco } from '../../../state/persistencia';
+import { DicaDoAuxiliar } from '../../componentes/DicaDoAuxiliar';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import estilos from './Clube.module.css';
@@ -31,6 +32,7 @@ export const Clube = () => {
 
   return (
     <div className={estilos.tela}>
+      <DicaDoAuxiliar dica="clube" temporada={save.temporada} />
       <Diretoria />
       <Carreira />
       <Caixa />

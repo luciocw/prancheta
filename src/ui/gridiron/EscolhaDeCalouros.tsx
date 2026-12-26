@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { pedirRelatorio, podePedirRelatorio, relatorios } from '../../engine/gridiron/jogo/caixa';
 import {
   comecarDraft,
-  concluirEscolhas,
   daVez,
   escolherNoDraft,
   faixaDe,
@@ -13,6 +12,9 @@ import {
 import type { Candidato } from '../../engine/gridiron/jogo/tipos';
 import type { CalouroEscolhido } from '../../engine/gridiron/entressafra';
 import { useGridiron } from '../../state/gridiron';
+import { calcular as noMotor } from '../../worker/motor';
+import { BotaoDeAvancar } from '../componentes/BotaoDeAvancar';
+import { useCalculoGridiron } from '../jogo/useCalculo';
 import comum from '../componentes/comum.module.css';
 import { RespiroDoRodape, Rodape } from '../componentes/Rodape';
 import fim from '../telas/fim/FimDeTemporada.module.css';
@@ -87,6 +89,7 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
   const [marcados, setMarcados] = useState<readonly string[]>([]);
   const [posicao, setPosicao] = useState('');
   const [trocando, setTrocando] = useState(false);
+  const { ocupado, calcular } = useCalculoGridiron();
   const escolha = save.entressafra?.escolha;
   if (escolha === null || escolha === undefined) return null;
 
@@ -105,8 +108,14 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
     else if (!cheio) setMarcados([...marcados, id]);
   };
   const concluir = (ids: readonly string[] | null): void => {
-    definir(concluirEscolhas(save, ids));
-    aoConcluir();
+    calcular(
+      () =>
+        noMotor(
+          (m) => m.concluirEscolhas(save, ids),
+          (aqui) => aqui.concluirEscolhas(save, ids),
+        ),
+      aoConcluir,
+    );
   };
   // O relatório vale para o último nome tocado.
   const ultimoMarcado = marcados.at(-1);
@@ -182,6 +191,7 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
             <button
               type="button"
               className={comum.secundario}
+              disabled={ocupado}
               onClick={() => {
                 concluir(null);
               }}
@@ -223,15 +233,15 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
       <RespiroDoRodape />
       <Rodape>
         {acabou ? (
-          <button
-            type="button"
-            className={comum.principal}
-            onClick={() => {
+          <BotaoDeAvancar
+            ocupado={ocupado}
+            aguarde="escolhas"
+            aoTocar={() => {
               concluir(null);
             }}
           >
             {t('gridiron.escolhas.verCalouros')}
-          </button>
+          </BotaoDeAvancar>
         ) : esperando ? (
           <button
             type="button"
@@ -260,17 +270,17 @@ export const EscolhaDeCalouros = ({ aoConcluir }: { aoConcluir: () => void }) =>
               : t('gridiron.escolhas.escolher', { nome: alvo.jogador.nome })}
           </button>
         ) : (
-          <button
-            type="button"
-            className={comum.principal}
-            onClick={() => {
+          <BotaoDeAvancar
+            ocupado={ocupado}
+            aguarde="escolhas"
+            aoTocar={() => {
               concluir(marcados);
             }}
           >
             {marcados.length === 0
               ? t('gridiron.escolhas.ninguem')
               : t('gridiron.escolhas.ficarCom', { count: marcados.length })}
-          </button>
+          </BotaoDeAvancar>
         )}
       </Rodape>
     </main>

@@ -5,6 +5,7 @@ import { DIVISOES_GRIDIRON } from '../../engine/gridiron/ligas';
 import { Link } from 'react-router';
 import { BotaoDeImagem } from '../componentes/BotaoDeImagem';
 import { Capacete } from './Capacete';
+import { DicaDoAuxiliar } from '../componentes/DicaDoAuxiliar';
 import comum from '../componentes/comum.module.css';
 import estilos from './Quadro.module.css';
 import { Obras, SemanasDeCaixa } from './CaixaDoClube';
@@ -23,6 +24,7 @@ export const ClubeGridiron = () => {
   const degraus = [...DIVISOES_GRIDIRON].sort((a, b) => b.degrau - a.degrau);
   return (
     <div className={estilos.jornal}>
+      <DicaDoAuxiliar dica="gridiron_clube" temporada={save.ano} />
       <section className={comum.cartao}>
         <h2 className={comum.rotulo}>{t('gridiron.clube.financas')}</h2>
         <dl className={estilos.dados}>

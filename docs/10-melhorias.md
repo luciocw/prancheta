@@ -27,14 +27,14 @@ Lista da Fase 9. Cada item diz o que é e por que ficou de fora. A ordem é uma 
 
 1. **Idiomas inglês e espanhol.** Toda a interface já passa por chave de tradução; falta traduzir `src/i18n/` e os nomes gerados.
 2. **Tema claro**, se os testes com usuários pedirem.
-3. **Tutorial curto** na primeira temporada (três ou quatro dicas no lugar certo, não uma tela de texto).
-4. **Atalhos de teclado configuráveis.**
+3. **Tutorial curto** na primeira temporada (dicas no lugar certo, não uma tela de texto). Feito na Fase 18.
+4. **Atalhos de teclado configuráveis.** Feito na Fase 18.
 
 ## Técnico
 
 1. **Sincronizar saves entre aparelhos** (exigiria conta e servidor; contraria o pilar "offline e sem cadastro", então só com decisão do dono).
-2. **Simulação em Web Worker** para a virada de temporada em aparelhos lentos.
-3. **Testes visuais** (comparação de capturas) nas telas principais.
+2. **Simulação em Web Worker** para a virada de temporada em aparelhos lentos. Feito na Fase 18.
+3. **Testes visuais** (comparação de capturas) nas telas principais. Feito na Fase 18.
 
 ## Nomes e marcas
 

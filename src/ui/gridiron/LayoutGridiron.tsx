@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { concluirSemana, meuJogo, pularSemanasSemJogo } from '../../engine/gridiron/jogo/semana';
-import { useGridiron } from '../../state/gridiron';
+import { meuJogo } from '../../engine/gridiron/jogo/semana';
+import { usePreferencias } from '../../state/preferencias';
+import { calcular as noMotor } from '../../worker/motor';
 import { AjudaDoTeclado } from '../componentes/AjudaDoTeclado';
+import { BotaoDeAvancar } from '../componentes/BotaoDeAvancar';
 import comum from '../componentes/comum.module.css';
 import { pintura } from '../jogo/pintura';
+import { useCalculoGridiron } from '../jogo/useCalculo';
 import { useAtalhos, useTeclado } from '../jogo/teclado';
 import estilos from '../telas/layout/LayoutDoJogo.module.css';
 import { Capacete } from './Capacete';
@@ -13,23 +16,24 @@ import { useMeuGridiron } from './contexto';
 import { useNomeDaLiga } from './nomes';
 
 const ABAS = [
-  { para: '/gridiron', chave: 'gridiron.abas.quadro', tecla: 'q' },
-  { para: '/gridiron/elenco', chave: 'gridiron.abas.elenco', tecla: 'e' },
-  { para: '/gridiron/plano', chave: 'gridiron.abas.plano', tecla: 'p' },
-  { para: '/gridiron/mercado', chave: 'gridiron.abas.mercado', tecla: 'm' },
-  { para: '/gridiron/tabela', chave: 'gridiron.abas.tabela', tecla: 't' },
-  { para: '/gridiron/clube', chave: 'gridiron.abas.clube', tecla: 'c' },
+  { para: '/gridiron', chave: 'gridiron.abas.quadro', acao: 'mesa' },
+  { para: '/gridiron/elenco', chave: 'gridiron.abas.elenco', acao: 'elenco' },
+  { para: '/gridiron/plano', chave: 'gridiron.abas.plano', acao: 'plano' },
+  { para: '/gridiron/mercado', chave: 'gridiron.abas.mercado', acao: 'mercado' },
+  { para: '/gridiron/tabela', chave: 'gridiron.abas.tabela', acao: 'tabela' },
+  { para: '/gridiron/clube', chave: 'gridiron.abas.clube', acao: 'clube' },
 ] as const;
 
 /** Moldura da carreira do gridiron: o mesmo topo nas cores do time, menu e JOGAR do futebol. */
 export const LayoutGridiron = () => {
   const { t } = useTranslation();
   const { save, time } = useMeuGridiron();
-  const definir = useGridiron((s) => s.definir);
   const nomeDaLiga = useNomeDaLiga();
   const local = useLocation();
   const navegar = useNavigate();
+  const teclas = usePreferencias((p) => p.atalhos);
   const [ajuda, setAjuda] = useState(false);
+  const { ocupado, calcular } = useCalculoGridiron();
   const temJogo = meuJogo(save) !== null;
 
   const jogar = (): void => {
@@ -38,9 +42,16 @@ export const LayoutGridiron = () => {
       return;
     }
     // Folga ou eliminado: a semana passa sozinha até o próximo jogo ou o fim da temporada.
-    const depois = pularSemanasSemJogo(concluirSemana(save));
-    definir(depois);
-    if (depois.fase === 'fim') void navegar('/gridiron/fim');
+    calcular(
+      () =>
+        noMotor(
+          (m) => m.passarSemana(save),
+          (aqui) => aqui.passarSemana(save),
+        ),
+      (depois) => {
+        if (depois.fase === 'fim') void navegar('/gridiron/fim');
+      },
+    );
   };
 
   useTeclado(jogar);
@@ -49,9 +60,9 @@ export const LayoutGridiron = () => {
     void navegar(para);
   };
   useAtalhos({
-    ...Object.fromEntries(ABAS.map((a) => [a.tecla, ir(a.para)])),
-    j: jogar,
-    o: ir('/opcoes'),
+    ...Object.fromEntries(ABAS.map((a) => [teclas[a.acao], ir(a.para)])),
+    [teclas.jogar]: jogar,
+    [teclas.opcoes]: ir('/opcoes'),
     '?': () => {
       setAjuda((v) => !v);
     },
@@ -68,10 +79,10 @@ export const LayoutGridiron = () => {
             setAjuda(false);
           }}
           atalhos={[
-            ...ABAS.map((a) => ({ tecla: a.tecla.toUpperCase(), texto: t(a.chave) })),
-            { tecla: 'J', texto: t('botao.jogar') },
+            ...ABAS.map((a) => ({ tecla: teclas[a.acao].toUpperCase(), texto: t(a.chave) })),
+            { tecla: teclas.jogar.toUpperCase(), texto: t('botao.jogar') },
             { tecla: t('teclado.espaco'), texto: t('botao.jogar') },
-            { tecla: 'O', texto: t('teclado.opcoes') },
+            { tecla: teclas.opcoes.toUpperCase(), texto: t('teclado.opcoes') },
             { tecla: '?', texto: t('teclado.titulo') },
           ]}
         />
@@ -94,12 +105,12 @@ export const LayoutGridiron = () => {
             key={a.para}
             to={a.para}
             end
-            aria-keyshortcuts={a.tecla.toUpperCase()}
+            aria-keyshortcuts={teclas[a.acao].toUpperCase()}
             className={comum.secundario}
           >
             {t(a.chave)}
             <kbd className={estilos.tecla} aria-hidden="true">
-              {a.tecla.toUpperCase()}
+              {teclas[a.acao].toUpperCase()}
             </kbd>
           </NavLink>
         ))}
@@ -113,9 +124,9 @@ export const LayoutGridiron = () => {
             {t('botao.jogar')}
           </Link>
         ) : (
-          <button type="button" className={comum.principal} onClick={jogar}>
+          <BotaoDeAvancar ocupado={ocupado} aguarde="semana" aoTocar={jogar}>
             {t('gridiron.rodada.avancar')}
-          </button>
+          </BotaoDeAvancar>
         )}
       </div>
     </div>

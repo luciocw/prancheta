@@ -156,21 +156,41 @@
     "fim": ["Fim de jogo.", "Zerou o relógio."]
   },
   "auxiliar": {
-    "_sobre": "Recados da primeira semana, um por vez, no Escritório.",
+    "_sobre": "Dicas da primeira temporada: as quatro primeiras na semana de estreia, as outras na tela do assunto.",
     "boas_vindas": ["Bem-vindo ao {time}, professor. O elenco é o que tem, mas dá para trabalhar."],
     "escalacao": [
-      "Passe no Elenco e confira o time. Se estiver com pressa, o botão Melhor escalação resolve."
+      "Confira o elenco aqui na mesa. Para trocar, toque em dois nomes. Com pressa, o botão Melhor escalação resolve."
     ],
     "adversario": [
       "Dê uma olhada no estilo do técnico adversário antes de escolher a postura. Contra retranqueiro, atacar por atacar não adianta."
     ],
     "jogar": ["Tudo certo? O botão JOGAR começa a rodada."],
-    "caixa": [
-      "Fique de olho no caixa. Salário atrasado derruba o moral, e moral baixo derruba o time."
+    "mercado": [
+      "Sobrou dinheiro? Compre reforço na posição mais fraca. Faltou? Tem quem pague bem pelos nossos."
     ],
-    "mercado": ["Sobrou dinheiro? O Mercado tem reforço. Faltou? Tem quem pague bem pelos nossos."],
     "condicao": [
-      "Quem joga toda semana cansa. Rodar o elenco no meio de semana poupa pernas para o domingo."
+      "Tem titular cansado. Quem joga toda semana perde fôlego: ponha um reserva no lugar por um jogo."
+    ],
+    "classico": [
+      "O próximo jogo é clássico. Ganhar anima a diretoria mais que o normal, e perder irrita mais."
+    ],
+    "clube": [
+      "Fique de olho no caixa e na confiança. Muitas semanas no vermelho ou confiança baixa custam o emprego."
+    ],
+    "gridiron_inicio": [
+      "A meta da temporada está no cartão do time, e as regras de acesso, na Tabela. Antes do jogo, veja o Plano."
+    ],
+    "gridiron_elenco": [
+      "Jogador no último ano de contrato pode ir embora de graça. Toque no nome dele para renovar."
+    ],
+    "gridiron_plano": [
+      "O plano vale até você mudar. Escolha pelo que o adversário faz de melhor; no intervalo, dá para trocar."
+    ],
+    "gridiron_mercado": [
+      "Procure a posição em que o reforço vira titular. O contrato precisa caber no limite da folha."
+    ],
+    "gridiron_clube": [
+      "Caixa parado não ganha jogo. Quando der, melhore um setor: a obra fica pronta na hora."
     ]
   },
   "recado": {

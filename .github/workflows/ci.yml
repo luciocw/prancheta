@@ -27,3 +27,11 @@ jobs:
       - run: npm run build
       - name: Fluxo no navegador
         run: npx playwright install --with-deps chromium && npm run e2e
+      # As telas de antes, de agora e a diferença, para conferir o que mudou.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: telas-diferentes
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

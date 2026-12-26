@@ -1,7 +1,6 @@
 import { Suspense, use, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PacoteDeEdicoes } from '../../../data/edicoes';
-import { useDicas } from '../../../state/dicas';
 import { lerEdicoesSalvas } from '../../../state/leitura';
 import { Link, useNavigate } from 'react-router';
 import { PAISES_FUTEBOL, type PaisFutebol } from '../../../data/tipos';
@@ -191,7 +190,6 @@ const Formulario = ({ edicoes }: { edicoes: PacoteDeEdicoes }) => {
       duracao,
       edicoes,
     });
-    useDicas.getState().zerar();
     definir(save);
     void navegar('/sorteio');
   };

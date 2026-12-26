@@ -13,6 +13,7 @@ import { folhaDoClube } from '../../../engine/futebol/economia/semana';
 import type { ItemDoMercado } from '../../../engine/futebol/jogo/tipos';
 import type { JogadorFutebol, PosicaoFutebol } from '../../../engine/futebol/tipos';
 import { useJogo } from '../../../state/jogo';
+import { DicaDoAuxiliar } from '../../componentes/DicaDoAuxiliar';
 import comum from '../../componentes/comum.module.css';
 import { useMeuJogo } from '../../jogo/contexto';
 import { dinheiro, lerValor } from '../../jogo/dinheiro';
@@ -66,6 +67,7 @@ export const Mercado = () => {
 
   return (
     <div className={comum.pilha}>
+      <DicaDoAuxiliar dica="mercado" temporada={save.temporada} />
       <div className={comum.abas} role="tablist">
         {ABAS.map((a) => (
           <button

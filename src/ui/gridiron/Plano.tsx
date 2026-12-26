@@ -4,6 +4,7 @@ import { definirPlano } from '../../engine/gridiron/jogo/semana';
 import { ATAQUES, DEFESAS, QUARTAS, RITMOS, type PlanoDeJogo } from '../../engine/gridiron/tipos';
 import { useGridiron } from '../../state/gridiron';
 import { Escolha } from '../componentes/Escolha';
+import { DicaDoAuxiliar } from '../componentes/DicaDoAuxiliar';
 import comum from '../componentes/comum.module.css';
 import { useMeuGridiron } from './contexto';
 
@@ -68,6 +69,7 @@ export const Plano = () => {
   const fortes = proximo === null ? null : pontosFortes(proximo.time);
   return (
     <div>
+      <DicaDoAuxiliar dica="gridiron_plano" temporada={save.ano} />
       <h2 className={comum.rotulo}>{t('gridiron.plano.titulo')}</h2>
       {proximo !== null && fortes !== null && (
         <p className={comum.suave}>

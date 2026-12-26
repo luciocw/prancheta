@@ -4,21 +4,19 @@ import { Navigate, useNavigate } from 'react-router';
 import {
   aceitarConvite,
   divisaoDoTime,
-  encerrarTemporada,
   meuTime,
   recusarConvites,
   resumosDaTemporada,
 } from '../../engine/gridiron/jogo/semana';
-import {
-  concluirEscolhas,
-  iniciarEscolhas,
-  resumoDaEscolha,
-} from '../../engine/gridiron/jogo/escolhas';
+import { resumoDaEscolha } from '../../engine/gridiron/jogo/escolhas';
 import { premiosDaDivisao } from '../../engine/gridiron/jogo/premios';
 import { notaDoDesafio } from '../../engine/gridiron/jogo/desafio';
 import { useDesafio } from '../../state/desafio';
 import { BotaoDeImagem } from '../componentes/BotaoDeImagem';
 import { useGridiron } from '../../state/gridiron';
+import { calcular as noMotor } from '../../worker/motor';
+import { BotaoDeAvancar } from '../componentes/BotaoDeAvancar';
+import { useCalculoGridiron } from '../jogo/useCalculo';
 import comum from '../componentes/comum.module.css';
 import { RespiroDoRodape, Rodape } from '../componentes/Rodape';
 import fim from '../telas/fim/FimDeTemporada.module.css';
@@ -44,6 +42,7 @@ export const FimGridiron = () => {
   const navegar = useNavigate();
   const save = useSaveGridiron();
   const definir = useGridiron((s) => s.definir);
+  const { ocupado, calcular } = useCalculoGridiron();
   const nomeDaLiga = useNomeDaLiga();
   // Quem recarrega a página depois de virar a temporada cai nos convites ou nos calouros.
   const [passo, setPasso] = useState<Passo>(save.fase === 'fim' ? 'resumo' : 'convites');
@@ -164,10 +163,10 @@ export const FimGridiron = () => {
           })}
         </ul>
       </section>,
-      <button
-        type="button"
-        className={comum.principal}
-        onClick={() => {
+      <BotaoDeAvancar
+        ocupado={ocupado}
+        aguarde="temporada"
+        aoTocar={() => {
           if (save.desafio !== null) {
             useDesafio.getState().registrar({
               semana: save.desafio,
@@ -178,12 +177,20 @@ export const FimGridiron = () => {
             void navegar('/desafio');
             return;
           }
-          definir(encerrarTemporada(save));
-          setPasso('entressafra');
+          calcular(
+            () =>
+              noMotor(
+                (m) => m.encerrarGridiron(save),
+                (aqui) => aqui.encerrarGridiron(save),
+              ),
+            () => {
+              setPasso('entressafra');
+            },
+          );
         }}
       >
         {t(save.desafio === null ? 'gridiron.fim.virar' : 'desafio.verNota')}
-      </button>,
+      </BotaoDeAvancar>,
     );
   }
 
@@ -281,21 +288,33 @@ export const FimGridiron = () => {
         <p className={comum.suave}>{t('gridiron.escolhas.faixa')}</p>
       </section>,
       <div className={escolhas.opcoes}>
-        <button
-          type="button"
-          className={comum.principal}
-          onClick={() => {
-            definir(iniciarEscolhas(save));
+        <BotaoDeAvancar
+          ocupado={ocupado}
+          aguarde="escolhas"
+          aoTocar={() => {
+            calcular(() =>
+              noMotor(
+                (m) => m.abrirEscolhas(save),
+                (aqui) => aqui.abrirEscolhas(save),
+              ),
+            );
           }}
         >
           {t('gridiron.escolhas.eu')}
-        </button>
+        </BotaoDeAvancar>
         <button
           type="button"
           className={comum.secundario}
+          disabled={ocupado}
           onClick={() => {
-            definir(concluirEscolhas(save));
-            irParaChegadas();
+            calcular(
+              () =>
+                noMotor(
+                  (m) => m.concluirEscolhas(save, null),
+                  (aqui) => aqui.concluirEscolhas(save, null),
+                ),
+              irParaChegadas,
+            );
           }}
         >
           {t('gridiron.escolhas.deixar')}

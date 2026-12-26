@@ -34,6 +34,8 @@ import { frase } from '../../../i18n/frases';
 import { useJogo } from '../../../state/jogo';
 import { Bolinhas } from '../../componentes/Bolinhas';
 import comum from '../../componentes/comum.module.css';
+import { useDicas } from '../../../state/dicas';
+import { DicaDoAuxiliar } from '../../componentes/DicaDoAuxiliar';
 import { Faixa } from '../../componentes/Faixa';
 import { TabelaLiga } from '../../componentes/TabelaLiga';
 import { linhasComNomes } from '../../jogo/apoio';
@@ -48,6 +50,9 @@ import { useRecados } from './recados';
 
 const ehFormacao = (v: string): v is Formacao => FORMACOES.some((f) => f === v);
 
+/** Abaixo disto, o cansaço já pesa: hora de falar em rodar o elenco. */
+const CONDICAO_BAIXA = 75;
+
 const ORDEM = { G: 0, D: 1, M: 2, A: 3 } as const;
 
 /** Mesa única (doc 06): manchete, recados, próximo jogo, tática e o elenco inteiro numa tela. */
@@ -60,6 +65,18 @@ export const Mesa = () => {
   const verNovas = useJogo((s) => s.verNovas);
   const novas = useJogo((s) => s.novas).filter((n) => n.tecnicoId === tecnico.id);
   const elenco = elencoDe(save, clube);
+  // Uma dica por vez, quando o assunto aparece no jogo (a primeira semana tem as próprias).
+  const lidas = useDicas((d) => d.lidas);
+  const proximo = proximoJogo(save, clube.id);
+  const cansado = clube.escalacao?.titulares.some(
+    (x) => (save.jogadores[x.jogadorId]?.condicao ?? 100) < CONDICAO_BAIXA,
+  );
+  const dica =
+    cansado === true && !lidas.includes('condicao')
+      ? 'condicao'
+      : proximo !== null && ehClassico(proximo.mandante, proximo.visitante)
+        ? 'classico'
+        : null;
   const folha = elenco.reduce((soma, j) => soma + j.salario, 0);
 
   return (
@@ -115,6 +132,7 @@ export const Mesa = () => {
             ))}
           </ul>
         )}
+        {dica !== null && <DicaDoAuxiliar dica={dica} temporada={save.temporada} />}
         <ProximoJogo />
         <Tatica />
       </div>

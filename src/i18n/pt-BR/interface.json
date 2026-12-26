@@ -519,7 +519,9 @@
       "semSave": "Não há jogo salvo para exportar.",
       "apagado": "Dados apagados."
     },
-    "exportarGridiron": "Exportar jogo (futebol americano)"
+    "exportarGridiron": "Exportar jogo (futebol americano)",
+    "dicasDeNovo": "Mostrar as dicas de novo",
+    "dicasLigadas": "Dicas ligadas na primeira temporada"
   },
   "editor": {
     "titulo": "Editor de times",
@@ -624,7 +626,25 @@
     "velocidade": "Velocidade {{n}}×",
     "pular": "Pular para o intervalo ou o fim",
     "seguir": "Concluir a rodada",
-    "dica": "Tecle ? para ver os atalhos"
+    "dica": "Tecle ? para ver os atalhos",
+    "explica": "Se a letra já tiver dono, as duas trocam. 1, 2, 4, Espaço, Enter, Esc e ? são fixas.",
+    "padrao": "Voltar às letras originais",
+    "grupo": {
+      "menu": "Menu",
+      "rodada": "Durante a rodada"
+    },
+    "acao": {
+      "mesa": "Mesa ou Início",
+      "elenco": "Elenco",
+      "plano": "Plano de jogo",
+      "tabela": "Tabela",
+      "mercado": "Mercado",
+      "clube": "Clube",
+      "jogar": "Jogar",
+      "opcoes": "Opções",
+      "pular": "Pular",
+      "tempo": "Pedir tempo"
+    }
   },
   "gridiron": {
     "liga": {
@@ -1423,5 +1443,14 @@
         "como": "Vença 100 jogos"
       }
     }
+  },
+  "aguarde": {
+    "temporada": "Virando a temporada…",
+    "semana": "Passando a semana…",
+    "escolhas": "Fechando os elencos…"
+  },
+  "dica": {
+    "rotulo": "Dica do auxiliar",
+    "entendi": "Entendi"
   }
 }

@@ -166,6 +166,8 @@ Isto substitui, para estas duas telas, a descrição do começo da seção (esco
 
 **Fase 14.** O Clube mostra as últimas quatro semanas de caixa e o cartão **Investir no clube**, com um botão de preço por setor. O Início avisa quando o caixa paga uma obra. Na escolha dos calouros, "Relatório" vale para o último nome tocado. Na rodada ao vivo, o botão **Tempo** (tecla T) abre a mesma janela de plano do intervalo; fechar sem confirmar não gasta o pedido.
 
+**Fase 18.** Na primeira temporada, o auxiliar dá uma dica curta na tela do assunto (Mesa, Mercado e Clube no futebol; todas as abas menos a Tabela no futebol americano), com o botão **Entendi**. Cada dica aparece uma vez por aparelho, e as Opções as trazem de volta. Ao virar a temporada ou passar semanas, o botão diz o que está acontecendo ("Virando a temporada…") e a tela continua viva.
+
 **Fase 17.** Na Abertura entra **Desafio da semana**. Na aba Clube, os botões **Conquistas e recordes** (duas abas: conquistas; retrospecto, maiores campeões, artilheiros e goleadas) e **Compartilhar imagem**, que também aparece no fim da temporada e no desafio: abre o menu de compartilhar do aparelho ou, onde ele não aceita imagem, baixa o arquivo. Conquista nova vira aviso amarelo na Mesa. O próximo jogo mostra **Clássico** ao lado do mando, e a manchete muda depois dele.
 
 **Fase 16.** No futebol, a virada deixa na Mesa o aviso amarelo da **Peneira da base**: uma tabela de seis garotos em que se tocam dois nomes, ou **Deixar com o auxiliar**. O Mercado ganha a aba **Empréstimos** (quem dá para trazer e quem está fora), a ficha ganha **Emprestar**, e cada proposta traz um segundo botão com a cláusula de venda futura. No Novo jogo, o Clássico tem a escolha **Copas continentais**.
@@ -258,6 +260,7 @@ Os esboços Escritório, Rodada ao vivo e Elenco são da primeira versão; valem
 - Tamanho de fonte respeita o ajuste do sistema; layout testado em 130%.
 - Navegação completa por teclado no desktop: setas na lista, Enter abre, Espaço joga a rodada.
 - Atalhos de uma tecla no desktop (a letra aparece ao lado de cada aba; **?** mostra a lista): **Q** ou **E** Mesa, **T** Tabela, **M** Mercado, **C** Clube, **J** jogar, **O** Opções. Na rodada: **1**, **2** e **4** mudam a velocidade, **P** pula até o intervalo ou o fim, **Espaço** ou **Enter** concluem. **Esc** fecha a janela.
+- As letras se trocam nas Opções, no desktop (Fase 18): uma letra que já tem dono troca de lugar com ele. O menu e a rodada têm grupos separados. Números, Espaço, Enter, Esc e **?** são fixos.
 - Leitor de tela: gols anunciados em região viva; escudos com texto alternativo.
 - Opção de reduzir movimento desliga piscadas e viradas de placar.
 
@@ -267,5 +270,6 @@ Os esboços Escritório, Rodada ao vivo e Elenco são da primeira versão; valem
 
 - Primeira carga abaixo de 300 kB comprimidos (sem contar fontes).
 - Simulação fora da thread principal, para a rodada nunca engasgar.
+- Virada da temporada, medida com o processador 6× mais lento (Fase 18): a maior travada da tela caiu de 1,1 s para 0,4 s no futebol e de 0,6 s para 0,2 s no futebol americano. O que sobra é receber o save e desenhar a mesa nova.
 - Funciona 100% offline depois da primeira visita.
 - Simular uma semana inteira de todos os países em menos de 300 ms num celular intermediário.

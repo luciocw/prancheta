@@ -14,6 +14,7 @@ import { concluirRodada, type PartidaJogada } from '../../../engine/futebol/jogo
 import { relogioDe, type Lado } from '../../../engine/futebol/partida';
 import type { SaveFutebol } from '../../../engine/futebol/jogo/tipos';
 import { useJogo } from '../../../state/jogo';
+import { usePreferencias } from '../../../state/preferencias';
 import { Faixa } from '../../componentes/Faixa';
 import { Janela } from '../../componentes/Janela';
 import comum from '../../componentes/comum.module.css';
@@ -100,6 +101,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
   };
 
   // Atalhos: 1, 2 e 4 mudam a velocidade, P pula, Espaço ou Enter concluem no fim, ? mostra a lista.
+  const teclas = usePreferencias((p) => p.atalhos);
   const [ajuda, setAjuda] = useState(false);
   const { setVelocidade, pular, parada } = relogio;
   const concluirNoFim = parada === 'fim' ? concluir : null;
@@ -112,7 +114,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
         },
       ]),
     ),
-    p: parada === 'fim' ? null : pular,
+    [teclas.pular]: parada === 'fim' ? null : pular,
     ' ': concluirNoFim,
     enter: concluirNoFim,
     '?': () => {
@@ -178,7 +180,7 @@ const AoVivo = ({ rodada, aoMudar }: { rodada: Rodada; aoMudar: (r: Rodada) => v
               tecla: String(v),
               texto: t('teclado.velocidade', { n: v }),
             })),
-            { tecla: 'P', texto: t('teclado.pular') },
+            { tecla: teclas.pular.toUpperCase(), texto: t('teclado.pular') },
             { tecla: t('teclado.espaco'), texto: t('teclado.seguir') },
             { tecla: '?', texto: t('teclado.titulo') },
           ]}

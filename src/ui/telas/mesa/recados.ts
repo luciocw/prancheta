@@ -10,21 +10,20 @@ export type Recado = { texto: string; para: string; icone: string; aoTocar?: () 
 
 /** Recados da semana: dica do auxiliar, convites, notícias, lesões e suspensões. */
 export const useRecados = ({ save, clube, tecnico }: MeuJogo): Recado[] => {
-  const vistas = useDicas((d) => d.vistas);
-  const avancar = useDicas((d) => d.avancar);
+  const lidas = useDicas((d) => d.lidas);
+  const ler = useDicas((d) => d.ler);
   const semente = `${save.temporada}:${save.dataAtual}`;
   const recados: Recado[] = [];
   // Até o primeiro jogo, o auxiliar dá um recado por vez; tocar passa para o próximo.
   const primeiraSemana = save.temporada === 1 && ultimosResultados(save, clube.id).length === 0;
-  const indiceDaDica = Math.min(vistas, AUXILIAR.length - 1);
-  const dica = AUXILIAR[indiceDaDica];
+  const dica = AUXILIAR.find((d) => !lidas.includes(d));
   if (primeiraSemana && dica !== undefined) {
     recados.push({
       texto: frase(`auxiliar.${dica}`, semente, { time: clube.nome }),
       para: dica === 'jogar' ? '/rodada' : '/jogo',
       icone: '✎',
       aoTocar: () => {
-        avancar(indiceDaDica + 1);
+        ler(dica);
       },
     });
   }
