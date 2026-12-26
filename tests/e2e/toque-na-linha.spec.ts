@@ -19,8 +19,16 @@ test('tocar numa linha abre o jogador dela, também no Safari', async ({ page })
   await page.getByRole('button', { name: 'Continuar · futebol americano' }).click();
   await page.addStyleTag({ content: 'tr { position: static !important; }' });
   const ficha = page.getByRole('dialog');
-  for (const aba of ['Elenco', 'Mercado']) {
+  // O título da última coluna diz que a tela já trocou.
+  for (const [aba, coluna] of [
+    ['Elenco', 'Até'],
+    ['Mercado', 'Pede'],
+  ] as const) {
     await page.getByRole('link', { name: aba, exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Melhor escalação' })).toHaveCount(
+      aba === 'Elenco' ? 1 : 0,
+    );
+    await expect(page.getByRole('columnheader', { name: coluna }).first()).toBeVisible();
     const linhas = page.locator('tbody tr');
     for (const i of [0, 3]) {
       const linha = linhas.nth(i);
