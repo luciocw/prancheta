@@ -56,17 +56,16 @@ const ListaDeCandidatos = ({
         {candidatos.map(({ jogador: j, centro, margem }) => {
           const marcado = marcados.includes(j.id);
           return (
-            <tr key={j.id} className={marcado ? estilos.marcado : undefined}>
+            <tr
+              key={j.id}
+              className={marcado ? estilos.marcado : undefined}
+              onClick={() => {
+                aoTocar(j.id);
+              }}
+            >
               <td>{j.posicao}</td>
               <td>
-                <button
-                  type="button"
-                  className={gestao.nome}
-                  aria-pressed={marcado}
-                  onClick={() => {
-                    aoTocar(j.id);
-                  }}
-                >
+                <button type="button" className={gestao.nome} aria-pressed={marcado}>
                   {marcado && <span aria-hidden="true">✓ </span>}
                   {j.nome}
                 </button>

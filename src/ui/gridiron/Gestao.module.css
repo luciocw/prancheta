@@ -31,9 +31,12 @@
   min-height: var(--toque-minimo);
 }
 
-/* Linhas que abrem a ficha: a linha toda é a área de toque. */
+/*
+ * Linhas que abrem a ficha: a linha toda é a área de toque, com a ação na própria <tr>. Não
+ * esticar o botão por cima dela: há Safari que ignora `position: relative` em <tr>, e o botão da
+ * última linha cobria a tela inteira.
+ */
 .tocavel tbody tr {
-  position: relative;
   cursor: pointer;
 }
 
@@ -54,12 +57,6 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-
-.nome::after {
-  content: '';
-  position: absolute;
-  inset: 0;
 }
 
 .marca {
