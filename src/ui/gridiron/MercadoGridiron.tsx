@@ -247,6 +247,7 @@ export const MercadoGridiron = () => {
           {aba === 'trocas' ? (
             <ListaDoElenco
               elenco={time.elenco}
+              temporada={save.ano}
               filtro={(j) => !j.importado && daPosicao(j)}
               aoTocar={setTrocar}
             />

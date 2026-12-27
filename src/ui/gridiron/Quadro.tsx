@@ -194,7 +194,7 @@ export const Quadro = () => {
             {t('gridiron.quadro.elenco', { n: time.elenco.length })}
           </Link>
         </h2>
-        <ListaDoElenco elenco={time.elenco} />
+        <ListaDoElenco elenco={time.elenco} temporada={save.ano} />
       </section>
     </div>
   );

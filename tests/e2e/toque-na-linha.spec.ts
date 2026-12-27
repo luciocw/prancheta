@@ -21,7 +21,7 @@ test('tocar numa linha abre o jogador dela, também no Safari', async ({ page })
   const ficha = page.getByRole('dialog');
   // O título da última coluna diz que a tela já trocou.
   for (const [aba, coluna] of [
-    ['Elenco', 'Até'],
+    ['Elenco', 'Contrato'],
     ['Mercado', 'Pede'],
   ] as const) {
     await page.getByRole('link', { name: aba, exact: true }).click();
