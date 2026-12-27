@@ -19,8 +19,9 @@ const jogarSemana = async (page: Page): Promise<void> => {
     await page.getByRole('button', { name: 'Segundo tempo' }).click();
     await page.getByRole('button', { name: 'Pular' }).click();
     await page.getByRole('button', { name: 'Concluir semana' }).click();
-    // A semana é calculada fora da tela: a rodada só sai de cena quando ela termina.
-    await expect(page).not.toHaveURL(/rodada/u);
+    // A semana é calculada fora da tela, e o endereço muda antes dela: espera a tela seguinte.
+    const inicio = page.getByRole('link', { name: 'Início', exact: true });
+    await expect(inicio.or(page.getByText('Fim da temporada 1'))).toBeVisible();
     return;
   }
   await page.getByRole('button', { name: 'Avançar semana' }).click();
