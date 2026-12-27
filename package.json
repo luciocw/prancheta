@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "tipos": "tsc",
-    "test": "vitest run",
+    "test": "vitest run --exclude 'tests/desempenho/**' && vitest run tests/desempenho",
     "longo": "vitest run --config vitest.longo.config.ts",
     "calibrar": "vitest run --config vitest.calibragem.config.ts",
     "e2e": "playwright test --trace off --project celular --project telas",
