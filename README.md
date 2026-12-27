@@ -118,6 +118,7 @@ npm test             # testes do motor, dos dados e das telas
 npm run calibrar     # simulação em massa: confere as metas dos docs 02 e 04
 npm run longo        # 100 temporadas de cada modo (cerca de 10 minutos; fora do npm test)
 npm run e2e          # abre o jogo num navegador de celular e testa o fluxo (inclui offline)
+npm run e2e:iphone   # o mesmo fluxo no motor do Safari (antes: npx playwright install webkit)
 npm run telas        # só compara as 15 telas principais com as imagens guardadas
 ```
 

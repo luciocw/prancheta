@@ -16,7 +16,8 @@
     "test": "vitest run",
     "longo": "vitest run --config vitest.longo.config.ts",
     "calibrar": "vitest run --config vitest.calibragem.config.ts",
-    "e2e": "playwright test --trace off",
+    "e2e": "playwright test --trace off --project celular --project telas",
+    "e2e:iphone": "playwright test --trace off --project iphone",
     "telas": "playwright test --trace off --project telas",
     "capturas": "npm run build && playwright test --config playwright.loja.config.ts"
   },

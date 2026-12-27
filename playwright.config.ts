@@ -8,6 +8,8 @@ export default defineConfig({
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
   projects: [
     { name: 'celular', testDir: 'tests/e2e', use: { ...devices['Pixel 7'] } },
+    // O mesmo fluxo no motor do Safari, no tamanho de um iPhone. Precisa do WebKit instalado.
+    { name: 'iphone', testDir: 'tests/e2e', use: { ...devices['iPhone 15'] } },
     // Compara as telas principais com `tests/telas/imagens`. Para gravar as novas:
     // `npm run telas -- --update-snapshots`.
     {

@@ -172,7 +172,7 @@ O motor devolve o resultado e uma linha do tempo de eventos (`{ minuto, tipo, cl
 - **Dados reais de referência do gridiron**: conjunto público nflverse (`nfldata/data/games.csv` e `stats_team_reg_<ano>.csv`), usado só para calibrar; nada dele entra no jogo.
 - **Calibragem**: `npm run calibrar` simula 10.000 partidas e 50 temporadas e imprime as métricas das metas dos docs 02 e 04. Falha se alguma sair da faixa. As metas entram por fase: partida e liga na Fase 1, economia na Fase 3, carreira na Fase 4, mundo e Modo Clássico na Fase 5, gridiron na Fase 7.
 - **Telas por imagem (Fase 18)**: o projeto `telas` do Playwright compara 15 telas com as imagens de `tests/telas/imagens`, com saves de semente fixa e relógio parado. Aceita até 1% de pontos diferentes. Roda junto com `npm run e2e` e na integração contínua. Mudou a tela de propósito? `npm run telas -- --update-snapshots`, e as imagens novas entram no PR.
-- **Fluxo completo**: Playwright cria jogo, joga 3 rodadas, salva, recarrega e confere o estado.
+- **Fluxo completo**: Playwright cria jogo, joga 3 rodadas, salva, recarrega e confere o estado. Roda em dois motores: Chromium (tamanho de um Android) e WebKit, o do Safari (tamanho de um iPhone, `npm run e2e:iphone`). Na integração contínua, os dois correm ao mesmo tempo.
 - Integração contínua roda lint, tipos, testes e calibragem a cada PR.
 
 ## 9. Convenções de código
