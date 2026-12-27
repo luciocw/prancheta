@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const INTERATIVOS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A']);
 
@@ -13,7 +13,7 @@ const focavel = (li: Element | null): HTMLElement | null => {
  * andam entre os itens de uma lista; Enter abre (comportamento nativo de links e botões).
  */
 export const useTeclado = (jogar: (() => void) | null): void => {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const aoTeclar = (e: KeyboardEvent): void => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const alvo = e.target instanceof HTMLElement ? e.target : null;
@@ -47,7 +47,8 @@ const DIGITANDO = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 export const useAtalhos = (mapa: Readonly<Record<string, (() => void) | null>>): void => {
   // O mapa muda a cada desenho; o ouvinte fica um só e lê sempre o mapa mais recente.
   const atual = useRef(mapa);
-  useEffect(() => {
+  // Troca junto com a tela: uma janela recém-aberta já desliga os atalhos de baixo dela.
+  useLayoutEffect(() => {
     atual.current = mapa;
   });
   useEffect(() => {

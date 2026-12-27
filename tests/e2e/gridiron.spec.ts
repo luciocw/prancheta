@@ -6,7 +6,8 @@ const comecarCarreira = async (page: Page): Promise<void> => {
   await page.getByRole('button', { name: 'Futebol americano' }).click();
   await page.getByRole('textbox', { name: 'Seu nome de técnico' }).fill('Lucio');
   await page.getByRole('button', { name: 'Começar' }).click();
-  await expect(page.getByText('Grande Liga Brasileira D3').first()).toBeVisible();
+  // O nome da liga também está na tela de Novo jogo: o menu é que diz que a carreira abriu.
+  await expect(page.getByRole('link', { name: 'Início', exact: true })).toBeVisible();
 };
 
 /** Joga a semana: rodada ao vivo (com o intervalo) ou, sem jogo, avança. */

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ligarServidor } from './servidor';
 
 test('a abertura carrega no celular e o app é instalável', async ({ page }) => {
   await page.goto('./');
@@ -22,11 +23,14 @@ test('a abertura carrega no celular e o app é instalável', async ({ page }) =>
   expect(controlado).toBe(true);
 });
 
-test('funciona offline depois da primeira visita', async ({ page, context }) => {
-  await page.goto('./');
+test('funciona offline depois da primeira visita', async ({ page }) => {
+  // Um servidor só deste teste, que é desligado de verdade: vale igual nos dois motores.
+  const servidor = await ligarServidor();
+  await page.goto(servidor.url);
   await page.evaluate(async () => navigator.serviceWorker.ready);
   await page.reload();
-  await context.setOffline(true);
+  await servidor.desligar();
+  await expect(page.request.get(servidor.url)).rejects.toThrow();
   await page.reload();
   await expect(
     page.getByRole('img', { name: 'Prancheta. Você escala. A rodada decide.' }),
