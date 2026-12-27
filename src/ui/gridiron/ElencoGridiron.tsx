@@ -54,6 +54,7 @@ export const ElencoGridiron = () => {
             <h2 className={comum.rotulo}>{t(u.chave)}</h2>
             <ListaDoElenco
               elenco={time.elenco}
+              temporada={save.ano}
               filtro={(j) => posicoes.includes(j.posicao)}
               aoTocar={setAberto}
             />

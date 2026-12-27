@@ -26,13 +26,15 @@ const Nome = ({ j, titular }: { j: JogadorGridiron; titular: boolean }) => {
   );
 };
 
-/** Elenco numa tabela compacta, por posição: titulares em negrito, lesionados marcados. */
+/** Elenco numa tabela compacta, por posição: titulares em negrito, lesionados e fim de contrato marcados. */
 export const ListaDoElenco = ({
   elenco,
+  temporada,
   filtro = TODOS,
   aoTocar,
 }: {
   elenco: readonly JogadorGridiron[];
+  temporada: number;
   filtro?: (j: JogadorGridiron) => boolean;
   /** Com esta ação, a linha inteira vira um botão. */
   aoTocar?: (id: string) => void;
@@ -96,7 +98,16 @@ export const ListaDoElenco = ({
             <td className={estilos.num}>{j.idade}</td>
             <td className={estilos.num}>{j.forca}</td>
             <td className={estilos.num}>{milhoes(j.salario)}</td>
-            <td className={estilos.num}>{j.contratoAte}</td>
+            <td className={estilos.num}>
+              {/* Importado sai todo ano e não renova: não pede atenção. */}
+              {!j.importado && j.contratoAte <= temporada ? (
+                <span className={comum.aviso} title={t('gridiron.quadro.ultimoAno')}>
+                  {t('gridiron.quadro.ate', { n: j.contratoAte })}
+                </span>
+              ) : (
+                t('gridiron.quadro.ate', { n: j.contratoAte })
+              )}
+            </td>
           </tr>
         ))}
       </tbody>
