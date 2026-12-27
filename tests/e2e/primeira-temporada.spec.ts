@@ -45,7 +45,11 @@ test('a dica aparece no lugar do assunto, some ao ser lida e volta pelas Opçõe
   await expect(page.getByRole('button', { name: 'Dicas ligadas' })).toBeDisabled();
 });
 
-test('a tela responde enquanto a temporada vira num aparelho lento', async ({ page }) => {
+test('a tela responde enquanto a temporada vira num aparelho lento', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Só o Chromium deixa simular um processador lento.');
   await abrirVirada(page);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });

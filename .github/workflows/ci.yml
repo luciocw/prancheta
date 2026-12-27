@@ -35,3 +35,24 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # O jogo é feito para o celular primeiro, e o iPhone usa outro motor: o mesmo fluxo roda nele.
+  iphone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Fluxo no motor do Safari
+        run: npx playwright install --with-deps webkit && npm run e2e:iphone
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: iphone
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
